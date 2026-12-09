@@ -14,7 +14,7 @@ A three-minute showcase video of the main view is in `demo/atom-terminal-showcas
 
 | Area | What it holds |
 |---|---|
-| Library (left) | 15 scripted simulations with captions, atoms side by side, 11 molecules, 8 crystals, 8 sandboxes |
+| Library (left) | 19 scripted simulations with captions, atoms side by side, 37 molecules (28 solved as a whole), 13 crystals and structures including a carbon nanotube, 13 sandboxes |
 | Elements and scene (left) | Periodic table with heat maps, the atoms in the scene, charges and counts |
 | View (centre) | The electron cloud, zoom ladder (Scene, Atom, Nucleus, Proton), and pens to add, erase, collect, push, heat and cool |
 | Playback (under the view) | Run, Reset, Kick, Spark, temperature, thermostat, and a tally of molecules formed |
@@ -90,6 +90,7 @@ One known rendering error remains: in a still molecule the points glide between 
 - `solver.js` solves one atom or ion.
 - `mol.js` solves small molecules and runs their quantum dynamics.
 - `gk.js` computes pair forces between atoms from their electron clouds.
+- `geom.js` builds the extra molecules and structures from bond lengths, angles and symmetry.
 - `src/data.js` holds per-element reference data and precomputed values.
 - `build.py` assembles the pieces into `index.html` and fails if the page script does not parse.
 - `tests/` holds the accuracy checks described above.

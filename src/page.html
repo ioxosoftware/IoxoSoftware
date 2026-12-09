@@ -282,8 +282,10 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
           <div class="body"><div class="row" id="rowBtns"></div></div>
         </section>
         <section class="panel grp">
-          <header><span class="label">Molecules</span><span class="hint">measured geometry</span></header>
-          <div class="body"><div class="row" id="molBtns"></div></div>
+          <header><span class="label">Molecules</span><span class="hint">solved as a whole</span></header>
+          <div class="body"><div class="row" id="molBtns"></div>
+            <div class="row" style="margin-top:10px"><span class="label" style="flex:1 1 100%">Larger or heavier: separate atoms with bonds</span><span id="bigBtns" class="row" style="margin:0"></span></div>
+            <p class="note">Geometries are measured where the label gives a bond length, otherwise built from standard bond lengths and angles.</p></div>
         </section>
         <section class="panel grp">
           <header><span class="label">Crystals</span><span class="hint">measured lattices</span></header>
@@ -667,6 +669,8 @@ const MOLS={
   c6h6:{name:"C₆H₆",ie:9.24,label:"Benzene · C–C 1.397 Å",g:[[6,0,ringSites(1.397,6,0)],[1,0,ringSites(2.484,6,0)]]},
   c60:{name:"C₆₀",label:"Buckminsterfullerene · 60 carbon atoms",g:[[6,0,c60()]]}
 };
+/*__GEOM__*/
+const GEO=geomLib(); Object.assign(MOLS,GEO.MOLS,GEO.BIG);
 const FCC=[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]], sh=(b,d)=>b.map(v=>[v[0]+d[0],v[1]+d[1],v[2]+d[2]]);
 const XTAL={
   nacl:{name:"NaCl",label:"Rock salt",a:5.640,sp:[[11,1],[17,-1]],basis:[FCC,sh(FCC,[.5,0,0]).map(v=>v.map(x=>x%1))]},
@@ -676,12 +680,19 @@ const XTAL={
   fe:{name:"Fe",label:"Iron, body-centred cubic",a:2.866,sp:[[26,0]],basis:[[[0,0,0],[.5,.5,.5]]]},
   au:{name:"Au",label:"Gold, face-centred cubic",a:4.078,sp:[[79,0]],basis:[FCC]},
   cscl:{name:"CsCl",label:"Caesium chloride",a:4.123,sp:[[55,1],[17,-1]],basis:[[[0,0,0]],[[.5,.5,.5]]]},
-  gra:{name:"Graphene",label:"Graphene sheet · C–C 1.42 Å",sp:[[6,0]],sheet:true}
+  gra:{name:"Graphene",label:"Graphene sheet · C–C 1.42 Å",sp:[[6,0]],sheet:true},
+  tube:{name:"Nanotube",label:"Carbon nanotube (6,6) · 8.1 Å across",sp:[[6,0]],tube:true},
+  caf2:{name:"CaF₂",label:"Fluorite",a:5.463,sp:[[20,2],[9,-1]],basis:[FCC,[.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>[x,y,z])))]},
+  zns:{name:"ZnS",label:"Zinc blende",a:5.409,sp:[[30,0],[16,0]],basis:[FCC,sh(FCC,[.25,.25,.25])]},
+  srtio3:{name:"SrTiO₃",label:"Perovskite, strontium titanate",a:3.905,sp:[[38,0],[22,0],[8,0]],basis:[[[0,0,0]],[[.5,.5,.5]],[[.5,.5,0],[.5,0,.5],[0,.5,.5]]]},
+  hea:{name:"5-metal alloy",label:"High-entropy alloy CrMnFeCoNi · atoms placed at random on one lattice",a:3.59,sp:[[24,0],[25,0],[26,0],[27,0],[28,0]],basis:[FCC],alloy:true}
 };
 function xtalSites(x,n){
+  if(x.tube) return [GEO.nanotube(6,4+2*n)];
   if(x.sheet){ const d=1.42,a=Math.sqrt(3)*d,out=[],nx=2*n,ny=n+1;
     for(let i=0;i<nx;i++) for(let j=0;j<ny;j++) for(const b of [[0,0],[0,d],[a/2,1.5*d],[a/2,2.5*d]]) out.push([(i+b[0]/a)*a,j*3*d+b[1],0]);
     return [out]; }
+  if(x.alloy){ const all=xtalSites({a:x.a,basis:x.basis},n)[0], out=x.sp.map(()=>[]); all.forEach(p=>out[(Math.random()*x.sp.length)|0].push(p)); return out.map((o,i)=>o.length?o:[all[i]]); }
   return x.basis.map(B=>{ const out=[];
     for(let i=0;i<=n;i++) for(let j=0;j<=n;j++) for(let k=0;k<=n;k++) for(const b of B){ const p=[i+b[0],j+b[1],k+b[2]];
       if(p[0]<=n+1e-6&&p[1]<=n+1e-6&&p[2]<=n+1e-6) out.push([p[0]*x.a,p[1]*x.a,p[2]*x.a]); }
@@ -883,9 +894,14 @@ const BOXES={
   burn:{name:"H₂ + O₂",mols:[["h2",2],["o2",1]],T:900,a:6},
   methane:{name:"CH₄ + O₂",mols:[["ch4",1],["o2",2]],T:1200,a:7},
   loose:{name:"Loose atoms",species:[[1,0,5],[6,0,1],[7,0,1],[8,0,2]],T:3000,a:5},
-  copper:{name:"Copper vapour",species:[[29,0]],T:2500,a:5}
+  copper:{name:"Copper vapour",species:[[29,0]],T:2500,a:5},
+  carbon:{name:"Carbon vapour",species:[[6,0]],T:5000,a:4.5},
+  air:{name:"Air",mols:[["n2",4],["o2",1]],T:300,a:7},
+  steam:{name:"Steam",mols:[["h2o",1]],T:500,a:6},
+  haber:{name:"N₂ + H₂",mols:[["n2",1],["h2",3]],T:2000,a:6},
+  rust:{name:"Iron + O₂",mols:[["fe",2],["o2",1]],T:1800,a:6}
 };
-function TPL(id){ if(id==="o2") return [[8,0,[0.604,0,0]],[8,0,[-0.604,0,0]]]; const out=[]; MOLS[id].g.forEach(g=>g[2].forEach(p=>out.push([g[0],g[1],p]))); return out; }
+function TPL(id){ if(id==="fe") return [[26,0,[0,0,0]]]; if(id==="o2") return [[8,0,[0.604,0,0]],[8,0,[-0.604,0,0]]]; const out=[]; MOLS[id].g.forEach(g=>g[2].forEach(p=>out.push([g[0],g[1],p]))); return out; }
 const BOARD=["u","c","t","g","H","d","s","b","ph",null,"e","mu","tau","Z",null,"ne","nm","nt","W",null];
 const SM_TYPE={u:"#c9b0ff",c:"#c9b0ff",t:"#c9b0ff",d:"#7d5cf2",s:"#7d5cf2",b:"#7d5cf2",e:"#3ccf91",mu:"#3ccf91",tau:"#3ccf91",ne:"#9be8c4",nm:"#9be8c4",nt:"#9be8c4",
   g:"#ff8a3d",ph:"#ffd95e",Z:"#ff9e6b",W:"#ff6b5e",H:"#f2f29a",p:"#f58fa8",n:"#9fb2c8"};
@@ -1101,7 +1117,10 @@ function chemInit(){
   for(let i=0;i<n;i++){ if(!SIM.val[i]) continue; for(let j=i+1;j<n;j++){ const pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]]; if(!pc) continue;
       let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(Math.abs(dx)>pc.cap&&!L) continue; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
       const R=Math.sqrt(dx*dx+dy*dy+dz*dz); if(R<pc.r0[0]*1.3) list.push([R/pc.r0[0],i,j]); } }
-  list.sort((a,b)=>a[0]-b[0]); for(const c of list) if(SIM.val[c[1]]>SIM.used[c[1]]&&SIM.val[c[2]]>SIM.used[c[2]]&&SIM.bN[c[1]]<NBMAX&&SIM.bN[c[2]]<NBMAX) addBond(c[1],c[2],1);
+  const room=i=>{ const sp=SIM.sps[SIM.si[i]]; return Math.max(SIM.val[i],sp.Z>10&&!SIM.metal[SIM.si[i]]&&SIM.val[i]?6:0); };
+  list.sort((a,b)=>a[0]-b[0]); for(const c of list) if(c[0]<1.18&&room(c[1])>SIM.used[c[1]]&&room(c[2])>SIM.used[c[2]]&&SIM.bN[c[1]]<NBMAX&&SIM.bN[c[2]]<NBMAX) addBond(c[1],c[2],1);
+  for(const c of list) if(SIM.val[c[1]]>SIM.used[c[1]]&&SIM.val[c[2]]>SIM.used[c[2]]&&SIM.bN[c[1]]<NBMAX&&SIM.bN[c[2]]<NBMAX&&slotOf(c[1],c[2])<0) addBond(c[1],c[2],1);
+  for(let i=0;i<n;i++) if(SIM.used[i]>SIM.val[i]) SIM.val[i]=SIM.used[i];
   for(const c of list){ const i=c[1], j=c[2], s=slotOf(i,j); if(s<0) continue; const pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]];
     while(SIM.bO[i*NBMAX+s]<pc.max&&SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j]) setOrder(i,j,SIM.bO[i*NBMAX+s]+1); }
 }
@@ -1781,7 +1800,8 @@ function soloMO(i){ MOL.solo=MOL.solo===i?null:i; requestMol(); refreshUI(); }
 function goCustom(){ if(S.recipe.kind==="custom") return; S.recipe={kind:"custom"}; label=""; }
 
 const mkBtns=(el,obj,attr)=>{ el.innerHTML=Object.keys(obj).map(k=>`<button class="btn" data-${attr}="${k}">${obj[k].name}</button>`).join(""); };
-mkBtns($("rowBtns"),ROWS,"row"); mkBtns($("molBtns"),MOLS,"mol"); mkBtns($("xtalBtns"),XTAL,"xtal");
+const pick=(o,f)=>{ const r={}; for(const k in o) if(f(k)) r[k]=o[k]; return r; }, isBig=k=>k==="c60"||k in GEO.BIG;
+mkBtns($("rowBtns"),ROWS,"row"); mkBtns($("molBtns"),pick(MOLS,k=>!isBig(k)),"mol"); mkBtns($("bigBtns"),pick(MOLS,isBig),"mol"); mkBtns($("xtalBtns"),XTAL,"xtal");
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-row],[data-mol],[data-xtal]"); if(!b) return;
   const rec=b.dataset.row?{kind:"row",id:b.dataset.row}:b.dataset.mol?{kind:"mol",id:b.dataset.mol}:{kind:"xtal",id:b.dataset.xtal};
   say(""); loadRecipe(rec); structural(); });
@@ -2021,6 +2041,28 @@ const SCN=[
     [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("copper",500,2500); },"Copper atoms as a 2,500 K vapour."],
     [5,()=>A.ramp("temp",600,20),"Cooling. A metal atom is not limited to a few bonds: each one grabs up to twelve neighbours."],
     [27,null,"Droplets of metal: a dense tangle of faint bonds, not separate molecules."]]},
+  {id:"gallery",name:"Molecule gallery",tag:"Tour",c:"#9887ef",dur:60,blurb:"A walk through the library: from ethanol and an amino acid to ferrocene, a buckyball and a nanotube.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("radial"); A.mol("c2h5oh"); },"Ethanol, solved as one molecule. Colour shows which atom each electron is nearest: oxygen in orange holds more than its share."],
+    [8,()=>A.mol("gly"),"Glycine, the simplest amino acid: 40 electrons in 20 orbitals spread over ten atoms."],
+    [16,()=>{ A.color("sub"); A.mol("c2h2"); },"Acetylene. Its triple bond is one bond along the axis plus two sideways ones."],
+    [20,()=>soloMO(6),"The highest filled orbital is one of the sideways pair: two lobes either side of the carbon axis."],
+    [27,()=>{ A.color("elem"); A.mol("ferro"); },"Ferrocene: an iron atom sandwiched between two five-carbon rings. Too heavy to solve whole, so each atom keeps its own cloud."],
+    [35,()=>A.mol("cubane"),"Cubane: eight carbons forced into the corners of a cube."],
+    [42,()=>A.mol("c60"),"Buckminsterfullerene: sixty carbons in a closed cage."],
+    [50,()=>A.xtal("tube",3),"And the same carbon network rolled into a nanotube, 8 Å across."]]},
+  {id:"soot",name:"Carbon builds itself",tag:"Chemistry",c:"#eb6263",dur:46,blurb:"Hot carbon vapour cools and the atoms link into chains, rings and tangled networks.",steps:[
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("carbon",400,5000); },"400 loose carbon atoms at 5,000 K. Each can make four bonds."],
+    [6,()=>A.ramp("temp",1200,22),"Cooling. Pairs form first, then chains, and chains close into rings."],
+    [30,null,"The tally shows clusters growing as fragments merge. This is how soot, and under the right conditions fullerenes, begin."]]},
+  {id:"rustsim",name:"Iron meets oxygen",tag:"Chemistry",c:"#eb6263",dur:44,blurb:"Oxygen molecules break apart on hot iron atoms and bind to them.",steps:[
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("rust",450,1800); },"Iron atoms and oxygen molecules at 1,800 K. Iron atoms cluster with each other as metal."],
+    [9,()=>spark(),"A spark frees some oxygen atoms."],
+    [14,null,"An iron-oxygen bond is far stronger than an oxygen-oxygen one, so loose oxygen sticks to the iron clusters."],
+    [30,null,"The tally fills with iron-oxygen clusters: the first step of rusting."]]},
+  {id:"tubesim",name:"Nanotube under heat",tag:"Sandbox",c:"#338ced",dur:40,blurb:"A carbon nanotube holds its shape at room temperature, then is heated until it frays.",steps:[
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("energy"); A.xtal("tube",4); A.run(300); },"A carbon nanotube, every atom bonded to three neighbours. At 300 K it only shivers."],
+    [10,()=>A.ramp("temp",6000,20),"Heating towards 6,000 K. Carbon-carbon bonds are among the strongest there are."],
+    [32,null,"Bonds at the open ends give way first and the tube starts to fray."]]},
   {id:"h2",name:"Two atoms make a bond",tag:"Quantum",c:"#9887ef",dur:34,blurb:"Two hydrogen atoms are released apart and pull each other into a molecule.",steps:[
     [0,()=>{ A.color("sub"); A.tab("energy"); A.mol("h2",2.4); },"Two hydrogen atoms, 1.8 Å apart. Their electron clouds barely overlap."],
     [5,()=>A.run(0),"Released. The shared electrons pull both nuclei inwards; forces come from solving the molecule at every step."],
