@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atom Terminal</title>
-<meta name="claude:search" content="Atom Terminal is an interactive 3D electron cloud visualizer for all 118 elements, laid out like a dark trading terminal. It solves each atom or ion with a self-consistent quantum calculation in the browser, shows every subshell's energy and radius, heat-maps the periodic table by size or ionization energy against measured values, and builds scenes from one atom up to molecules and crystals of thousands of atoms. Also known as an atomic orbital viewer, electron density explorer, periodic table trends tool or crystal structure viewer.">
+<meta name="claude:search" content="Atom Terminal is an interactive laboratory for matter at three scales, laid out like a dark trading terminal. Look inside any of the 118 elements down to the quarks in its nucleus, solve small molecules and watch them vibrate, or fill a box with thousands of atoms that condense, crystallise and react under forces computed from their electron clouds. Includes scripted simulations, cursor tools, editable interaction rules and adjustable Standard Model constants. Also known as an atomic orbital viewer, molecular dynamics sandbox or particle life with real atoms.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +13,7 @@
 :root{
   color-scheme:dark;
   --bg:#05080d; --panel:#0b1017; --panel-2:#101823; --line:#1b2636; --line-2:#2a3a50;
-  --text:#d6dee9; --dim:#8494a8; --faint:#5d6d83;
+  --text:#d6dee9; --dim:#8c9bae; --faint:#6f8097;
   --accent:#efe3b0;            /* ivory: selection and focus */
   --s:#338ced; --p:#e76624; --d:#00a888; --f:#9887ef;   /* subshell types, validated on --panel */
   --up:#3ccf91; --down:#f0616d;
@@ -227,6 +227,15 @@ html,body{height:100%}
   .side{overflow:visible} .stage .view{flex:none;height:440px}
   .tabs{position:static}
 }
+[data-edit]{border-bottom:1px dotted var(--dim);cursor:text}
+[data-edit]:hover{color:var(--accent);border-bottom-color:var(--accent)}
+input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px solid var(--accent);padding:0 3px;text-align:right;border-radius:1px;outline:none}
+.method h4{margin:10px 0 4px;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.method h4:first-child{margin-top:0}
+.method ul{margin:0 0 4px;padding-left:16px;color:var(--dim);font-family:var(--sans);font-size:13px;line-height:1.45;max-width:64ch}
+.method li{margin-bottom:4px} .method b{color:var(--text);font-weight:500}
+.start{padding:8px 10px;font-family:var(--sans);font-size:13px;line-height:1.45;color:var(--dim)}
+.start ol{margin:4px 0 6px;padding-left:18px} .start b{color:var(--text);font-weight:500}
 </style>
 </head>
 <body>
@@ -257,6 +266,12 @@ html,body{height:100%}
       <div class="tabs"><button class="btn" data-ltab="lib">Library</button><button class="btn" data-ltab="el">Elements and scene</button></div>
 
       <div class="pane" data-pane="lib">
+        <section class="panel" id="startCard">
+          <header><span class="label">Start here</span><button class="btn" id="startHide">Got it</button></header>
+          <div class="start">Matter at three scales: inside one atom, a solved molecule, or a box of thousands of atoms.
+            <ol><li><b>Pick</b> a simulation or a scene below.</li><li><b>Press Run</b> under the view to let the atoms move.</li><li><b>Change anything</b> in Settings on the right. Any underlined number can be typed over.</li></ol>
+            The last Settings section, How the model works, says what is computed and what is only illustrative.</div>
+        </section>
         <section class="panel grp">
           <header><span class="label">Simulations</span><span class="hint">scripted runs with captions</span></header>
           <div class="sims" id="sims"></div>
@@ -354,7 +369,7 @@ html,body{height:100%}
         <div class="acc-b">
           <div class="scroll">
             <table>
-              <thead><tr><th id="bh1">Subshell</th><th>Filled</th><th>Energy, eV</th><th id="bh4">⟨r⟩, a₀</th></tr></thead>
+              <thead><tr><th id="bh1">Subshell</th><th>Filled</th><th>Energy, eV</th><th id="bh4">⟨r⟩, Å</th></tr></thead>
               <tbody id="book"></tbody>
             </table>
           </div>
@@ -395,8 +410,8 @@ html,body{height:100%}
       <section class="panel acc" data-acc="world">
         <button class="acc-h"><span class="label">World and physics</span><span class="acc-s" id="sumWorld"></span></button>
         <div class="acc-b"><div class="body">
-          <div class="row"><span class="label">Molecule</span><span class="seg"><button class="btn" data-bond="1">Solved as a whole</button><button class="btn" data-bond="0">Separate atoms</button></span></div>
-          <p class="note" id="bondNote" style="margin:2px 0 8px"></p>
+          <div id="molRow"><div class="row"><span class="label">Molecule</span><span class="seg"><button class="btn" data-bond="1">Solved as a whole</button><button class="btn" data-bond="0">Separate atoms</button></span></div>
+          <p class="note" id="bondNote" style="margin:2px 0 8px"></p></div>
           <div class="row"><span class="label">Reactions</span><button class="btn" id="chemBtn">Chemical bonds</button><span style="color:var(--faint);flex:1 1 120px">bonds form, break and swap while forces run</span></div>
           <div class="row"><span class="label">Border</span><span class="seg"><button class="btn" data-border="box">Box</button><button class="btn" data-border="round">Round</button></span></div>
           <div class="row"><span class="label">Walls</span><span class="seg"><button class="btn" data-wall="bounce">Bounce</button><button class="btn" data-wall="wrap">Wrap around</button><button class="btn" data-wall="none">None</button></span></div>
@@ -464,20 +479,40 @@ html,body{height:100%}
       <section class="panel acc method" data-acc="about">
         <button class="acc-h"><span class="label">How the model works</span><span class="acc-s"></span></button>
         <div class="acc-b"><div class="body">
-          <p>Every atom and ion is solved in your browser: a self-consistent Kohn–Sham calculation (local density approximation, spherical atom) on a 1,100-point radial grid. Orbitals, energies and sizes come out of that solve, then electrons are drawn by sampling |ψ|².</p>
-          <p>Computed ionization energy is the energy difference between the atom and its ion. Measured values are shown beside it so you can see the error. Hydrogen-like one-electron systems are exact.</p>
-          <p>Motion: each sample point circles its orbital's axis. Orbitals with m ≠ 0 carry a real probability current, so they flow one way, faster near the axis. The slow extra drift on every point is only there to show the cloud as moving samples; it leaves the density unchanged.</p>
-          <p>Zoom to the nucleus to see protons and neutrons, each drawn as three valence quarks tied together by gluons. Positions and paths inside the nucleus are illustrative: only the sizes, counts and particle properties are real.</p>
-          <p>Bonding: small molecules are solved with restricted Hartree–Fock in the minimal STO-3G basis. That gives real molecular orbitals, partial charges and dipole moments, and total energies that match published values for this method. The basis is small, so shapes are right but numbers are rough: ionization energies can be off by a few eV. In a molecule the points only jitter in place, because these orbitals carry no current.</p>
-          <p>Forces: press Run and the nuclei move. Small molecules of hydrogen to neon atoms follow quantum forces from the Hartree–Fock energy. Everything else uses pair forces computed from the overlap of the atoms' own electron clouds, with the bond rules below layered on top for atoms that can bond.</p>
-          <p>Simulations are scripted runs of the same controls you can use yourself: each one sets up a scene, then changes temperature, zoom, colouring or the constants on a timer. Nothing in them is pre-recorded, so two runs never look identical.</p>
-          <p>Chemical bonds (the switch under World and physics): each neutral atom has a number of bonds it can make, set by its column in the periodic table. Two atoms with a bond to spare join when they meet; a bonded pair is held by a Morse spring; a stretched bond snaps; and a loose atom can take a partner from a weaker bond, releasing the energy difference as heat. Bond strengths and lengths are estimates from measured radii, electronegativities and melting points, not solved quantum mechanics. Metals bond to up to twelve neighbours.</p>
-          <p>Thermostat: when on, the atoms are held near the chosen temperature, so reaction heat drains away. Switch it off and energy is conserved instead: an exothermic reaction heats the gas, which speeds the reaction up. Each partner swap is charged or credited the difference in bond energy, so the bookkeeping holds to within a few percent.</p>
-          <p>Border: any scene running pair forces sits inside a box or a round wall, drawn in the view. Atoms bounce off it, wrap around to the opposite side (box only), or ignore it. Shrinking it with Border size squeezes the atoms together.</p>
-          <p>Cursor tools (left edge of the view): Add drops atoms of the selected element inside the ring, Erase removes what the ring covers, Collect and Push apply a force towards or away from it. In 3D the ring acts along the whole line of sight through it. Pen size and strength sit under the tool buttons; Shift + scroll or the [ and ] keys also resize the pen. Using a tool starts the forces if they are not already running.</p>
-          <p>Sandbox: up to 6,000 atoms in a box under those same pair forces, with electric forces between ions faded out beyond 16 Å so the simulation stays fast. A thermostat holds the temperature, which is why hot vapours can cool into droplets and crystals.</p>
-          <p>Standard Model controls: sizes scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², which is exact for this non-relativistic model. Proton and neutron masses and the stability verdicts are simple estimates.</p>
-          <p>Not included: relativity (heavy atoms such as gold come out too large), spin polarisation, and bonding in crystals or between atoms heavier than neon.</p>
+          <h4>What this is</h4>
+          <p>A laboratory for matter at three scales. Look inside one atom, down to the quarks in its nucleus. Solve a small molecule and watch it vibrate. Or fill a box with thousands of atoms and let them condense, crystallise and react. Every number shown can be traced to one of the three levels below.</p>
+          <h4>Solved from the equations</h4>
+          <ul>
+            <li><b>Single atoms and ions</b>, all 118 elements: a self-consistent Kohn–Sham calculation (local density approximation) on a 1,300-point radial grid. Orbitals, energies, sizes and ionization energies come from it. One-electron atoms are exact.</li>
+            <li><b>Small molecules of hydrogen to neon</b>: restricted Hartree–Fock in the STO-3G basis, giving molecular orbitals, partial charges, dipoles and the forces on each nucleus.</li>
+            <li><b>Forces between separate atoms</b>: computed from the overlap of their electron clouds (Gordon–Kim model). Right for noble gases and ions.</li>
+            <li><b>Changed constants</b>: sizes scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², exact for this non-relativistic model.</li>
+          </ul>
+          <h4>Estimated from measured data</h4>
+          <ul>
+            <li><b>Chemical bonds while forces run</b>: how many bonds an atom makes, how strong and how long they are, from measured radii, electronegativities and melting points. Bonds form, snap and swap partners; energy is tracked through every change.</li>
+            <li><b>Proton and neutron masses</b> and the stability verdicts under changed constants.</li>
+          </ul>
+          <h4>Illustrative only</h4>
+          <ul>
+            <li><b>Moving points.</b> Each point is a sample of where an electron is found. Orbitals with m ≠ 0 carry a real current; all other drift is there to show the cloud as samples and leaves the density unchanged.</li>
+            <li><b>Electrons passing between neighbours</b> in solids and clusters.</li>
+            <li><b>Inside the nucleus</b>: counts, sizes and particle properties are real; the positions and paths of nucleons, quarks, gluons and photons are not.</li>
+          </ul>
+          <h4>Known gaps</h4>
+          <ul>
+            <li>No relativity (heavy atoms come out too large) and no spin polarisation.</li>
+            <li>The molecular basis is the smallest standard one: shapes are right, ionization energies can be off by a few eV.</li>
+            <li>Electric forces between ions fade out beyond 16 Å in large boxes.</li>
+            <li>Reactions are slow at this scale: each step needs a well-aimed collision.</li>
+          </ul>
+          <h4>Driving it</h4>
+          <ul>
+            <li><b>Library</b> loads a scene or plays a scripted simulation. <b>Elements and scene</b> changes what the atoms are.</li>
+            <li><b>Run</b> under the view lets nuclei move; Space does the same. Temperature and the thermostat sit beside it.</li>
+            <li><b>Pens</b> on the left edge of the view add, erase, collect, push, heat and cool. Shift + scroll or [ ] resizes the pen.</li>
+            <li><b>Any underlined number can be typed over</b>: slider readouts, electron counts, orbital fillings, neutrons, particle masses.</li>
+          </ul>
         </div></div>
       </section>
     </aside>
@@ -539,16 +574,17 @@ function lower(c,u){ let lo=0,hi=c.length-1; while(lo<hi){ const m=(lo+hi)>>1; i
 
 /* ---------- species: one solved atom or ion ---------- */
 const SP={};
-function species(Z,q){
-  const k=Z+"_"+q; if(k in SP) return SP[k];
-  const subs=configFor(Z,q), have={}; subs.forEach(s=>have[key(s.n,s.l)]=1);
+const cfgKey=c=>c.map(x=>key(x.n,x.l)+x.occ).join("");
+function species(Z,q,cfg){
+  const k=Z+"_"+q+(cfg?"_"+cfgKey(cfg):""); if(k in SP) return SP[k];
+  const subs=cfg?cfg.map(x=>({n:x.n,l:x.l,occ:x.occ})):configFor(Z,q), have={}; subs.forEach(s=>have[key(s.n,s.l)]=1);
   const nmax=Math.max(...subs.map(s=>s.n)), virt=[];
   for(let n=1;n<=Math.min(7,nmax+2);n++) for(let l=0;l<Math.min(n,4);l++) if(!have[key(n,l)]) virt.push({n,l});
   virt.sort((a,b)=>(a.n+a.l)-(b.n+b.l)||a.n-b.n);
   let res; try{ res=SOLVER.solve(Z,subs,virt.slice(0,6)); }catch(e){ res=null; }
   if(!res||!res.ok||!res.converged) return SP[k]=null;
   const N=res.N, h=res.h, r=new Float64Array(N); for(let i=0;i<N;i++) r[i]=res.r0*Math.exp(i*h);
-  const sp={Z,q,Ne:res.Ne,N,h,r,r0:res.r0,key:k};
+  const sp={Z,q,Ne:res.Ne,N,h,r,r0:res.r0,key:k,list:subs,custom:!!cfg};
   const cdfOf=P=>{ const c=new Float64Array(N); let s=0; for(let i=0;i<N;i++){ s+=P[i]*r[i]; c[i]=s; } for(let i=0;i<N;i++) c[i]/=s; return c; };
   const extentOf=c=>r[Math.min(N-1,lower(c,0.97))];
   sp.orbs=res.orbs.map(o=>{ const cdf=cdfOf(o.P); return {n:o.n,l:o.l,occ:o.occ,cap:2*(2*o.l+1),E:o.E,r:o.rmean,rpeak:o.rpeak,virtual:o.virtual,id:key(o.n,o.l),P:o.P,cdf,extent:extentOf(cdf)}; });
@@ -563,7 +599,7 @@ function species(Z,q){
 }
 function ensureOrb(sp,n,l){
   const id=key(n,l); let o=sp.orbs.find(x=>x.id===id); if(o) return o;
-  let res; try{ res=SOLVER.solve(sp.Z,configFor(sp.Z,sp.q),[{n,l}]); }catch(e){ return null; }
+  let res; try{ res=SOLVER.solve(sp.Z,sp.list,[{n,l}]); }catch(e){ return null; }
   const v=res&&res.ok&&res.orbs.find(x=>x.virtual&&x.n===n&&x.l===l); if(!v) return null;
   const N=sp.N, c=new Float64Array(N); let t=0; for(let i=0;i<N;i++){ t+=v.P[i]*sp.r[i]; c[i]=t; } for(let i=0;i<N;i++) c[i]/=t;
   o={n,l,occ:0,cap:2*(2*l+1),E:v.E,r:v.rmean,rpeak:v.rpeak,virtual:true,id,P:v.P,cdf:c,extent:sp.r[Math.min(N-1,lower(c,0.97))]};
@@ -579,6 +615,7 @@ function etot(Z,q){
 }
 function ionization(sp){
   if(sp.ie!==undefined) return sp.ie;
+  if(sp.custom&&sp.Ne!==1) return sp.ie=null;
   if(sp.Ne===1) return sp.ie=sp.Z*sp.Z*13.6057;
   if(sp.q===0) return sp.ie=ELD[sp.Z-1][8];
   const v=etot(sp.Z,sp.q+1)-etot(sp.Z,sp.q); return sp.ie=isFinite(v)?v:null;
@@ -652,11 +689,11 @@ function xtalSites(x,n){
 
 /* ---------- state ---------- */
 const MAX_GROUPS=10;
-let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,wide:false,chartOff:false,ltab:"lib",hideL:false,hideR:false,acc:{orb:true,look:true},temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial"};
+let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,wide:false,chartOff:false,started:false,ltab:"lib",hideL:false,hideR:false,acc:{orb:true,look:true},temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial"};
 const cam={yaw:0.6,pitch:0.32,dist:10,F:1/Math.tan(0.35),center:[0,0,0],anim:null,level:"scene"};
 let clock=0;
 let sceneR=5, nAtoms=1, perAtom=0, label="", dirty=true;
-const mkGroup=(Z,q,sitesA)=>({Z,q,solo:null,soloM:null,sites:(sitesA||[[0,0,0]]).map(v=>[v[0]*ANG,v[1]*ANG,v[2]*ANG])});
+const mkGroup=(Z,q,sitesA)=>({Z,q,occ:null,solo:null,soloM:null,sites:(sitesA||[[0,0,0]]).map(v=>[v[0]*ANG,v[1]*ANG,v[2]*ANG])});
 function loadRecipe(rec,keepView){
   let groups, lab="", shape="sph";
   if(rec.kind==="row"){ const R=ROWS[rec.id]||{atoms:[[26,0]],name:""}; groups=R.atoms.map(a=>mkGroup(a[0],a[1])); lab=R.name; shape=groups.length===1?"orb":"sph"; }
@@ -729,19 +766,40 @@ function say(t){ $("msg").textContent=t; clearTimeout(msgTimer); if(t) msgTimer=
 function setElement(Z){
   const g=S.groups[S.active]; let q=clampQ(Z,g.q);
   if(!species(Z,q)){ q=0; }
-  g.Z=Z; g.q=q; g.solo=null; g.soloM=null; say(""); structural(S.recipe.kind==="row");
+  g.Z=Z; g.q=q; g.occ=null; g.solo=null; g.soloM=null; say(""); structural(S.recipe.kind==="row");
 }
 function setCharge(i,dq){
   const g=S.groups[i], q=clampQ(g.Z,g.q+dq); if(q===g.q) return;
   if(!species(g.Z,q)){ say(SYM[g.Z-1]+(q<0?"⁻":"")+" with charge "+(q>0?"+":"−")+Math.abs(q)+" does not hold together in this model, so the charge was left unchanged."); return; }
-  g.q=q; g.solo=null; g.soloM=null; S.active=i; say(""); structural(S.recipe.kind==="row");
+  g.q=q; g.occ=null; g.solo=null; g.soloM=null; S.active=i; say(""); structural(S.recipe.kind==="row");
 }
+function setElectrons(i,n){ const g=S.groups[i]; n=Math.round(n); if(!(n>=1)) return; const q=g.Z-n; if(q===g.q&&!g.occ) return;
+  if(q<-1||!species(g.Z,q)){ say(SYM[g.Z-1]+" cannot hold "+n+" electrons in this model; the most it binds is "+(g.Z+1)+"."); return; }
+  g.q=q; g.occ=null; g.solo=null; g.soloM=null; S.active=i; say(""); structural(S.recipe.kind==="row"); }
+/* type a different filling into the orbital book: any occupation the atom can hold, ground state or not */
+function setOcc(id,n){
+  const g=S.groups[S.active], sp=g.sp, o=sp.orbs.find(x=>x.id===id); if(!o) return; n=Math.max(0,Math.min(o.cap,Math.round(n))); if(!(n>=0)||n===o.occ) return;
+  const list=sp.list.map(x=>({n:x.n,l:x.l,occ:x.occ})).filter(x=>!(x.n===o.n&&x.l===o.l)); if(n>0) list.push({n:o.n,l:o.l,occ:n}); list.sort((a,b)=>a.n-b.n||a.l-b.l);
+  const ne=list.reduce((t,x)=>t+x.occ,0), q=g.Z-ne; if(ne<1){ say("An atom needs at least one electron here."); return; }
+  const ground=cfgKey(list)===cfgKey(configFor(g.Z,q)), sp2=q>=-1?species(g.Z,q,ground?undefined:list):null;
+  if(!sp2){ say("That filling does not hold together in this model, so it was left unchanged."); return; }
+  g.q=q; g.occ=ground?null:list; g.solo=null; g.soloM=null; say(ground?"":"Custom filling: this is an excited or ionised state, solved the same way as the ground state."); structural(nAtoms===1);
+}
+function setCount(i,n){
+  const g=S.groups[i]; n=Math.round(n); if(!(n>=1)) return; const others=nAtoms-g.sites.length; n=Math.min(n,6000-others); if(n===g.sites.length) return;
+  simStop(false); layoutScene(); freezeLayout();
+  if(n<g.pos.length) g.pos.length=n;
+  else{ const all=[]; S.groups.forEach(x=>x.pos.forEach(p=>all.push([p,x.sp.extent]))); let R=Math.max(sceneR,g.sp.extent*2), tries=0;
+    while(g.pos.length<n){ const u=Math.cbrt(Math.random())*R, cz=2*Math.random()-1, sz=Math.sqrt(1-cz*cz), ph=Math.random()*6.2832, c=[u*sz*Math.cos(ph),u*cz,u*sz*Math.sin(ph)];
+      let ok=true; if(all.length<1500) for(const a of all){ const d=0.8*(a[1]+g.sp.extent); if((a[0][0]-c[0])**2+(a[0][1]-c[1])**2+(a[0][2]-c[2])**2<d*d){ ok=false; break; } }
+      if(ok){ g.pos.push(c); all.push([c,g.sp.extent]); tries=0; } else if(++tries>25){ R*=1.15; tries=0; } } }
+  if(S.recipe.kind!=="custom") S.recipe={kind:"custom"}; label=""; S.active=i; say(""); structural(); }
 
 /* ---------- layout ---------- */
 function shownOrbs(g){ const sp=g.sp; if(!g.solo) return sp.subs; const o=sp.orbs.filter(s=>s.id===g.solo); return o.length?o:sp.subs; }
 function shownExtent(g){ return g.solo?Math.max(...shownOrbs(g).map(o=>o.extent)):g.sp.extent; }
 function layoutScene(){
-  S.groups.forEach(g=>{ g.sp=species(g.Z,g.q)||species(g.Z,g.q=0); if(g.solo&&!g.sp.orbs.some(o=>o.id===g.solo)){ g.solo=null; g.soloM=null; } });
+  S.groups.forEach(g=>{ g.sp=(g.occ&&species(g.Z,g.q,g.occ))||(g.occ=null,species(g.Z,g.q))||species(g.Z,g.q=0); if(g.solo&&!g.sp.orbs.some(o=>o.id===g.solo)){ g.solo=null; g.soloM=null; } });
   if(S.recipe.kind==="row"){ let x=0; S.groups.forEach((g,i)=>{ if(i) x+=(S.groups[i-1].sp.extent+g.sp.extent)*0.95; g.sites=[[x,0,0]]; }); }
   let n=0,cx=0,cy=0,cz=0; S.groups.forEach(g=>g.sites.forEach(s=>{ n++; cx+=s[0]; cy+=s[1]; cz+=s[2]; })); cx/=n; cy/=n; cz/=n; nAtoms=n;
   sceneR=0;
@@ -1213,7 +1271,7 @@ function simFrame(r){
   r.groups=SIM.atoms.map(a=>a.gi); MOL.res=r; MOL.key=MOL.want="md"; molAdopt(r); bakeMol();
   SIM.time=r.time; SIM.temp=r.temp; SIM.epot=r.Etot; simTrace(r.Etot*HA); simAfterMove();
 }
-function boxLoad(rec){ say(""); loadRecipe(rec); if(rec.T!==undefined) S.temp=rec.T; structural(); simStart(); }
+function boxLoad(rec){ say(""); S.acc.rules=true; loadRecipe(rec); if(rec.T!==undefined) S.temp=rec.T; structural(); simStart(); }
 $("boxBtns").innerHTML=Object.keys(BOXES).map(k=>`<button class="btn" data-box="${k}">${BOXES[k].name}</button>`).join("");
 $("boxBtns").addEventListener("click",e=>{ const b=e.target.closest("[data-box]"); if(!b) return; const B=BOXES[b.dataset.box]; S.boxA=B.a; boxLoad({kind:"box",id:b.dataset.box,name:B.name,species:B.species,T:B.T}); });
 $("boxBtns").addEventListener("click",e=>{ const b=e.target.closest("[data-box]"); if(!b) return; const B=BOXES[b.dataset.box]; if(!B.mols) return; e.stopImmediatePropagation(); S.boxA=B.a; boxLoad({kind:"box",id:b.dataset.box,name:B.name,mols:B.mols,species:[],T:B.T}); },true);
@@ -1231,6 +1289,7 @@ let lastPtr=null;
 function penSet(size,str){ if(size!==undefined) S.brush=Math.max(0.02,Math.min(0.8,size)); if(str!==undefined) S.pen=Math.max(0.2,Math.min(6,Math.round(str*10)/10)); sandboxUI(); if(lastPtr) brushMove(lastPtr); if(SIM.tool) SIM.tool.rad=Math.max(2,S.brush*sceneR); }
 $("penSize").oninput=e=>penSet(+e.target.value); $("penStr").oninput=e=>penSet(undefined,+e.target.value);
 $("penBox").addEventListener("pointerdown",e=>e.stopPropagation());
+window.addEventListener("keydown",e=>{ if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName||"")) return; if(e.key===" "){ e.preventDefault(); $("simRun").click(); } else if(e.key==="Escape"&&RUN.scn) scnStop(true); });
 window.addEventListener("keydown",e=>{ if(S.tool==="rotate"||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))) return; if(e.key==="["){ penSet(S.brush/1.15); e.preventDefault(); } else if(e.key==="]"){ penSet(S.brush*1.15); e.preventDefault(); } });
 const TOOLC={add:"#3ccf91",erase:"#f0616d",pull:"#efe3b0",push:"#338ced",heat:"#e76624",cool:"#9887ef"};
 /* where the cursor's line meets the working plane: the sheet in 2D, otherwise the plane through the view centre */
@@ -1315,11 +1374,14 @@ function simUI(){
   const why=simWhy(); $("simRun").disabled=!!why&&!SIM.on; $("simRun").textContent=SIM.on?"Pause":"Run"; $("simRun").classList.toggle("on",SIM.on); $("simKick").disabled=!SIM.on;
   $("temp").value=S.temp; $("tempOut").textContent=S.temp===0?"settle":S.temp+" K";
   $("chemBtn").classList.toggle("on",S.chem); $("simSpark").disabled=!(SIM.on&&SIM.mode==="pair"&&SIM.chem);
+  $("simRun").title=why?"Not available: "+why:SIM.on?"Pause the motion (Space)":"Let the nuclei move under the forces between them (Space)";
+  $("simKick").title=SIM.on?"Give every atom a random shove":"Available while forces are running"; $("simSpark").title=$("simSpark").disabled?"Available while forces run with chemical bonds on":"Break one bond in ten to start a reaction";
+  $("simReset").title="Put the scene back as it was loaded"; $("thermoBtn").title=S.thermo?"On: atoms are held near the chosen temperature":"Off: energy is conserved, so reactions heat the gas";
   const cen=SIM.mode==="pair"&&SIM.chem&&SIM.bN&&SIM.atoms.length===nAtoms?census():null; $("censusRow").style.display=cen?"":"none";
   if(cen&&SIM.on){ const rec={t:SIM.time*DER.fsPerAu,c:{}}; cen.forEach(c=>{ rec.c[c[0]]=c[1]; if(!SIM.compKeys.includes(c[0])) SIM.compKeys.push(c[0]); }); SIM.comp.push(rec); if(SIM.comp.length>400) SIM.comp.splice(0,SIM.comp.length-400); }
   $("thermoBtn").classList.toggle("on",S.thermo); layoutUI();
   if(cen) $("census").innerHTML=cen.slice(0,9).map(c=>`<span class="pill" style="margin:0">${c[0]} <b>×${c[1].toLocaleString("en-US")}</b></span>`).join("")+(cen.length>9?`<span style="color:var(--faint)">+${cen.length-9} more</span>`:"");
-  $("simNote").textContent=SIM.on?(SIM.mode==="quantum"?"quantum forces":SIM.chem?"cloud forces + chemical bonds":"pair forces from cloud overlap")+" · "+(SIM.time*DER.fsPerAu).toFixed(0)+" fs · "+Math.round(SIM.temp)+" K"+(SIM.warn?" · "+SIM.warn:""):why||"atoms attract, repel and bond";
+  $("simNote").textContent=SIM.on?(SIM.mode==="quantum"?"quantum forces":SIM.chem?"cloud forces + chemical bonds":"pair forces from cloud overlap")+" · "+(SIM.time*DER.fsPerAu).toFixed(0)+" fs · "+Math.round(SIM.temp)+" K"+(SIM.warn?" · "+SIM.warn:""):why||"press Run to let the atoms move";
 }
 $("simRun").onclick=()=>{ if(SIM.on){ simStop(); refreshUI(); } else simStart(); };
 $("simKick").onclick=()=>{ if(!SIM.on) return; if(SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",kick:1500}); else for(let i=0;i<SIM.atoms.length;i++) for(let d=0;d<3;d++) SIM.V[i*3+d]+=Math.sqrt(KB*1500/SIM.M[i])*gauss1(); };
@@ -1338,10 +1400,13 @@ function layoutUI(){
   $("sumRules").textContent=live&&SIM.sps?SIM.sps.length+" atom type"+(SIM.sps.length>1?"s":"")+(Object.keys(GOD).length?" · edited":" · real physics"):"needs forces running";
   $("sumSm").textContent=altered()?"altered universe":"our universe";
   // only show what applies
+  $("molRow").style.display=nAtoms>1&&(S.recipe.kind==="mol"||S.recipe.kind==="custom")?"":"none"; $("startCard").style.display=S.started?"none":"";
+  document.querySelectorAll("button.btn").forEach(b=>{ if(b.dataset.color||b.dataset.sm||b.dataset.shape||b.dataset.w||b.dataset.bond||b.dataset.border||b.dataset.wall||b.dataset.dim||b.dataset.tool||b.dataset.tm||b.dataset.tab||b.dataset.lep||b.dataset.ltab||b.dataset.lv||/^(motion|spin|nuc|chemBtn|thermoBtn|togL|togR|wideBtn)$/.test(b.id)) b.setAttribute("aria-pressed",b.classList.contains("on")); });
   $("rowShape").style.display=$("rowSamples").style.display=shown?"none":""; $("rowSm").style.display=S.color==="sm"?"":"none"; $("rulesHint").style.display=live&&SIM.sps&&SIM.sps.length<=8?"none":"";
   if(changed) setTimeout(()=>{ resize(); drawChart(); },30);
 }
 $("wideBtn").onclick=()=>{ S.wide=!S.wide; layoutUI(); };
+$("startHide").onclick=()=>{ S.started=true; layoutUI(); };
 $("chartTog").onclick=()=>{ S.chartOff=!S.chartOff; layoutUI(); };
 $("togL").onclick=()=>{ if(S.wide){ S.wide=false; S.hideL=false; } else S.hideL=!S.hideL; layoutUI(); };
 $("togR").onclick=()=>{ if(S.wide){ S.wide=false; S.hideR=false; } else S.hideR=!S.hideR; layoutUI(); };
@@ -1409,7 +1474,7 @@ function findNeighbours(){ // up to four close atoms per atom, only where both h
     best.forEach((v,k)=>{ a.g.nbs[a.i*12+k*3]=v[1]; a.g.nbs[a.i*12+k*3+1]=v[2]; a.g.nbs[a.i*12+k*3+2]=v[3]; }); }
 }
 function cloudFor(g,K){
-  const k=[g.Z,g.q,g.solo,g.soloM,S.shape,S.weight,K].join("|");
+  const k=[g.sp.key,g.solo,g.soloM,S.shape,S.weight,K].join("|");
   if(!clouds[k]){ const data=sampleCloud(g,K); let vbo=null; if(gl){ vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vbo); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); } clouds[k]={vbo,K}; }
   g.cloud=clouds[k]; return k;
 }
@@ -1547,12 +1612,14 @@ document.querySelectorAll("[data-lv]").forEach(b=>{ b.onpointerdown=e=>e.stopPro
 /* ---------- UI ---------- */
 const fmt=(v,d)=>v.toFixed(d);
 function fmtE(E){ const a=Math.abs(E); return (E<0?"−":"")+(a>=10000?Math.round(a).toLocaleString("en-US"):a>=100?a.toFixed(1):a.toFixed(2)); }
-function massNumber(Z){ return Math.round(ELD[Z-1][0]); }
+const ISO={};                     // neutron counts the user typed, per element
+function massNumber(Z){ return ISO[Z]||Math.round(ELD[Z-1][0]); }
 function refreshUI(){
+  if(EDIT) return;                // a value is being typed; redraw when it is committed
   const g=S.groups[S.active], sp=g.sp, d=ELD[g.Z-1], sym=SYM[g.Z-1];
   $("qSym").innerHTML=sym+chargeSup(g.q); $("qName").textContent=NAME[g.Z-1]+(g.q?(g.q>0?" cation":" anion"):"");
   $("qZ").textContent="Z "+g.Z+" · "+d[4]+(d[5]?" · "+d[5]:"")+" · "+d[0]+" u"; $("qCfg").innerHTML=sp.cfg;
-  $("tE").textContent=sp.Ne; $("tE2").innerHTML="outer "+sp.out.id+"<sup>"+sp.out.occ+"</sup> · "+sp.unpaired+" unpaired";
+  $("tE").innerHTML=`<span data-edit="ne">${sp.Ne}</span>`; $("tE2").innerHTML="outer "+sp.out.id+"<sup>"+sp.out.occ+"</sup> · "+sp.unpaired+" unpaired";
   const ie=ionization(sp);
   $("tI").innerHTML=ie==null?"n/a":fmtE(ie*HA/27.2114)+" <small>eV</small>";
   $("tI2").textContent=altered()?"in this altered universe":g.q===0?(d[3]!=null?"measured "+fmt(d[3],2)+" eV":"no measurement"):"for the next electron";
@@ -1560,25 +1627,25 @@ function refreshUI(){
   $("tR2").textContent=!altered()&&g.q===0&&d[2]?"empirical "+fmt(d[2]/100,2)+" Å":"peak of "+sp.out.id+" density";
   const A=massNumber(g.Z), rn=1.2*Math.cbrt(A)/C0.strong;
   $("tN").innerHTML=fmt(rn,2)+" <small>fm</small>"; { const ratio=sp.out.rpeak*A0*1e5/rn; $("tN2").textContent="atom is "+(ratio>=2000?Math.round(ratio/1000).toLocaleString("en-US")+",000":ratio>=10?Math.round(ratio):ratio.toFixed(1))+"× wider"; }
-  const et=etot(g.Z,g.q);
+  let et; if(sp.custom){ if(sp.et===undefined){ sp.et=NaN; try{ const r=SOLVER.solve(sp.Z,sp.list,[],{latter:false,lda:true}); if(r.ok&&r.converged) sp.et=r.Etot*27.2114; }catch(e){} } et=sp.et; } else et=etot(g.Z,g.q);
   $("tT").innerHTML=isFinite(et)?fmtE(et*HA/27.2114)+" <small>eV</small>":"n/a"; $("tT2").textContent="computed, all electrons";
   $("bookSym").innerHTML=sym+chargeSup(g.q);
   paintTable();
   $("sceneHint").textContent=(label?label+" · ":"")+nAtoms.toLocaleString("en-US")+(nAtoms===1?" atom":" atoms");
   $("hud2").textContent=label;
-  $("sceneRows").innerHTML=S.groups.map((x,i)=>`<tr data-i="${i}" class="${i===S.active?"on":""}"><td><i class="dot" style="--c:${groupHex(i)}"></i> <b>${SYM[x.Z-1]}</b> <span style="color:var(--dim)">${NAME[x.Z-1]}</span></td><td>${x.sites.length.toLocaleString("en-US")}</td>
+  $("sceneRows").innerHTML=S.groups.map((x,i)=>`<tr data-i="${i}" class="${i===S.active?"on":""}"><td><i class="dot" style="--c:${groupHex(i)}"></i> <b>${SYM[x.Z-1]}</b> <span style="color:var(--dim)">${NAME[x.Z-1]}</span></td><td><span data-edit="count:${i}">${x.sites.length.toLocaleString("en-US")}</span></td>
 <td><span class="stepper"><button class="mini" data-dq="-1" aria-label="Add an electron" ${clampQ(x.Z,x.q-1)===x.q?"disabled":""}>−</button><span class="q ${x.q>0?"pos":x.q<0?"neg":""}">${x.q>0?"+"+x.q:x.q<0?"−"+(-x.q):"0"}</span><button class="mini" data-dq="1" aria-label="Remove an electron" ${clampQ(x.Z,x.q+1)===x.q?"disabled":""}>+</button></span></td>
-<td>${x.sp.Ne}</td><td>${fmt(x.sp.out.rpeak*A0,2)}</td><td><button class="mini" data-rm="1" aria-label="Remove from scene" ${S.groups.length===1?"disabled":""}>×</button></td></tr>`).join("");
+<td><span data-edit="ne:${i}">${x.sp.Ne}</span></td><td>${fmt(x.sp.out.rpeak*A0,2)}</td><td><button class="mini" data-rm="1" aria-label="Remove from scene" ${S.groups.length===1?"disabled":""}>×</button></td></tr>`).join("");
   $("addAtom").disabled=S.groups.length>=MAX_GROUPS;
   const rows=sp.subs.slice().reverse().concat(sp.virt);
   $("book").innerHTML=rows.map(s=>`<tr data-id="${s.id}" class="${g.solo===s.id?"on":""} ${s.virtual?"virt":""}"><td><span class="orb"><i style="--c:${TYPE_HEX[s.l]}"></i>${s.id}</span></td>
-<td><span class="occ" style="--c:${TYPE_HEX[s.l]}"><i style="width:${100*s.occ/s.cap}%"></i></span>${s.occ}/${s.cap}</td><td>${fmtE(s.E*HA)}</td><td>${fmt(s.r,s.r<0.1?3:2)}</td></tr>`).join("");
+<td><span class="occ" style="--c:${TYPE_HEX[s.l]}"><i style="width:${100*s.occ/s.cap}%"></i></span><span data-edit="occ:${s.id}">${s.occ}</span>/${s.cap}</td><td>${fmtE(s.E*HA)}</td><td>${fmt(s.r*A0,s.r*A0<0.1?3:2)}</td></tr>`).join("");
   const chips=$("mChips");
   if(g.solo){ const s=rows.find(r=>r.id===g.solo);
     chips.innerHTML=`<span class="label">${s.id} orbitals</span><button class="btn ${g.soloM===null?"on":""}" data-m="all">${s.occ?"occupied":"all"}</button>`+
       mList(s.l).map(m=>`<button class="btn ${g.soloM===m?"on":""}" data-m="${m}">${mName(s.l,m)}</button>`).join("")+
       `<button class="btn" data-m="exit" style="margin-left:auto">Show whole atom</button>`;
-  } else chips.innerHTML=`<span style="color:var(--faint)">Showing all ${sp.Ne} electron${sp.Ne===1?"":"s"}. Dim rows are empty: excited states you can preview.</span>`;
+  } else chips.innerHTML=`<span style="color:var(--faint);flex:1 1 200px">Showing all ${sp.Ne} electron${sp.Ne===1?"":"s"}. Dim rows are empty. Type a number under Filled to move electrons between subshells.</span>`+(sp.custom?`<button class="btn" data-m="ground">Back to ground state</button>`:"");
   const on=(sel,attr,v)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle("on",b.dataset[attr]===v));
   on("[data-color]","color",S.color); on("[data-sm]","sm",S.sm); on("[data-shape]","shape",S.shape); on("[data-w]","w",S.weight); on("[data-tab]","tab",S.tab);
   on("[data-row]","row",S.recipe.kind==="row"?S.recipe.id:""); on("[data-mol]","mol",S.recipe.kind==="mol"?S.recipe.id:""); on("[data-xtal]","xtal",S.recipe.kind==="xtal"?S.recipe.id:"");
@@ -1595,7 +1662,7 @@ function molUI(){
   document.querySelectorAll("[data-bond]").forEach(b=>{ b.classList.toggle("on",(b.dataset.bond==="1")===(S.bond&&!why)); b.disabled=!!why; });
   $("bondNote").textContent=why?"Not available for this scene: "+why+".":S.bond?(MOL.pending?"Solving the molecule…":"Electrons are shared across the whole molecule (Hartree–Fock)."):"Each atom keeps its own cloud.";
   const L=["Electrons","Ionization energy","Outer orbital radius","Nucleus radius","Total energy"];
-  $("bookTitle").textContent=shown?"Molecular orbitals":"Orbital book"; $("bh1").textContent=shown?"Orbital":"Subshell"; $("bh4").innerHTML=shown?"Made of":"⟨r⟩, a₀";
+  $("bookTitle").textContent=shown?"Molecular orbitals":"Orbital book"; $("bh1").textContent=shown?"Orbital":"Subshell"; $("bh4").innerHTML=shown?"Made of":"⟨r⟩, Å";
   $("tabA").textContent=shown?"Energy levels":"Radial distribution";
   if(!shown){ L.forEach((t,i)=>$("tL"+(i+1)).textContent=t); return; }
   const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null, same=M&&M.g.every((g,i)=>S.groups[i]&&S.groups[i].Z===g[0])&&Math.abs(S.spacing-1)<1e-6;
@@ -1637,7 +1704,7 @@ const chargeText=q=>q===0?"":q>0?"⁺":"⁻";
 function ledger(){
   const g=S.groups[S.active], N=ensureNucleus(), Zp=g.Z, Nn=N.A-g.Z, sw=k=>S.sm==="qcd"&&PART[k].cls==="Quark"?"linear-gradient(90deg,#ff4545,#4dff66,#5280ff)":cssRgb(smColor(k));
   const row=(k,count,sub)=>{ const P=PART[k]; return `<tr class="${sub?"virt":""}" style="cursor:default"><td><i class="dot" style="background:${sw(k)}"></i> ${P.name} <span style="color:var(--dim)">${P.sym}</span></td><td>${P.cls}</td><td>${P.qt}</td><td>${P.spin===1?"1":"½"}</td><td>${P.mass===0?"0":+P.mass.toPrecision(4)}</td><td>${count}</td></tr>`; };
-  $("ledger").innerHTML=row(C0.lep,g.sp.Ne)+row("u",(2*Zp+Nn).toLocaleString("en-US"))+row("d",(Zp+2*Nn).toLocaleString("en-US"))+row("g","—")+row("ph","—")+row("p",Zp,true)+row("n",Nn,true);
+  $("ledger").innerHTML=row(C0.lep,`<span data-edit="ne">${g.sp.Ne}</span>`)+row("u",(2*Zp+Nn).toLocaleString("en-US"))+row("d",(Zp+2*Nn).toLocaleString("en-US"))+row("g","—")+row("ph","—")+row("p",`<span data-edit="z">${Zp}</span>`,true)+row("n",`<span data-edit="nn">${Nn}</span>`,true);
   $("nucHint").textContent=SYM[g.Z-1]+"-"+N.A+" · "+Zp+" p + "+Nn+" n · gluons bind quarks, photons bind electrons";
   const L={type:"Colour shows the kind of particle: quarks violet, the electron (a lepton) green, force carriers orange and yellow. Protons and neutrons are composites, shown dimmed.",
     charge:`<span class="heat" style="background:linear-gradient(90deg,rgb(59,130,246),rgb(138,148,163),rgb(240,69,69))"></span> electric charge from −1 through 0 to +1`,
@@ -1652,15 +1719,15 @@ function smBoard(){
   const sw=k=>S.sm==="qcd"&&PART[k].cls==="Quark"?"#ff4545":cssRgb(smColor(k)), here={u:1,d:1,g:1,ph:1}; here[C0.lep]=1;
   $("smGrid").innerHTML=BOARD.map(k=>k?`<button data-part="${k}" class="${C0.sel===k?"on":""} ${here[k]?"here":""}" style="--c:${sw(k)}" title="${PART[k].name}"><b>${PART[k].sym}</b><span>${fmtMass(PART[k].mass)}</span></button>`:"<i></i>").join("");
   const P=PART[C0.sel], fixed=P.m0===0;
-  $("smSel").innerHTML=`<b style="color:var(--text)">${P.name}</b> · ${P.cls.toLowerCase()}${P.gen?", generation "+P.gen:""}${P.force?", carries the "+P.force:""}<br>charge ${P.qt} · spin ${P.spin===0.5?"½":P.spin} · mass ${fmtMass(P.mass)}${fixed?" (massless: fixed by symmetry)":""}`;
+  $("smSel").innerHTML=`<b style="color:var(--text)">${P.name}</b> · ${P.cls.toLowerCase()}${P.gen?", generation "+P.gen:""}${P.force?", carries the "+P.force:""}<br>charge ${P.qt} · spin ${P.spin===0.5?"½":P.spin} · mass ${fixed?"0":`<span data-edit="pmass">${fmtMass(P.mass)}</span>`}${fixed?" (massless: fixed by symmetry)":""}`;
   $("smMass").disabled=fixed; $("smMass").value=Math.log10(C0.mass[C0.sel]||1); $("smMassOut").textContent=fixed?"fixed":mult(C0.mass[C0.sel]||1);
   $("smAlpha").value=Math.log10(C0.alpha); $("smAlphaOut").textContent=mult(C0.alpha);
   $("smStrong").value=Math.log10(C0.strong); $("smStrongOut").textContent=mult(C0.strong);
   $("smHiggs").value=Math.log10(C0.higgs); $("smHiggsOut").textContent=mult(C0.higgs);
   document.querySelectorAll("[data-lep]").forEach(b=>b.classList.toggle("on",b.dataset.lep===C0.lep));
   const a0pm=A0*100, g=S.groups[S.active];
-  $("smOut").innerHTML=[["Fine-structure constant","1 / "+DER.alphaInv.toFixed(1)],["Atomic length unit (Bohr radius)",a0pm>=0.1?(+a0pm.toPrecision(4))+" pm":(+(a0pm*1000).toPrecision(4))+" fm"],
-    ["Atomic energy unit (Rydberg)",fmtE(HA/2)+" eV"],["Proton mass",(+PART.p.mass.toPrecision(5))+" MeV"],["Neutron − proton",(DER.split>=0?"+":"−")+Math.abs(DER.split).toFixed(2)+" MeV"],["Proton radius",(0.841/C0.strong).toFixed(3)+" fm"]]
+  $("smOut").innerHTML=[["Fine-structure constant",`1 / <span data-edit="alphaInv">${DER.alphaInv.toFixed(1)}</span>`],["Atomic length unit (Bohr radius)",a0pm>=0.1?(+a0pm.toPrecision(4))+" pm":(+(a0pm*1000).toPrecision(4))+" fm"],
+    ["Atomic energy unit (Rydberg)",fmtE(HA/2)+" eV"],["Proton mass",(+PART.p.mass.toPrecision(5))+" MeV"],["Neutron − proton",(DER.split>=0?"+":"−")+Math.abs(DER.split).toFixed(2)+" MeV"],["Proton radius",`<span data-edit="rp">${(0.841/C0.strong).toFixed(3)}</span> fm`]]
     .map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join("");
   const v=[], pill=(ok,t)=>`<span class="pill ${ok?"ok":"bad"}">${ok?"✓":"✕"} ${t}</span>`, lepName=PART[C0.lep].name.toLowerCase();
   v.push(PART.p.mass+DER.ml<PART.n.mass?pill(true,"hydrogen is stable"):pill(false,"hydrogen decays: the proton captures its "+lepName));
@@ -1693,6 +1760,7 @@ $("sceneRows").addEventListener("click",e=>{
   const tr=e.target.closest("tr"); if(!tr) return; const i=+tr.dataset.i;
   if(e.target.dataset.dq) setCharge(i,+e.target.dataset.dq);
   else if(e.target.dataset.rm){ if(S.groups.length>1){ goCustomKeepRow(); S.groups.splice(i,1); S.active=Math.min(S.active>i?S.active-1:S.active,S.groups.length-1); structural(); } }
+  else if(e.target.closest("[data-edit]")) return;
   else{ S.active=i; buildTags(); refreshUI(); dirty=true; }
 });
 function goCustomKeepRow(){ if(S.recipe.kind!=="row") goCustom(); else S.recipe={kind:"row",id:"edited"}; }
@@ -1702,10 +1770,12 @@ $("addAtom").onclick=()=>{ if(S.groups.length>=MAX_GROUPS) return; const g=S.gro
   if(S.recipe.kind==="row") label="";
   S.groups.push(ng); S.active=S.groups.length-1; structural(); };
 $("book").addEventListener("click",e=>{ const tr=e.target.closest("tr"); if(!tr) return; const g=S.groups[S.active];
+  if(e.target.closest("[data-edit]")) return;
   if(tr.dataset.mo!==undefined){ soloMO(+tr.dataset.mo); return; }
   g.solo=g.solo===tr.dataset.id?null:tr.dataset.id; g.soloM=null; structural(nAtoms===1); });
 $("mChips").addEventListener("click",e=>{ const m=e.target.closest("[data-m]"); if(!m) return; const g=S.groups[S.active], v=m.dataset.m;
   if(v==="exitmo"){ soloMO(MOL.solo); return; }
+  if(v==="ground"){ g.occ=null; g.solo=null; g.soloM=null; say(""); structural(nAtoms===1); return; }
   if(v==="exit"){ g.solo=null; g.soloM=null; structural(nAtoms===1); return; }
   g.soloM=v==="all"?null:+v; structural(false); });
 document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{ S.color=b.dataset.color; bakeMol(); dirty=true; refreshUI(); });
@@ -2010,18 +2080,51 @@ $("codeLoad").onclick=()=>{ const v=$("codeIn").value.trim(); let d=null; try{ i
 
 window.__AT={SIM,S,energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
 
+/* ---------- type-in editing: any underlined value can be clicked and replaced ---------- */
+let EDIT=null;
+const numOf=v=>parseFloat(String(v).replace(/−/g,"-").replace(/,/g,"").replace(/[^0-9eE.+\-]/g,""));
+const SLIDER={ // how a typed number maps onto a slider that is not in the same units as its readout
+  cx:{to:v=>v/100,from:v=>Math.round(v*100)}, cy:{to:v=>v/100,from:v=>Math.round(v*100)}, cz:{to:v=>v/100,from:v=>Math.round(v*100)},
+  smMass:{to:v=>Math.log10(v),from:v=>+Math.pow(10,v).toPrecision(3)}, smAlpha:{to:v=>Math.log10(v),from:v=>+Math.pow(10,v).toPrecision(3)},
+  smStrong:{to:v=>Math.log10(v),from:v=>+Math.pow(10,v).toPrecision(3)}, smHiggs:{to:v=>Math.log10(v),from:v=>+Math.pow(10,v).toPrecision(3)},
+  penSize:{to:v=>v/(2*sceneR*A0),from:v=>+(2*v*sceneR*A0).toFixed(1)}
+};
+const EDITS={
+  slider:{get:(el,id)=>{ const c=SLIDER[id]; return c?c.from(+$(id).value):+$(id).value; },
+    set:(v,el,id)=>{ const x=numOf(v), c=SLIDER[id], inp=$(id); if(!isFinite(x)||inp.disabled) return; const t=c?c.to(x):x; if(!isFinite(t)) return; inp.value=t; inp.dispatchEvent(new Event("input",{bubbles:true})); inp.dispatchEvent(new Event("change",{bubbles:true})); }},
+  ne:{get:(el,i)=>S.groups[i===undefined?S.active:+i].sp.Ne, set:(v,el,i)=>setElectrons(i===undefined?S.active:+i,numOf(v))},
+  count:{get:(el,i)=>S.groups[+i].sites.length, set:(v,el,i)=>setCount(+i,numOf(v))},
+  occ:{get:(el,id)=>{ const o=S.groups[S.active].sp.orbs.find(x=>x.id===id); return o?o.occ:null; }, set:(v,el,id)=>setOcc(id,numOf(v))},
+  z:{get:()=>S.groups[S.active].Z, set:v=>{ const z=Math.round(numOf(v)); if(z>=1&&z<=118) setElement(z); else say("Elements run from 1 proton (hydrogen) to 118 (oganesson)."); }},
+  nn:{get:()=>massNumber(S.groups[S.active].Z)-S.groups[S.active].Z, set:v=>{ const g=S.groups[S.active], n=Math.round(numOf(v)); if(!(n>=0)||n>Math.round(2.2*g.Z+8)){ say("Pick a neutron count between 0 and "+Math.round(2.2*g.Z+8)+"."); return; }
+      if(g.Z+n===Math.round(ELD[g.Z-1][0])) delete ISO[g.Z]; else ISO[g.Z]=g.Z+n; delete NUCS[g.Z]; say("Isotope set to "+SYM[g.Z-1]+"-"+(g.Z+n)+". It changes the nucleus and the atom's mass, not its electrons."); dirty=true; }},
+  pmass:{get:()=>+PART[C0.sel].mass.toPrecision(5), set:v=>{ const x=numOf(v), P=PART[C0.sel]; if(!(x>0)||!P.m0) return; C0.mass[C0.sel]=Math.max(0.001,Math.min(1000,x/(P.m0*C0.higgs))); constantsChanged(); }},
+  alphaInv:{get:()=>+DER.alphaInv.toFixed(2), set:v=>{ const x=numOf(v); if(!(x>0)) return; C0.alpha=Math.max(0.2,Math.min(5,137.036/x)); constantsChanged(); }},
+  rp:{get:()=>+(0.841/C0.strong).toFixed(3), set:v=>{ const x=numOf(v); if(!(x>0)) return; C0.strong=Math.max(0.4,Math.min(2.5,0.841/x)); constantsChanged(); }}
+};
+document.querySelectorAll('output[id$="Out"],b[id$="Out"]').forEach(o=>{ const id=o.id.slice(0,-3), inp=$(id); if(inp&&inp.type==="range"){ o.dataset.edit="slider:"+id; o.title="Click to type a value"; } });
+document.addEventListener("click",e=>{ const el=e.target.closest("[data-edit]"); if(!el||EDIT||el.querySelector("input")) return;
+  const parts=el.dataset.edit.split(":"), h=EDITS[parts[0]], arg=parts[1]; let init; try{ init=h.get(el,arg); }catch(_){ return; } if(init==null) return;
+  const w=el.getBoundingClientRect().width, old=el.innerHTML, inp=document.createElement("input"); inp.className="edit"; inp.value=init; inp.style.width=Math.max(44,w+16)+"px"; inp.setAttribute("aria-label","New value");
+  el.innerHTML=""; el.appendChild(inp); EDIT={el}; inp.focus(); inp.select();
+  const done=ok=>{ if(!EDIT) return; const v=inp.value.trim(); EDIT=null; el.innerHTML=old; if(ok&&v!==""&&v!==String(init)){ try{ h.set(v,el,arg); }catch(_){} } refreshUI(); };
+  inp.addEventListener("keydown",k=>{ k.stopPropagation(); if(k.key==="Enter") done(true); else if(k.key==="Escape") done(false); });
+  inp.addEventListener("blur",()=>done(true)); inp.addEventListener("pointerdown",k=>k.stopPropagation()); inp.addEventListener("click",k=>k.stopPropagation());
+});
+
 /* ---------- boot ---------- */
 function snapshot(){ const custom=S.recipe.kind==="custom"; return {recipe:S.recipe,cells:S.cells,active:S.active,label,
-  groups:S.groups.map(g=>({Z:g.Z,q:g.q,solo:g.solo,soloM:g.soloM,sites:custom?g.sites:undefined})),
-  spacing:S.spacing,color:S.color,sm:S.sm,shape:S.shape,weight:S.weight,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,chartOff:S.chartOff,ltab:S.ltab,hideL:S.hideL,hideR:S.hideR,acc:S.acc,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,pen:S.pen,border:S.border,bsize:S.bsize,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab}; }
+  groups:S.groups.map(g=>({Z:g.Z,q:g.q,occ:g.occ||undefined,solo:g.solo,soloM:g.soloM,sites:custom?g.sites:undefined})), iso:ISO,
+  spacing:S.spacing,color:S.color,sm:S.sm,shape:S.shape,weight:S.weight,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,chartOff:S.chartOff,started:S.started,ltab:S.ltab,hideL:S.hideL,hideR:S.hideR,acc:S.acc,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,pen:S.pen,border:S.border,bsize:S.bsize,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab}; }
 function restore(d){
   if(!d||!d.recipe||!d.groups||!d.groups.length) return false;
+  if(d.iso){ for(const k in ISO) delete ISO[k]; Object.assign(ISO,d.iso); }
   if(d.consts&&PART[d.consts.lep]){ Object.assign(C0,d.consts); C0.sel=C0.lep; applyConstants(); }
-  ["cells","spacing","color","sm","shape","weight","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","chartOff","ltab","hideL","hideR","acc","temp","boxN","boxA","wall","dim","brush","pen","border","bsize","tableMode","tab"].forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
+  ["cells","spacing","color","sm","shape","weight","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","chartOff","started","ltab","hideL","hideR","acc","temp","boxN","boxA","wall","dim","brush","pen","border","bsize","tableMode","tab"].forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
   if(!["sm","sub","dens","elem"].includes(S.color)) S.color="sm";
-  if(d.recipe.kind==="custom"){ S.recipe={kind:"custom"}; S.groups=d.groups.filter(g=>g.sites).map(g=>({Z:g.Z,q:g.q,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM,sites:g.sites})); if(!S.groups.length) return false; }
-  else if(d.recipe.kind==="row"&&!ROWS[d.recipe.id]){ S.recipe={kind:"row",id:"edited"}; S.groups=d.groups.map(g=>Object.assign(mkGroup(g.Z,g.q),{solo:g.solo||null,soloM:g.soloM==null?null:g.soloM})); }
-  else{ loadRecipe(d.recipe,true); if(!S.groups.length) return false; S.groups.forEach((g,i)=>{ const o=d.groups[i]; if(o){ g.Z=o.Z; g.q=o.q; g.solo=o.solo||null; g.soloM=o.soloM==null?null:o.soloM; } }); }
+  if(d.recipe.kind==="custom"){ S.recipe={kind:"custom"}; S.groups=d.groups.filter(g=>g.sites).map(g=>({Z:g.Z,q:g.q,occ:g.occ||null,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM,sites:g.sites})); if(!S.groups.length) return false; }
+  else if(d.recipe.kind==="row"&&!ROWS[d.recipe.id]){ S.recipe={kind:"row",id:"edited"}; S.groups=d.groups.map(g=>Object.assign(mkGroup(g.Z,g.q),{occ:g.occ||null,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM})); }
+  else{ loadRecipe(d.recipe,true); if(!S.groups.length) return false; S.groups.forEach((g,i)=>{ const o=d.groups[i]; if(o){ g.Z=o.Z; g.q=o.q; g.occ=o.occ||null; g.solo=o.solo||null; g.soloM=o.soloM==null?null:o.soloM; } }); }
   label=d.label||label; S.active=Math.min(d.active||0,S.groups.length-1); return true;
 }
 function start(saved){
