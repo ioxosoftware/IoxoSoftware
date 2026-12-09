@@ -129,6 +129,21 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
 .smgrid button:hover{border-color:var(--line-2);border-left-color:var(--c)}
 .smgrid button.on{border-color:var(--accent);border-left-color:var(--c)}
 .smgrid button.here b::after{content:" •";color:var(--accent)}
+.sims{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;padding:8px}
+.sims button{position:relative;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--c);padding:6px 8px 7px;border-radius:1px;min-width:0;overflow:hidden}
+.sims button:hover{border-color:var(--line-2);border-left-color:var(--c)}
+.sims button.on{border-color:var(--accent);border-left-color:var(--c)}
+.sims b{display:block;font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--text)}
+.sims span{display:block;font-size:11px;color:var(--dim);line-height:1.35;margin-top:2px}
+.sims em{font-style:normal;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:block;margin-top:4px}
+.sims i{position:absolute;left:0;bottom:0;height:2px;background:var(--accent);width:0}
+.cap{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:rgba(11,16,23,.9);border:1px solid var(--line-2);padding:8px 10px;display:none;gap:10px;align-items:center}
+.cap.show{display:flex}
+.cap div{flex:1;min-width:0}
+.cap small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.cap p{margin:2px 0 0;font-family:var(--sans);font-size:14px;line-height:1.35;color:var(--text)}
+.cap u{display:block;height:2px;background:var(--line);margin-top:6px;text-decoration:none}
+.cap u i{display:block;height:2px;background:var(--accent);width:0}
 .mat{display:grid;gap:2px;margin-top:8px}
 .mat span{font-size:10.5px;color:var(--dim);display:flex;align-items:center;justify-content:center;min-width:0}
 .mat button{height:30px;border:1px solid transparent;border-radius:1px;padding:0;font-size:10px;background:var(--c);color:var(--ink);min-width:0;overflow:hidden}
@@ -171,6 +186,11 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
       <div class="tile"><span class="label" id="tL5">Total energy</span><span class="v" id="tT"></span><span class="sub" id="tT2"></span></div>
     </div>
   </div>
+
+  <section class="panel">
+    <header><span class="label">Simulations</span><span class="hint">ready-made runs · pick one and watch · everything stays adjustable while it plays</span></header>
+    <div class="sims" id="sims"></div>
+  </section>
 
   <div class="main">
     <div class="col left">
@@ -239,6 +259,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
           <div class="ladder" id="ladder"><button class="btn" data-lv="scene">Scene</button><button class="btn" data-lv="atom">Atom</button><button class="btn" data-lv="nucleus">Nucleus</button><button class="btn" data-lv="proton">Proton</button></div>
           <div class="hud"><span id="hudN"></span></div>
           <div class="scale"><span id="scaleTxt"></span><i id="scaleBar"></i></div>
+          <div class="cap" id="cap"><div><small id="capName"></small><p id="capText"></p><u><i id="capBar"></i></u></div><button class="btn" id="capStop">Stop</button></div>
           <div class="nogl" id="nogl">This browser could not start WebGL, so the 3D cloud cannot be drawn. The tables and charts still work.</div>
         </div>
       </section>
@@ -328,6 +349,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
           <p>Zoom to the nucleus to see protons and neutrons, each drawn as three valence quarks tied together by gluons. Positions and paths inside the nucleus are illustrative: only the sizes, counts and particle properties are real.</p>
           <p>Bonding: small molecules are solved with restricted Hartree–Fock in the minimal STO-3G basis. That gives real molecular orbitals, partial charges and dipole moments, and total energies that match published values for this method. The basis is small, so shapes are right but numbers are rough: ionization energies can be off by a few eV. In a molecule the points only jitter in place, because these orbitals carry no current.</p>
           <p>Forces: press Run and the nuclei move. Small molecules of hydrogen to neon atoms follow quantum forces from the Hartree–Fock energy. Everything else uses pair forces computed from the overlap of the atoms' own electron clouds, which is right for ions and noble gases but has no covalent or metallic bonding, so metals and diamond drift apart.</p>
+          <p>Simulations are scripted runs of the same controls you can use yourself: each one sets up a scene, then changes temperature, zoom, colouring or the constants on a timer. Nothing in them is pre-recorded, so two runs never look identical.</p>
           <p>Sandbox: up to 6,000 atoms in a box under those same pair forces, with electric forces between ions faded out beyond 16 Å so the simulation stays fast. A thermostat holds the temperature, which is why hot vapours can cool into droplets and crystals.</p>
           <p>Standard Model controls: sizes scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², which is exact for this non-relativistic model. Proton and neutron masses and the stability verdicts are simple estimates.</p>
           <p>Not included: relativity (heavy atoms such as gold come out too large), spin polarisation, and bonding in crystals or between atoms heavier than neon.</p>
@@ -1126,7 +1148,7 @@ function draw(){
     if(showPh||detail){ gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uWorld,cam.F*vh*dpr); gl.uniform1f(U.uAlpha,Math.min(1.5,0.6+0.4*S.inten)); let drawn=0;
       S.groups.forEach(g=>{ const Ng=ensureNucleus(g.Z); let ready=false;
         for(const p of g.pos){ const q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]];
-          if(detail){ if(drawn>80) break; const sc=project(q); if(!sc||sc[0]<-80||sc[0]>vw+80||sc[1]<-80||sc[1]>vh+80) continue; }
+          if(detail){ if(drawn>80) break; const mg=80+Ng.R*FM*pxA0*1.3, sc=project(q), near=Math.hypot(q[0],q[1],q[2])<Ng.R*FM*2; if(!near&&(!sc||sc[0]<-mg||sc[0]>vw+mg||sc[1]<-mg||sc[1]>vh+mg)) continue; }
           if(!ready){ updateParticles(Ng,clock,shownExtent(g),detail); if(!Ng.buf) Ng.buf=gl.createBuffer(); bindBuf(Ng.buf); gl.bufferData(gl.ARRAY_BUFFER,Ng.data,gl.DYNAMIC_DRAW); ready=true; }
           gl.uniform3f(U.uOff,q[0],q[1],q[2]); if(showPh) gl.drawArrays(gl.POINTS,0,NPH); if(detail){ gl.drawArrays(gl.POINTS,NPH,Ng.A*PER); drawn++; } } }); }
   }
@@ -1143,7 +1165,7 @@ function loop(t){
   const dt=Math.min(0.05,(t-last)/1000); last=t;
   if(S.spin&&!dragging){ cam.yaw+=dt*0.22; dirty=true; }
   if(S.motion){ clock+=dt; dirty=true; }
-  simTick(t);
+  simTick(t); if(RUN.scn) scnTick(performance.now());
   if(cam.anim) stepAnim(performance.now());
   if(dirty){ dirty=false; draw(); }
   requestAnimationFrame(loop);
@@ -1469,6 +1491,111 @@ chartEl.addEventListener("pointermove",e=>{ if(!CH) return; const b=chartEl.getB
   tip.innerHTML=html; tip.style.display="block"; const tw=tip.offsetWidth; tip.style.left=Math.max(4,Math.min(W-tw-4,hoverX+(hoverX>W*0.6?-tw-12:12)))+"px"; tip.style.top="10px"; });
 chartEl.addEventListener("pointerleave",()=>{ hoverX=null; hoverY=null; tip.style.display="none"; drawChart(); });
 chartEl.addEventListener("click",()=>{ if(CH&&CH.kind==="trend"&&CH.hz) setElement(CH.hz); else if(CH&&CH.kind==="levels"&&CH.hit) soloMO(CH.hit.i); });
+
+/* ---------- premade simulations: a timeline of the same actions the controls perform ---------- */
+const RUN={scn:null,t0:0,i:0,ramps:[],lastRamp:0};
+function setTemp(T){ S.temp=Math.round(T); if(SIM.on&&SIM.mode==="quantum"&&MOL.worker) MOL.worker.postMessage({type:"mdSet",T:S.temp}); }
+const A={
+  atom(Z){ loadRecipe({kind:"row",id:"one"}); S.groups=[mkGroup(Z,0)]; label=""; structural(); },
+  mol(id,spacing){ S.bond=true; loadRecipe({kind:"mol",id}); if(spacing) S.spacing=spacing; structural(); },
+  xtal(id,cells){ S.cells=cells; loadRecipe({kind:"xtal",id}); structural(); },
+  box(id,n,T,o){ o=o||{}; const B=BOXES[id]; S.boxN=n; S.boxA=o.a||B.a; S.dim=o.dim||3; S.wall=o.wall||"bounce"; boxLoad({kind:"box",id,name:B.name,species:B.species,T}); },
+  run(T){ if(T!==undefined) setTemp(T); if(!SIM.on) simStart(); },
+  orbital(n,l,m){ const g=S.groups[0], o=ensureOrb(g.sp,n,l); if(!o) return; g.solo=o.id; g.soloM=m; structural(true); },
+  whole(){ const g=S.groups[0]; g.solo=null; g.soloM=null; structural(true); },
+  color(c){ S.color=c; bakeMol(); }, sm(m){ S.sm=m; }, tab(t){ S.tab=t; }, shape(x){ S.shape=x; structural(false); },
+  level(lv){ goLevel(lv); },
+  ramp(key,to,over){ const from=key==="temp"?S.temp:C0[key]; RUN.ramps.push({key,from,to,t0:performance.now(),dur:over*1000}); },
+  consts(o){ Object.assign(C0,o); if(o.lep) C0.sel=o.lep; constantsChanged(); },
+  physics(){ C0.lep="e"; C0.sel="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; constantsChanged(); },
+  rules(kind){ if(!SIM.sps) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,kind==="real"?1:kind==="flip"?-1:Math.round((Math.random()*5-2)*10)/10); }
+};
+const SCN=[
+  {id:"salt",name:"Salt crystallises",tag:"Sandbox",c:"#338ced",dur:45,blurb:"A hot vapour of sodium and chloride ions cools and locks into crystal grains.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("salt",700,2000); },"600 ions fly around as a 2,000 K vapour. Opposite charges already pair up."],
+    [6,()=>A.ramp("temp",300,24),"Cooling begins. Watch pairs join into chains and clumps as the energy falls."],
+    [30,null,"At room temperature the clumps settle into the alternating pattern of rock salt."]]},
+  {id:"argon",name:"Argon rain",tag:"Sandbox",c:"#00a888",dur:40,blurb:"A noble gas has only a faint attraction. Cool it enough and droplets still form.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("argon",900,160,{a:5.5}); },"Argon atoms at 160 K bounce off each other and never stick."],
+    [6,()=>A.ramp("temp",25,20),"Cooling towards 25 K. Their pull is 300 times weaker than salt's, so it only matters when they slow down."],
+    [28,null,"Cold enough: atoms gather into droplets held by that faint attraction."]]},
+  {id:"melt",name:"Melt a crystal",tag:"Sandbox",c:"#e76624",dur:42,blurb:"A salt crystal is heated from room temperature until it shakes apart.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.xtal("nacl",3); A.run(300); },"343 ions sit in a perfect rock-salt lattice at 300 K, each jiggling in place."],
+    [6,()=>A.ramp("temp",3000,22),"Heating to 3,000 K. The energy trace climbs as bonds stretch."],
+    [30,null,"The lattice has lost its order: ions wander and the surface boils away."]]},
+  {id:"h2",name:"Two atoms make a bond",tag:"Quantum",c:"#9887ef",dur:34,blurb:"Two hydrogen atoms are released apart and pull each other into a molecule.",steps:[
+    [0,()=>{ A.color("sub"); A.tab("energy"); A.mol("h2",2.4); },"Two hydrogen atoms, 1.8 Å apart. Their electron clouds barely overlap."],
+    [5,()=>A.run(0),"Released. The shared electrons pull both nuclei inwards; forces come from solving the molecule at every step."],
+    [16,null,"They overshoot, bounce and settle near 0.71 Å with the cloud piled up between them: a covalent bond."],
+    [26,()=>A.tab("radial"),"The energy levels show both electrons in one bonding orbital."]]},
+  {id:"water",name:"Water rings like a bell",tag:"Quantum",c:"#9887ef",dur:32,blurb:"A stretched water molecule snaps back and vibrates under quantum forces.",steps:[
+    [0,()=>{ A.color("sub"); A.tab("energy"); A.mol("h2o",1.3); },"Water with both O–H bonds stretched by 30 percent."],
+    [5,()=>A.run(0),"Let go. The bonds pull back and the molecule rings, losing energy as it settles."],
+    [20,()=>A.color("elem"),"Coloured by nearest atom: oxygen holds most of the electrons, which is why water is polar."]]},
+  {id:"benzene",name:"Benzene's shared ring",tag:"Quantum",c:"#9887ef",dur:36,blurb:"Six carbons share electrons around a ring. Step through the orbitals that do it.",steps:[
+    [0,()=>{ A.color("sub"); A.tab("radial"); A.mol("c6h6"); },"Benzene, solved as one molecule: 42 electrons in 21 orbitals, travelling around the whole ring."],
+    [10,()=>soloMO(20),"The highest filled orbital. Blue and orange are opposite signs; it sits above and below the ring."],
+    [19,()=>soloMO(16),"A lower orbital of the same family: one unbroken doughnut over all six carbons."],
+    [28,()=>{ if(MOL.solo!=null) soloMO(MOL.solo); },"All electrons again."]]},
+  {id:"tour",name:"Hydrogen orbital tour",tag:"Atom",c:"#d28e05",dur:44,blurb:"The original visualiser's job: step through n, l and m for one electron.",steps:[
+    [0,()=>{ A.color("dens"); A.tab("radial"); A.atom(1); },"Hydrogen's single electron in its ground state, 1s: a plain ball."],
+    [6,()=>A.orbital(2,1,0),"2p with m = 0: two lobes along the axis."],
+    [12,()=>A.orbital(2,1,1),"2p with m = +1: a ring. This one carries a current, so the points circulate."],
+    [18,()=>A.orbital(3,2,0),"3d with m = 0: two lobes and a belt."],
+    [24,()=>A.orbital(4,3,1),"4f with m = +1: stacked rings."],
+    [30,()=>A.orbital(5,1,0),"5p: the same shape as 2p, with more shells nested inside."],
+    [37,()=>A.whole(),"Back to the ground state."]]},
+  {id:"proton",name:"Fall into the proton",tag:"Particles",c:"#e24d8b",dur:40,blurb:"Zoom five orders of magnitude from an iron atom to the quarks inside one proton.",steps:[
+    [0,()=>{ A.color("sm"); A.sm("type"); A.atom(26); },"An iron atom: 26 electrons in a cloud about 2.5 Å across."],
+    [6,()=>A.level("nucleus"),"Diving 30,000 times deeper. Nearly all of the atom is empty space."],
+    [14,null,"The nucleus: 26 protons and 30 neutrons, packed into 9 femtometres."],
+    [20,()=>A.level("proton"),"Closer: one proton is two up quarks and a down quark, tied by gluons."],
+    [27,()=>A.sm("qcd"),"Coloured by colour charge. Quarks keep trading red, green and blue through the gluons."],
+    [34,()=>{ A.sm("type"); A.level("atom"); },"And back out to the atom."]]},
+  {id:"muon",name:"Swap in a muon",tag:"Constants",c:"#d28e05",dur:34,restore:true,blurb:"Replace the electron with its heavy cousin and the atom collapses 207-fold.",steps:[
+    [0,()=>{ A.physics(); A.color("sm"); A.sm("type"); A.atom(1); A.level("atom"); },"Ordinary hydrogen: the electron sits about 0.5 Å from the proton."],
+    [7,()=>A.consts({lep:"mu"}),"The electron is now a muon, 207 times heavier. Same cloud shape, but check the scale bar: it shrank 207-fold."],
+    [15,()=>A.level("nucleus"),"Zooming to the proton. In muonic hydrogen the cloud is only a few hundred times wider than the nucleus."],
+    [26,()=>{ A.physics(); A.level("atom"); },"Back to an electron, and the atom is its normal size again."]]},
+  {id:"alpha",name:"Stronger electricity",tag:"Constants",c:"#d28e05",dur:36,restore:true,blurb:"Turn up electromagnetism and watch gold shrink, tighten, then stop being possible.",steps:[
+    [0,()=>{ A.physics(); A.color("sub"); A.tab("trend"); S.tableMode="radius"; A.atom(79); },"Gold in our universe. The strength of electromagnetism is 1/137."],
+    [6,()=>A.ramp("alpha",1.8,14),"Turning it up. Atoms shrink in proportion and every electron is bound more tightly."],
+    [22,null,"Near 1.74 times normal, gold's innermost electrons would be pulled into the nucleus. See the verdict under the Standard Model controls."],
+    [29,()=>A.ramp("alpha",1,5),"Easing back to our universe."]]},
+  {id:"rules",name:"Break the rules",tag:"Sandbox",c:"#eb6263",dur:44,blurb:"An ion soup under real forces, then under rules that no universe has.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("ions",800,500); },"Four kinds of ion under real forces: opposite charges attract, like charges repel."],
+    [10,()=>A.rules("flip"),"Every force reversed. Like charges now attract, so each species clumps with its own kind."],
+    [22,()=>A.rules("random"),"Random strengths for every pair, as in Particle Life. Chasing and clustering with no physical meaning."],
+    [34,()=>A.rules("real"),"Real physics restored. The soup remixes."]]},
+  {id:"flat",name:"Flatland salt",tag:"Sandbox",c:"#338ced",dur:40,blurb:"The same ions confined to a plane with wrap-around edges grow a 2D checkerboard.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("salt",500,1500,{dim:2,wall:"wrap",a:6}); cam.pitch=1.35; },"500 ions confined to a flat sheet, seen from above. An ion leaving one edge re-enters at the opposite one."],
+    [6,()=>A.ramp("temp",200,20),"Cooling. In two dimensions each ion wants four neighbours of the opposite charge."],
+    [28,null,"Patches of checkerboard appear and merge."]]}
+];
+$("sims").innerHTML=SCN.map(x=>`<button data-scn="${x.id}" style="--c:${x.c}"><b>${x.name}</b><span>${x.blurb}</span><em>${x.tag} · ${x.dur} s</em><i></i></button>`).join("");
+$("sims").addEventListener("click",e=>{ const b=e.target.closest("[data-scn]"); if(b) scnStart(b.dataset.scn); });
+$("capStop").onpointerdown=e=>e.stopPropagation(); $("capStop").onclick=()=>scnStop(true);
+function scnStart(id){
+  scnStop(false); const x=SCN.find(q=>q.id===id); if(!x) return; say("");
+  RUN.scn=x; RUN.t0=performance.now(); RUN.i=0; RUN.ramps=[]; $("capName").textContent=x.name; $("cap").classList.add("show");
+  document.querySelectorAll("[data-scn]").forEach(b=>b.classList.toggle("on",b.dataset.scn===id)); scnTick(RUN.t0);
+}
+function scnStop(byUser){
+  const x=RUN.scn; if(!x) return; RUN.scn=null; RUN.ramps=[];
+  if(x.restore&&altered()) A.physics();
+  if(byUser){ $("cap").classList.remove("show"); document.querySelectorAll("[data-scn]").forEach(b=>{ b.classList.remove("on"); b.querySelector("i").style.width="0"; }); }
+  refreshUI();
+}
+function scnTick(now){
+  const x=RUN.scn; if(!x) return; const el=(now-RUN.t0)/1000; let acted=false;
+  while(RUN.i<x.steps.length&&x.steps[RUN.i][0]<=el){ const st=x.steps[RUN.i++]; try{ if(st[1]) st[1](); }catch(e){} if(st[2]) $("capText").textContent=st[2]; acted=true; }
+  for(const r of RUN.ramps){ const u=Math.min(1,(now-r.t0)/r.dur), v=r.from+(r.to-r.from)*u; if(r.key==="temp"){ if(now-RUN.lastRamp>250||u===1) setTemp(v); } else { C0[r.key]=u===1?r.to:v; } r.done=u===1; }
+  if(RUN.ramps.length&&(now-RUN.lastRamp>250||RUN.ramps.some(r=>r.done))){ RUN.lastRamp=now; if(RUN.ramps.some(r=>r.key!=="temp")) constantsChanged(); else simUI(); }
+  RUN.ramps=RUN.ramps.filter(r=>!r.done);
+  if(acted){ refreshUI(); dirty=true; }
+  const f=Math.min(1,el/x.dur); $("capBar").style.width=(f*100)+"%"; const card=document.querySelector(`[data-scn="${x.id}"] i`); if(card) card.style.width=(f*100)+"%";
+  if(el>=x.dur){ const name=x.name; scnStop(false); $("capName").textContent=name+" · finished"; $("capText").textContent="Keep exploring from here, or pick another simulation."; setTimeout(()=>{ if(!RUN.scn) $("cap").classList.remove("show"); },6000); }
+}
 
 /* ---------- boot ---------- */
 function snapshot(){ const custom=S.recipe.kind==="custom"; return {recipe:S.recipe,cells:S.cells,active:S.active,label,
