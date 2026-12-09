@@ -2,10 +2,10 @@
 
 A laboratory for matter at three scales, running entirely in the browser and laid out like a trading terminal.
 
-- **Inside one atom.** Any of the 118 elements or its ions: orbitals, energies and sizes from a real quantum solve, and a zoom that goes five orders of magnitude down to the quarks in one proton.
+- **Inside one atom.** Any of the 118 elements or its ions: orbitals, energies and sizes from a real quantum solve, and a zoom that goes five orders of magnitude down to the nucleus, drawn from its measured charge density.
 - **A solved molecule.** Small molecules of hydrogen to neon atoms are solved as a whole, with molecular orbitals, partial charges, dipoles, and nuclei that move under quantum forces.
 - **A box of atoms.** Up to 6,000 atoms that condense, crystallise, melt and react under forces computed from their own electron clouds, with rules you can edit.
-- **The molecules of life.** Measured structures from the Protein Data Bank: the 20 amino acids, the DNA and RNA bases, ATP, haem, a DNA double helix, proteins from insulin to haemoglobin, and a complete virus particle of 175,440 atoms, plus a bacterium drawn to scale.
+- **The molecules of life.** Measured structures from the Protein Data Bank: the 20 amino acids, the DNA and RNA nucleotides, ATP, haem, a DNA double helix, proteins from insulin to haemoglobin, and a complete virus particle of 175,440 atoms.
 
 Open `index.html` in a browser. There is nothing to install and no server.
 
@@ -37,19 +37,24 @@ The app is explicit about three levels of truth. The same breakdown is in the ap
 
 **Measured, then drawn**
 
-- Biological structures use atom positions measured by X-ray crystallography. Each atom is drawn with its own solved cloud. The molecule as a whole is not solved, and the large crystal structures contain no hydrogen atoms, so forces are not offered for them. Small ones (the amino acids up to alanine's size) are solved as a whole like any other molecule.
+- Biological structures use atom positions measured by X-ray crystallography, and nothing else. Amino acids are cut from lysozyme (1AKI), nucleotides from DNA (1BNA) and transfer RNA (1EHZ), and small molecules are taken as found bound in a crystal. X-rays do not see hydrogen atoms, so none are shown, the molecules are not solved as a whole, and forces are not offered. Each atom is drawn with its own solved cloud.
+- The nucleus is drawn from its measured charge density: an exponential for the proton, a Gaussian for the lightest nuclei and a Fermi shape (flat core, soft skin) for the rest, sized by the measured charge radius or, for most nuclei, a fit to measured radii that is good to about 1%.
+- Molecules in the library use measured bond lengths and angles.
 
 **Estimated from measured data**
 
 - Chemical bonds while forces run: valence from the periodic table, bond strengths and lengths from measured radii, electronegativities and melting points. Bonds form, break and swap partners, with energy tracked through each change.
 - Proton and neutron masses, and the stability verdicts, when the constants are changed.
 
-**Illustrative only**
+**Not drawn**
 
-- The motion of the sample points, except the circulation of orbitals with m not equal to 0, which is a real probability current.
-- Electrons passing between neighbouring atoms in solids.
-- Positions and paths of nucleons, quarks, gluons and photons. Their counts, sizes and properties are real.
-- The bacterium. Its size, parts and rough counts are measured; the positions are random and each point stands for a whole molecule, not an atom.
+Nothing on screen is invented. Earlier versions drew several things that had no data behind them, and they have been removed:
+
+- Quarks, gluons and photons as moving dots. They are still listed with their measured properties, but they have no positions to draw.
+- Drifting sample points and electrons hopping between neighbouring atoms. Points now stay where they were sampled. The only motion is the probability current of orbitals with m not equal to 0, and the atoms themselves when forces run.
+- The to-scale bacterium, which was a schematic.
+- Molecules built from typical rather than measured geometry, and computed "ideal" coordinates for the small biological molecules.
+- The option to over-weight outer shells, and the scripted simulations that ran under rules no universe has.
 
 ## Verification
 
@@ -79,7 +84,7 @@ The second needs Playwright with Chromium and a built `index.html`. Results at t
 | Each atom's drawn cloud centred on its nucleus, while running | median 0.5 px, 90th percentile 1.5 px |
 | Running water molecule: brightest part of the cloud against the oxygen nucleus | within 1 px |
 
-One known rendering error remains: in a still molecule the points glide between sampled positions, which draws the cloud about 3% tighter than the true density.
+A still molecule is now drawn directly from its sampled points, which removes the 3% tightening that the old gliding motion caused.
 
 ## Known gaps
 
@@ -108,6 +113,6 @@ One known rendering error remains: in a still molecule the points glide between 
 python3 build.py
 ```
 
-Biological structures come from the RCSB Protein Data Bank, whose data is in the public domain: entries 1BNA (DNA), 1EHZ (transfer RNA), 1CRN (crambin), 3I40 (insulin), 1AKI (lysozyme), 4HHB (haemoglobin) and 1A34 (satellite tobacco mosaic virus), and the ideal coordinates of its chemical components for the small molecules.
+Biological structures come from the RCSB Protein Data Bank, whose data is in the public domain: entries 1BNA (DNA), 1EHZ (transfer RNA), 1CRN (crambin), 3I40 (insulin), 1AKI (lysozyme), 4HHB (haemoglobin) and 1A34 (satellite tobacco mosaic virus), and, for the small molecules, the coordinates its chemical component dictionary records from entries 1GU3 (glucose), 1B0U (ATP), 1C1D (NAD), 1LIE (palmitic acid), 1LRI (cholesterol), 3IA3 (haem), 1JB0 (chlorophyll) and 1GFZ (caffeine). `tools/make-bio-data.py` rebuilds `src/bio.js` from the downloaded files.
 
 Element reference data (masses, electronegativities, measured ionization energies and radii) comes from the `periodic-table` npm package, version 0.0.8.

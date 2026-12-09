@@ -1,4 +1,4 @@
-/* Extra structures: molecules built from standard bond lengths and angles, and shapes generated from their symmetry.
+/* Extra structures: molecules at measured bond lengths and angles, and shapes generated from their symmetry.
    Lengths in angstroms. Each entry: {name, label, g:[[Z, charge, [[x,y,z],...]], ...]} like the built-in molecules. */
 function geomLib(){
   const D=Math.PI/180, sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -30,15 +30,9 @@ function geomLib(){
     o3:{name:"O₃",label:"Ozone · bent, 116.8°",g:zmat([[O],[O,1,1.278],[O,1,1.278,2,116.8]])},
     h2co:{name:"H₂CO",label:"Formaldehyde · C=O 1.205 Å",g:zmat([[C],[O,1,1.205],[H,1,1.111,2,121.9],[H,1,1.111,2,121.9,3,180]])},
     h2o2:{name:"H₂O₂",label:"Hydrogen peroxide · twisted 111.5°",g:zmat([[O],[O,1,1.475],[H,1,0.95,2,94.8],[H,2,0.95,1,94.8,3,111.5]])},
-    n2h4:{name:"N₂H₄",label:"Hydrazine · standard geometry",g:zmat([[N],[N,1,1.449],[H,1,1.021,2,106],[H,1,1.021,2,112,3,-116],[H,2,1.021,1,106,3,91],[H,2,1.021,1,112,5,116]])},
     ch3oh:{name:"CH₃OH",label:"Methanol · C–O 1.427 Å",g:zmat([[C],[O,1,1.427],[H,2,0.956,1,108.9],[H,1,1.096,2,106.9,3,180],[H,1,1.096,2,112,3,61.5],[H,1,1.096,2,112,3,-61.5]])},
-    ch3nh2:{name:"CH₃NH₂",label:"Methylamine · standard geometry",g:zmat([[C],[N,1,1.471],[H,2,1.01,1,110.3],[H,2,1.01,1,110.3,3,118],[H,1,1.099,2,110,3,-59],[H,1,1.099,2,110,3,61],[H,1,1.099,2,113,3,-179]])},
     c2h6:{name:"C₂H₆",label:"Ethane · staggered",g:zmat([[C],[C,1,1.535],[H,1,1.094,2,111.2],[H,1,1.094,2,111.2,3,120],[H,1,1.094,2,111.2,3,-120],[H,2,1.094,1,111.2,3,180],[H,2,1.094,1,111.2,3,60],[H,2,1.094,1,111.2,3,-60]])},
     hcooh:{name:"HCOOH",label:"Formic acid · flat",g:zmat([[C],[O,1,1.202],[O,1,1.343,2,124.9],[H,3,0.972,1,106.3,2,0],[H,1,1.097,2,124.1,3,180]])},
-    c2h5oh:{name:"C₂H₅OH",label:"Ethanol · standard geometry",g:zmat([[C],[C,1,1.512],[O,2,1.431,1,107.8],[H,3,0.971,2,105.4,1,180],[H,1,1.09,2,110.5,3,180],[H,1,1.09,2,110.5,3,60],[H,1,1.09,2,110.5,3,-60],[H,2,1.1,1,110,3,120],[H,2,1.1,1,110,3,-120]])},
-    c3h8:{name:"C₃H₈",label:"Propane · standard geometry",g:zmat([[C],[C,1,1.526],[C,2,1.526,1,112.4],[H,1,1.094,2,110.5,3,180],[H,1,1.094,2,110.5,3,60],[H,1,1.094,2,110.5,3,-60],[H,3,1.094,2,110.5,1,180],[H,3,1.094,2,110.5,1,60],[H,3,1.094,2,110.5,1,-60],[H,2,1.096,1,109.5,3,121.5],[H,2,1.096,1,109.5,3,-121.5]])},
-    urea:{name:"Urea",label:"Urea CH₄N₂O · flat, standard geometry",g:zmat([[C],[O,1,1.22],[N,1,1.38,2,123],[N,1,1.38,2,123,3,180],[H,3,1.01,1,119,2,0],[H,3,1.01,1,119,2,180],[H,4,1.01,1,119,2,0],[H,4,1.01,1,119,2,180]])},
-    gly:{name:"Glycine",label:"Glycine C₂H₅NO₂, the simplest amino acid · standard geometry",g:zmat([[N],[C,1,1.45],[C,2,1.52,1,113],[O,3,1.21,2,125,1,0],[O,3,1.36,2,111,1,180],[H,5,0.97,3,107,4,0],[H,1,1.01,2,110,3,60],[H,1,1.01,2,110,3,-60],[H,2,1.09,1,109.5,3,120],[H,2,1.09,1,109.5,3,-120]])}
   };
   /* larger or heavier molecules, placed by symmetry; these are drawn as separate atoms with chemical bonds */
   const oct=r=>[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]], tet=r=>[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(x=>x*r/Math.sqrt(3)));

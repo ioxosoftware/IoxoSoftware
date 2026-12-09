@@ -295,12 +295,12 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
         <section class="panel grp">
           <header><span class="label">Life</span><span class="hint">published structures</span></header>
           <div class="body">
-            <div class="row"><span class="label" style="flex:1 1 100%">Organisms</span><span id="bioOrg" class="row" style="margin:0"></span></div>
+            <div class="row"><span class="label" style="flex:1 1 100%">A complete virus</span><span id="bioOrg" class="row" style="margin:0"></span></div>
             <div class="row"><span class="label" style="flex:1 1 100%">Molecular machines</span><span id="bioMacro" class="row" style="margin:0"></span></div>
             <div class="row"><span class="label" style="flex:1 1 100%">Small molecules of the cell</span><span id="bioSmall" class="row" style="margin:0"></span></div>
-            <div class="row"><span class="label" style="flex:1 1 100%">The four letters of DNA, and RNA's fifth</span><span id="bioBase" class="row" style="margin:0"></span></div>
+            <div class="row"><span class="label" style="flex:1 1 100%">The four letters of DNA, and RNA's uracil, as nucleotides</span><span id="bioBase" class="row" style="margin:0"></span></div>
             <div class="row"><span class="label" style="flex:1 1 100%">The 20 amino acids</span><span id="bioAA" class="row" style="margin:0"></span></div>
-            <p class="note">Atom positions are measured ones from the Protein Data Bank. Crystal structures of the large molecules do not include hydrogen atoms, so forces are not offered for them. The bacterium is a to-scale schematic, not atoms.</p>
+            <p class="note">Every atom position here was measured by X-ray crystallography and comes from the Protein Data Bank. Amino acids and nucleotides are cut from a protein, DNA and transfer RNA; small molecules are as found bound in a crystal. X-rays do not see hydrogen atoms, so none are shown and forces are not offered.</p>
           </div>
         </section>
         <section class="panel grp">
@@ -343,7 +343,7 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
           <canvas id="gl"></canvas>
           <div id="tags"></div>
           <div class="hud2" id="hud2"></div>
-          <div class="ladder" id="ladder"><button class="btn" data-lv="scene">Scene</button><button class="btn" data-lv="atom">Atom</button><button class="btn" data-lv="nucleus">Nucleus</button><button class="btn" data-lv="proton">Proton</button></div>
+          <div class="ladder" id="ladder"><button class="btn" data-lv="scene">Scene</button><button class="btn" data-lv="atom">Atom</button><button class="btn" data-lv="nucleus">Nucleus</button></div>
           <div class="hud"><span id="hudN"></span></div>
           <div class="scale"><span id="scaleTxt"></span><i id="scaleBar"></i></div>
           <div class="tools" id="tools"><button class="btn" data-tool="rotate">Rotate</button><button class="btn" data-tool="add">Add</button><button class="btn" data-tool="erase">Erase</button><button class="btn" data-tool="pull">Collect</button><button class="btn" data-tool="push">Push</button><button class="btn" data-tool="heat">Heat</button><button class="btn" data-tool="cool">Cool</button>
@@ -351,7 +351,6 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
               <label for="penStr" style="margin-top:4px">Strength <b id="penStrOut"></b></label><input type="range" id="penStr" min="0.2" max="6" step="0.1" value="1"></div>
             <small id="toolNote"></small></div>
           <div class="brush" id="brush"></div>
-          <div class="legend" id="bioLegend" style="position:absolute;left:10px;bottom:30px;display:none;flex-direction:column;align-items:flex-start;gap:2px;background:rgba(11,16,23,.8);border:1px solid var(--line-2);padding:6px 8px;pointer-events:none"></div>
           <div class="cap" id="cap"><div><small id="capName"></small><p id="capText"></p><u><i id="capBar"></i></u></div><button class="btn" id="capStop">Stop</button></div>
           <div class="nogl" id="nogl">This browser could not start WebGL, so the 3D cloud cannot be drawn. The tables and charts still work.</div>
         </div>
@@ -405,11 +404,9 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
           <div class="row"><span class="label">Colour by</span>
             <span class="seg"><button class="btn" data-color="sm">Particle</button><button class="btn" data-color="sub">Orbital</button><button class="btn" data-color="dens">Density</button><button class="btn" data-color="elem">Element</button><button class="btn" data-color="part" id="colPart">Chain</button></span></div>
           <div class="row" id="rowSm"><span class="label">Particles by</span>
-            <span class="seg"><button class="btn" data-sm="type">Type</button><button class="btn" data-sm="charge">Charge</button><button class="btn" data-sm="mass">Mass</button><button class="btn" data-sm="qcd">Colour charge</button><button class="btn" data-sm="spin">Spin</button></span></div>
+            <span class="seg"><button class="btn" data-sm="type">Type</button><button class="btn" data-sm="charge">Charge</button><button class="btn" data-sm="mass">Mass</button><button class="btn" data-sm="spin">Spin</button></span></div>
           <div class="row" id="rowShape"><span class="label">Cloud shape</span>
             <span class="seg"><button class="btn" data-shape="orb">Orbitals (m)</button><button class="btn" data-shape="sph">Spherical average</button></span></div>
-          <div class="row" id="rowSamples"><span class="label">Samples</span>
-            <span class="seg"><button class="btn" data-w="true">True density</button><button class="btn" data-w="boost">Outer shells emphasised</button></span></div>
           <div class="row"><span class="label">Show</span><button class="btn" id="motion">Motion</button><button class="btn" id="spin">Rotate view</button><button class="btn" id="nuc">Nuclei</button></div>
           <div class="ctl" style="margin-top:10px">
             <label class="label" for="inten">Intensity</label><input type="range" id="inten" min="0.2" max="3" step="0.05" value="1"><output id="intenOut"></output>
@@ -508,12 +505,12 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
             <li><b>Chemical bonds while forces run</b>: how many bonds an atom makes, how strong and how long they are, from measured radii, electronegativities and melting points. Bonds form, snap and swap partners; energy is tracked through every change.</li>
             <li><b>Proton and neutron masses</b> and the stability verdicts under changed constants.</li>
           </ul>
-          <h4>Illustrative only</h4>
+          <h4>How it is drawn</h4>
           <ul>
-            <li><b>Moving points.</b> Each point is a sample of where an electron is found, drawn from the solved density (checked against exact hydrogen values to 0.1 percent). Orbitals with m ≠ 0 carry a real current; all other drift is there to show the cloud as samples and leaves the density unchanged.</li>
-            <li><b>Electrons passing between neighbours</b> in solids, and along chemical bonds while forces run. Each separate atom is drawn with its own random orientation.</li>
-            <li><b>The bacterium</b> is a to-scale schematic: its size, its parts and their rough numbers are measured, their positions are random.</li>
-            <li><b>Inside the nucleus</b>: counts, sizes and particle properties are real; the positions and paths of nucleons, quarks, gluons and photons are not.</li>
+            <li><b>Points are samples.</b> Each point is one draw from the solved electron density (checked against exact hydrogen values to 0.1 percent). They stay where they were drawn.</li>
+            <li><b>The only motion is real.</b> Orbitals with m ≠ 0 carry a probability current around their axis, and those points circle at a rate that falls with the square of the distance from it. Atoms move when forces run. Nothing else moves. Time is slowed by a factor that the status line cannot show for electrons.</li>
+            <li><b>The nucleus</b> is drawn from its measured charge density: an exponential for the proton, a Gaussian for the lightest nuclei, and a flat core with a soft skin for the rest, sized by the measured charge radius. Quarks, gluons and photons are listed with their measured properties but are not drawn, because they have no positions to draw.</li>
+            <li><b>Each separate atom</b> has its own orientation, since a free atom has no preferred axis.</li>
           </ul>
           <h4>Known gaps</h4>
           <ul>
@@ -521,7 +518,6 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
             <li>The molecular basis is the smallest standard one: shapes are right, ionization energies can be off by a few eV.</li>
             <li>Electric forces between ions fade out beyond 16 Å in large boxes.</li>
             <li>Reactions are slow at this scale: each step needs a well-aimed collision.</li>
-            <li>In a still molecule the points glide between sampled positions, which draws the cloud about 3 percent tighter than the true density. A running molecule and separate atoms do not have this error.</li>
           </ul>
           <h4>Driving it</h4>
           <ul>
@@ -686,22 +682,6 @@ const MOLS={
 /*__GEOM__*/
 const GEO=geomLib(); Object.assign(MOLS,GEO.MOLS,GEO.BIG);
 /*__BIO__*/
-BIO.ecoli={name:"E. coli, to scale",sym:"E. coli",label:"E. coli · a bacterium 2 µm long, drawn to scale. Each point stands for a whole molecule or a patch of membrane",grp:"org",schem:true,src:"Schematic from measured dimensions and typical counts"};
-const SCHEM_LEGEND=[["#9fb2c8","two membranes"],["#e76624","DNA, 4.6 million base pairs"],["#9887ef","ribosomes"],["#3ccf91","proteins"],["#d28e05","flagella"]];
-function makeEcoli(){ // spherocylinder 2 um long and 1 um across; counts are typical published figures, positions are random
-  const Lc=5000*ANG, R=5000*ANG, out=[], rnd=Math.random, unit=()=>{ const z=2*rnd()-1, t=Math.sqrt(1-z*z), a=rnd()*6.2832; return [t*Math.cos(a),z,t*Math.sin(a)]; };
-  const put=(p,c,w)=>out.push(p[0],p[1],p[2],c[0]*w,c[1]*w,c[2]*w,0,0,0,0,0);
-  const surf=r=>{ if(rnd()<0.5){ const a=rnd()*6.2832; return [(2*rnd()-1)*Lc,r*Math.cos(a),r*Math.sin(a)]; } const u=unit(); return [Math.sign(u[0])*Lc+r*u[0],r*u[1],r*u[2]]; };
-  const inside=(p,lc,r)=>{ const ax=Math.max(-lc,Math.min(lc,p[0])); return Math.hypot(p[0]-ax,p[1],p[2])<r; };
-  const fill=(lc,r)=>{ for(;;){ const p=[(2*rnd()-1)*(lc+r),(2*rnd()-1)*r,(2*rnd()-1)*r]; if(inside(p,lc,r)) return p; } };
-  const mem=rgb("#9fb2c8"), dna=rgb("#e76624"), rib=rgb("#9887ef"), pro=rgb("#3ccf91"), fla=rgb("#d28e05");
-  for(let i=0;i<70000;i++) put(surf(R),mem,0.5); for(let i=0;i<50000;i++) put(surf(R*0.94),mem,0.32);
-  for(let i=0;i<90000;i++) put(fill(Lc,R*0.92),pro,0.22); for(let i=0;i<25000;i++) put(fill(Lc,R*0.92),rib,0.85);
-  let p=[0,0,0]; for(let i=0;i<70000;i++){ for(;;){ const u=unit(), q=[p[0]+u[0]*110*ANG,p[1]+u[1]*110*ANG,p[2]+u[2]*110*ANG]; if(inside(q,Lc*0.72,R*0.5)){ p=q; break; } } put(p,dna,0.8); }
-  for(let f=0;f<5;f++){ const s0=surf(R), ax=norm3([-1+0.5*(rnd()-0.5),0.6*(rnd()-0.5),0.6*(rnd()-0.5)]), e1=norm3(cross3(ax,[0.2,1,0.3])), e2=cross3(ax,e1), ph=rnd()*6.28;
-    for(let i=0;i<3500;i++){ const t=i/3500*55000*ANG, a=ph+t/(23000*ANG)*6.2832, rr=1800*ANG*Math.min(1,t/(4000*ANG)); put([s0[0]+ax[0]*t+rr*(Math.cos(a)*e1[0]+Math.sin(a)*e2[0]),s0[1]+ax[1]*t+rr*(Math.cos(a)*e1[1]+Math.sin(a)*e2[1]),s0[2]+ax[2]*t+rr*(Math.cos(a)*e1[2]+Math.sin(a)*e2[2])],fla,0.75); } }
-  return {data:new Float32Array(out),n:out.length/ST,R:11500*ANG};
-}
 const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm3=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; };
 const bioOf=()=>S.recipe.kind==="bio"?BIO[S.recipe.id]:null;
 const FCC=[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]], sh=(b,d)=>b.map(v=>[v[0]+d[0],v[1]+d[1],v[2]+d[2]]);
@@ -867,7 +847,7 @@ const ST=11;
 function sampleCloud(g,K){
   const sp=g.sp, r0=sp.r0, h=sp.h, rr=sp.r, solo=!!g.solo, orbShape=S.shape==="orb"||solo&&g.soloM!==null, jobs=[];
   for(const s of shownOrbs(g)){
-    const boost=(S.weight==="boost"&&!solo)?s.r:1, occ=solo?Math.max(s.occ,1):s.occ;
+    const boost=1, occ=solo?Math.max(s.occ,1):s.occ;
     if(!orbShape){ jobs.push({s,m:null,w:occ*boost,occ}); continue; }
     let mo=mOcc(s.l,occ);
     if(solo&&g.soloM!==null){ mo={}; mo[g.soloM]=1; }
@@ -887,13 +867,10 @@ function sampleCloud(g,K){
         ct=Math.cos(th); st=Math.sin(th);
         const pl=plm(s.l,am,ct); ang=pl*pl/tt.norm; }
       const o=p*ST; tmp[o]=r*st*Math.cos(ph); tmp[o+1]=r*ct; tmp[o+2]=r*st*Math.sin(ph); tmp[o+3]=col[0]; tmp[o+4]=col[1]; tmp[o+5]=col[2];
-      if(tt){ // circle the orbital axis: probability current for m, plus a slow drift
-        const rho=Math.max(r*st,1e-9), drift=(Math.random()<0.5?-1:1)*(0.05+0.09*Math.random());
-        tmp[o+7]=0; tmp[o+8]=1; tmp[o+9]=0; tmp[o+10]=j.m*Math.min(2.2,0.22*(ext*ext)/(rho*rho))+drift;
-      } else { // spherical average: any rotation about the nucleus keeps the density
-        const az=2*Math.random()-1, as=Math.sqrt(1-az*az), aph=Math.random()*6.283185307;
-        tmp[o+7]=as*Math.cos(aph); tmp[o+8]=az; tmp[o+9]=as*Math.sin(aph);
-        tmp[o+10]=(Math.random()<0.5?-1:1)*(0.5+0.7*Math.random())*Math.min(2.4,0.11*Math.pow(ext/Math.max(r,1e-9),1.5));
+      if(tt){ // probability current of an m orbital: angular velocity m*hbar/(mass*rho^2) about its axis; m = 0 carries none
+        const rho=Math.max(r*st,1e-9);
+        tmp[o+7]=0; tmp[o+8]=1; tmp[o+9]=0; tmp[o+10]=j.m*Math.min(2.2,0.22*(ext*ext)/(rho*rho));
+      } else { tmp[o+7]=0; tmp[o+8]=1; tmp[o+9]=0; tmp[o+10]=0;   // a spherical average carries no current
       }
       dens[p]=(tt||solo)?j.occ*s.P[i]/(rr[i]*rr[i])*ang:sp.tot[i]/(rr[i]*rr[i]);
       p++;
@@ -979,44 +956,22 @@ function smColor(k){
   return rgb(SM_TYPE[k]);
 }
 const cssRgb=c=>"rgb("+c.map(v=>Math.round(v*255)).join(",")+")";
-/* the nucleus of the selected atom: nucleons packed in a sphere of radius 1.2 A^(1/3) fm */
-const HALO=30, GLU=5, PER=HALO+3+3*GLU, NPH=40;
-const NUCS={}; let nuc=null;
+/* the nucleus: points sampled from its measured charge density (electron scattering) */
+const RMS_FM={"1-1":0.841,"1-2":2.128,"1-3":1.759,"2-3":1.966,"2-4":1.676,"3-6":2.59,"3-7":2.44,"4-9":2.52,"5-10":2.43,"5-11":2.41};   // measured rms charge radii, fm
+const NK=16000, NUCS={};
 function ensureNucleus(Zin){
-  const Z=Zin||S.groups[S.active].Z; if(NUCS[Z]) return NUCS[Z];
-  const A=Math.max(massNumber(Z),Z), R=1.2*Math.cbrt(A), pos=[]; let minD=1.75;
-  if(A===1) pos.push([0,0,0]);
-  else for(let i=0;i<A;i++){ let tries=0;
-    for(;;){ const u=Math.cbrt(Math.random())*Math.max(0.01,R-0.7), ct=2*Math.random()-1, st=Math.sqrt(1-ct*ct), ph=Math.random()*6.2832, c=[u*st*Math.cos(ph),u*ct,u*st*Math.sin(ph)];
-      let ok=true; for(const q of pos){ const dx=q[0]-c[0],dy=q[1]-c[1],dz=q[2]-c[2]; if(dx*dx+dy*dy+dz*dz<minD*minD){ ok=false; break; } }
-      if(ok){ pos.push(c); break; } if(++tries>120){ minD*=0.96; tries=0; } } }
-  const isP=pos.map((_,i)=>i<Z); for(let i=A-1;i>1;i--){ const j=1+((Math.random()*i)|0), t=isP[i]; isP[i]=isP[j]; isP[j]=t; }
-  const rnd=new Float32Array(A*24); for(let i=0;i<rnd.length;i++) rnd[i]=Math.random();
-  const halo=new Float32Array(HALO*3); for(let i=0;i<halo.length;i++){ halo[i]=(Math.random()+Math.random()+Math.random()-1.5)*0.62; }
-  const phot=[]; for(let i=0;i<NPH;i++){ const ct=2*Math.random()-1, st=Math.sqrt(1-ct*ct), ph=Math.random()*6.2832; phot.push([st*Math.cos(ph),ct,st*Math.sin(ph),0.35+Math.random()*0.9,Math.random(),0.10+Math.random()*0.12]); }
-  return NUCS[Z]={Z,A,R,pos,isP,rnd,halo,phot,data:new Float32Array((NPH+A*PER)*ST),buf:null};
-}
-function updateParticles(N,t,ext,withNucleus){
-  const d=N.data; let o=0;
-  const put=(x,y,z,c,w,size)=>{ d[o]=x; d[o+1]=y; d[o+2]=z; d[o+3]=c[0]*w; d[o+4]=c[1]*w; d[o+5]=c[2]*w; d[o+6]=size; o+=ST; };
-  const cPh=smColor("ph"), cG=smColor("g"), cU=smColor("u"), cD=smColor("d"), cP=smColor("p"), cN=smColor("n"), qcd=S.sm==="qcd";
-  for(const p of N.phot){ // virtual photons shuttle between nucleus and electrons
-    const s=(t*p[5]+p[4])%1, tri=s<0.5?s*2:2-s*2, e=tri*tri*(3-2*tri), r=p[3]*ext*e, wob=Math.sin(e*18+p[4]*40)*0.035*ext*p[3];
-    put(p[0]*r+p[1]*wob,p[1]*r-p[0]*wob,p[2]*r+p[0]*wob*0.5,cPh,0.75,ext*0.012); }
-  const qp=[[0,0,0],[0,0,0],[0,0,0]];
-  if(withNucleus) for(let i=0;i<N.A;i++){
-    const b=N.pos[i], r=N.rnd, k=i*24, isP=N.isP[i];
-    const cx=(b[0]+0.22*Math.sin(t*(0.5+r[k])+r[k+1]*6.3))*FM, cy=(b[1]+0.22*Math.sin(t*(0.5+r[k+2])+r[k+3]*6.3))*FM, cz=(b[2]+0.22*Math.sin(t*(0.5+r[k+4])+r[k+5]*6.3))*FM;
-    const cn=isP?cP:cN;
-    for(let h=0;h<HALO;h++) put(cx+N.halo[h*3]*FM,cy+N.halo[h*3+1]*FM,cz+N.halo[h*3+2]*FM,cn,0.07,0.3*FM);
-    for(let q=0;q<3;q++){ const j=k+6+q*6, a=0.5*FM;
-      qp[q][0]=cx+a*Math.sin(t*(1.1+r[j])+r[j+1]*6.3); qp[q][1]=cy+a*Math.sin(t*(1.1+r[j+2])+r[j+3]*6.3); qp[q][2]=cz+a*Math.sin(t*(1.1+r[j+4])+r[j+5]*6.3); }
-    const mx=(qp[0][0]+qp[1][0]+qp[2][0])/3, my=(qp[0][1]+qp[1][1]+qp[2][1])/3, mz=(qp[0][2]+qp[1][2]+qp[2][2])/3;
-    for(let q=0;q<3;q++){ const up=isP?q<2:q<1; let c=up?cU:cD; if(qcd) c=qcdCycle(t*0.3+r[k]+q/3);
-      put(qp[q][0],qp[q][1],qp[q][2],c,1,(up?0.12:0.15)*FM);
-      for(let gI=0;gI<GLU;gI++){ const s=(t*0.9+gI/GLU+r[k+q])%1, w=Math.sin(s*12.6+q*2)*0.05*FM;   // gluons run along the string to the junction
-        put(qp[q][0]+(mx-qp[q][0])*s+w,qp[q][1]+(my-qp[q][1])*s-w,qp[q][2]+(mz-qp[q][2])*s+w,cG,0.7,0.05*FM); } }
-  }
+  const Z=Zin||S.groups[S.active].Z, A=Math.max(massNumber(Z),Z), key=Z+"-"+A;
+  if(NUCS.fm!==FM){ for(const k in NUCS){ if(NUCS[k]&&NUCS[k].buf&&gl) gl.deleteBuffer(NUCS[k].buf); delete NUCS[k]; } NUCS.fm=FM; }
+  if(NUCS[key]) return NUCS[key];
+  const t=Math.cbrt(A), meas=RMS_FM[key], rms=meas||(0.9071+1.105/(t*t)-0.548/(t*t*t*t))*t, data=new Float32Array(NK*ST); let R, shape;
+  const unit=()=>{ const z=2*Math.random()-1, q=Math.sqrt(1-z*z), a=Math.random()*6.2832; return [q*Math.cos(a),z,q*Math.sin(a)]; };
+  let draw;
+  if(A===1){ const b=rms/Math.sqrt(12); draw=()=>-b*Math.log(Math.random()*Math.random()*Math.random()); R=2.6*rms; shape="exponential"; }     // the proton's charge density falls off exponentially
+  else if(A<12){ const sg=rms/Math.sqrt(3), gs=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random()); draw=()=>Math.hypot(gs(),gs(),gs())*sg; R=2.2*rms; shape="Gaussian"; }
+  else{ const a=0.52, c=Math.sqrt(Math.max(1,5/3*(rms*rms-1.4*9.8696*a*a))), rm=c+8*a; let fmax=0; for(let r=0;r<rm;r+=0.02) fmax=Math.max(fmax,r*r/(1+Math.exp((r-c)/a)));    // Fermi shape: flat core, skin 2.3 fm thick
+    draw=()=>{ for(;;){ const r=Math.random()*rm; if(Math.random()*fmax<r*r/(1+Math.exp((r-c)/a))) return r; } }; R=c+2.2*a; shape="Fermi"; }
+  for(let i=0;i<NK;i++){ const r=draw()*FM, u=unit(), o=i*ST; data[o]=u[0]*r; data[o+1]=u[1]*r; data[o+2]=u[2]*r; data[o+3]=data[o+4]=data[o+5]=1; data[o+6]=R*FM*0.028; }
+  return NUCS[key]={Z,A,R,rms,meas:!!meas,shape,data,buf:null};
 }
 
 /* ---------- bonding: Hartree-Fock molecular orbitals, solved off the main thread ---------- */
@@ -1024,6 +979,7 @@ function updateParticles(N,t,ext,withNucleus){
 const MOL={id:0,pending:false,res:null,key:"",want:"",vbo:null,K:0,solo:null,timer:0,worker:null,inline:null,err:"",progress:0,rank:null};
 function molWhyNot(){
   if(S.recipe.kind!=="mol"&&S.recipe.kind!=="custom"&&S.recipe.kind!=="bio") return "needs a molecule";
+  if(bioOf()&&bioOf().noH) return "hydrogen atoms are not in the measured structure";
   if(nAtoms<2||nAtoms>14) return nAtoms<2?"needs two or more atoms":"too many atoms";
   let ne=0, nb=0; for(const g of S.groups){ if(g.Z>10) return "only hydrogen to neon"; if(g.q!==0) return "neutral atoms only"; ne+=g.Z*g.sites.length; nb+=(g.Z>2?5:1)*g.sites.length; }
   if(ne%2) return "needs an even number of electrons"; if(nb>40) return "too large";
@@ -1097,7 +1053,7 @@ function moTag(r,i){ return i===r.nocc-1?"HOMO":i===r.nocc?"LUMO":i<r.nocc?"":"e
 function hud(){
   const base=nAtoms.toLocaleString("en-US")+(nAtoms===1?" atom":" atoms")+" · ";
   $("hudN").textContent=molActive()&&MOL.pending?base+"solving the molecule"+(MOL.progress>0&&MOL.progress<1?" "+Math.round(MOL.progress*100)+"%":"")+"…":
-    molShown()?base+MOL.n.toLocaleString("en-US")+" samples of |ψ|² · Hartree–Fock":MEGA.on&&MEGA.schem?"schematic · "+MEGA.n.toLocaleString("en-US")+" points, each a whole molecule":base+(perAtom*nAtoms).toLocaleString("en-US")+" samples of |ψ|²";
+    molShown()?base+MOL.n.toLocaleString("en-US")+" samples of |ψ|² · Hartree–Fock":base+(perAtom*nAtoms).toLocaleString("en-US")+" samples of |ψ|²";
 }
 
 /* ---------- forces: nuclei move under quantum (Hartree-Fock) or cloud-overlap pair forces ---------- */
@@ -1106,7 +1062,7 @@ const PAIR=pairEngine(), KB=3.166811e-6;
 const SIM={comp:[],compKeys:[],on:false,mode:"",id:0,time:0,temp:0,epot:0,trace:[],atoms:[],X:null,V:null,F:null,M:null,si:null,tabs:null,ns:0,hold:null,lastUI:0,warn:""};
 function atomMass(Z){ const A=Math.max(massNumber(Z),Z); return (Z*PART.p.mass+(A-Z)*PART.n.mass)/DER.ml; }
 function simWhy(){
-  const bx=bioOf(); if(bx&&bx.schem) return "a schematic has no atoms to move"; if(bx&&bx.noH) return "this published structure has no hydrogen atoms, so forces on it would be wrong";
+  const bx=bioOf(); if(bx&&bx.noH) return "X-rays do not see hydrogen atoms, so this measured structure has none and forces on it would be wrong";
   if(nAtoms<2) return "needs two or more atoms";
   if(molActive()){ let nb=0; S.groups.forEach(g=>nb+=(g.Z>2?5:1)*g.sites.length); if(nb<=16&&MOL.worker) return ""; if(nb>16&&S.bond) return "molecule too large for live quantum forces; switch Bonding to Free atoms for pair forces"; }
   if(nAtoms>6000) return "too many atoms for live forces (limit 6,000)";
@@ -1175,7 +1131,7 @@ function simSync(map){
   SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; const q=map[i]; if(q>=0){ SIM.V[i*3]=o.V[q*3]; SIM.V[i*3+1]=o.V[q*3+1]; SIM.V[i*3+2]=o.V[q*3+2]; } });
   chemTables(n);
   for(let i=0;i<n;i++){ const q=map[i]; if(q<0||!o.bN) continue; SIM.cool[i]=o.cool[q]; for(let t=0;t<o.bN[q];t++){ const j=inv[o.bJ[q*NBMAX+t]]; if(j>i&&SIM.pc[SIM.si[i]*SIM.ns+SIM.si[j]]) addBond(i,j,o.bO[q*NBMAX+t]); } }
-  nAtoms=n; perAtom=Math.max(40,Math.min(perAtom,Math.floor(S.count*1000/n))); if(SIM.chem) bondNeighbours(); else if(n<=800) findNeighbours(); else S.groups.forEach(g=>g.nbs=null);
+  nAtoms=n; perAtom=Math.max(40,Math.min(perAtom,Math.floor(S.count*1000/n)));
   pairForces(); bondLines(); simAfterMove(); buildTags(); hud();
 }
 function slotOf(i,j){ const b=i*NBMAX; for(let s=0;s<SIM.bN[i];s++) if(SIM.bJ[b+s]===j) return s; return -1; }
@@ -1325,16 +1281,8 @@ function pairStep(dt){
   if(S.thermo) SIM.debt=0; else if(SIM.debt>0&&ek>0){ const pay=Math.min(SIM.debt,0.01*ek), sc=Math.sqrt(1-pay/ek); SIM.debt-=pay; for(let i=0;i<n*3;i++) V[i]*=sc; ek-=pay; }
   SIM.time+=dt; SIM.stepN++; SIM.temp=2*ek/(Math.max(1,(flat?2:3)*(n-(S.wall==="none"&&SIM.hold==null?1:0)))*KB);
 }
-function bondNeighbours(){ // electrons are shared along chemical bonds: each atom's outer points visit its bonded partners
-  const X=SIM.X, L=wrapOn()?SIM.box.L:0, at=SIM.atoms, idx=new Map(); S.groups.forEach(g=>{ g.nbs=new Float32Array(g.pos.length*12); g.pos.forEach((p,k)=>idx.set(p,k)); });
-  for(let i=0;i<at.length;i++){ const nb=SIM.bN[i]; if(!nb) continue; const g=at[i].g, k=idx.get(at[i].p); if(k===undefined) continue;
-    for(let s=0;s<Math.min(4,nb);s++){ const j=SIM.bJ[i*NBMAX+s]; let dx=X[j*3]-X[i*3], dy=X[j*3+1]-X[i*3+1], dz=X[j*3+2]-X[i*3+2]; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
-      g.nbs[k*12+s*3]=dx; g.nbs[k*12+s*3+1]=dy; g.nbs[k*12+s*3+2]=dz; } }
-}
 function simAfterMove(){ // nuclei markers, scene radius, trace
   const tick=(SIM.nbTick=(SIM.nbTick||0)+1);
-  if(SIM.on&&SIM.mode==="pair"&&SIM.chem&&SIM.bN&&SIM.atoms.length===nAtoms){ if(!(tick&3)) bondNeighbours(); }
-  else if((!(tick&31)||!SIM.on)&&nAtoms<=800) findNeighbours();
   const fixedR=SIM.box&&S.wall!=="none"?Math.max(SIM.box.L*0.87,8):0; sceneR=fixedR; S.groups.forEach(g=>{ const ext=shownExtent(g); if(!fixedR) g.pos.forEach(p=>{ sceneR=Math.max(sceneR,Math.hypot(p[0],p[1],p[2])+ext); });
     if(gl&&g.nucBuf){ const d=new Float32Array(g.pos.length*ST); g.pos.forEach((p,i)=>{ d[i*ST]=p[0]; d[i*ST+1]=p[1]; d[i*ST+2]=p[2]; }); gl.bindBuffer(gl.ARRAY_BUFFER,g.nucBuf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW); } });
   dirty=true;
@@ -1484,7 +1432,7 @@ function layoutUI(){
   document.querySelectorAll(".acc").forEach(a=>{ const o=!!S.acc[a.dataset.acc]; a.classList.toggle("open",o); a.querySelector(".acc-h").setAttribute("aria-expanded",o); });
   const g=S.groups[S.active], shown=molShown(), live=SIM.on&&SIM.mode==="pair", cn={sm:"particle type",sub:"orbital",dens:"density",elem:"element",part:"chain"};
   $("sumOrb").textContent=shown?(MOL.solo!=null?"showing orbital "+(MOL.solo+1):MOL.res.nocc+" filled"):g.solo?"showing "+g.solo:g.sp.Ne+(g.sp.Ne===1?" electron":" electrons");
-  $("sumLook").textContent="by "+cn[S.color]+" · "+S.count+"k points"+(S.weight==="boost"&&!shown?" · not true density":"");
+  $("sumLook").textContent="by "+cn[S.color]+" · "+S.count+"k points";
   $("sumWorld").textContent=(S.border==="round"?"round":"box")+" · "+(S.wall==="none"?"no walls":S.wall)+(S.chem?" · bonds on":" · bonds off");
   $("sumRules").textContent=live&&SIM.sps?SIM.sps.length+" atom type"+(SIM.sps.length>1?"s":"")+(Object.keys(GOD).length?" · edited":" · real physics"):"needs forces running";
   $("sumSm").textContent=altered()?"altered universe":"our universe";
@@ -1492,7 +1440,7 @@ function layoutUI(){
   { const bxp=bioOf(); $("colPart").style.display=bxp&&bxp.c?"":"none"; $("colPart").textContent=bxp&&bxp.m?"Protein copy":"Chain"; }
   $("molRow").style.display=nAtoms>1&&(S.recipe.kind==="mol"||S.recipe.kind==="custom"||S.recipe.kind==="bio")?"":"none"; $("startCard").style.display=S.started?"none":"";
   document.querySelectorAll("button.btn").forEach(b=>{ if(b.dataset.color||b.dataset.sm||b.dataset.shape||b.dataset.w||b.dataset.bond||b.dataset.border||b.dataset.wall||b.dataset.dim||b.dataset.tool||b.dataset.tm||b.dataset.tab||b.dataset.lep||b.dataset.ltab||b.dataset.lv||/^(motion|spin|nuc|chemBtn|thermoBtn|togL|togR|wideBtn)$/.test(b.id)) b.setAttribute("aria-pressed",b.classList.contains("on")); });
-  $("rowShape").style.display=$("rowSamples").style.display=shown?"none":""; $("rowSm").style.display=S.color==="sm"?"":"none"; $("rulesHint").style.display=live&&SIM.sps&&SIM.sps.length<=8?"none":"";
+  $("rowShape").style.display=shown?"none":""; $("rowSm").style.display=S.color==="sm"?"":"none"; $("rulesHint").style.display=live&&SIM.sps&&SIM.sps.length<=8?"none":"";
   if(changed) setTimeout(()=>{ resize(); drawChart(); },30);
 }
 $("wideBtn").onclick=()=>{ S.wide=!S.wide; layoutUI(); };
@@ -1531,11 +1479,8 @@ if(uTravel>1.5){q=mix(aPos,aK1,uLerp);}
 else if(uTravel>.5){float u=fract(uTime*(.035+.03*hh)+hh)*4.;float sg=floor(u);float f=u-sg;vec3 a,b,c,d;
 if(sg<1.){a=aK3;b=aPos;c=aK1;d=aK2;}else if(sg<2.){a=aPos;b=aK1;c=aK2;d=aK3;}else if(sg<3.){a=aK1;b=aK2;c=aK3;d=aPos;}else{a=aK2;b=aK3;c=aPos;d=aK1;}
 q=.5*(2.*b+(c-a)*f+(2.*a-5.*b+4.*c-d)*f*f+(3.*b-a-3.*c+d)*f*f*f);}
-if(uWob>0.){vec3 k=aSpin.xyz;vec3 e1=normalize(cross(k,vec3(.31,.52,.79)));vec3 e2=cross(k,e1);float an=aSpin.w*(uTime+40.);q+=uWob*(cos(an)*e1+sin(an)*e2);}
-else if(aSpin.w!=0.){float an=aSpin.w*uTime;float c=cos(an),s=sin(an);vec3 k=aSpin.xyz;q=q*c+cross(k,q)*s+k*dot(k,q)*(1.-c);}
+if(uWob==0.&&aSpin.w!=0.){float an=aSpin.w*uTime;float c=cos(an),s=sin(an);vec3 k=aSpin.xyz;q=q*c+cross(k,q)*s+k*dot(k,q)*(1.-c);}
 q=q+2.*cross(uQ.xyz,cross(uQ.xyz,q)+uQ.w*q);
-if(uHop>.5&&aT<.22){float ix=floor(fract(hh*5.37)*4.);vec3 nb=ix<1.?uNb[0]:(ix<2.?uNb[1]:(ix<3.?uNb[2]:uNb[3]));
-float ph=fract(uTime*(.045+.04*fract(hh*7.3))+hh*3.1);q+=nb*smoothstep(.3,.7,abs(ph*2.-1.));}
 vec3 p=q+uOff;
 vCol=uMode<.5?aCol:(uMode<1.5?ramp(aT):uTint);
 float x1=uRot.x*p.x+uRot.y*p.z;float z1=-uRot.y*p.x+uRot.x*p.z;
@@ -1557,15 +1502,6 @@ void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.1,d);gl_Frag
 function bindBuf(b,path){ const st=path?ST2*4:44; gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.vertexAttribPointer(aP,3,gl.FLOAT,false,st,0); gl.vertexAttribPointer(aC,3,gl.FLOAT,false,st,12); gl.vertexAttribPointer(aT,1,gl.FLOAT,false,st,24); gl.vertexAttribPointer(aS,4,gl.FLOAT,false,st,28);
   aK.forEach((a,i)=>{ if(a<0) return; if(path){ gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,3,gl.FLOAT,false,st,44+i*12); } else { gl.disableVertexAttribArray(a); gl.vertexAttrib3f(a,0,0,0); } }); }
 const CLOSED=[2,10,18,36,54,86,118];
-function findNeighbours(){ // up to four close atoms per atom, only where both have an unfilled outer shell
-  const all=[]; S.groups.forEach(g=>{ g.open=!CLOSED.includes(g.sp.Ne); g.nbs=null; g.pos.forEach((p,i)=>all.push({g,i,p})); });
-  if(all.length<2||all.length>3000||(SIM.on&&all.length>800)) return;
-  S.groups.forEach(g=>{ if(g.open) g.nbs=new Float32Array(g.pos.length*12); });
-  for(const a of all){ if(!a.g.open) continue; const best=[];
-    for(const b of all){ if(b===a||!b.g.open) continue; const dx=b.p[0]-a.p[0], dy=b.p[1]-a.p[1], dz=b.p[2]-a.p[2], d=dx*dx+dy*dy+dz*dz, lim=0.75*(a.g.sp.extent+b.g.sp.extent);
-      if(d>lim*lim) continue; let k=best.length; while(k>0&&best[k-1][0]>d) k--; if(k<4){ best.splice(k,0,[d,dx,dy,dz]); if(best.length>4) best.pop(); } }
-    best.forEach((v,k)=>{ a.g.nbs[a.i*12+k*3]=v[1]; a.g.nbs[a.i*12+k*3+1]=v[2]; a.g.nbs[a.i*12+k*3+2]=v[3]; }); }
-}
 function randQuat(){ const u=Math.random(), v=Math.random()*6.2832, w=Math.random()*6.2832, a=Math.sqrt(1-u), b=Math.sqrt(u); return [a*Math.sin(v),a*Math.cos(v),b*Math.sin(w),b*Math.cos(w)]; }
 function cloudFor(g,K){
   const k=[g.sp.key,g.solo,g.soloM,S.shape,S.weight,K].join("|");
@@ -1587,7 +1523,6 @@ function buildMega(){ // one draw call: a few points per atom, each taken from t
 }
 function buildClouds(){
   const bxm=bioOf(); MEGA.on=false; if((bxm&&bxm.schem)||nAtoms>6000){ buildMega(); return; }
-  findNeighbours();
   perAtom=Math.max(40,Math.floor(S.count*1000/nAtoms));
   const K=Math.min(240000,Math.max(perAtom,Math.min(60000,perAtom*4))), used={};
   if(perAtom>K) perAtom=K;
@@ -1623,8 +1558,7 @@ function fitDist(R){ return R*cam.F*1.1*Math.max(1,(vh/vw)*1.05); }
 function levelTarget(lv){
   const g=S.groups[S.active], c=g.pos?g.pos[0]:[0,0,0], N=ensureNucleus();
   if(lv==="atom") return {center:c.slice(),dist:fitDist(shownExtent(g))};
-  if(lv==="nucleus") return {center:c.slice(),dist:fitDist(Math.max(N.R,1.3)*1.45*FM)};
-  if(lv==="proton"){ const b=N.pos[0]; return {center:[c[0]+b[0]*FM,c[1]+b[1]*FM,c[2]+b[2]*FM],dist:fitDist(1.15*FM)}; }
+  if(lv==="nucleus") return {center:c.slice(),dist:fitDist(N.R*1.5*FM)};
   return {center:[0,0,0],dist:fitDist(sceneR)};
 }
 function goLevel(lv,jump){
@@ -1671,29 +1605,27 @@ function draw(){
     gl.uniform3f(U.uClip,...S.clip.map((c,i)=>c>=1?1e9:(2*c-1)*sceneR-C[i]));
     gl.uniform1f(U.uMode,S.color==="sub"?0:S.color==="dens"?1:2); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,alpha);
     const eTint=smColor(C0.lep), mShown=molShown();
-    if(mShown&&MOL.vbo){ const solo=MOL.res.solo!=null; bindBuf(MOL.vbo,true); gl.uniform1f(U.uTravel,MOL.run?2:solo?0:1); if(MOL.run) gl.uniform1f(U.uLerp,Math.min(1,(performance.now()-MOL.tFrame)/Math.max(30,MOL.dtFrame))); gl.uniform1f(U.uMode,S.color==="dens"?1:S.color==="sm"?2:0); gl.uniform3f(U.uTint,eTint[0],eTint[1],eTint[2]);
+    if(mShown&&MOL.vbo){ const solo=MOL.res.solo!=null; bindBuf(MOL.vbo,true); gl.uniform1f(U.uTravel,MOL.run?2:0); if(MOL.run) gl.uniform1f(U.uLerp,Math.min(1,(performance.now()-MOL.tFrame)/Math.max(30,MOL.dtFrame))); gl.uniform1f(U.uMode,S.color==="dens"?1:S.color==="sm"?2:0); gl.uniform3f(U.uTint,eTint[0],eTint[1],eTint[2]);
       gl.uniform1f(U.uAlpha,(DBG.noCloud?0:DBG.dim||1)*0.17*S.inten*Math.sqrt(200000/Math.max(MOL.n,1))*Math.min(1.6,Math.max(0.55,cam.dist/(sceneR*3.2))));
-      gl.uniform1f(U.uWob,solo?0.07:0.03); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MOL.n); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); }
+      gl.uniform1f(U.uWob,-1); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MOL.n); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); }
     else if(MEGA.on&&MEGA.vbo){ bindBuf(MEGA.vbo); gl.uniform1f(U.uMode,MEGA.schem||S.color==="sub"||S.color==="elem"||S.color==="part"?0:S.color==="dens"?1:2); gl.uniform3f(U.uTint,eTint[0],eTint[1],eTint[2]);
       gl.uniform1f(U.uAlpha,MEGA.schem?0.55*Math.min(1.5,S.inten):(DBG.noCloud?0:1)*0.22*S.inten*Math.sqrt(350000/Math.max(MEGA.n,1))*Math.min(1.6,Math.max(0.55,cam.dist/(sceneR*3.2))));
-      gl.uniform1f(U.uWob,MEGA.schem?0:0.06); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MEGA.n); gl.uniform1f(U.uWob,0); }
+      gl.uniform1f(U.uWob,-1); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MEGA.n); gl.uniform1f(U.uWob,0); }
     else S.groups.forEach((g,gi)=>{ if(!g.cloud||!g.cloud.vbo) return; bindBuf(g.cloud.vbo); gl.uniform3f(U.uTint,...(S.color==="sm"?eTint:rgb(groupHex(gi))));
-      const hop=g.nbs&&g.nbs.length>=g.pos.length*12&&!g.solo; gl.uniform1f(U.uHop,hop?1:0);
-      for(let i=0;i<g.pos.length;i++){ const p=g.pos[i]; gl.uniform3f(U.uOff,p[0]-C[0],p[1]-C[1],p[2]-C[2]); if(hop) gl.uniform3fv(U.uNb,g.nbs.subarray(i*12,i*12+12)); if(S.color==="part"&&g.part){ const c=partRGB(g.part[i]); gl.uniform3f(U.uTint,c[0],c[1],c[2]); } const qt=g.quats&&g.quats[i]; if(qt) gl.uniform4f(U.uQ,qt[0],qt[1],qt[2],qt[3]); gl.drawArrays(gl.POINTS,g.starts[i],perAtom); } });
+      for(let i=0;i<g.pos.length;i++){ const p=g.pos[i]; gl.uniform3f(U.uOff,p[0]-C[0],p[1]-C[1],p[2]-C[2]); if(S.color==="part"&&g.part){ const c=partRGB(g.part[i]); gl.uniform3f(U.uTint,c[0],c[1],c[2]); } const qt=g.quats&&g.quats[i]; if(qt) gl.uniform4f(U.uQ,qt[0],qt[1],qt[2],qt[3]); gl.drawArrays(gl.POINTS,g.starts[i],perAtom); } });
     gl.uniform1f(U.uHop,0); gl.uniform4f(U.uQ,0,0,0,1);
     if(SIM.lineN&&SIM.lineBuf&&!mShown&&!DBG.noLines){ bindBuf(SIM.lineBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.8); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.lineN); }
     if(SIM.borderN&&SIM.on&&SIM.mode==="pair"&&!DBG.noLines){ bindBuf(SIM.borderBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.7); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.borderN); }
     // nuclei as markers until the camera is close enough to resolve one
     if(S.nuc&&!detail&&!DBG.noNuc&&!MEGA.on){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,Math.max(2.5,Math.min(6,px*0.3))); gl.uniform1f(U.uAlpha,0.9); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]);
       S.groups.forEach((g,gi)=>{ if(!g.nucBuf) return; bindBuf(g.nucBuf); const c=S.color==="sm"?smColor("p"):rgb(groupHex(gi)).map(v=>v*.6+.4); gl.uniform3f(U.uTint,c[0],c[1],c[2]); gl.drawArrays(gl.POINTS,0,g.pos.length); }); }
-    // photons, nucleons, quarks and gluons of every atom that is on screen
-    const showPh=nAtoms<=14&&ext0*pxA0>30&&!detail&&!DBG.noPh;
-    if(showPh||detail){ gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uWorld,cam.F*vh*dpr); gl.uniform1f(U.uAlpha,Math.min(1.5,0.6+0.4*S.inten)); let drawn=0;
-      S.groups.forEach(g=>{ if(MEGA.on&&g!==g0) return; const Ng=ensureNucleus(g.Z); let ready=false;
-        for(const p of (MEGA.on?[g.pos[0]]:g.pos)){ const q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]];
-          if(detail){ if(drawn>80) break; const mg=80+Ng.R*FM*pxA0*1.3, sc=project(q), near=Math.hypot(q[0],q[1],q[2])<Ng.R*FM*2; if(!near&&(!sc||sc[0]<-mg||sc[0]>vw+mg||sc[1]<-mg||sc[1]>vh+mg)) continue; }
-          if(!ready){ updateParticles(Ng,clock,shownExtent(g),detail); if(!Ng.buf) Ng.buf=gl.createBuffer(); bindBuf(Ng.buf); gl.bufferData(gl.ARRAY_BUFFER,Ng.data,gl.DYNAMIC_DRAW); ready=true; }
-          gl.uniform3f(U.uOff,q[0],q[1],q[2]); if(showPh) gl.drawArrays(gl.POINTS,0,NPH); if(detail){ gl.drawArrays(gl.POINTS,NPH,Ng.A*PER); drawn++; } } }); }
+    // close in, each nucleus is drawn from its measured charge density
+    if(detail&&!DBG.noNuc){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uWorld,cam.F*vh*dpr); gl.uniform1f(U.uAlpha,0.085*Math.min(1.5,S.inten)); let drawn=0;
+      S.groups.forEach((g,gi)=>{ if(MEGA.on&&g!==g0) return; const Ng=ensureNucleus(g.Z), c=S.color==="sm"?smColor("p"):rgb(groupHex(gi)).map(v=>v*.6+.4); gl.uniform3f(U.uTint,c[0],c[1],c[2]); let ready=false;
+        for(const p of (MEGA.on?[g.pos[0]]:g.pos)){ const q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]]; if(drawn>80) break;
+          const mg=80+Ng.R*FM*pxA0*1.3, sc=project(q), near=Math.hypot(q[0],q[1],q[2])<Ng.R*FM*2; if(!near&&(!sc||sc[0]<-mg||sc[0]>vw+mg||sc[1]<-mg||sc[1]>vh+mg)) continue;
+          if(!ready){ if(!Ng.buf){ Ng.buf=gl.createBuffer(); bindBuf(Ng.buf); gl.bufferData(gl.ARRAY_BUFFER,Ng.data,gl.STATIC_DRAW); } else bindBuf(Ng.buf); ready=true; }
+          gl.uniform3f(U.uOff,q[0],q[1],q[2]); gl.drawArrays(gl.POINTS,0,NK); drawn++; } }); gl.uniform1f(U.uWorld,0); }
   }
   for(const e of tagEls){ const s=project([e.p[0]-C[0],e.p[1]-C[1]+shownExtent(e.g)*0.55,e.p[2]-C[2]]); if(!s||detail){ e.t.style.display="none"; continue; }
     e.t.style.display=""; e.t.style.left=s[0]+"px"; e.t.style.top=s[1]+"px"; }
@@ -1814,7 +1746,7 @@ function setQN(){
 const chargeText=q=>q===0?"":q>0?"⁺":"⁻";
 ["qn","ql","qm"].forEach(id=>$(id).oninput=setQN);
 function bioUI(){ // a biological structure is described as a whole, not by its selected atom
-  const bx=bioOf(), leg=$("bioLegend"); leg.style.display=bx&&bx.schem?"flex":"none"; if(!bx||molShown()) return;
+  const bx=bioOf(); if(!bx||molShown()) return;
   $("qSym").textContent=bx.sym; $("qName").textContent=bx.name; $("qZ").textContent=""; $("qCfg").textContent=bx.label.split(" · ").slice(1).join(" · ")+(bx.noH?" · hydrogen atoms are not in the published structure":"");
   let ne=0, mass=0, ext=0; const parts=[]; S.groups.forEach(g=>{ ne+=g.sp.Ne*g.sites.length; mass+=ELD[g.Z-1][0]*g.sites.length; parts.push(SYM[g.Z-1]+" "+g.sites.length.toLocaleString("en-US")); g.pos.forEach(p=>{ const r=Math.hypot(p[0],p[1],p[2]); if(r>ext) ext=r; }); });
   const size=bx.schem?20000:2*ext*0.529177, big=v=>v.toLocaleString("en-US");
@@ -1825,21 +1757,20 @@ function bioUI(){ // a biological structure is described as a whole, not by its 
   $("tL5").textContent="Source"; $("tT").innerHTML=`<span style="font-size:13px">${(bx.src||"").split(",")[0]}</span>`; $("tT2").textContent=(bx.src||"").split(",").slice(1).join(",").trim();
 }
 function ledger(){
-  const g=S.groups[S.active], N=ensureNucleus(), Zp=g.Z, Nn=N.A-g.Z, sw=k=>S.sm==="qcd"&&PART[k].cls==="Quark"?"linear-gradient(90deg,#ff4545,#4dff66,#5280ff)":cssRgb(smColor(k));
+  const g=S.groups[S.active], N=ensureNucleus(), Zp=g.Z, Nn=N.A-g.Z, sw=k=>cssRgb(smColor(k));
   const row=(k,count,sub)=>{ const P=PART[k]; return `<tr class="${sub?"virt":""}" style="cursor:default"><td><i class="dot" style="background:${sw(k)}"></i> ${P.name} <span style="color:var(--dim)">${P.sym}</span></td><td>${P.cls}</td><td>${P.qt}</td><td>${P.spin===1?"1":"½"}</td><td>${P.mass===0?"0":+P.mass.toPrecision(4)}</td><td>${count}</td></tr>`; };
   $("ledger").innerHTML=row(C0.lep,`<span data-edit="ne">${g.sp.Ne}</span>`)+row("u",(2*Zp+Nn).toLocaleString("en-US"))+row("d",(Zp+2*Nn).toLocaleString("en-US"))+row("g","—")+row("ph","—")+row("p",`<span data-edit="z">${Zp}</span>`,true)+row("n",`<span data-edit="nn">${Nn}</span>`,true);
-  $("nucHint").textContent=SYM[g.Z-1]+"-"+N.A+" · "+Zp+" p + "+Nn+" n · gluons bind quarks, photons bind electrons";
+  $("nucHint").textContent=SYM[g.Z-1]+"-"+N.A+" · "+Zp+" p + "+Nn+" n · charge radius "+N.rms.toFixed(2)+" fm"+(N.meas?", measured":", from the fit to measured radii");
   const L={type:"Colour shows the kind of particle: quarks violet, the electron (a lepton) green, force carriers orange and yellow. Protons and neutrons are composites, shown dimmed.",
     charge:`<span class="heat" style="background:linear-gradient(90deg,rgb(59,130,246),rgb(138,148,163),rgb(240,69,69))"></span> electric charge from −1 through 0 to +1`,
     mass:`<span class="heat" style="background:linear-gradient(90deg,rgb(26,10,61),rgb(115,23,120),rgb(204,56,92),rgb(250,143,26),rgb(255,250,184))"></span> mass on a log scale, 0.3 MeV to 1 GeV; massless particles are slate`,
-    qcd:"Quarks carry red, green or blue colour charge and keep swapping it through gluons, so each proton stays colour-neutral. Grey particles carry none.",
     spin:`<span><i class="dot" style="--c:#4fb8ff"></i> spin ½ matter particles</span><span><i class="dot" style="--c:#ffb347"></i> spin 1 force carriers</span>`};
   $("smLegend").innerHTML=`<span class="legend" style="color:var(--dim)">${L[S.sm]}</span>`;
   smBoard();
 }
 const pow10=v=>Math.pow(10,v), mult=v=>"×"+(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2));
 function smBoard(){
-  const sw=k=>S.sm==="qcd"&&PART[k].cls==="Quark"?"#ff4545":cssRgb(smColor(k)), here={u:1,d:1,g:1,ph:1}; here[C0.lep]=1;
+  const sw=k=>cssRgb(smColor(k)), here={u:1,d:1,g:1,ph:1}; here[C0.lep]=1;
   $("smGrid").innerHTML=BOARD.map(k=>k?`<button data-part="${k}" class="${C0.sel===k?"on":""} ${here[k]?"here":""}" style="--c:${sw(k)}" title="${PART[k].name}"><b>${PART[k].sym}</b><span>${fmtMass(PART[k].mass)}</span></button>`:"<i></i>").join("");
   const P=PART[C0.sel], fixed=P.m0===0;
   $("smSel").innerHTML=`<b style="color:var(--text)">${P.name}</b> · ${P.cls.toLowerCase()}${P.gen?", generation "+P.gen:""}${P.force?", carries the "+P.force:""}<br>charge ${P.qt} · spin ${P.spin===0.5?"½":P.spin} · mass ${fixed?"0":`<span data-edit="pmass">${fmtMass(P.mass)}</span>`}${fixed?" (massless: fixed by symmetry)":""}`;
@@ -1876,7 +1807,7 @@ function goCustom(){ if(S.recipe.kind==="custom") return; S.recipe={kind:"custom
 const mkBtns=(el,obj,attr)=>{ el.innerHTML=Object.keys(obj).map(k=>`<button class="btn" data-${attr}="${k}">${obj[k].name}</button>`).join(""); };
 const bioBtns=(el,grp,short)=>{ $(el).innerHTML=Object.keys(BIO).filter(k=>BIO[k].grp===grp).map(k=>`<button class="btn" data-bio="${k}" title="${BIO[k].label.replace(/"/g,"")}">${short?BIO[k].sym:BIO[k].name}</button>`).join(""); };
 bioBtns("bioOrg","org"); bioBtns("bioMacro","macro"); bioBtns("bioSmall","small"); bioBtns("bioBase","base"); bioBtns("bioAA","aa",true);
-$("bioLegend").innerHTML=SCHEM_LEGEND.map(l=>`<span><i class="dot" style="--c:${l[0]}"></i>${l[1]}</span>`).join("")+`<span style="color:var(--faint)">each point is a whole molecule, not an atom</span>`;
+
 const pick=(o,f)=>{ const r={}; for(const k in o) if(f(k)) r[k]=o[k]; return r; }, isBig=k=>k==="c60"||k in GEO.BIG;
 mkBtns($("rowBtns"),ROWS,"row"); mkBtns($("molBtns"),pick(MOLS,k=>!isBig(k)),"mol"); mkBtns($("bigBtns"),pick(MOLS,isBig),"mol"); mkBtns($("xtalBtns"),XTAL,"xtal");
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-row],[data-mol],[data-xtal],[data-bio]"); if(!b) return;
@@ -2119,17 +2050,16 @@ const SCN=[
     [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("copper",500,2500); },"Copper atoms as a 2,500 K vapour."],
     [5,()=>A.ramp("temp",600,20),"Cooling. A metal atom is not limited to a few bonds: each one grabs up to twelve neighbours."],
     [27,null,"Droplets of metal: a dense tangle of faint bonds, not separate molecules."]]},
-  {id:"life",name:"Scale of life",tag:"Life",c:"#3ccf91",dur:74,blurb:"From one amino acid to a protein, DNA, a complete virus and a bacterium, each a real structure at its real size.",steps:[
-    [0,()=>{ A.color("elem"); A.clip(0,1); A.tab("radial"); A.bio("aa_ala"); },"Alanine, an amino acid: 13 atoms. Proteins are chains of these, in 20 varieties."],
+  {id:"life",name:"Scale of life",tag:"Life",c:"#3ccf91",dur:62,blurb:"From one amino acid to a protein, DNA and a complete virus, each a measured structure at its real size.",steps:[
+    [0,()=>{ A.color("elem"); A.clip(0,1); A.tab("radial"); A.bio("aa_ala"); },"Alanine as it sits inside a protein: the five atoms X-rays can see. Proteins are chains of these, in 20 varieties."],
     [9,()=>A.bio("insulin"),"Insulin: 51 amino acids in two chains, one colour each. Every point of light is electron density around a measured atom position."],
     [19,()=>A.bio("dna"),"DNA: twelve base pairs of the double helix, one colour per strand."],
     [29,()=>A.bio("hemoglobin"),"Haemoglobin: 4,558 atoms in four chains. Each chain cradles a haem group whose iron atom carries oxygen through your blood."],
     [39,()=>A.bio("stmv"),"A complete virus. Sixty copies of one protein, coloured in turn, lock into a shell 17 nanometres across: 175,440 atoms."],
-    [50,()=>A.clip(0,0.5),"Sliced open. The pale fragments inside are its RNA, the instructions for making more of itself."],
-    [60,()=>{ A.clip(0,1); A.bio("ecoli"); },"A bacterium, a hundred times wider than the virus and holding about 100 billion atoms. Here each point stands for a whole molecule."]]},
-  {id:"gallery",name:"Molecule gallery",tag:"Tour",c:"#9887ef",dur:60,blurb:"A walk through the library: from ethanol and an amino acid to ferrocene, a buckyball and a nanotube.",steps:[
-    [0,()=>{ A.color("elem"); A.tab("radial"); A.mol("c2h5oh"); },"Ethanol, solved as one molecule. Colour shows which atom each electron is nearest: oxygen in orange holds more than its share."],
-    [8,()=>A.mol("gly"),"Glycine, the simplest amino acid: 40 electrons in 20 orbitals spread over ten atoms."],
+    [50,()=>A.clip(0,0.5),"Sliced open. The pale fragments inside are its RNA, the instructions for making more of itself."]]},
+  {id:"gallery",name:"Molecule gallery",tag:"Tour",c:"#9887ef",dur:60,blurb:"A walk through the library: from methanol and formic acid to ferrocene, a buckyball and a nanotube.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("radial"); A.mol("ch3oh"); },"Methanol, solved as one molecule. Colour shows which atom each electron is nearest: oxygen holds more than its share."],
+    [8,()=>A.mol("hcooh"),"Formic acid, the sting of an ant: 24 electrons in 12 orbitals spread over five atoms."],
     [16,()=>{ A.color("sub"); A.mol("c2h2"); },"Acetylene. Its triple bond is one bond along the axis plus two sideways ones."],
     [20,()=>soloMO(6),"The highest filled orbital is one of the sideways pair: two lobes either side of the carbon axis."],
     [27,()=>{ A.color("elem"); A.mol("ferro"); },"Ferrocene: an iron atom sandwiched between two five-carbon rings. Too heavy to solve whole, so each atom keeps its own cloud."],
@@ -2171,32 +2101,17 @@ const SCN=[
     [24,()=>A.orbital(4,3,1),"4f with m = +1: stacked rings."],
     [30,()=>A.orbital(5,1,0),"5p: the same shape as 2p, with more shells nested inside."],
     [37,()=>A.whole(),"Back to the ground state."]]},
-  {id:"proton",name:"Fall into the proton",tag:"Particles",c:"#e24d8b",dur:40,blurb:"Zoom five orders of magnitude from an iron atom to the quarks inside one proton.",steps:[
+  {id:"proton",name:"Fall into the nucleus",tag:"Particles",c:"#e24d8b",dur:40,blurb:"Zoom five orders of magnitude from an iron atom to its nucleus, drawn from the measured charge density.",steps:[
     [0,()=>{ A.color("sm"); A.sm("type"); A.atom(26); },"An iron atom: 26 electrons in a cloud about 2.5 Å across."],
     [6,()=>A.level("nucleus"),"Diving 30,000 times deeper. Nearly all of the atom is empty space."],
-    [14,null,"The nucleus: 26 protons and 30 neutrons, packed into 9 femtometres."],
-    [20,()=>A.level("proton"),"Closer: one proton is two up quarks and a down quark, tied by gluons."],
-    [27,()=>A.sm("qcd"),"Coloured by colour charge. Quarks keep trading red, green and blue through the gluons."],
-    [34,()=>{ A.sm("type"); A.level("atom"); },"And back out to the atom."]]},
-  {id:"muon",name:"Swap in a muon",tag:"Constants",c:"#d28e05",dur:34,restore:true,blurb:"Replace the electron with its heavy cousin and the atom collapses 207-fold.",steps:[
+    [14,null,"The nucleus of iron-56: 26 protons and 30 neutrons. Each point samples the charge density measured by scattering electrons off it, about 8 femtometres across."],
+    [23,()=>{ A.atom(1); A.level("nucleus"); },"Hydrogen's nucleus is a single proton, with a measured charge radius of 0.84 femtometres. Its quarks have no fixed positions to draw, so none are drawn."],
+    [33,()=>A.level("atom"),"And back out to the atom."]]},
+  {id:"muon",name:"Swap in a muon",tag:"Constants",c:"#d28e05",dur:34,restore:true,blurb:"Replace the electron with its heavy cousin, as in real muonic hydrogen, and the atom shrinks 186-fold.",steps:[
     [0,()=>{ A.physics(); A.color("sm"); A.sm("type"); A.atom(1); A.level("atom"); },"Ordinary hydrogen: the electron sits about 0.5 Å from the proton."],
-    [7,()=>A.consts({lep:"mu"}),"The electron is now a muon, 207 times heavier. Same cloud shape, but check the scale bar: it shrank 207-fold."],
+    [7,()=>A.consts({lep:"mu"}),"The electron is now a muon, 207 times heavier. Same cloud shape, but check the scale bar: it shrank 186-fold, because the proton is light enough to move too."],
     [15,()=>A.level("nucleus"),"Zooming to the proton. In muonic hydrogen the cloud is only a few hundred times wider than the nucleus."],
-    [26,()=>{ A.physics(); A.level("atom"); },"Back to an electron, and the atom is its normal size again."]]},
-  {id:"alpha",name:"Stronger electricity",tag:"Constants",c:"#d28e05",dur:36,restore:true,blurb:"Turn up electromagnetism and watch gold shrink, tighten, then stop being possible.",steps:[
-    [0,()=>{ A.physics(); A.color("sub"); A.tab("trend"); S.tableMode="radius"; A.atom(79); },"Gold in our universe. The strength of electromagnetism is 1/137."],
-    [6,()=>A.ramp("alpha",1.8,14),"Turning it up. Atoms shrink in proportion and every electron is bound more tightly."],
-    [22,null,"Near 1.74 times normal, gold's innermost electrons would be pulled into the nucleus. See the verdict under the Standard Model controls."],
-    [29,()=>A.ramp("alpha",1,5),"Easing back to our universe."]]},
-  {id:"rules",name:"Break the rules",tag:"Sandbox",c:"#eb6263",dur:44,blurb:"An ion soup under real forces, then under rules that no universe has.",steps:[
-    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("ions",800,500); },"Four kinds of ion under real forces: opposite charges attract, like charges repel."],
-    [10,()=>A.rules("flip"),"Every force reversed. Like charges now attract, so each species clumps with its own kind."],
-    [22,()=>A.rules("random"),"Random strengths for every pair, as in Particle Life. Chasing and clustering with no physical meaning."],
-    [34,()=>A.rules("real"),"Real physics restored. The soup remixes."]]},
-  {id:"flat",name:"Flatland salt",tag:"Sandbox",c:"#338ced",dur:40,blurb:"The same ions confined to a plane with wrap-around edges grow a 2D checkerboard.",steps:[
-    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("salt",500,1500,{dim:2,wall:"wrap",a:6}); cam.pitch=1.35; },"500 ions confined to a flat sheet, seen from above. An ion leaving one edge re-enters at the opposite one."],
-    [6,()=>A.ramp("temp",200,20),"Cooling. In two dimensions each ion wants four neighbours of the opposite charge."],
-    [28,null,"Patches of checkerboard appear and merge."]]}
+    [26,()=>{ A.physics(); A.level("atom"); },"Back to an electron, and the atom is its normal size again."]]}
 ];
 $("sims").innerHTML=SCN.map(x=>`<button data-scn="${x.id}" style="--c:${x.c}"><b>${x.name}</b><em>${x.tag} · ${x.dur} s</em><i></i></button>`).join("");
 const simDesc=id=>{ const x=SCN.find(q=>q.id===id)||RUN.scn; $("simDesc").textContent=x?x.blurb:"Hover a simulation to read what it shows; click to play it. Everything stays adjustable while it runs."; };
@@ -2255,7 +2170,7 @@ const EDITS={
   occ:{get:(el,id)=>{ const o=S.groups[S.active].sp.orbs.find(x=>x.id===id); return o?o.occ:null; }, set:(v,el,id)=>setOcc(id,numOf(v))},
   z:{get:()=>S.groups[S.active].Z, set:v=>{ const z=Math.round(numOf(v)); if(z>=1&&z<=118) setElement(z); else say("Elements run from 1 proton (hydrogen) to 118 (oganesson)."); }},
   nn:{get:()=>massNumber(S.groups[S.active].Z)-S.groups[S.active].Z, set:v=>{ const g=S.groups[S.active], n=Math.round(numOf(v)); if(!(n>=0)||n>Math.round(2.2*g.Z+8)){ say("Pick a neutron count between 0 and "+Math.round(2.2*g.Z+8)+"."); return; }
-      if(g.Z+n===Math.round(ELD[g.Z-1][0])) delete ISO[g.Z]; else ISO[g.Z]=g.Z+n; delete NUCS[g.Z]; say("Isotope set to "+SYM[g.Z-1]+"-"+(g.Z+n)+". It changes the nucleus and the atom's mass, not its electrons."); dirty=true; }},
+      if(g.Z+n===Math.round(ELD[g.Z-1][0])) delete ISO[g.Z]; else ISO[g.Z]=g.Z+n;  say("Isotope set to "+SYM[g.Z-1]+"-"+(g.Z+n)+". It changes the nucleus and the atom's mass, not its electrons."); dirty=true; }},
   pmass:{get:()=>+PART[C0.sel].mass.toPrecision(5), set:v=>{ const x=numOf(v), P=PART[C0.sel]; if(!(x>0)||!P.m0) return; C0.mass[C0.sel]=Math.max(0.001,Math.min(1000,x/(P.m0*C0.higgs))); constantsChanged(); }},
   alphaInv:{get:()=>+DER.alphaInv.toFixed(2), set:v=>{ const x=numOf(v); if(!(x>0)) return; C0.alpha=Math.max(0.2,Math.min(5,137.036/x)); constantsChanged(); }},
   rp:{get:()=>+(0.841/C0.strong).toFixed(3), set:v=>{ const x=numOf(v); if(!(x>0)) return; C0.strong=Math.max(0.4,Math.min(2.5,0.841/x)); constantsChanged(); }}
