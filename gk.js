@@ -1,0 +1,41 @@
+/* Pair interaction of two frozen atoms from their computed electron densities (Gordon-Kim electron-gas model):
+   electrostatics of the overlapping charge clouds plus the change in Thomas-Fermi kinetic, exchange and
+   correlation energy. Atomic units. Right for closed shells and ions; it has no covalent or metallic bonding. */
+function pairEngine(){
+  const PI=Math.PI, CF=0.3*Math.pow(3*PI*PI,2/3);
+  function gl(n){ const x=[],w=[]; for(let i=0;i<n;i++){ let z=Math.cos(PI*(i+0.75)/(n+0.5)), pp=1;
+      for(let it=0;it<60;it++){ let p1=1,p2=0; for(let j=1;j<=n;j++){ const p3=p2; p2=p1; p1=((2*j-1)*z*p2-(j-1)*p3)/j; } pp=n*(z*p1-p2)/(z*z-1); const dz=p1/pp; z-=dz; if(Math.abs(dz)<1e-15) break; }
+      x.push(z); w.push(2/((1-z*z)*pp*pp)); } return {x,w}; }
+  const GX=gl(44), GE=gl(30);
+  function egas(n){ if(n<1e-12) return 0; const rs=Math.pow(3/(4*PI*n),1/3), ex=-0.75*Math.pow(3/PI,1/3)*Math.pow(n,1/3);
+    const A=0.0310907,x0=-0.10498,b=3.72744,c=12.9352,x=Math.sqrt(rs),X=x*x+b*x+c,X0=x0*x0+b*x0+c,Q=Math.sqrt(4*c-b*b),at=Math.atan(Q/(2*x+b));
+    const ec=A*(Math.log(x*x/X)+2*b/Q*at-b*x0/X0*(Math.log((x-x0)*(x-x0)/X)+2*(b+2*x0)/Q*at));
+    return CF*Math.pow(n,5/3)+n*(ex+ec); }
+  /* sp: {Z,N,h,r0,r,tot} with tot = sum occ P^2 per bohr */
+  function prep(sp){ if(sp.gk) return sp.gk; const N=sp.N,r=sp.r,h=sp.h, dens=new Float64Array(N), phi=new Float64Array(N), Q=new Float64Array(N);
+    let q=0; for(let i=0;i<N;i++){ dens[i]=sp.tot[i]/(4*PI*r[i]*r[i]); if(i) q+=0.5*h*(sp.tot[i-1]*r[i-1]+sp.tot[i]*r[i]); else q=sp.tot[0]*r[0]/2; Q[i]=q; }
+    let t=0; for(let i=N-1;i>=0;i--){ if(i<N-1) t+=0.5*h*(sp.tot[i]+sp.tot[i+1]); phi[i]=(sp.Z-Q[i])/r[i]-t; }
+    return sp.gk={dens,phi,q:sp.Z-Q[N-1],lr0:Math.log(sp.r0)}; }
+  function at(sp,arr,rr,tail){ const x=(Math.log(rr)-sp.gk.lr0)/sp.h; if(x<=0) return arr[0]; if(x>=sp.N-1) return tail?sp.gk.q/rr:0; const i=x|0, f=x-i; return arr[i]+(arr[i+1]-arr[i])*f; }
+  function energy(A,B,R){ const a=R/2, s0=3/R; let sum=0;
+    for(let i=0;i<GX.x.length;i++){ const t=GX.x[i], s=s0*(1+t)/(1-t), xi=1+s, jac=2*s0/((1-t)*(1-t))*GX.w[i];
+      for(let j=0;j<GE.x.length;j++){ const eta=GE.x[j], rA=a*(xi+eta), rB=a*(xi-eta); if(rA>60&&rB>60) continue;
+        const nA=at(A,A.gk.dens,rA), nB=at(B,B.gk.dens,rB);
+        const f=egas(nA+nB)-egas(nA)-egas(nB)-nA*at(B,B.gk.phi,rB,true);
+        sum+=f*(xi*xi-eta*eta)*jac*GE.w[j]; } }
+    return 2*PI*a*a*a*sum+A.Z*at(B,B.gk.phi,R,true); }
+  const NT=56, RMIN=0.7, RMAX=18, DL=Math.log(RMAX/RMIN)/(NT-1);
+  function table(A,B){ prep(A); prep(B); const E=new Float64Array(NT), F=new Float64Array(NT);
+    for(let k=0;k<NT;k++) E[k]=energy(A,B,RMIN*Math.exp(k*DL));
+    for(let k=0;k<NT;k++){ const k0=Math.max(0,k-1), k1=Math.min(NT-1,k+1); F[k]=-(E[k1]-E[k0])/(RMIN*Math.exp(k1*DL)-RMIN*Math.exp(k0*DL)); }
+    return {E,F,qq:A.gk.q*B.gk.q}; }
+  /* energy and radial force at distance R */
+  function evalPair(T,R,out){ if(R>=RMAX){ out[0]=T.qq/R; out[1]=T.qq/(R*R); return; }
+    const x=Math.max(0,Math.log(R/RMIN)/DL), i=Math.min(NT-2,x|0), f=Math.min(1,x-i); out[0]=T.E[i]+(T.E[i+1]-T.E[i])*f; out[1]=T.F[i]+(T.F[i+1]-T.F[i])*f; }
+  /* one-line summary of a pair: well depth and where, or how strongly it repels */
+  function summary(T){ let k0=0; for(let k=0;k<NT;k++) if(T.E[k]<T.E[k0]) k0=k;
+    if(T.E[k0]<-1e-6&&k0>0) return {e:T.E[k0],r:RMIN*Math.exp(k0*DL)};
+    const o=[0,0]; evalPair(T,6,o); return {e:o[0],r:6}; }
+  return {table,evalPair,prep,summary,RMIN,RMAX};
+}
+if(typeof module!=="undefined") module.exports=pairEngine;
