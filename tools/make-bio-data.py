@@ -26,7 +26,7 @@ def first_res(f,name):
         if l[:6]=='ATOM  ' and l[17:20].strip()==name: return l[21],int(l[22:26])
     return None
 def ccd(c):
-    """heavy-atom coordinates of a chemical component as observed in the PDB entry the data bank names"""
+    """heavy-atom coordinates of a chemical component as measured in the PDB entry the data bank names"""
     L=[x.rstrip() for x in open(D+c+'.cif').read().split('\n')]; code=[l.split()[1] for l in L if l.startswith('_chem_comp.pdbx_model_coordinates_db_code')][0]
     h=[x for x in L if x.startswith('_chem_comp_atom.')]; i=L.index(h[-1])+1; z=[];p=[]
     cx=h.index('_chem_comp_atom.model_Cartn_x'); ce=h.index('_chem_comp_atom.type_symbol')
@@ -55,10 +55,10 @@ for c,f,n,s,lab in [('DA','1BNA','Adenine nucleotide','A','a letter of DNA'),('D
     src='the DNA helix' if f=='1BNA' else 'transfer RNA'
     add('nt_'+c.lower(),n,s,f'{n} · {lab}: base, sugar and phosphate, cut from {src}','base',z,p,f'PDB {f}, crystal structure, residue {fr[1]}')
 for c,i,n,s,lab in [('BGC','glucose','Glucose','Glc','the sugar cells burn for energy'),('ATP','atp','ATP','ATP','adenosine triphosphate, the cell\'s energy currency'),('NAD','nad','NAD⁺','NAD','an electron carrier in metabolism'),('PLM','palmitic','Palmitic acid','C16','a fatty acid, the tail of membrane lipids'),('CLR','cholesterol','Cholesterol','Chol','stiffens animal cell membranes'),('HEM','heme','Haem','Haem','the iron ring that carries oxygen in blood'),('CLA','chlorophyll','Chlorophyll a','Chl','the magnesium ring that captures light in plants'),('CFF','caffeine','Caffeine','Caf','a small drug molecule, for scale')]:
-    z,p,code=ccd(c); add(i,n,s,f'{n} · {lab}, as observed bound in a crystal','small',z,p,f'PDB {code}, crystal structure')
+    z,p,code=ccd(c); add(i,n,s,f'{n} · {lab}, as measured bound in a crystal','small',z,p,f'PDB {code}, crystal structure')
 for f,i,n,s,lab in [('1BNA','dna','DNA double helix','DNA','12 base pairs of B-form DNA, one and a bit turns of the helix'),('1EHZ','trna','Transfer RNA','tRNA','76 nucleotides folded into an L; it carries one amino acid to the ribosome'),('1CRN','crambin','Crambin','Crn','a small plant protein of 46 amino acids'),('3I40','insulin','Insulin','Ins','human insulin, 51 amino acids in two chains'),('1AKI','lysozyme','Lysozyme','Lyz','an enzyme of 129 amino acids that cuts bacterial cell walls'),('4HHB','hemoglobin','Haemoglobin','Hb','the oxygen carrier of blood: four chains, each holding an iron haem')]:
     z,p,m,ch=pdb(f); add(i,n,s,n+' · '+lab,'macro',z,p,'PDB '+f+', crystal structure',c=ch)
 z,p,m,ch=pdb('1A34'); add('stmv','Satellite tobacco mosaic virus','STMV','Satellite tobacco mosaic virus · a complete virus particle: 60 copies of one protein around its RNA, 17 nm across','org',z,p,'PDB 1A34, crystal structure, 60 symmetry copies',mats=m,c=ch); del B['stmv']['noH']
-js='/* Structures of biological molecules as observed in crystals. Coordinates in hundredths of an angstrom. Source: RCSB Protein Data Bank (public domain). */\nconst BIO='+json.dumps(B,separators=(',',':'),ensure_ascii=False)+';\n'
+js='/* Structures of biological molecules as measured in crystals. Coordinates in hundredths of an angstrom. Source: RCSB Protein Data Bank (public domain). */\nconst BIO='+json.dumps(B,separators=(',',':'),ensure_ascii=False)+';\n'
 open('/home/user/atom-terminal/src/bio.js','w').write(js)
 print(len(js),'bytes;',len(B),'entries'); print({k:(len(v['z']),v['src']) for k,v in B.items() if v['grp'] in('small','base')}); print('aa atoms',[len(B['aa_'+c.lower()]['z']) for c,_,_ in AA if 'aa_'+c.lower() in B])
