@@ -104,6 +104,12 @@ tr.virt td{color:var(--faint)}
 .ladder .btn{background:rgba(16,24,35,.85);font-size:11px}
 .ladder .btn+.btn{margin-left:-1px}
 .ladder .btn.on{background:var(--accent)}
+.tools{position:absolute;left:10px;top:34px;display:flex;flex-direction:column;gap:2px}
+.tools .btn{background:rgba(16,24,35,.85);font-size:11px;text-align:left;min-width:74px}
+.tools .btn.on{background:var(--accent)}
+.tools small{color:var(--faint);font-size:10px;margin-top:3px;max-width:90px;line-height:1.3}
+.brush{position:absolute;border:1.5px solid var(--bc,#efe3b0);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none;box-shadow:0 0 0 1px rgba(5,8,13,.6)}
+.brush::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:var(--bc,#efe3b0)}
 .nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;color:var(--dim)}
 
 .chart{position:relative;height:240px}
@@ -213,7 +219,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
         <div class="msg" id="msg" role="status"></div>
         <div class="body">
           <div class="row"><span class="label">Bonding</span><span class="seg"><button class="btn" data-bond="1">Molecular orbitals</button><button class="btn" data-bond="0">Free atoms</button></span><span id="bondNote" style="color:var(--faint)"></span></div>
-          <div class="row"><span class="label">Forces</span><button class="btn" id="simRun">Run</button><button class="btn" id="simKick">Kick</button><button class="btn" id="simReset">Reset</button><span id="simNote" style="color:var(--faint);flex:1 1 180px"></span></div>
+          <div class="row"><span class="label">Forces</span><button class="btn" id="simRun">Run</button><button class="btn" id="simKick">Kick</button><button class="btn" id="simSpark">Spark</button><button class="btn" id="chemBtn">Bonds</button><button class="btn" id="simReset">Reset</button><span id="simNote" style="color:var(--faint);flex:1 1 180px"></span></div>
+          <div class="row" id="censusRow" style="display:none"><span class="label">Formed</span><span id="census" class="row" style="margin:0;gap:4px"></span></div>
           <div class="row"><button class="btn" id="addAtom">+ Add atom</button><span style="color:var(--faint)">adds a copy of the selected element · drag an atom's label to move it</span></div>
           <div class="row"><span class="label">Compare</span><span id="rowBtns" class="row" style="margin:0"></span></div>
           <div class="row"><span class="label">Molecules</span><span id="molBtns" class="row" style="margin:0"></span></div>
@@ -236,7 +243,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
           </div>
           <div class="row"><span class="label">Walls</span><span class="seg"><button class="btn" data-wall="bounce">Bounce</button><button class="btn" data-wall="wrap">Wrap around</button><button class="btn" data-wall="none">None</button></span>
             <span class="seg"><button class="btn" data-dim="3">3D</button><button class="btn" data-dim="2">2D</button></span></div>
-          <div class="row"><span class="label">Pointer</span><span class="seg"><button class="btn" data-tool="rotate">Rotate view</button><button class="btn" data-tool="pull">Pull atoms</button><button class="btn" data-tool="push">Push atoms</button></span></div>
+          <div class="ctl" style="margin-top:8px"><label class="label" for="brushR">Cursor size</label><input type="range" id="brushR" min="0.04" max="0.5" step="0.01" value="0.18"><output id="brushROut"></output></div>
           <div id="matBox">
             <div class="row" style="margin-top:10px"><span class="label">Interaction matrix</span><span class="legend"><span><i class="sw" style="--c:#338ced;height:7px"></i>attract</span><span><i class="sw" style="--c:#e76624;height:7px"></i>repel</span></span></div>
             <div class="mat" id="mat"></div>
@@ -259,6 +266,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
           <div class="ladder" id="ladder"><button class="btn" data-lv="scene">Scene</button><button class="btn" data-lv="atom">Atom</button><button class="btn" data-lv="nucleus">Nucleus</button><button class="btn" data-lv="proton">Proton</button></div>
           <div class="hud"><span id="hudN"></span></div>
           <div class="scale"><span id="scaleTxt"></span><i id="scaleBar"></i></div>
+          <div class="tools" id="tools"><button class="btn" data-tool="rotate">Rotate</button><button class="btn" data-tool="add">Add</button><button class="btn" data-tool="erase">Erase</button><button class="btn" data-tool="pull">Collect</button><button class="btn" data-tool="push">Push</button><small id="toolNote"></small></div>
+          <div class="brush" id="brush"></div>
           <div class="cap" id="cap"><div><small id="capName"></small><p id="capText"></p><u><i id="capBar"></i></u></div><button class="btn" id="capStop">Stop</button></div>
           <div class="nogl" id="nogl">This browser could not start WebGL, so the 3D cloud cannot be drawn. The tables and charts still work.</div>
         </div>
@@ -348,8 +357,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
           <p>Motion: each sample point circles its orbital's axis. Orbitals with m ≠ 0 carry a real probability current, so they flow one way, faster near the axis. The slow extra drift on every point is only there to show the cloud as moving samples; it leaves the density unchanged.</p>
           <p>Zoom to the nucleus to see protons and neutrons, each drawn as three valence quarks tied together by gluons. Positions and paths inside the nucleus are illustrative: only the sizes, counts and particle properties are real.</p>
           <p>Bonding: small molecules are solved with restricted Hartree–Fock in the minimal STO-3G basis. That gives real molecular orbitals, partial charges and dipole moments, and total energies that match published values for this method. The basis is small, so shapes are right but numbers are rough: ionization energies can be off by a few eV. In a molecule the points only jitter in place, because these orbitals carry no current.</p>
-          <p>Forces: press Run and the nuclei move. Small molecules of hydrogen to neon atoms follow quantum forces from the Hartree–Fock energy. Everything else uses pair forces computed from the overlap of the atoms' own electron clouds, which is right for ions and noble gases but has no covalent or metallic bonding, so metals and diamond drift apart.</p>
+          <p>Forces: press Run and the nuclei move. Small molecules of hydrogen to neon atoms follow quantum forces from the Hartree–Fock energy. Everything else uses pair forces computed from the overlap of the atoms' own electron clouds, with the bond rules below layered on top for atoms that can bond.</p>
           <p>Simulations are scripted runs of the same controls you can use yourself: each one sets up a scene, then changes temperature, zoom, colouring or the constants on a timer. Nothing in them is pre-recorded, so two runs never look identical.</p>
+          <p>Chemical bonds (the Bonds switch): each neutral atom has a number of bonds it can make, set by its column in the periodic table. Two atoms with a bond to spare join when they meet; a bonded pair is held by a Morse spring; a stretched bond snaps; and a loose atom can take a partner from a weaker bond, releasing the energy difference as heat. Bond strengths and lengths are estimates from measured radii, electronegativities and melting points, not solved quantum mechanics. Metals bond to up to twelve neighbours.</p>
+          <p>Cursor tools (top left of the view): Add drops atoms of the selected element inside the ring, Erase removes what the ring covers, Collect and Push apply a force towards or away from it. In 3D the ring acts along the whole line of sight through it. Using a tool starts the forces if they are not already running.</p>
           <p>Sandbox: up to 6,000 atoms in a box under those same pair forces, with electric forces between ions faded out beyond 16 Å so the simulation stays fast. A thermostat holds the temperature, which is why hot vapours can cool into droplets and crystals.</p>
           <p>Standard Model controls: sizes scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², which is exact for this non-relativistic model. Proton and neutron masses and the stability verdicts are simple estimates.</p>
           <p>Not included: relativity (heavy atoms such as gold come out too large), spin polarisation, and bonding in crystals or between atoms heavier than neon.</p>
@@ -527,7 +538,7 @@ function xtalSites(x,n){
 
 /* ---------- state ---------- */
 const MAX_GROUPS=10;
-let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",tableMode:"block",tab:"radial"};
+let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,tableMode:"block",tab:"radial"};
 const cam={yaw:0.6,pitch:0.32,dist:10,F:1/Math.tan(0.35),center:[0,0,0],anim:null,level:"scene"};
 let clock=0;
 let sceneR=5, nAtoms=1, perAtom=0, label="", dirty=true;
@@ -538,11 +549,17 @@ function loadRecipe(rec,keepView){
   else if(rec.kind==="mol"){ const M=MOLS[rec.id]; groups=M.g.map(g=>mkGroup(g[0],g[1],g[2])); lab=M.label; }
   else if(rec.kind==="xtal"){ const X=XTAL[rec.id], sites=xtalSites(X,S.cells); groups=X.sp.map((s,i)=>mkGroup(s[0],s[1],sites[i]));
     lab=X.label+(X.a?" · a = "+X.a.toFixed(3)+" Å":""); }
-  else if(rec.kind==="box"){ const n=S.boxN, a=S.boxA*ANG, flat=S.dim===2, m=Math.ceil(flat?Math.sqrt(n):Math.cbrt(n)), pts=[];
+  else if(rec.kind==="box"){ const a=S.boxA*ANG, flat=S.dim===2, byZ={}, order=[];
+    const put=(Z,q,p)=>{ const k=Z+"_"+q; if(!byZ[k]){ byZ[k]={Z,q,solo:null,soloM:null,sites:[]}; order.push(byZ[k]); } byZ[k].sites.push(p); };
+    let units=[];                                   // each unit is one atom or one molecule template
+    if(rec.mols) rec.mols.forEach(m=>{ for(let k=0;k<m[1];k++) units.push(TPL(m[0])); }); else rec.species.forEach(sp=>{ for(let k=0;k<(sp[2]||1);k++) units.push([[sp[0],sp[1],[0,0,0]]]); });
+    const per=units.reduce((t,u)=>t+u.length,0)/units.length, n=Math.max(2,Math.round(S.boxN/per)), m=Math.ceil(flat?Math.sqrt(n):Math.cbrt(n)), pts=[];
     for(let i=0;i<m;i++) for(let j=0;j<m;j++) for(let k=0;k<(flat?1:m);k++) pts.push([(i+0.5-m/2+(Math.random()-0.5)*0.3)*a,(j+0.5-m/2+(Math.random()-0.5)*0.3)*a,flat?0:(k+0.5-m/2+(Math.random()-0.5)*0.3)*a]);
     for(let i=pts.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0, t=pts[i]; pts[i]=pts[j]; pts[j]=t; }
-    groups=rec.species.map(sp=>({Z:sp[0],q:sp[1],solo:null,soloM:null,sites:[]})); for(let i=0;i<n;i++) groups[i%groups.length].sites.push(pts[i]);
-    rec.L=m*a; lab=(rec.name||"Sandbox")+" · box "+(m*S.boxA/10).toFixed(1)+" nm"; }
+    for(let i=0;i<n;i++){ const u=units[i%units.length], c=pts[i], th=Math.random()*6.2832, cz=flat?1:2*Math.random()-1, sz=Math.sqrt(1-cz*cz), ph=Math.random()*6.2832, ct=Math.cos(th), st=Math.sin(th);
+      for(const at of u){ const v=at[2], x=(v[0]*ct-v[1]*st)*ANG, y=(v[0]*st+v[1]*ct)*ANG, z=v[2]*ANG;       // spin in plane, then tilt the plane's normal to a random direction
+        const tx=flat?x:x*cz+z*sz, tz=flat?0:-x*sz+z*cz; put(at[0],at[1],[c[0]+tx*Math.cos(ph)-y*Math.sin(ph),c[1]+tx*Math.sin(ph)+y*Math.cos(ph),c[2]+tz]); } }
+    groups=order; rec.L=m*a; lab=(rec.name||"Sandbox")+" · box "+(m*S.boxA/10).toFixed(1)+" nm"; }
   else return;
   S.recipe=rec; S.groups=groups; S.active=0; label=lab;
   if(!keepView){ S.shape=shape; S.spacing=1; cam.level="scene"; }
@@ -690,8 +707,12 @@ const BOXES={
   argon:{name:"Argon",species:[[18,0]],T:60,a:4.5},
   noble:{name:"Noble mix",species:[[10,0],[18,0],[36,0],[54,0]],T:90,a:4.5},
   ions:{name:"Ion soup",species:[[3,1],[19,1],[9,-1],[35,-1]],T:700,a:7},
-  iron:{name:"Iron atoms",species:[[26,0]],T:300,a:4.5}
+  burn:{name:"H₂ + O₂",mols:[["h2",2],["o2",1]],T:900,a:6},
+  methane:{name:"CH₄ + O₂",mols:[["ch4",1],["o2",2]],T:1200,a:7},
+  loose:{name:"Loose atoms",species:[[1,0,5],[6,0,1],[7,0,1],[8,0,2]],T:3000,a:5},
+  copper:{name:"Copper vapour",species:[[29,0]],T:2500,a:5}
 };
+function TPL(id){ if(id==="o2") return [[8,0,[0.604,0,0]],[8,0,[-0.604,0,0]]]; const out=[]; MOLS[id].g.forEach(g=>g[2].forEach(p=>out.push([g[0],g[1],p]))); return out; }
 const BOARD=["u","c","t","g","H","d","s","b","ph",null,"e","mu","tau","Z",null,"ne","nm","nt","W",null];
 const SM_TYPE={u:"#c9b0ff",c:"#c9b0ff",t:"#c9b0ff",d:"#7d5cf2",s:"#7d5cf2",b:"#7d5cf2",e:"#3ccf91",mu:"#3ccf91",tau:"#3ccf91",ne:"#9be8c4",nm:"#9be8c4",nt:"#9be8c4",
   g:"#ff8a3d",ph:"#ffd95e",Z:"#ff9e6b",W:"#ff6b5e",H:"#f2f29a",p:"#f58fa8",n:"#9fb2c8"};
@@ -858,12 +879,107 @@ function simStart(){
   if(molActive()&&nb<=16&&MOL.worker){ SIM.mode="quantum"; clearTimeout(MOL.timer); MOL.pending=false;
     MOL.worker.postMessage({type:"md",id:SIM.id,atoms:SIM.atoms.map(a=>({Z:a.g.Z,x:a.p[0],y:a.p[1],z:a.p[2],m:atomMass(a.g.Z)})),dt:nb<=2?16:20,T:S.temp,gamma:0.003,K:Math.min(24000,S.count*1000)}); }
   else{ SIM.mode="pair"; SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n);
-    const sps=ensureTables();
+    const sps=ensureTables(); SIM.react=0;
     SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; });
     SIM.box=S.recipe.kind==="box"?{L:S.recipe.L}:null; SIM.rc=S.groups.some(g=>g.q!==0)?30:16; SIM.next=new Int32Array(n);
-    if(S.groups.some(g=>g.q===0&&!CLOSED.includes(g.Z))) SIM.warn="no covalent or metallic bonding in this mode";
-    pairForces(); }
+    chemInit(); if(!SIM.chem&&S.groups.some(g=>g.q===0&&!CLOSED.includes(g.Z))) SIM.warn="bonds are switched off";
+    pairForces(); bondLines(); }
   refreshUI();
+}
+/* ---- chemical bonds: valence-limited, formed and broken on the fly ---- */
+const D_HOMO={1:4.52,5:3.0,6:3.6,7:1.7,8:1.5,9:1.6,14:2.3,15:2.1,16:2.7,17:2.5,32:1.9,33:1.5,34:1.8,35:2.0,51:1.3,52:1.4,53:1.6,85:1.2};
+const MULTI={6:[1.78,2.42,3],7:[2.5,5.7,3],8:[3.4,0,2],15:[1.7,2.4,3],16:[1.6,0,2],14:[1.3,0,2]};
+function chemOf(sp){
+  if(sp.chem) return sp.chem; const Z=sp.Z, d=ELD[Z-1], cat=d[4], metal=/metal|lanthanoid|actinoid/.test(cat)&&cat!=="nonmetal"&&cat!=="metalloid", col=cellPos(Z)[1];
+  let val=0; if(sp.q===0&&!CLOSED.includes(sp.Ne)) val=metal?12:Z===1?1:col===13?3:col===14?4:col===15?3:col===16?2:col===17?1:0;
+  const D=metal?30*8.617e-5*(d[6]||1000)/6:(D_HOMO[Z]||2.0), ang=!metal&&val===2&&col===16?104.5:!metal&&val===3&&col===15?107:0;
+  return sp.chem={val,metal,D,chi:d[1]||1.5,rc:(d[2]?d[2]/100:d[9]*0.8)*ANG,mult:MULTI[Z]||[1.7,2.3,metal||val<2?1:2],ang:ang*Math.PI/180};
+}
+function pairChem(A,B){
+  const a=chemOf(A), b=chemOf(B); if(!a.val||!b.val) return null;
+  const both=a.metal&&b.metal, dchi=Math.abs(a.chi-b.chi), D1=(Math.sqrt(a.D*b.D)+(both?0:Math.min(3.5,1.3*dchi*dchi)))/27.2114;
+  const r1=a.rc+b.rc-(both?0:0.09*ANG*dchi), max=both?1:Math.min(a.mult[2],b.mult[2],a.val,b.val), al=both?0.74:1.0;
+  const D=[D1,D1*Math.sqrt(a.mult[0]*b.mult[0]),D1*Math.sqrt((a.mult[1]||1)*(b.mult[1]||1))], r0=[r1,r1*0.87,r1*0.78];
+  return {D,r0,a:al,max,cap:r1+2.6/al};
+}
+const NBMAX=12;
+function chemTables(n){ // per-pair bond parameters and per-atom valence for the current atom list
+  const ns=SIM.ns; SIM.pc=[]; SIM.angs=SIM.sps.map(x=>chemOf(x).ang); SIM.metal=SIM.sps.map(x=>chemOf(x).metal);
+  for(let i=0;i<ns;i++) for(let j=0;j<ns;j++) SIM.pc[i*ns+j]=pairChem(SIM.sps[i],SIM.sps[j]);
+  SIM.val=new Uint8Array(n); for(let i=0;i<n;i++) SIM.val[i]=chemOf(SIM.sps[SIM.si[i]]).val;
+  SIM.bN=new Uint8Array(n); SIM.bJ=new Int32Array(n*NBMAX); SIM.bO=new Uint8Array(n*NBMAX); SIM.used=new Uint8Array(n); SIM.cool=new Float64Array(n);
+  if(!SIM.cand) SIM.cand=new Int32Array(8000); SIM.nc=0;
+}
+function chemInit(){
+  const n=SIM.atoms.length, ns=SIM.ns, X=SIM.X; SIM.chem=S.chem; SIM.stepN=0; SIM.lineN=0; chemTables(n);
+  if(!SIM.chem) return;
+  const L=SIM.box&&S.wall==="wrap"?SIM.box.L:0, list=[];
+  for(let i=0;i<n;i++){ if(!SIM.val[i]) continue; for(let j=i+1;j<n;j++){ const pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]]; if(!pc) continue;
+      let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(Math.abs(dx)>pc.cap&&!L) continue; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
+      const R=Math.sqrt(dx*dx+dy*dy+dz*dz); if(R<pc.r0[0]*1.3) list.push([R/pc.r0[0],i,j]); } }
+  list.sort((a,b)=>a[0]-b[0]); for(const c of list) if(SIM.val[c[1]]>SIM.used[c[1]]&&SIM.val[c[2]]>SIM.used[c[2]]&&SIM.bN[c[1]]<NBMAX&&SIM.bN[c[2]]<NBMAX) addBond(c[1],c[2],1);
+  for(const c of list){ const i=c[1], j=c[2], s=slotOf(i,j); if(s<0) continue; const pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]];
+    while(SIM.bO[i*NBMAX+s]<pc.max&&SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j]) setOrder(i,j,SIM.bO[i*NBMAX+s]+1); }
+}
+/* the atom list changed (cursor added or erased atoms): rebuild every per-atom array, keeping velocities and bonds */
+function simSync(map){
+  const n=SIM.atoms.length, o={V:SIM.V,bN:SIM.bN,bJ:SIM.bJ,bO:SIM.bO,cool:SIM.cool}, oldN=o.V.length/3, inv=new Int32Array(oldN).fill(-1); map.forEach((q,a)=>{ if(q>=0) inv[q]=a; });
+  const sps=ensureTables(); SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n); SIM.next=new Int32Array(n); SIM.head=null; SIM.hold=null;
+  SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; const q=map[i]; if(q>=0){ SIM.V[i*3]=o.V[q*3]; SIM.V[i*3+1]=o.V[q*3+1]; SIM.V[i*3+2]=o.V[q*3+2]; } });
+  chemTables(n);
+  for(let i=0;i<n;i++){ const q=map[i]; if(q<0||!o.bN) continue; SIM.cool[i]=o.cool[q]; for(let t=0;t<o.bN[q];t++){ const j=inv[o.bJ[q*NBMAX+t]]; if(j>i&&SIM.pc[SIM.si[i]*SIM.ns+SIM.si[j]]) addBond(i,j,o.bO[q*NBMAX+t]); } }
+  nAtoms=n; perAtom=Math.max(40,Math.min(perAtom,Math.floor(S.count*1000/n))); if(n<=800) findNeighbours(); else S.groups.forEach(g=>g.nbs=null);
+  pairForces(); bondLines(); simAfterMove(); buildTags(); hud();
+}
+function slotOf(i,j){ const b=i*NBMAX; for(let s=0;s<SIM.bN[i];s++) if(SIM.bJ[b+s]===j) return s; return -1; }
+function addBond(i,j,o){ SIM.bJ[i*NBMAX+SIM.bN[i]]=j; SIM.bO[i*NBMAX+SIM.bN[i]++]=o; SIM.bJ[j*NBMAX+SIM.bN[j]]=i; SIM.bO[j*NBMAX+SIM.bN[j]++]=o; SIM.used[i]+=o; SIM.used[j]+=o; }
+function setOrder(i,j,o){ const a=slotOf(i,j), b=slotOf(j,i), d=o-SIM.bO[i*NBMAX+a]; SIM.bO[i*NBMAX+a]=o; SIM.bO[j*NBMAX+b]=o; SIM.used[i]+=d; SIM.used[j]+=d; }
+function removeBond(i,j){ for(const [p,q] of [[i,j],[j,i]]){ const s=slotOf(p,q); if(s<0) continue; SIM.used[p]-=SIM.bO[p*NBMAX+s]; const l=--SIM.bN[p]; SIM.bJ[p*NBMAX+s]=SIM.bJ[p*NBMAX+l]; SIM.bO[p*NBMAX+s]=SIM.bO[p*NBMAX+l]; } }
+function kick(list,E){ for(const i of list){ const v=Math.sqrt(2*E/list.length/SIM.M[i]), cz=2*Math.random()-1, sz=Math.sqrt(1-cz*cz), ph=Math.random()*6.2832; SIM.V[i*3]+=v*sz*Math.cos(ph); SIM.V[i*3+1]+=v*sz*Math.sin(ph); if(!(SIM.box&&S.dim===2)) SIM.V[i*3+2]+=v*cz; } }
+function bondForces(L){
+  const n=SIM.atoms.length, X=SIM.X, F=SIM.F, ns=SIM.ns, brk=[], up=[];
+  for(let i=0;i<n;i++){ const nb=SIM.bN[i]; if(!nb) continue;
+    for(let s=0;s<nb;s++){ const j=SIM.bJ[i*NBMAX+s]; if(j<i) continue; const o=SIM.bO[i*NBMAX+s], pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]];
+      let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
+      const R=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6, r0=pc.r0[o-1], D=pc.D[o-1], x=Math.exp(-pc.a*(R-r0)); epAcc+=D*((1-x)*(1-x)-1);
+      const f=-2*D*pc.a*x*(1-x)/R; F[i*3]+=f*dx; F[i*3+1]+=f*dy; F[i*3+2]+=f*dz; F[j*3]-=f*dx; F[j*3+1]-=f*dy; F[j*3+2]-=f*dz;
+      if(R>r0+3.3/pc.a) brk.push(i,j); else if(o<pc.max&&R<pc.r0[0]&&SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j]) up.push(i,j); }
+    const th0=SIM.angs[SIM.si[i]]; if(th0&&nb>=2) for(let s1=0;s1<nb;s1++) for(let s2=s1+1;s2<nb;s2++){ const j=SIM.bJ[i*NBMAX+s1], k=SIM.bJ[i*NBMAX+s2];   // bent molecules: water, ammonia
+      let ax=X[j*3]-X[i*3], ay=X[j*3+1]-X[i*3+1], az=X[j*3+2]-X[i*3+2], bx=X[k*3]-X[i*3], by=X[k*3+1]-X[i*3+1], bz=X[k*3+2]-X[i*3+2];
+      if(L){ ax-=L*Math.round(ax/L); ay-=L*Math.round(ay/L); az-=L*Math.round(az/L); bx-=L*Math.round(bx/L); by-=L*Math.round(by/L); bz-=L*Math.round(bz/L); }
+      const la=Math.sqrt(ax*ax+ay*ay+az*az), lb=Math.sqrt(bx*bx+by*by+bz*bz), c=Math.max(-0.999,Math.min(0.999,(ax*bx+ay*by+az*bz)/(la*lb))), th=Math.acos(c), sn=Math.sqrt(1-c*c), g=0.16*(th-th0)/sn;
+      epAcc+=0.08*(th-th0)*(th-th0);
+      const jx=g*(bx/(la*lb)-c*ax/(la*la)), jy=g*(by/(la*lb)-c*ay/(la*la)), jz=g*(bz/(la*lb)-c*az/(la*la)), kx=g*(ax/(la*lb)-c*bx/(lb*lb)), ky=g*(ay/(la*lb)-c*by/(lb*lb)), kz=g*(az/(la*lb)-c*bz/(lb*lb));
+      F[j*3]+=jx; F[j*3+1]+=jy; F[j*3+2]+=jz; F[k*3]+=kx; F[k*3+1]+=ky; F[k*3+2]+=kz; F[i*3]-=jx+kx; F[i*3+1]-=jy+ky; F[i*3+2]-=jz+kz; } }
+  for(let q=0;q<brk.length;q+=2) removeBond(brk[q],brk[q+1]);
+  for(let q=0;q<up.length;q+=2){ const i=up[q], j=up[q+1], s=slotOf(i,j); if(s>=0&&SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j]) setOrder(i,j,SIM.bO[i*NBMAX+s]+1); }
+  // meetings: two free hands join; one free hand may take a partner from a weaker bond
+  for(let q=0;q<SIM.nc;q+=2){ let i=SIM.cand[q], j=SIM.cand[q+1]; if(slotOf(i,j)>=0) continue; const fi=SIM.val[i]-SIM.used[i], fj=SIM.val[j]-SIM.used[j], pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]];
+    if(fi>0&&fj>0){ if(SIM.bN[i]<NBMAX&&SIM.bN[j]<NBMAX&&SIM.cool[i]<=SIM.stepN&&SIM.cool[j]<=SIM.stepN) addBond(i,j,1); continue; }
+    if((fi>0)===(fj>0)||Math.random()>0.35) continue; if(fj>0){ const t=i; i=j; j=t; }            // i has the free hand, j is full
+    if(SIM.metal[SIM.si[j]]) continue; let best=-1, cost=1e9;
+    for(let s=0;s<SIM.bN[j];s++){ const k=SIM.bJ[j*NBMAX+s], o=SIM.bO[j*NBMAX+s], p2=SIM.pc[SIM.si[j]*ns+SIM.si[k]], c=o>1?p2.D[o-1]-p2.D[o-2]:p2.D[0]; if(c<cost){ cost=c; best=s; } }
+    if(best<0) continue; const gain=pc.D[0]-cost;                       // uphill swaps happen only as often as the temperature allows
+    if(gain<0&&Math.random()>Math.exp(gain/(KB*Math.max(S.temp,150)))) continue; const k=SIM.bJ[j*NBMAX+best], o=SIM.bO[j*NBMAX+best]; if(k===i) continue;
+    if(o>1) setOrder(j,k,o-1); else removeBond(j,k); addBond(i,j,1); if(gain>0) kick([i,j,k],gain*0.5); SIM.react=(SIM.react||0)+1; }
+  SIM.nc=0;
+}
+function census(){ // connected groups of bonded atoms, named by formula
+  const n=SIM.atoms.length, seen=new Uint8Array(n), tally={}, stack=[];
+  for(let i=0;i<n;i++){ if(seen[i]) continue; const cnt={}; let size=0; stack.push(i); seen[i]=1;
+    while(stack.length){ const a=stack.pop(), sym=SYM[SIM.atoms[a].g.Z-1]; cnt[sym]=(cnt[sym]||0)+1; size++; for(let s=0;s<SIM.bN[a];s++){ const b=SIM.bJ[a*NBMAX+s]; if(!seen[b]){ seen[b]=1; stack.push(b); } } }
+    const keys=Object.keys(cnt).sort((p,q)=>p==="C"?-1:q==="C"?1:(p==="H"&&cnt.C)?-1:(q==="H"&&cnt.C)?1:p<q?-1:1);
+    const name=size>24?"cluster of "+(size>=100?Math.round(size/50)*50+"+":size>=50?"50+":"25+"):keys.map(k=>k+(cnt[k]>1?"<sub>"+cnt[k]+"</sub>":"")).join("")+(size===1&&SIM.val[i]?"•":"");
+    tally[name]=(tally[name]||0)+1; }
+  return Object.keys(tally).map(k=>[k,tally[k]]).sort((a,b)=>b[1]-a[1]);
+}
+function bondLines(){
+  if(!gl||!SIM.bN||!SIM.chem){ SIM.lineN=0; return; } const n=SIM.atoms.length, X=SIM.X, h=SIM.box?SIM.box.L/2:1e9; let m=0; for(let i=0;i<n;i++) m+=SIM.bN[i];
+  if(!SIM.lineData||SIM.lineData.length<m*ST) SIM.lineData=new Float32Array(Math.max(m,64)*ST*2); const d=SIM.lineData; let o=0;
+  for(let i=0;i<n;i++) for(let s=0;s<SIM.bN[i];s++){ const j=SIM.bJ[i*NBMAX+s]; if(j<i) continue; if(Math.abs(X[i*3]-X[j*3])>h||Math.abs(X[i*3+1]-X[j*3+1])>h||Math.abs(X[i*3+2]-X[j*3+2])>h) continue;
+    const w=SIM.metal[SIM.si[i]]&&SIM.metal[SIM.si[j]]?0.22:[0.5,0.8,1.1][SIM.bO[i*NBMAX+s]-1];
+    for(const a of [i,j]){ d[o]=X[a*3]; d[o+1]=X[a*3+1]; d[o+2]=X[a*3+2]; d[o+3]=0.94*w; d[o+4]=0.89*w; d[o+5]=0.69*w; d[o+6]=0; d[o+7]=0; d[o+8]=0; d[o+9]=0; d[o+10]=0; o+=ST; } }
+  SIM.lineN=o/ST; if(!SIM.lineBuf) SIM.lineBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,SIM.lineBuf); gl.bufferData(gl.ARRAY_BUFFER,d.subarray(0,o),gl.DYNAMIC_DRAW);
 }
 const GOD={};                                    // user overrides of pair strength, keyed by the two species
 const godKey=(a,b)=>a.key<b.key?a.key+"|"+b.key:b.key+"|"+a.key;
@@ -882,6 +998,7 @@ function pairIJ(i,j,L,rc){
   const X=SIM.X, F=SIM.F; let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2];
   if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
   const R2=dx*dx+dy*dy+dz*dz; if(rc&&R2>rc*rc) return; const R=Math.sqrt(R2)||1e-6, k=SIM.si[i]*SIM.ns+SIM.si[j];
+  if(SIM.chem){ const pc=SIM.pc[k]; if(pc){ if(SIM.bN[i]&&slotOf(i,j)>=0) return; if(R<pc.cap&&SIM.nc<7998){ SIM.cand[SIM.nc++]=i; SIM.cand[SIM.nc++]=j; } } }
   PAIR.evalPair(SIM.tabs[k],R,po); let f=po[1]*SIM.mul[k], e=po[0]*SIM.mul[k];
   if(rc&&R>0.75*rc){ let t=1-(R-0.75*rc)/(0.25*rc); t=t*t*(3-2*t); f*=t; e*=t; }
   epAcc+=e; f/=R; F[i*3]+=f*dx; F[i*3+1]+=f*dy; F[i*3+2]+=f*dz; F[j*3]-=f*dx; F[j*3+1]-=f*dy; F[j*3+2]-=f*dz;
@@ -905,6 +1022,7 @@ function pairForces(){
         else if(ax<0||ay<0||az<0||ax>=nc[0]||ay>=nc[1]||az>=nc[2]) continue;
         const c2=(az*nc[1]+ay)*nc[0]+ax; if(c2===c) continue;
         for(let i=head[c];i>=0;i=next[i]) for(let j=head[c2];j>=0;j=next[j]) pairIJ(i,j,L,rc); } } }
+  if(SIM.chem) bondForces(wrap?box.L:0);
   const T=SIM.tool; if(T){ const rad=T.rad, k=T.sign*0.004;         // pointer: pull towards or push away from the line under the cursor
     for(let i=0;i<n;i++){ const px=X[i*3]-T.o[0], py=X[i*3+1]-T.o[1], pz=X[i*3+2]-T.o[2], t=px*T.d[0]+py*T.d[1]+pz*T.d[2];
       const vx=T.o[0]+t*T.d[0]-X[i*3], vy=T.o[1]+t*T.d[1]-X[i*3+1], vz=T.o[2]+t*T.d[2]-X[i*3+2], dd=Math.sqrt(vx*vx+vy*vy+vz*vz); if(dd>rad||dd<1e-6) continue;
@@ -923,7 +1041,7 @@ function pairStep(dt){
   for(let i=0;i<n;i++){ if(SIM.hold===i) continue; const sg=Math.sqrt((1-c*c)*kT/M[i]); for(let d=0;d<3;d++) V[i*3+d]=(V[i*3+d]+0.5*dt*F[i*3+d]/M[i])*c+sg*gauss1();
     if(flat) V[i*3+2]=0; cx+=M[i]*V[i*3]; cy+=M[i]*V[i*3+1]; cz+=M[i]*V[i*3+2]; mt+=M[i]; }
   for(let i=0;i<n;i++){ if(SIM.hold==null&&!box){ V[i*3]-=cx/mt; V[i*3+1]-=cy/mt; V[i*3+2]-=cz/mt; } ek+=0.5*M[i]*(V[i*3]**2+V[i*3+1]**2+V[i*3+2]**2); }
-  SIM.time+=dt; SIM.temp=2*ek/((flat?2:3)*n*KB);
+  SIM.time+=dt; SIM.stepN++; SIM.temp=2*ek/((flat?2:3)*n*KB);
 }
 function simAfterMove(){ // nuclei markers, scene radius, trace
   if((!(SIM.nbTick=(SIM.nbTick||0)+1&31)||!SIM.on)&&nAtoms<=800) findNeighbours();
@@ -937,7 +1055,7 @@ function simTick(now){
   if(SIM.mode==="pair"){ const t0=performance.now(), light=S.groups.some(g=>g.Z<3), dt=light?16:40; let k=0;
     do{ pairStep(dt); k++; }while(k<10&&performance.now()-t0<9);
     SIM.atoms.forEach((a,i)=>{ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; });
-    simTrace(SIM.epot*HA); simAfterMove(); }
+    simTrace(SIM.epot*27.2114); bondLines(); simAfterMove(); }
   if(now-SIM.lastUI>450){ SIM.lastUI=now; refreshUI(); }
 }
 function simFrame(r){
@@ -950,13 +1068,45 @@ function simFrame(r){
 function boxLoad(rec){ say(""); loadRecipe(rec); if(rec.T!==undefined) S.temp=rec.T; structural(); simStart(); }
 $("boxBtns").innerHTML=Object.keys(BOXES).map(k=>`<button class="btn" data-box="${k}">${BOXES[k].name}</button>`).join("");
 $("boxBtns").addEventListener("click",e=>{ const b=e.target.closest("[data-box]"); if(!b) return; const B=BOXES[b.dataset.box]; S.boxA=B.a; boxLoad({kind:"box",id:b.dataset.box,name:B.name,species:B.species,T:B.T}); });
+$("boxBtns").addEventListener("click",e=>{ const b=e.target.closest("[data-box]"); if(!b) return; const B=BOXES[b.dataset.box]; if(!B.mols) return; e.stopImmediatePropagation(); S.boxA=B.a; boxLoad({kind:"box",id:b.dataset.box,name:B.name,mols:B.mols,species:[],T:B.T}); },true);
 $("boxFill").onclick=()=>{ const seen={}, sp=[]; S.groups.forEach(g=>{ const k=g.Z+"_"+g.q; if(!seen[k]){ seen[k]=1; sp.push([g.Z,g.q]); } }); boxLoad({kind:"box",id:"own",name:"Sandbox",species:sp}); };
 const boxRebuild=()=>{ if(S.recipe.kind==="box") boxLoad(Object.assign({},S.recipe,{T:undefined})); else sandboxUI(); };
 $("boxN").onchange=e=>{ S.boxN=+e.target.value; boxRebuild(); }; $("boxN").oninput=e=>{ $("boxNOut").textContent=(+e.target.value).toLocaleString("en-US"); };
 $("boxA").onchange=e=>{ S.boxA=+e.target.value; boxRebuild(); }; $("boxA").oninput=e=>{ $("boxAOut").textContent=(+e.target.value).toFixed(1)+" Å"; };
 document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{ S.wall=b.dataset.wall; sandboxUI(); });
 document.querySelectorAll("[data-dim]").forEach(b=>b.onclick=()=>{ S.dim=+b.dataset.dim; boxRebuild(); });
-document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{ S.tool=b.dataset.tool; sandboxUI(); });
+document.querySelectorAll("[data-tool]").forEach(b=>{ b.onpointerdown=e=>e.stopPropagation(); b.onclick=()=>{ S.tool=b.dataset.tool; sandboxUI(); }; });
+$("brushR").oninput=e=>{ S.brush=+e.target.value; sandboxUI(); };
+const TOOLC={add:"#3ccf91",erase:"#f0616d",pull:"#efe3b0",push:"#338ced"};
+/* where the cursor's line meets the working plane: the sheet in 2D, otherwise the plane through the view centre */
+function toolPoint(T){
+  if(SIM.box&&S.dim===2&&Math.abs(T.d[2])>1e-3){ const t=-T.o[2]/T.d[2]; return [T.o[0]+t*T.d[0],T.o[1]+t*T.d[1],0]; }
+  const f=T.fwd, t=((cam.center[0]-T.o[0])*f[0]+(cam.center[1]-T.o[1])*f[1]+(cam.center[2]-T.o[2])*f[2])/(T.d[0]*f[0]+T.d[1]*f[1]+T.d[2]*f[2]);
+  return [T.o[0]+t*T.d[0],T.o[1]+t*T.d[1],T.o[2]+t*T.d[2]];
+}
+function brushApply(now){
+  const T=SIM.tool; if(!T||!SIM.on||SIM.mode!=="pair"||(S.tool!=="add"&&S.tool!=="erase")||now-(SIM.lastBrush||0)<(S.tool==="add"?45:70)) return; SIM.lastBrush=now;
+  SIM.atoms.forEach((a,i)=>{ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; });
+  const P=toolPoint(T), flat=SIM.box&&S.dim===2, h=SIM.box?SIM.box.L/2-0.5:1e9;
+  if(S.tool==="add"){ if(SIM.atoms.length>=6000) return; const src=S.groups[S.active]; let p=null;
+    for(let tries=0;tries<12&&!p;tries++){ const r=T.rad*0.85*Math.sqrt(Math.random()), a=Math.random()*6.2832, u=r*Math.cos(a), v=r*Math.sin(a);
+      const c=[P[0]+u*T.right[0]+v*T.up[0],P[1]+u*T.right[1]+v*T.up[1],flat?0:P[2]+u*T.right[2]+v*T.up[2]].map(x=>Math.max(-h,Math.min(h,x)));
+      let ok=true; for(let i=0;i<SIM.atoms.length&&ok;i++){ const q=SIM.atoms[i].p, dx=q[0]-c[0], dy=q[1]-c[1], dz=q[2]-c[2]; if(dx*dx+dy*dy+dz*dz<6.5) ok=false; } if(ok) p=c; }
+    if(!p) return; const g=src; g.pos.push(p); g.starts.push(Math.floor(Math.random()*(g.cloud.K-perAtom+1)));
+    if(gl){ if(g.nucBuf) gl.deleteBuffer(g.nucBuf); g.nucBuf=gl.createBuffer(); }
+    const map=SIM.atoms.map((_,i)=>i); SIM.atoms.push({g,gi:S.groups.indexOf(g),p}); map.push(-1); simSync(map); }
+  else{ const keep=[], map=[]; let gone=0;
+    SIM.atoms.forEach((a,i)=>{ const q=a.p, px=q[0]-T.o[0], py=q[1]-T.o[1], pz=q[2]-T.o[2], t=px*T.d[0]+py*T.d[1]+pz*T.d[2];
+      const dd=flat?Math.hypot(q[0]-P[0],q[1]-P[1]):Math.hypot(px-t*T.d[0],py-t*T.d[1],pz-t*T.d[2]);
+      if(dd<T.rad&&SIM.atoms.length-gone>2){ gone++; const k=a.g.pos.indexOf(a.p); a.g.pos.splice(k,1); a.g.starts.splice(k,1); } else { keep.push(a); map.push(i); } });
+    if(!gone) return; SIM.atoms=keep; const act=S.groups[S.active];
+    S.groups=S.groups.filter(g=>g.pos.length>0); S.active=Math.max(0,S.groups.indexOf(act)); SIM.atoms.forEach(a=>a.gi=S.groups.indexOf(a.g)); simSync(map); }
+}
+function brushMove(e){
+  const el=$("brush"); if(S.tool==="rotate"||!e){ el.style.display="none"; return; }
+  const b=view.getBoundingClientRect(), d=2*S.brush*sceneR*vh*cam.F/2/cam.dist; el.style.display="block"; el.style.left=(e.clientX-b.left)+"px"; el.style.top=(e.clientY-b.top)+"px"; el.style.width=el.style.height=Math.max(10,d)+"px"; el.style.setProperty("--bc",TOOLC[S.tool]);
+}
+$("view").addEventListener("pointermove",brushMove); $("view").addEventListener("pointerleave",()=>brushMove(null));
 let matSel=null;
 function matColor(e){ const t=Math.min(1,Math.log10(1+Math.abs(e)*HA/0.002)/Math.log10(1+8/0.002)), base=[42,52,66], to=e<0?[51,140,237]:[231,102,36];
   return ["rgb("+base.map((b,i)=>Math.round(b+(to[i]-b)*t)).join(",")+")",t>0.55?"#0b1017":"#d6dee9"]; }
@@ -965,7 +1115,8 @@ function sandboxUI(){
   const on=(sel,attr,v)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle("on",b.dataset[attr]===String(v)));
   on("[data-wall]","wall",S.wall); on("[data-dim]","dim",S.dim); on("[data-tool]","tool",S.tool); on("[data-box]","box",S.recipe.kind==="box"?S.recipe.id:"");
   $("boxN").value=S.boxN; $("boxNOut").textContent=S.boxN.toLocaleString("en-US"); $("boxA").value=S.boxA; $("boxAOut").textContent=S.boxA.toFixed(1)+" Å";
-  view.style.cursor=S.tool==="rotate"?"":"crosshair";
+  view.style.cursor=S.tool==="rotate"?"":"none"; $("brushR").value=S.brush; $("brushROut").textContent=Math.round(S.brush*100)+"%"; if(S.tool==="rotate") $("brush").style.display="none";
+  const ag=S.groups[S.active]; $("toolNote").innerHTML=S.tool==="add"?"adds "+SYM[ag.Z-1]+chargeSup(ag.q)+"; pick another in Elements":S.tool==="erase"?"removes atoms under the ring":S.tool==="pull"?"gathers atoms to the ring":S.tool==="push"?"drives atoms away":"";
   const live=SIM.on&&SIM.mode==="pair"&&SIM.sps&&SIM.sps.length<=8; $("matBox").style.display=live?"":"none"; if(!live) return;
   const sps=SIM.sps, ns=sps.length; if(!matSel||matSel[0]>=ns||matSel[1]>=ns) matSel=[0,ns>1?1:0];
   const el=$("mat"); el.style.gridTemplateColumns="2.2em repeat("+ns+",minmax(0,1fr))"; let h="<span></span>"+sps.map(x=>`<span>${spName(x)}</span>`).join("");
@@ -986,15 +1137,33 @@ function toolRay(e){ const b=view.getBoundingClientRect(), nx=((e.clientX-b.left
   const cy=Math.cos(cam.yaw), sy=Math.sin(cam.yaw), cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch);
   const w=(X,Y,Z)=>{ const y=cp*Y+sp*Z, z1=-sp*Y+cp*Z; return [cy*X-sy*z1,y,sy*X+cy*z1]; };
   const o=w(0,0,cam.dist), d=w(nx,ny,-1), l=Math.hypot(d[0],d[1],d[2]);
-  return {o:[o[0]+cam.center[0],o[1]+cam.center[1],o[2]+cam.center[2]],d:[d[0]/l,d[1]/l,d[2]/l],sign:S.tool==="pull"?1:-1,rad:Math.max(8,sceneR*0.22)}; }
+  return {o:[o[0]+cam.center[0],o[1]+cam.center[1],o[2]+cam.center[2]],d:[d[0]/l,d[1]/l,d[2]/l],fwd:w(0,0,-1),right:w(1,0,0),up:w(0,1,0),sign:S.tool==="pull"?1:S.tool==="push"?-1:0,rad:Math.max(2,S.brush*sceneR)}; }
+/* a cursor tool needs the atoms moving under pair forces; start that if it is not already running */
+function toolArm(e){
+  if(SIM.on&&SIM.mode==="pair") return true;
+  if(SIM.on) simStop(false);
+  if(nAtoms<2&&S.tool==="add"){ const g=S.groups[S.active], T=toolRay(e), P=toolPoint(T); layoutScene(); freezeLayout(); const q=g.pos[0], dir=[P[0]-q[0],P[1]-q[1],P[2]-q[2]], l=Math.hypot(dir[0],dir[1],dir[2])||1, r=Math.max(l,g.sp.extent*0.9);
+    g.pos.push([q[0]+dir[0]/l*r,q[1]+dir[1]/l*r,q[2]+dir[2]/l*r]); S.recipe={kind:"custom"}; structural(false); }
+  if(molActive()) S.bond=false;
+  if(simWhy()){ say("The cursor tools need two or more atoms: "+simWhy()+"."); return false; }
+  simStart(); return SIM.on&&SIM.mode==="pair";
+}
 function simUI(){
   sandboxUI();
   const why=simWhy(); $("simRun").disabled=!!why&&!SIM.on; $("simRun").textContent=SIM.on?"Pause":"Run"; $("simRun").classList.toggle("on",SIM.on); $("simKick").disabled=!SIM.on;
   $("temp").value=S.temp; $("tempOut").textContent=S.temp===0?"settle":S.temp+" K";
-  $("simNote").textContent=SIM.on?(SIM.mode==="quantum"?"quantum forces":"pair forces from cloud overlap")+" · "+(SIM.time*DER.fsPerAu).toFixed(0)+" fs · "+Math.round(SIM.temp)+" K"+(SIM.warn?" · "+SIM.warn:""):why||"atoms attract, repel and bond";
+  $("chemBtn").classList.toggle("on",S.chem); $("simSpark").disabled=!(SIM.on&&SIM.mode==="pair"&&SIM.chem);
+  const cen=SIM.mode==="pair"&&SIM.chem&&SIM.bN&&SIM.atoms.length===nAtoms?census():null; $("censusRow").style.display=cen?"":"none";
+  if(cen) $("census").innerHTML=cen.slice(0,9).map(c=>`<span class="pill" style="margin:0">${c[0]} <b>×${c[1].toLocaleString("en-US")}</b></span>`).join("")+(cen.length>9?`<span style="color:var(--faint)">+${cen.length-9} more</span>`:"");
+  $("simNote").textContent=SIM.on?(SIM.mode==="quantum"?"quantum forces":SIM.chem?"cloud forces + chemical bonds":"pair forces from cloud overlap")+" · "+(SIM.time*DER.fsPerAu).toFixed(0)+" fs · "+Math.round(SIM.temp)+" K"+(SIM.warn?" · "+SIM.warn:""):why||"atoms attract, repel and bond";
 }
 $("simRun").onclick=()=>{ if(SIM.on){ simStop(); refreshUI(); } else simStart(); };
 $("simKick").onclick=()=>{ if(!SIM.on) return; if(SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",kick:1500}); else for(let i=0;i<SIM.atoms.length;i++) for(let d=0;d<3;d++) SIM.V[i*3+d]+=Math.sqrt(KB*1500/SIM.M[i])*gauss1(); };
+$("chemBtn").onclick=()=>{ S.chem=!S.chem; const was=SIM.on&&SIM.mode==="pair"; if(was){ simStop(false); simStart(); } else refreshUI(); };
+function spark(){ if(!(SIM.on&&SIM.mode==="pair"&&SIM.chem)) return; const n=SIM.atoms.length, hit=[];
+  for(let i=0;i<n;i++) for(let s=0;s<SIM.bN[i];s++){ const j=SIM.bJ[i*NBMAX+s]; if(j>i&&Math.random()<0.1) hit.push(i,j); }
+  for(let q=0;q<hit.length;q+=2){ removeBond(hit[q],hit[q+1]); kick([hit[q],hit[q+1]],0.12); SIM.cool[hit[q]]=SIM.cool[hit[q+1]]=SIM.stepN+400; } }
+$("simSpark").onclick=spark;
 $("simReset").onclick=()=>{ simStop(false); if(S.recipe.from) S.recipe=S.recipe.from; if(S.recipe.kind==="custom"||!S.recipe.id||(S.recipe.kind==="row"&&!ROWS[S.recipe.id])){ structural(); return; } const old=S.groups.map(g=>[g.Z,g.q]); loadRecipe(S.recipe,true); S.spacing=1; S.groups.forEach((g,i)=>{ if(old[i]){ g.Z=old[i][0]; g.q=old[i][1]; } }); structural(); };
 $("temp").oninput=e=>{ S.temp=+e.target.value; if(SIM.on&&SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",T:S.temp}); simUI(); };
 
@@ -1047,15 +1216,18 @@ function findNeighbours(){ // up to four close atoms per atom, only where both h
       if(d>lim*lim) continue; let k=best.length; while(k>0&&best[k-1][0]>d) k--; if(k<4){ best.splice(k,0,[d,dx,dy,dz]); if(best.length>4) best.pop(); } }
     best.forEach((v,k)=>{ a.g.nbs[a.i*12+k*3]=v[1]; a.g.nbs[a.i*12+k*3+1]=v[2]; a.g.nbs[a.i*12+k*3+2]=v[3]; }); }
 }
+function cloudFor(g,K){
+  const k=[g.Z,g.q,g.solo,g.soloM,S.shape,S.weight,K].join("|");
+  if(!clouds[k]){ const data=sampleCloud(g,K); let vbo=null; if(gl){ vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vbo); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); } clouds[k]={vbo,K}; }
+  g.cloud=clouds[k]; return k;
+}
 function buildClouds(){
   findNeighbours();
   perAtom=Math.max(40,Math.floor(S.count*1000/nAtoms));
   const K=Math.min(240000,Math.max(perAtom,Math.min(60000,perAtom*4))), used={};
   if(perAtom>K) perAtom=K;
   S.groups.forEach((g,gi)=>{
-    const k=[g.Z,g.q,g.solo,g.soloM,S.shape,S.weight,K].join("|"); used[k]=1;
-    if(!clouds[k]){ const data=sampleCloud(g,K); let vbo=null; if(gl){ vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vbo); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); } clouds[k]={vbo,K}; }
-    g.cloud=clouds[k];
+    used[cloudFor(g,K)]=1;
     g.starts=g.pos.map(()=>Math.floor(Math.random()*(K-perAtom+1)));
     if(gl){ if(g.nucBuf) gl.deleteBuffer(g.nucBuf); const d=new Float32Array(g.pos.length*ST); g.pos.forEach((p,i)=>{ d[i*ST]=p[0]; d[i*ST+1]=p[1]; d[i*ST+2]=p[2]; });
       g.nucBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,g.nucBuf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW); }
@@ -1137,9 +1309,10 @@ function draw(){
       gl.uniform1f(U.uAlpha,0.17*S.inten*Math.sqrt(200000/Math.max(MOL.n,1))*Math.min(1.6,Math.max(0.55,cam.dist/(sceneR*3.2))));
       gl.uniform1f(U.uWob,solo?0.07:0.03); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MOL.n); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); }
     else S.groups.forEach((g,gi)=>{ if(!g.cloud||!g.cloud.vbo) return; bindBuf(g.cloud.vbo); gl.uniform3f(U.uTint,...(S.color==="sm"?eTint:rgb(groupHex(gi))));
-      const hop=g.nbs&&!g.solo; gl.uniform1f(U.uHop,hop?1:0);
+      const hop=g.nbs&&g.nbs.length>=g.pos.length*12&&!g.solo; gl.uniform1f(U.uHop,hop?1:0);
       for(let i=0;i<g.pos.length;i++){ const p=g.pos[i]; gl.uniform3f(U.uOff,p[0]-C[0],p[1]-C[1],p[2]-C[2]); if(hop) gl.uniform3fv(U.uNb,g.nbs.subarray(i*12,i*12+12)); gl.drawArrays(gl.POINTS,g.starts[i],perAtom); } });
     gl.uniform1f(U.uHop,0);
+    if(SIM.lineN&&SIM.lineBuf&&!mShown){ bindBuf(SIM.lineBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.8); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.lineN); }
     // nuclei as markers until the camera is close enough to resolve one
     if(S.nuc&&!detail){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,Math.max(2.5,Math.min(6,px*0.3))); gl.uniform1f(U.uAlpha,0.9); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]);
       S.groups.forEach((g,gi)=>{ if(!g.nucBuf) return; bindBuf(g.nucBuf); const c=S.color==="sm"?smColor("p"):rgb(groupHex(gi)).map(v=>v*.6+.4); gl.uniform3f(U.uTint,c[0],c[1],c[2]); gl.drawArrays(gl.POINTS,0,g.pos.length); }); }
@@ -1165,12 +1338,12 @@ function loop(t){
   const dt=Math.min(0.05,(t-last)/1000); last=t;
   if(S.spin&&!dragging){ cam.yaw+=dt*0.22; dirty=true; }
   if(S.motion){ clock+=dt; dirty=true; }
-  simTick(t); if(RUN.scn) scnTick(performance.now());
+  simTick(t); if(SIM.tool) brushApply(t); if(RUN.scn) scnTick(performance.now());
   if(cam.anim) stepAnim(performance.now());
   if(dirty){ dirty=false; draw(); }
   requestAnimationFrame(loop);
 }
-view.addEventListener("pointerdown",e=>{ if(S.tool!=="rotate"&&SIM.on&&SIM.mode==="pair"){ SIM.tool=toolRay(e); try{ view.setPointerCapture(e.pointerId); }catch(_){} return; } dragging=true; lx=e.clientX; ly=e.clientY; try{ view.setPointerCapture(e.pointerId); }catch(_){} view.classList.add("drag"); });
+view.addEventListener("pointerdown",e=>{ if(S.tool!=="rotate"){ if(toolArm(e)){ SIM.tool=toolRay(e); try{ view.setPointerCapture(e.pointerId); }catch(_){} } return; } dragging=true; lx=e.clientX; ly=e.clientY; try{ view.setPointerCapture(e.pointerId); }catch(_){} view.classList.add("drag"); });
 view.addEventListener("pointermove",e=>{ if(SIM.tool){ SIM.tool=toolRay(e); return; } if(!dragging) return; cam.yaw+=(e.clientX-lx)*0.008; cam.pitch=Math.max(-1.5,Math.min(1.5,cam.pitch+(e.clientY-ly)*0.008)); lx=e.clientX; ly=e.clientY; dirty=true; });
 const endDrag=()=>{ SIM.tool=null; dragging=false; view.classList.remove("drag"); };
 view.addEventListener("pointerup",endDrag); view.addEventListener("pointercancel",endDrag);
@@ -1313,7 +1486,7 @@ $("smHiggs").oninput=e=>{ C0.higgs=Math.abs(+e.target.value)<0.006?1:pow10(+e.ta
 document.querySelectorAll("[data-lep]").forEach(b=>b.onclick=()=>{ C0.lep=b.dataset.lep; C0.sel=C0.lep; constantsChanged(); });
 $("smReset").onclick=()=>{ C0.sel="e"; C0.lep="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; constantsChanged(); };
 
-function structural(refit){ simStop(false); layoutScene(); buildClouds(); requestMol(); if(refit!==false) fitCamera(); buildTags(); refreshUI(); }
+function structural(refit){ simStop(false); SIM.lineN=0; SIM.bN=null; layoutScene(); buildClouds(); requestMol(); if(refit!==false) fitCamera(); buildTags(); refreshUI(); }
 function soloMO(i){ MOL.solo=MOL.solo===i?null:i; requestMol(); refreshUI(); }
 function goCustom(){ if(S.recipe.kind==="custom") return; S.recipe={kind:"custom"}; label=""; }
 
@@ -1523,6 +1696,20 @@ const SCN=[
     [0,()=>{ A.color("elem"); A.tab("energy"); A.xtal("nacl",3); A.run(300); },"343 ions sit in a perfect rock-salt lattice at 300 K, each jiggling in place."],
     [6,()=>A.ramp("temp",3000,22),"Heating to 3,000 K. The energy trace climbs as bonds stretch."],
     [30,null,"The lattice has lost its order: ions wander and the surface boils away."]]},
+  {id:"burn",name:"Hydrogen burns",tag:"Chemistry",c:"#eb6263",dur:50,blurb:"Hydrogen and oxygen sit together harmlessly until a spark starts a chain reaction.",steps:[
+    [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("burn",450,1500); },"Hydrogen and oxygen molecules at 1,500 K. Every atom's bonds are full, so collisions do nothing. The tally under Forces lists what exists."],
+    [9,()=>spark(),"A spark breaks one molecule in ten into loose atoms."],
+    [13,null,"Each loose atom attacks an intact molecule and takes a partner, freeing another atom to do the same. The energy trace drops with every O–H bond made."],
+    [30,null,"Watch H₂O climb in the tally as H₂ and O₂ run down."],
+    [42,null,"Water keeps accumulating for as long as you let it run. The thermostat removes the heat, so this burns steadily instead of exploding."]]},
+  {id:"zoo",name:"Atoms find partners",tag:"Chemistry",c:"#eb6263",dur:44,blurb:"Loose hydrogen, carbon, nitrogen and oxygen atoms cool and assemble into molecules.",steps:[
+    [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("loose",600,3000); },"600 loose atoms at 3,000 K. Hydrogen can make one bond, oxygen two, nitrogen three, carbon four."],
+    [6,()=>A.ramp("temp",400,22),"Cooling. Atoms that meet with a bond to spare join; the tally fills with whatever chance assembles."],
+    [30,null,"Expect water, methane-like fragments, carbon chains and oddities no chemist would bottle."]]},
+  {id:"copper",name:"A metal droplet",tag:"Chemistry",c:"#eb6263",dur:40,blurb:"Copper vapour cools into a droplet where every atom bonds to many neighbours.",steps:[
+    [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("copper",500,2500); },"Copper atoms as a 2,500 K vapour."],
+    [5,()=>A.ramp("temp",600,20),"Cooling. A metal atom is not limited to a few bonds: each one grabs up to twelve neighbours."],
+    [27,null,"Droplets of metal: a dense tangle of faint bonds, not separate molecules."]]},
   {id:"h2",name:"Two atoms make a bond",tag:"Quantum",c:"#9887ef",dur:34,blurb:"Two hydrogen atoms are released apart and pull each other into a molecule.",steps:[
     [0,()=>{ A.color("sub"); A.tab("energy"); A.mol("h2",2.4); },"Two hydrogen atoms, 1.8 Å apart. Their electron clouds barely overlap."],
     [5,()=>A.run(0),"Released. The shared electrons pull both nuclei inwards; forces come from solving the molecule at every step."],
@@ -1600,11 +1787,11 @@ function scnTick(now){
 /* ---------- boot ---------- */
 function snapshot(){ const custom=S.recipe.kind==="custom"; return {recipe:S.recipe,cells:S.cells,active:S.active,label,
   groups:S.groups.map(g=>({Z:g.Z,q:g.q,solo:g.solo,soloM:g.soloM,sites:custom?g.sites:undefined})),
-  spacing:S.spacing,color:S.color,sm:S.sm,shape:S.shape,weight:S.weight,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab}; }
+  spacing:S.spacing,color:S.color,sm:S.sm,shape:S.shape,weight:S.weight,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab}; }
 function restore(d){
   if(!d||!d.recipe||!d.groups||!d.groups.length) return false;
   if(d.consts&&PART[d.consts.lep]){ Object.assign(C0,d.consts); C0.sel=C0.lep; applyConstants(); }
-  ["cells","spacing","color","sm","shape","weight","inten","count","clip","spin","motion","nuc","bond","temp","boxN","boxA","wall","dim","tableMode","tab"].forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
+  ["cells","spacing","color","sm","shape","weight","inten","count","clip","spin","motion","nuc","bond","chem","temp","boxN","boxA","wall","dim","brush","tableMode","tab"].forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
   if(!["sm","sub","dens","elem"].includes(S.color)) S.color="sm";
   if(d.recipe.kind==="custom"){ S.recipe={kind:"custom"}; S.groups=d.groups.filter(g=>g.sites).map(g=>({Z:g.Z,q:g.q,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM,sites:g.sites})); if(!S.groups.length) return false; }
   else if(d.recipe.kind==="row"&&!ROWS[d.recipe.id]){ S.recipe={kind:"row",id:"edited"}; S.groups=d.groups.map(g=>Object.assign(mkGroup(g.Z,g.q),{solo:g.solo||null,soloM:g.soloM==null?null:g.soloM})); }
