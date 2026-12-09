@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
   await ck('[data-xtal="cu"]'); await set('cells',2); await ck('#simRun'); await p.waitForTimeout(2500);
   console.log('running copper crystal   :', await run(()=>{ const A=window.__AT, F=A.snap({nuc:true}), B=A.blobs(F), e=F.exp.map(q=>Math.min(...B.map(c=>Math.hypot(c[0]-q.x,c[1]-q.y)))/F.dpr); return `nuclei median error ${A.pct(e,0.5).toFixed(2)} px, 90th percentile ${A.pct(e,0.9).toFixed(2)} px`; }));
   // D. still molecule, then the same molecule running
-  await ck('[data-mol="h2o"]'); await p.waitForFunction(()=>document.getElementById('hudN').textContent.includes('Hartree'),null,{timeout:30000}); await p.waitForTimeout(500);
+  await ck('[data-mol="h2o"]'); await p.waitForFunction(()=>document.getElementById('hudN').textContent.includes('Hartree'),null,{timeout:30000}); await ck('[data-color="sm"]'); await p.waitForTimeout(800); /* one colour for every point, so brightness is proportional to density */
   const molCheck=()=>run(()=>{ const A=window.__AT, r=A.MOL.res, n=r.pos.length/3, C=A.cam.center; let m=[0,0,0]; for(let i=0;i<n;i++){ m[0]+=r.pos[i*3]; m[1]+=r.pos[i*3+1]; m[2]+=r.pos[i*3+2]; } m=m.map(v=>v/n);
       A.DBG.dim=0.07; const F=A.snap({cloud:true}); A.DBG.dim=0; let mx=0; for(let i=0;i<F.L.length;i++) if(F.L[i]>mx) mx=F.L[i]; const s=A.project([m[0]-C[0],m[1]-C[1],m[2]-C[2]]), ex=[s[0]*F.dpr,F.H-s[1]*F.dpr], c=A.centroid(F,ex[0],ex[1],F.exp[0].ext*2.5);
       const Fn=A.snap({nuc:true}), B=A.blobs(Fn), e=Fn.exp.map(q=>Math.min(...B.map(c2=>Math.hypot(c2[0]-q.x,c2[1]-q.y)))/Fn.dpr);

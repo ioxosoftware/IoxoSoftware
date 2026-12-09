@@ -23,14 +23,40 @@ The mode row at the top of the page chooses what the left column lists. Loading 
 
 | Area | What it holds |
 |---|---|
-| Top bar | The mode row, the scene name with one line of detail, and four tiles. The tiles follow a fixed set per kind of scene, and the line under a number says where it comes from: solved, measured or estimated. |
-| Left column | The scene list of the current mode, the Element picker (a periodic table with heat maps), and a table of the atoms in the scene with counts and charges |
-| View (centre) | The electron cloud, the zoom levels (Scene, Atom, Nucleus), and pens to add, erase, collect, push, heat and cool |
-| Playback bar (under the view) | Run, Reset, Kick, Spark, temperature and the Thermostat. It is hidden where forces cannot run: a single atom and Life structures. The tally of what exists sits at the bottom of the view. |
+| Top bar | The name Atom Terminal (click it to Start again: back to one iron atom), the mode row, the scene name with one line of detail, four tiles, and the Library, Settings, Save, Focus view and Help buttons. A dot marks the mode the scene on screen belongs to. The tiles follow a fixed set per kind of scene, and the line under a number says where it comes from: solved, measured or estimated. Click or tap a tile, or press Enter on it, to open a note under the bar that says in plain words what the number means. |
+| Left column | The scene list of the current mode, the Element picker (a periodic table with heat maps and a box to find an element by name or symbol), and a table of the atoms in the scene with counts and charges, with Undo beside it |
+| View (centre) | The electron cloud, the Spin switch and the zoom levels (Scene, Atom, Nucleus), pens to add, erase, collect, push, heat and cool (a row across the top of the view on a phone), and one line at the bottom that says what the dots are and how they are coloured |
+| Playback bar (under the view) | Run, Reset, Kick, Spark, temperature and the Thermostat, with a status line on its own row. A tick on the temperature slider marks the measured melting point of the loaded crystal where there is one. The bar is hidden where forces cannot run: a single atom and Life structures. The tally of what exists sits at the bottom of the view. |
 | Charts (under the view) | Radial distribution or molecular energy levels, periodic trends against measured data, energy trace, composition over time. Only the charts that apply to the scene are offered. |
 | Settings (right column) | Orbital book and quantum numbers, Look, World and physics, Interaction rules, Standard Model constants, Save and share, How the model works |
 
-Any underlined number can be clicked and typed over: slider readouts, electron counts, orbital fillings (including excited states), neutron counts, particle masses and the fine-structure constant.
+In the view, drag to rotate, scroll or pinch to zoom, Shift + drag or right-drag to pan, and double-click (or press the lit zoom level again) to re-centre and straighten. A click on an atom selects and names it. The slow rotation (Spin) is on by default and is held, not switched off, where it would mislead: while a pen is selected, for a flat sheet, for a row of atoms side by side and while a molecule moves under quantum forces.
+
+Pens act once per click and keep acting while held or dragged; the lit Add button and the ring name the element it drops. With a pen selected, right-drag or Alt + drag still rotates, and Esc puts the pen down. The Heat and Cool pens show the mean temperature of the atoms under the ring.
+
+Pause (or Space) is a real pause for scenes on pair forces: Run carries on from the same positions, velocities, bonds, clock and energy trace. A molecule on quantum forces starts again from rest. For a crystal that cannot form bonds, such as sodium chloride, the fourth tile reads Moved from lattice: the mean distance the atoms have moved from where they started, which stays small in a solid and keeps climbing once it melts.
+
+A tour can be paused (Pause or Space holds the atoms, the captions and any temperature ramp together), stepped through with Back and Next or the left and right arrow keys, or jumped by clicking its progress line. End tour (Esc) leaves the scene loaded and running. When a tour finishes its caption stays, with Play again and the next tour on offer; nothing starts by itself.
+
+Focus view (the button or the F key) hides both columns and the chart and enlarges the text in the view for a projector; Esc leaves it. From Focus view, Library or Settings brings back that one column only.
+
+Undo (the button under the scene table, or Ctrl + Z) takes back the last change: a loaded scene, a tour, an element change, a pen stroke, a rebuilt box or a Reset. The last eight changes are kept, and the message that reports a change carries its own Undo button.
+
+The Element picker does one of three things. In Atom mode over a larger scene it shows the clicked element as one atom. With the Add pen selected it only chooses what the pen drops. Otherwise it changes the selected row of the scene table to that element.
+
+Save and share keeps a setup (the scene, every setting, edited rules and changed constants) in three ways: under a name in the browser, where it survives a reload (up to eight); as a file, atom-terminal-setup.txt; or as a setup code to paste anywhere.
+
+Any underlined number can be typed over: slider readouts, atom counts, charges, electron counts, orbital fillings (including excited states), neutron counts, particle masses and the fine-structure constant. Click or tap it, or Tab to it and press Enter; Enter again keeps the new value and Esc leaves the old one.
+
+Save and share also offers Save to file and Open file, and Help (or the ? key) brings back the first note and opens the in-page guide at its list of keys.
+
+### Keyboard, screen reader and touch
+
+Everything can be reached without a mouse. Tab moves between controls; Enter or Space selects a row of the scene table or the orbital book, opens an underlined number and opens a tile's note. The periodic table is one tab stop: arrow keys move between elements, Home and End go to the ends of a row, Enter chooses. With the view focused, the arrow keys turn it, + and − zoom, 0 or Home straightens it and 1, 2, 3 choose Scene, Atom and Nucleus. Space runs and pauses, Esc ends a tour, puts a pen down or leaves Focus view, Ctrl + Z is Undo, F is Focus view and ? is Help.
+
+Greyed buttons (Kick, Spark, the × of the last row) stay reachable and say what they need when pressed. Run state, tour captions and messages are announced to a screen reader, and the view carries a text description of the scene.
+
+On a tablet or phone the page stacks: the scene list first, then the view, then the Element picker, the scene table and the settings. Choosing a scene brings the view on screen. On a touch screen the controls are at least 36 px tall, the periodic table slides sideways, and the pens sit in a row across the top of the view with their options one tap away.
 
 ## What is real here
 
@@ -89,7 +115,7 @@ The second needs Playwright with Chromium and a built `index.html`. Results at t
 | H2 total energy with the Thermostat off | wobbles by 10 meV over 100 fs |
 | Argon box, Thermostat set to 300 K | mean 298 K |
 | Argon box (600 atoms), Thermostat off | total energy changes by 0.001 eV in 1.3 ps |
-| Drawn nuclei against simulated positions, while forces run | within half a pixel (rounding) |
+| Drawn nuclei against simulated positions, while forces run | within about 0.7 px (rounding) |
 | Each atom's drawn cloud centred on its nucleus, while forces run | median 0.6 px, 90th percentile 1.5 px in a view 536 px tall; median 0.7 px, 90th percentile 2 to 2.6 px in the 686 px view of the test's 1560 × 1000 window |
 | Water molecule while forces run: brightest part of the cloud against the oxygen nucleus | within 1 px in a view 536 px tall; up to 1.5 px in the 686 px view |
 
