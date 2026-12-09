@@ -177,10 +177,60 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
   .col.left{order:0}
   .view{height:380px}
 }
+
+/* ---- app shell: the view dominates; library left, settings right, playback under the view ---- */
+html,body{height:100%}
+.app{height:100%;max-width:none;margin:0}
+.paneltog{display:flex;align-items:center;gap:4px;padding:6px 10px;background:var(--panel);border:1px solid var(--line)}
+.shell{flex:1;min-height:0;display:grid;grid-template-columns:400px minmax(0,1fr) 352px;gap:6px}
+.app.hideL .shell{grid-template-columns:minmax(0,1fr) 352px} .app.hideR .shell{grid-template-columns:400px minmax(0,1fr)} .app.hideL.hideR .shell{grid-template-columns:minmax(0,1fr)}
+.app.hideL #sideL,.app.hideR #sideR{display:none}
+.side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.side::-webkit-scrollbar{width:8px} .side::-webkit-scrollbar-thumb{background:var(--line-2)}
+.pane{display:none;flex-direction:column;gap:6px} .pane.on{display:flex}
+.tabs{display:flex;position:sticky;top:0;z-index:3;background:var(--bg)}
+.tabs .btn{flex:1;padding:6px 8px;font-family:var(--sans);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.tabs .btn+.btn{margin-left:-1px}
+.stage{min-height:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.viewp{flex:1;min-height:0;display:flex;flex-direction:column}
+.stage .view{flex:1;height:auto;min-height:240px}
+.stage .chart{height:190px}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 10px;border-top:1px solid var(--line)}
+.transport input[type=range]{width:150px;flex:0 1 150px}
+.transport output{min-width:6ch;color:var(--dim)}
+.transport #simNote{flex:1 1 200px;color:var(--faint);text-align:right;min-width:0}
+.transport .run{min-width:64px;font-weight:600}
+.tsep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+#censusRow{padding:0 10px 6px}
+.acc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:7px 10px;text-align:left;min-height:32px}
+.acc-h::after{content:"+";color:var(--dim);font-size:14px;width:1ch;text-align:center}
+.acc.open>.acc-h::after{content:"−"}
+.acc-h:hover .label{color:var(--text)}
+.acc-s{flex:1;text-align:right;color:var(--faint);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.acc-b{display:none;border-top:1px solid var(--line)} .acc.open>.acc-b{display:block}
+.desc{margin:0;padding:0 10px 8px;color:var(--dim);font-family:var(--sans);font-size:12.5px;line-height:1.4;min-height:3.9em}
+.grp .sims{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 8px 6px}
+.grp .sims button{padding:5px 7px 6px}
+.grp .sims b{font-size:12.5px}
+.grp .sims em{margin-top:2px}
+@media (min-width:1151px){
+  .top{flex-wrap:nowrap} .quote{flex:1 1 240px} .quote .sym{flex:none} .tiles{flex:3 1 0;flex-wrap:nowrap;min-width:0}
+  .tile{flex:1 1 0;min-width:0} .tile .label{line-height:1.2;font-size:10.5px;letter-spacing:.06em} .tile .v{overflow:hidden;text-overflow:ellipsis}
+  .brand{flex:none} .paneltog{flex:none}
+}
+@media (min-width:1151px) and (max-height:820px){ .stage .chart{height:140px} .tile .sub{display:none} }
+.app.nochart .stage .chart{display:none}
+@media (max-width:1150px){
+  html,body{height:auto} .app{height:auto}
+  .shell,.app.hideL .shell,.app.hideR .shell{display:flex;flex-direction:column}
+  .stage{order:0} #sideL{order:1} #sideR{order:2}
+  .side{overflow:visible} .stage .view{flex:none;height:440px}
+  .tabs{position:static}
+}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
 
   <div class="top">
     <div class="brand"><i></i><b>Atom Terminal</b></div>
@@ -198,78 +248,69 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
       <div class="tile"><span class="label" id="tL4">Nucleus radius</span><span class="v" id="tN"></span><span class="sub" id="tN2"></span></div>
       <div class="tile"><span class="label" id="tL5">Total energy</span><span class="v" id="tT"></span><span class="sub" id="tT2"></span></div>
     </div>
+    <div class="paneltog"><span class="label">Panels</span><button class="btn" id="togL">Library</button><button class="btn" id="togR">Settings</button></div>
   </div>
 
-  <section class="panel">
-    <header><span class="label">Simulations</span><span class="hint">ready-made runs · pick one and watch · everything stays adjustable while it plays</span></header>
-    <div class="sims" id="sims"></div>
-  </section>
+  <div class="shell">
+    <!-- LEFT: what is in the scene -->
+    <aside class="side" id="sideL" aria-label="Library and elements">
+      <div class="tabs"><button class="btn" data-ltab="lib">Library</button><button class="btn" data-ltab="el">Elements and scene</button></div>
 
-  <div class="main">
-    <div class="col left">
-      <section class="panel">
-        <header><span class="label">Elements</span>
-          <span class="seg" id="tableSeg"><button class="btn" data-tm="block">Block</button><button class="btn" data-tm="radius">Size</button><button class="btn" data-tm="ie">Ionization</button><button class="btn" data-tm="en">Electroneg.</button></span>
-        </header>
-        <div class="pt" id="pt"></div>
-        <div class="legend" id="ptLegend" style="padding:0 10px 8px"></div>
-      </section>
+      <div class="pane" data-pane="lib">
+        <section class="panel grp">
+          <header><span class="label">Simulations</span><span class="hint">scripted runs with captions</span></header>
+          <div class="sims" id="sims"></div>
+          <p class="desc" id="simDesc"></p>
+        </section>
+        <section class="panel grp">
+          <header><span class="label">Atoms side by side</span><span class="hint">compare sizes</span></header>
+          <div class="body"><div class="row" id="rowBtns"></div></div>
+        </section>
+        <section class="panel grp">
+          <header><span class="label">Molecules</span><span class="hint">measured geometry</span></header>
+          <div class="body"><div class="row" id="molBtns"></div></div>
+        </section>
+        <section class="panel grp">
+          <header><span class="label">Crystals</span><span class="hint">measured lattices</span></header>
+          <div class="body"><div class="row" id="xtalBtns"></div>
+            <div class="ctl" style="margin-top:8px"><label class="label" for="cells">Size</label><input type="range" id="cells" min="1" max="6" step="1" value="3"><output id="cellsOut"></output></div></div>
+        </section>
+        <section class="panel grp">
+          <header><span class="label">Sandboxes</span><span class="hint">many atoms in a box</span></header>
+          <div class="body"><div class="row"><span id="boxBtns" class="row" style="margin:0"></span><button class="btn" id="boxFill">This scene's atoms</button></div>
+            <div class="ctl" style="margin-top:8px">
+              <label class="label" for="boxN">Atoms</label><input type="range" id="boxN" min="100" max="6000" step="100" value="600"><output id="boxNOut"></output>
+              <label class="label" for="boxA">Gap</label><input type="range" id="boxA" min="3" max="12" step="0.5" value="6"><output id="boxAOut"></output>
+            </div></div>
+        </section>
+      </div>
 
-      <section class="panel">
-        <header><span class="label">Scene</span><span class="hint" id="sceneHint"></span></header>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>Atom</th><th>Count</th><th>Charge</th><th>e⁻</th><th>Radius Å</th><th></th></tr></thead>
-            <tbody id="sceneRows"></tbody>
-          </table>
-        </div>
-        <div class="msg" id="msg" role="status"></div>
-        <div class="body">
-          <div class="row"><span class="label">Bonding</span><span class="seg"><button class="btn" data-bond="1">Molecular orbitals</button><button class="btn" data-bond="0">Free atoms</button></span><span id="bondNote" style="color:var(--faint)"></span></div>
-          <div class="row"><span class="label">Forces</span><button class="btn" id="simRun">Run</button><button class="btn" id="simKick">Kick</button><button class="btn" id="simSpark">Spark</button><button class="btn" id="chemBtn">Bonds</button><button class="btn" id="thermoBtn">Thermostat</button><button class="btn" id="simReset">Reset</button><span id="simNote" style="color:var(--faint);flex:1 1 180px"></span></div>
-          <div class="row" id="censusRow" style="display:none"><span class="label">Formed</span><span id="census" class="row" style="margin:0;gap:4px"></span></div>
-          <div class="row"><button class="btn" id="addAtom">+ Add atom</button><span style="color:var(--faint)">adds a copy of the selected element · drag an atom's label to move it</span></div>
-          <div class="row"><span class="label">Compare</span><span id="rowBtns" class="row" style="margin:0"></span></div>
-          <div class="row"><span class="label">Molecules</span><span id="molBtns" class="row" style="margin:0"></span></div>
-          <div class="row"><span class="label">Crystals</span><span id="xtalBtns" class="row" style="margin:0"></span></div>
-          <div class="ctl" style="margin-top:10px">
-            <label class="label" for="cells">Crystal size</label><input type="range" id="cells" min="1" max="6" step="1" value="3"><output id="cellsOut"></output>
-            <label class="label" for="temp">Temperature</label><input type="range" id="temp" min="0" max="3000" step="50" value="300"><output id="tempOut"></output>
-            <label class="label" for="spacing">Spacing</label><input type="range" id="spacing" min="0.3" max="3" step="0.05" value="1"><output id="spacingOut"></output>
+      <div class="pane" data-pane="el">
+        <section class="panel">
+          <header><span class="label">Elements</span>
+            <span class="seg" id="tableSeg"><button class="btn" data-tm="block">Block</button><button class="btn" data-tm="radius">Size</button><button class="btn" data-tm="ie">Ionization</button><button class="btn" data-tm="en">Electroneg.</button></span>
+          </header>
+          <div class="pt" id="pt"></div>
+          <div class="legend" id="ptLegend" style="padding:0 10px 8px"></div>
+          <p class="desc">Click an element to change the selected atom. With the Add pen, it sets what the pen drops.</p>
+        </section>
+        <section class="panel">
+          <header><span class="label">In the scene</span><span class="hint" id="sceneHint"></span></header>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Atom</th><th>Count</th><th>Charge</th><th>e⁻</th><th>Radius Å</th><th></th></tr></thead>
+              <tbody id="sceneRows"></tbody>
+            </table>
           </div>
-          <p class="note">Molecules of hydrogen to neon atoms are solved as a whole, so electrons are shared in bonds; stretch one with Spacing and it is solved again. Crystals, C₆₀ and heavier atoms are drawn as free atoms placed at measured positions.</p>
-        </div>
-      </section>
-      <section class="panel">
-        <header><span class="label">Sandbox</span><span class="hint">many atoms · real forces · your rules</span></header>
-        <div class="body">
-          <div class="row"><span class="label">Start from</span><span id="boxBtns" class="row" style="margin:0"></span><button class="btn" id="boxFill">This scene's atoms</button></div>
-          <div class="ctl" style="margin-top:8px">
-            <label class="label" for="boxN">Atoms</label><input type="range" id="boxN" min="100" max="6000" step="100" value="600"><output id="boxNOut"></output>
-            <label class="label" for="boxA">Gap</label><input type="range" id="boxA" min="3" max="12" step="0.5" value="6"><output id="boxAOut"></output>
-          </div>
-          <div class="row"><span class="label">Border</span><span class="seg"><button class="btn" data-border="box">Box</button><button class="btn" data-border="round">Round</button></span></div>
-          <div class="row"><span class="label">Walls</span><span class="seg"><button class="btn" data-wall="bounce">Bounce</button><button class="btn" data-wall="wrap">Wrap around</button><button class="btn" data-wall="none">None</button></span>
-            <span class="seg"><button class="btn" data-dim="3">3D</button><button class="btn" data-dim="2">2D</button></span></div>
-          <div class="ctl" style="margin-top:8px"><label class="label" for="bsize">Border size</label><input type="range" id="bsize" min="0.5" max="4" step="0.05" value="1"><output id="bsizeOut"></output>
-            <label class="label" for="brushR">Cursor size</label><input type="range" id="brushR" min="0.02" max="0.8" step="0.01" value="0.18"><output id="brushROut"></output>
-            <label class="label" for="pen">Cursor strength</label><input type="range" id="pen" min="0.2" max="6" step="0.1" value="1"><output id="penOut"></output></div>
-          <div id="matBox">
-            <div class="row" style="margin-top:10px"><span class="label">Interaction matrix</span><span class="legend"><span><i class="sw" style="--c:#338ced;height:7px"></i>attract</span><span><i class="sw" style="--c:#e76624;height:7px"></i>repel</span></span></div>
-            <div class="mat" id="mat"></div>
-            <div id="matSel" style="color:var(--dim);margin-top:6px;min-height:2.9em"></div>
-            <div class="ctl" style="margin-top:4px"><label class="label" for="god">Strength ×</label><input type="range" id="god" min="-3" max="3" step="0.1" value="1"><output id="godOut"></output></div>
-            <div class="row"><button class="btn" id="godRandom">Randomise rules</button><button class="btn" id="godReset">Back to real physics</button></div>
-          </div>
-          <div class="row" style="margin-top:10px"><span class="label">Setup</span><button class="btn" id="codeCopy">Copy setup code</button><input id="codeIn" placeholder="paste a setup code" aria-label="Setup code" style="flex:1 1 120px;min-width:0;background:var(--panel-2);border:1px solid var(--line-2);padding:3px 6px;border-radius:1px"><button class="btn" id="codeLoad">Load</button></div>
-          <p class="note">The matrix shows the force each pair of atoms feels, computed from their electron clouds: the well depth in eV where they attract. Change a strength to break physics on purpose; a negative value turns attraction into repulsion.</p>
-        </div>
-      </section>
-    </div>
+          <div class="body"><div class="row"><button class="btn" id="addAtom">+ Add atom</button><span style="color:var(--faint);flex:1 1 160px">a copy of the selected element; drag an atom's label in the view to move it</span></div></div>
+        </section>
+      </div>
+    </aside>
 
-    <div class="col">
-      <section class="panel">
-        <header><span class="label">Electron cloud</span><span class="hint">drag to rotate · scroll to zoom</span><button class="btn" id="wideBtn">Expand view</button></header>
+    <!-- CENTRE: the view, playback, charts -->
+    <main class="stage">
+      <section class="panel viewp">
+        <header><span class="label">Electron cloud</span><span class="hint">drag to rotate · scroll to zoom</span><button class="btn" id="wideBtn">Focus view</button></header>
         <div class="view" id="view">
           <canvas id="gl"></canvas>
           <div id="tags"></div>
@@ -285,47 +326,60 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
           <div class="cap" id="cap"><div><small id="capName"></small><p id="capText"></p><u><i id="capBar"></i></u></div><button class="btn" id="capStop">Stop</button></div>
           <div class="nogl" id="nogl">This browser could not start WebGL, so the 3D cloud cannot be drawn. The tables and charts still work.</div>
         </div>
+        <div class="transport">
+          <button class="btn run" id="simRun">Run</button><button class="btn" id="simReset">Reset</button><button class="btn" id="simKick">Kick</button><button class="btn" id="simSpark">Spark</button>
+          <span class="tsep"></span>
+          <label class="label" for="temp">Temperature</label><input type="range" id="temp" min="0" max="3000" step="50" value="300"><output id="tempOut"></output>
+          <button class="btn" id="thermoBtn">Thermostat</button>
+          <span id="simNote"></span>
+        </div>
+        <div class="row" id="censusRow" style="display:none"><span class="label">Formed</span><span id="census" class="row" style="margin:0;gap:4px"></span></div>
+        <div class="msg" id="msg" role="status"></div>
       </section>
 
       <section class="panel">
         <header>
           <span class="seg"><button class="btn" data-tab="radial" id="tabA">Radial distribution</button><button class="btn" data-tab="trend">Periodic trend</button><button class="btn" data-tab="energy">Energy trace</button><button class="btn" data-tab="comp">Composition</button></span>
           <span class="legend" id="chartLegend"></span>
+          <button class="btn" id="chartTog">Hide chart</button>
         </header>
         <div class="chart" id="chart"><canvas id="cv"></canvas><div class="tip" id="tip"></div></div>
       </section>
-    </div>
+    </main>
 
-    <div class="col">
-      <section class="panel">
-        <header><span class="label"><span id="bookTitle">Orbital book</span> · <span id="bookSym"></span></span><span class="hint">click a row to isolate it</span></header>
-        <div class="scroll">
-          <table>
-            <thead><tr><th id="bh1">Subshell</th><th>Filled</th><th>Energy, eV</th><th id="bh4">⟨r⟩, a₀</th></tr></thead>
-            <tbody id="book"></tbody>
-          </table>
-        </div>
-        <div class="chips" id="mChips"></div>
-        <div class="body" id="qnBox" style="border-top:1px solid var(--line)">
-          <div class="row" style="margin-bottom:6px"><span class="label">Quantum numbers</span><span id="qnNote" style="color:var(--faint)"></span></div>
-          <div class="ctl">
-            <label class="label" for="qn">n (principal)</label><input type="range" id="qn" min="1" max="7" step="1" value="1"><output id="qnOut"></output>
-            <label class="label" for="ql">l (azimuthal)</label><input type="range" id="ql" min="0" max="3" step="1" value="0"><output id="qlOut"></output>
-            <label class="label" for="qm">m (magnetic)</label><input type="range" id="qm" min="-3" max="3" step="1" value="0"><output id="qmOut"></output>
+    <!-- RIGHT: settings, one section per job -->
+    <aside class="side" id="sideR" aria-label="Settings">
+      <section class="panel acc" data-acc="orb">
+        <button class="acc-h"><span class="label"><span id="bookTitle">Orbital book</span> · <span id="bookSym"></span></span><span class="acc-s" id="sumOrb"></span></button>
+        <div class="acc-b">
+          <div class="scroll">
+            <table>
+              <thead><tr><th id="bh1">Subshell</th><th>Filled</th><th>Energy, eV</th><th id="bh4">⟨r⟩, a₀</th></tr></thead>
+              <tbody id="book"></tbody>
+            </table>
+          </div>
+          <div class="chips" id="mChips"></div>
+          <div class="body" id="qnBox" style="border-top:1px solid var(--line)">
+            <div class="row" style="margin-bottom:6px"><span class="label">Quantum numbers</span><span id="qnNote" style="color:var(--faint)"></span></div>
+            <div class="ctl">
+              <label class="label" for="qn">n (principal)</label><input type="range" id="qn" min="1" max="7" step="1" value="1"><output id="qnOut"></output>
+              <label class="label" for="ql">l (azimuthal)</label><input type="range" id="ql" min="0" max="3" step="1" value="0"><output id="qlOut"></output>
+              <label class="label" for="qm">m (magnetic)</label><input type="range" id="qm" min="-3" max="3" step="1" value="0"><output id="qmOut"></output>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="panel">
-        <header><span class="label">Display</span></header>
-        <div class="body">
-          <div class="row"><span class="label">Electrons</span>
+      <section class="panel acc" data-acc="look">
+        <button class="acc-h"><span class="label">Look</span><span class="acc-s" id="sumLook"></span></button>
+        <div class="acc-b"><div class="body">
+          <div class="row"><span class="label">Colour by</span>
             <span class="seg"><button class="btn" data-color="sm">Particle</button><button class="btn" data-color="sub">Orbital</button><button class="btn" data-color="dens">Density</button><button class="btn" data-color="elem">Element</button></span></div>
-          <div class="row"><span class="label">Particles by</span>
+          <div class="row" id="rowSm"><span class="label">Particles by</span>
             <span class="seg"><button class="btn" data-sm="type">Type</button><button class="btn" data-sm="charge">Charge</button><button class="btn" data-sm="mass">Mass</button><button class="btn" data-sm="qcd">Colour charge</button><button class="btn" data-sm="spin">Spin</button></span></div>
-          <div class="row"><span class="label">Shape</span>
+          <div class="row" id="rowShape"><span class="label">Cloud shape</span>
             <span class="seg"><button class="btn" data-shape="orb">Orbitals (m)</button><button class="btn" data-shape="sph">Spherical average</button></span></div>
-          <div class="row"><span class="label">Samples</span>
+          <div class="row" id="rowSamples"><span class="label">Samples</span>
             <span class="seg"><button class="btn" data-w="boost">Boost outer shells</button><button class="btn" data-w="true">True share</button></span></div>
           <div class="row"><span class="label">Show</span><button class="btn" id="motion">Motion</button><button class="btn" id="spin">Rotate view</button><button class="btn" id="nuc">Nuclei</button></div>
           <div class="ctl" style="margin-top:10px">
@@ -335,37 +389,81 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
             <label class="label" for="cy">Clip y</label><input type="range" id="cy" min="0" max="1" step="0.01" value="1"><output id="cyOut"></output>
             <label class="label" for="cz">Clip z</label><input type="range" id="cz" min="0" max="1" step="0.01" value="1"><output id="czOut"></output>
           </div>
-        </div>
+        </div></div>
       </section>
 
-      <section class="panel">
-        <header><span class="label">Standard Model · controls</span><button class="btn" id="smReset">Reset to our universe</button></header>
-        <div class="smgrid" id="smGrid"></div>
-        <div class="body" style="padding-top:4px">
-          <div id="smSel" style="color:var(--dim);min-height:2.9em"></div>
-          <div class="ctl" style="margin-top:6px">
-            <label class="label" for="smMass">Its mass ×</label><input type="range" id="smMass" min="-2" max="2" step="0.02" value="0"><output id="smMassOut"></output>
-            <label class="label" for="smAlpha">Electromagnetism ×</label><input type="range" id="smAlpha" min="-0.7" max="0.7" step="0.01" value="0"><output id="smAlphaOut"></output>
-            <label class="label" for="smStrong">Strong force ×</label><input type="range" id="smStrong" min="-0.4" max="0.4" step="0.01" value="0"><output id="smStrongOut"></output>
-            <label class="label" for="smHiggs">Higgs field ×</label><input type="range" id="smHiggs" min="-1" max="1" step="0.01" value="0"><output id="smHiggsOut"></output>
+      <section class="panel acc" data-acc="world">
+        <button class="acc-h"><span class="label">World and physics</span><span class="acc-s" id="sumWorld"></span></button>
+        <div class="acc-b"><div class="body">
+          <div class="row"><span class="label">Molecule</span><span class="seg"><button class="btn" data-bond="1">Solved as a whole</button><button class="btn" data-bond="0">Separate atoms</button></span></div>
+          <p class="note" id="bondNote" style="margin:2px 0 8px"></p>
+          <div class="row"><span class="label">Reactions</span><button class="btn" id="chemBtn">Chemical bonds</button><span style="color:var(--faint);flex:1 1 120px">bonds form, break and swap while forces run</span></div>
+          <div class="row"><span class="label">Border</span><span class="seg"><button class="btn" data-border="box">Box</button><button class="btn" data-border="round">Round</button></span></div>
+          <div class="row"><span class="label">Walls</span><span class="seg"><button class="btn" data-wall="bounce">Bounce</button><button class="btn" data-wall="wrap">Wrap around</button><button class="btn" data-wall="none">None</button></span></div>
+          <div class="row"><span class="label">Sandbox space</span><span class="seg"><button class="btn" data-dim="3">3D</button><button class="btn" data-dim="2">2D</button></span></div>
+          <div class="ctl" style="margin-top:8px">
+            <label class="label" for="bsize">Border size</label><input type="range" id="bsize" min="0.5" max="4" step="0.05" value="1"><output id="bsizeOut"></output>
+            <label class="label" for="spacing">Atom spacing</label><input type="range" id="spacing" min="0.3" max="3" step="0.05" value="1"><output id="spacingOut"></output>
           </div>
-          <div class="row" style="margin-top:8px"><span class="label">Orbiting lepton</span><span class="seg"><button class="btn" data-lep="e">Electron</button><button class="btn" data-lep="mu">Muon</button><button class="btn" data-lep="tau">Tau</button></span></div>
-          <div class="kv" id="smOut"></div>
-          <div id="smVerdict"></div>
-        </div>
-        <header style="border-top:1px solid var(--line)"><span class="label">In this atom</span><span class="hint" id="nucHint"></span></header>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>Particle</th><th>Class</th><th>Q</th><th>Spin</th><th>MeV</th><th>Count</th></tr></thead>
-            <tbody id="ledger"></tbody>
-          </table>
-        </div>
-        <div class="chips" id="smLegend"></div>
+          <p class="note">Border and walls apply while forces are running. Atom spacing stretches or squeezes the loaded molecule or crystal; a molecule is solved again at the new geometry.</p>
+        </div></div>
       </section>
 
-      <section class="panel method">
-        <header><span class="label">Model</span></header>
-        <div class="body">
+      <section class="panel acc" data-acc="rules">
+        <button class="acc-h"><span class="label">Interaction rules</span><span class="acc-s" id="sumRules"></span></button>
+        <div class="acc-b"><div class="body">
+          <p class="note" id="rulesHint" style="margin:0">The matrix of forces between each pair of atom types appears here once forces are running on a scene of separate atoms. Load a sandbox or press Run.</p>
+          <div id="matBox">
+            <div class="row"><span class="legend"><span><i class="sw" style="--c:#338ced;height:7px"></i>attract</span><span><i class="sw" style="--c:#e76624;height:7px"></i>repel</span><span>well depth in eV</span></span></div>
+            <div class="mat" id="mat"></div>
+            <div id="matSel" style="color:var(--dim);margin-top:6px;min-height:2.9em"></div>
+            <div class="ctl" style="margin-top:4px"><label class="label" for="god">Strength ×</label><input type="range" id="god" min="-3" max="3" step="0.1" value="1"><output id="godOut"></output></div>
+            <div class="row"><button class="btn" id="godRandom">Randomise rules</button><button class="btn" id="godReset">Back to real physics</button></div>
+            <p class="note">Each cell is the force one pair feels, computed from their electron clouds. Click a cell, then change its strength to break physics on purpose; a negative value turns attraction into repulsion.</p>
+          </div>
+        </div></div>
+      </section>
+
+      <section class="panel acc" data-acc="sm">
+        <button class="acc-h"><span class="label">Standard Model</span><span class="acc-s" id="sumSm"></span></button>
+        <div class="acc-b">
+          <div class="smgrid" id="smGrid"></div>
+          <div class="body" style="padding-top:4px">
+            <div id="smSel" style="color:var(--dim);min-height:2.9em"></div>
+            <div class="ctl" style="margin-top:6px">
+              <label class="label" for="smMass">Its mass ×</label><input type="range" id="smMass" min="-2" max="2" step="0.02" value="0"><output id="smMassOut"></output>
+              <label class="label" for="smAlpha">Electromagnetism ×</label><input type="range" id="smAlpha" min="-0.7" max="0.7" step="0.01" value="0"><output id="smAlphaOut"></output>
+              <label class="label" for="smStrong">Strong force ×</label><input type="range" id="smStrong" min="-0.4" max="0.4" step="0.01" value="0"><output id="smStrongOut"></output>
+              <label class="label" for="smHiggs">Higgs field ×</label><input type="range" id="smHiggs" min="-1" max="1" step="0.01" value="0"><output id="smHiggsOut"></output>
+            </div>
+            <div class="row" style="margin-top:8px"><span class="label">Orbiting lepton</span><span class="seg"><button class="btn" data-lep="e">Electron</button><button class="btn" data-lep="mu">Muon</button><button class="btn" data-lep="tau">Tau</button></span></div>
+            <div class="kv" id="smOut"></div>
+            <div id="smVerdict"></div>
+            <div class="row" style="margin-top:10px"><button class="btn" id="smReset">Reset to our universe</button></div>
+          </div>
+          <header style="border-top:1px solid var(--line)"><span class="label">In this atom</span><span class="hint" id="nucHint"></span></header>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Particle</th><th>Class</th><th>Q</th><th>Spin</th><th>MeV</th><th>Count</th></tr></thead>
+              <tbody id="ledger"></tbody>
+            </table>
+          </div>
+          <div class="chips" id="smLegend"></div>
+        </div>
+      </section>
+
+      <section class="panel acc" data-acc="share">
+        <button class="acc-h"><span class="label">Save and share</span><span class="acc-s"></span></button>
+        <div class="acc-b"><div class="body">
+          <div class="row"><button class="btn" id="codeCopy">Copy setup code</button><input id="codeIn" placeholder="paste a setup code" aria-label="Setup code" style="flex:1 1 120px;min-width:0;background:var(--panel-2);border:1px solid var(--line-2);padding:3px 6px;border-radius:1px"><button class="btn" id="codeLoad">Load</button></div>
+          <p class="note">A setup code holds the scene, every setting, your edited rules and the constants. Paste one into the box and press Load to restore it.</p>
+          <div class="row" style="margin-top:8px"><button class="btn" id="resetAll">Reset every setting</button></div>
+        </div></div>
+      </section>
+
+      <section class="panel acc method" data-acc="about">
+        <button class="acc-h"><span class="label">How the model works</span><span class="acc-s"></span></button>
+        <div class="acc-b"><div class="body">
           <p>Every atom and ion is solved in your browser: a self-consistent Kohn–Sham calculation (local density approximation, spherical atom) on a 1,100-point radial grid. Orbitals, energies and sizes come out of that solve, then electrons are drawn by sampling |ψ|².</p>
           <p>Computed ionization energy is the energy difference between the atom and its ion. Measured values are shown beside it so you can see the error. Hydrogen-like one-electron systems are exact.</p>
           <p>Motion: each sample point circles its orbital's axis. Orbitals with m ≠ 0 carry a real probability current, so they flow one way, faster near the axis. The slow extra drift on every point is only there to show the cloud as moving samples; it leaves the density unchanged.</p>
@@ -373,16 +471,16 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
           <p>Bonding: small molecules are solved with restricted Hartree–Fock in the minimal STO-3G basis. That gives real molecular orbitals, partial charges and dipole moments, and total energies that match published values for this method. The basis is small, so shapes are right but numbers are rough: ionization energies can be off by a few eV. In a molecule the points only jitter in place, because these orbitals carry no current.</p>
           <p>Forces: press Run and the nuclei move. Small molecules of hydrogen to neon atoms follow quantum forces from the Hartree–Fock energy. Everything else uses pair forces computed from the overlap of the atoms' own electron clouds, with the bond rules below layered on top for atoms that can bond.</p>
           <p>Simulations are scripted runs of the same controls you can use yourself: each one sets up a scene, then changes temperature, zoom, colouring or the constants on a timer. Nothing in them is pre-recorded, so two runs never look identical.</p>
-          <p>Chemical bonds (the Bonds switch): each neutral atom has a number of bonds it can make, set by its column in the periodic table. Two atoms with a bond to spare join when they meet; a bonded pair is held by a Morse spring; a stretched bond snaps; and a loose atom can take a partner from a weaker bond, releasing the energy difference as heat. Bond strengths and lengths are estimates from measured radii, electronegativities and melting points, not solved quantum mechanics. Metals bond to up to twelve neighbours.</p>
+          <p>Chemical bonds (the switch under World and physics): each neutral atom has a number of bonds it can make, set by its column in the periodic table. Two atoms with a bond to spare join when they meet; a bonded pair is held by a Morse spring; a stretched bond snaps; and a loose atom can take a partner from a weaker bond, releasing the energy difference as heat. Bond strengths and lengths are estimates from measured radii, electronegativities and melting points, not solved quantum mechanics. Metals bond to up to twelve neighbours.</p>
           <p>Thermostat: when on, the atoms are held near the chosen temperature, so reaction heat drains away. Switch it off and energy is conserved instead: an exothermic reaction heats the gas, which speeds the reaction up. Each partner swap is charged or credited the difference in bond energy, so the bookkeeping holds to within a few percent.</p>
           <p>Border: any scene running pair forces sits inside a box or a round wall, drawn in the view. Atoms bounce off it, wrap around to the opposite side (box only), or ignore it. Shrinking it with Border size squeezes the atoms together.</p>
-          <p>Cursor tools (top left of the view): Add drops atoms of the selected element inside the ring, Erase removes what the ring covers, Collect and Push apply a force towards or away from it. In 3D the ring acts along the whole line of sight through it. Pen size and strength sit under the tool buttons; Shift + scroll or the [ and ] keys also resize the pen. Using a tool starts the forces if they are not already running.</p>
+          <p>Cursor tools (left edge of the view): Add drops atoms of the selected element inside the ring, Erase removes what the ring covers, Collect and Push apply a force towards or away from it. In 3D the ring acts along the whole line of sight through it. Pen size and strength sit under the tool buttons; Shift + scroll or the [ and ] keys also resize the pen. Using a tool starts the forces if they are not already running.</p>
           <p>Sandbox: up to 6,000 atoms in a box under those same pair forces, with electric forces between ions faded out beyond 16 Å so the simulation stays fast. A thermostat holds the temperature, which is why hot vapours can cool into droplets and crystals.</p>
           <p>Standard Model controls: sizes scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², which is exact for this non-relativistic model. Proton and neutron masses and the stability verdicts are simple estimates.</p>
           <p>Not included: relativity (heavy atoms such as gold come out too large), spin polarisation, and bonding in crystals or between atoms heavier than neon.</p>
-        </div>
+        </div></div>
       </section>
-    </div>
+    </aside>
   </div>
 </div>
 
@@ -554,7 +652,7 @@ function xtalSites(x,n){
 
 /* ---------- state ---------- */
 const MAX_GROUPS=10;
-let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,wide:false,temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial"};
+let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,wide:false,chartOff:false,ltab:"lib",hideL:false,hideR:false,acc:{orb:true,look:true},temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial"};
 const cam={yaw:0.6,pitch:0.32,dist:10,F:1/Math.tan(0.35),center:[0,0,0],anim:null,level:"scene"};
 let clock=0;
 let sceneR=5, nAtoms=1, perAtom=0, label="", dirty=true;
@@ -1126,12 +1224,11 @@ $("boxA").onchange=e=>{ S.boxA=+e.target.value; boxRebuild(); }; $("boxA").oninp
 document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{ S.wall=b.dataset.wall; SIM.head=null; borderLines(); sandboxUI(); dirty=true; });
 document.querySelectorAll("[data-border]").forEach(b=>b.onclick=()=>{ S.border=b.dataset.border; SIM.head=null; borderLines(); sandboxUI(); dirty=true; });
 $("bsize").oninput=e=>{ S.bsize=+e.target.value; if(SIM.box){ SIM.box.L=SIM.L0*S.bsize; SIM.head=null; borderLines(); } sandboxUI(); dirty=true; };
-$("pen").oninput=e=>penSet(undefined,+e.target.value);
+
 document.querySelectorAll("[data-dim]").forEach(b=>b.onclick=()=>{ S.dim=+b.dataset.dim; boxRebuild(); });
 document.querySelectorAll("[data-tool]").forEach(b=>{ b.onpointerdown=e=>e.stopPropagation(); b.onclick=()=>{ S.tool=b.dataset.tool; sandboxUI(); }; });
 let lastPtr=null;
 function penSet(size,str){ if(size!==undefined) S.brush=Math.max(0.02,Math.min(0.8,size)); if(str!==undefined) S.pen=Math.max(0.2,Math.min(6,Math.round(str*10)/10)); sandboxUI(); if(lastPtr) brushMove(lastPtr); if(SIM.tool) SIM.tool.rad=Math.max(2,S.brush*sceneR); }
-$("brushR").oninput=e=>penSet(+e.target.value);
 $("penSize").oninput=e=>penSet(+e.target.value); $("penStr").oninput=e=>penSet(undefined,+e.target.value);
 $("penBox").addEventListener("pointerdown",e=>e.stopPropagation());
 window.addEventListener("keydown",e=>{ if(S.tool==="rotate"||/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))) return; if(e.key==="["){ penSet(S.brush/1.15); e.preventDefault(); } else if(e.key==="]"){ penSet(S.brush*1.15); e.preventDefault(); } });
@@ -1175,13 +1272,13 @@ function matColor(e){ const t=Math.min(1,Math.log10(1+Math.abs(e)*HA/0.002)/Math
 function spName(sp){ return SYM[sp.Z-1]+chargeSup(sp.q); }
 function sandboxUI(){
   const on=(sel,attr,v)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle("on",b.dataset[attr]===String(v)));
-  on("[data-border]","border",S.border); $("bsize").value=S.bsize; $("bsizeOut").textContent="×"+S.bsize.toFixed(2); $("pen").value=S.pen; $("penOut").textContent="×"+S.pen.toFixed(1);
+  on("[data-border]","border",S.border); $("bsize").value=S.bsize; $("bsizeOut").textContent="×"+S.bsize.toFixed(2); 
   document.querySelector('[data-wall="wrap"]').disabled=S.border==="round";
   on("[data-wall]","wall",S.wall); on("[data-dim]","dim",S.dim); on("[data-tool]","tool",S.tool); on("[data-box]","box",S.recipe.kind==="box"?S.recipe.id:"");
   $("boxN").value=S.boxN; $("boxNOut").textContent=S.boxN.toLocaleString("en-US"); $("boxA").value=S.boxA; $("boxAOut").textContent=S.boxA.toFixed(1)+" Å";
-  view.style.cursor=S.tool==="rotate"?"":"none"; $("brushR").value=S.brush; $("brushROut").textContent=Math.round(S.brush*100)+"%";
+  view.style.cursor=S.tool==="rotate"?"":"none"; 
   $("penBox").classList.toggle("show",S.tool!=="rotate"); $("penSize").value=S.brush; $("penSizeOut").textContent=(2*S.brush*sceneR*A0).toFixed(1)+" Å"; $("penStr").value=S.pen; $("penStrOut").textContent="×"+S.pen.toFixed(1); if(S.tool==="rotate") $("brush").style.display="none";
-  const ag=S.groups[S.active]; $("toolNote").innerHTML=S.tool==="add"?"adds "+SYM[ag.Z-1]+chargeSup(ag.q)+"; pick another in Elements":S.tool==="erase"?"removes atoms under the ring":S.tool==="pull"?"gathers atoms to the ring":S.tool==="push"?"drives atoms away":S.tool==="heat"?"speeds atoms up; enough heat breaks bonds":S.tool==="cool"?"slows atoms down":""; if(S.tool!=="rotate") $("toolNote").innerHTML+="<br>Shift + scroll or [ ] resizes the pen";
+  const ag=S.groups[S.active]; $("toolNote").innerHTML=S.tool==="add"?"adds "+SYM[ag.Z-1]+chargeSup(ag.q)+"; pick another in the Elements tab":S.tool==="erase"?"removes atoms under the ring":S.tool==="pull"?"gathers atoms to the ring":S.tool==="push"?"drives atoms away":S.tool==="heat"?"speeds atoms up; enough heat breaks bonds":S.tool==="cool"?"slows atoms down":""; if(S.tool!=="rotate") $("toolNote").innerHTML+="<br>Shift + scroll or [ ] resizes the pen";
   const live=SIM.on&&SIM.mode==="pair"&&SIM.sps&&SIM.sps.length<=8; $("matBox").style.display=live?"":"none"; if(!live) return;
   const sps=SIM.sps, ns=sps.length; if(!matSel||matSel[0]>=ns||matSel[1]>=ns) matSel=[0,ns>1?1:0];
   const el=$("mat"); el.style.gridTemplateColumns="2.2em repeat("+ns+",minmax(0,1fr))"; let h="<span></span>"+sps.map(x=>`<span>${spName(x)}</span>`).join("");
@@ -1195,8 +1292,8 @@ function sandboxUI(){
 $("mat").addEventListener("click",e=>{ const b=e.target.closest("[data-mi]"); if(!b) return; matSel=[+b.dataset.mi,+b.dataset.mj]; sandboxUI(); });
 function setGod(i,j,m){ const ns=SIM.ns; SIM.mul[i*ns+j]=SIM.mul[j*ns+i]=m; if(m===1) delete GOD[godKey(SIM.sps[i],SIM.sps[j])]; else GOD[godKey(SIM.sps[i],SIM.sps[j])]=m; }
 $("god").oninput=e=>{ if(!matSel||!SIM.sps) return; setGod(matSel[0],matSel[1],+e.target.value); sandboxUI(); };
-$("godRandom").onclick=()=>{ if(!SIM.sps) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,Math.round((Math.random()*5-2)*10)/10); sandboxUI(); };
-$("godReset").onclick=()=>{ if(!SIM.sps) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,1); sandboxUI(); };
+$("godRandom").onclick=()=>{ if(!SIM.sps) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,Math.round((Math.random()*5-2)*10)/10); sandboxUI(); layoutUI(); };
+$("godReset").onclick=()=>{ if(!SIM.sps) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,1); sandboxUI(); layoutUI(); };
 /* pointer tool: a line from the camera through the cursor */
 function toolRay(e){ const b=view.getBoundingClientRect(), nx=((e.clientX-b.left)/vw*2-1)*(vw/vh)/cam.F, ny=(1-(e.clientY-b.top)/vh*2)/cam.F;
   const cy=Math.cos(cam.yaw), sy=Math.sin(cam.yaw), cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch);
@@ -1220,14 +1317,40 @@ function simUI(){
   $("chemBtn").classList.toggle("on",S.chem); $("simSpark").disabled=!(SIM.on&&SIM.mode==="pair"&&SIM.chem);
   const cen=SIM.mode==="pair"&&SIM.chem&&SIM.bN&&SIM.atoms.length===nAtoms?census():null; $("censusRow").style.display=cen?"":"none";
   if(cen&&SIM.on){ const rec={t:SIM.time*DER.fsPerAu,c:{}}; cen.forEach(c=>{ rec.c[c[0]]=c[1]; if(!SIM.compKeys.includes(c[0])) SIM.compKeys.push(c[0]); }); SIM.comp.push(rec); if(SIM.comp.length>400) SIM.comp.splice(0,SIM.comp.length-400); }
-  $("thermoBtn").classList.toggle("on",S.thermo); $("wideBtn").textContent=S.wide?"Shrink view":"Expand view"; document.querySelector(".app").classList.toggle("wide",S.wide);
+  $("thermoBtn").classList.toggle("on",S.thermo); layoutUI();
   if(cen) $("census").innerHTML=cen.slice(0,9).map(c=>`<span class="pill" style="margin:0">${c[0]} <b>×${c[1].toLocaleString("en-US")}</b></span>`).join("")+(cen.length>9?`<span style="color:var(--faint)">+${cen.length-9} more</span>`:"");
   $("simNote").textContent=SIM.on?(SIM.mode==="quantum"?"quantum forces":SIM.chem?"cloud forces + chemical bonds":"pair forces from cloud overlap")+" · "+(SIM.time*DER.fsPerAu).toFixed(0)+" fs · "+Math.round(SIM.temp)+" K"+(SIM.warn?" · "+SIM.warn:""):why||"atoms attract, repel and bond";
 }
 $("simRun").onclick=()=>{ if(SIM.on){ simStop(); refreshUI(); } else simStart(); };
 $("simKick").onclick=()=>{ if(!SIM.on) return; if(SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",kick:1500}); else for(let i=0;i<SIM.atoms.length;i++) for(let d=0;d<3;d++) SIM.V[i*3+d]+=Math.sqrt(KB*1500/SIM.M[i])*gauss1(); };
 $("thermoBtn").onclick=()=>{ S.thermo=!S.thermo; if(SIM.on&&SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",gamma:S.thermo?0.003:0}); simUI(); };
-$("wideBtn").onclick=()=>{ S.wide=!S.wide; simUI(); setTimeout(()=>{ resize(); drawChart(); },30); };
+/* ---- layout: side panels, tabs, collapsible settings with a one-line summary each ---- */
+function layoutUI(){
+  const app=$("app"), hl=S.wide||S.hideL, hr=S.wide||S.hideR, changed=app.classList.contains("hideL")!==hl||app.classList.contains("hideR")!==hr||app.classList.contains("nochart")!==S.chartOff;
+  app.classList.toggle("nochart",S.chartOff); $("chartTog").textContent=S.chartOff?"Show chart":"Hide chart";
+  app.classList.toggle("hideL",hl); app.classList.toggle("hideR",hr); $("togL").classList.toggle("on",!hl); $("togR").classList.toggle("on",!hr); $("wideBtn").textContent=S.wide?"Show panels":"Focus view"; $("wideBtn").classList.toggle("on",S.wide);
+  document.querySelectorAll("[data-ltab]").forEach(b=>b.classList.toggle("on",b.dataset.ltab===S.ltab)); document.querySelectorAll("[data-pane]").forEach(p=>p.classList.toggle("on",p.dataset.pane===S.ltab));
+  document.querySelectorAll(".acc").forEach(a=>{ const o=!!S.acc[a.dataset.acc]; a.classList.toggle("open",o); a.querySelector(".acc-h").setAttribute("aria-expanded",o); });
+  const g=S.groups[S.active], shown=molShown(), live=SIM.on&&SIM.mode==="pair", cn={sm:"particle type",sub:"orbital",dens:"density",elem:"element"};
+  $("sumOrb").textContent=shown?(MOL.solo!=null?"showing orbital "+(MOL.solo+1):MOL.res.nocc+" filled"):g.solo?"showing "+g.solo:g.sp.Ne+(g.sp.Ne===1?" electron":" electrons");
+  $("sumLook").textContent="by "+cn[S.color]+" · "+S.count+"k points";
+  $("sumWorld").textContent=(S.border==="round"?"round":"box")+" · "+(S.wall==="none"?"no walls":S.wall)+(S.chem?" · bonds on":" · bonds off");
+  $("sumRules").textContent=live&&SIM.sps?SIM.sps.length+" atom type"+(SIM.sps.length>1?"s":"")+(Object.keys(GOD).length?" · edited":" · real physics"):"needs forces running";
+  $("sumSm").textContent=altered()?"altered universe":"our universe";
+  // only show what applies
+  $("rowShape").style.display=$("rowSamples").style.display=shown?"none":""; $("rowSm").style.display=S.color==="sm"?"":"none"; $("rulesHint").style.display=live&&SIM.sps&&SIM.sps.length<=8?"none":"";
+  if(changed) setTimeout(()=>{ resize(); drawChart(); },30);
+}
+$("wideBtn").onclick=()=>{ S.wide=!S.wide; layoutUI(); };
+$("chartTog").onclick=()=>{ S.chartOff=!S.chartOff; layoutUI(); };
+$("togL").onclick=()=>{ if(S.wide){ S.wide=false; S.hideL=false; } else S.hideL=!S.hideL; layoutUI(); };
+$("togR").onclick=()=>{ if(S.wide){ S.wide=false; S.hideR=false; } else S.hideR=!S.hideR; layoutUI(); };
+document.querySelectorAll("[data-ltab]").forEach(b=>b.onclick=()=>{ S.ltab=b.dataset.ltab; layoutUI(); });
+document.querySelectorAll(".acc-h").forEach(h=>h.onclick=()=>{ const k=h.parentNode.dataset.acc; S.acc[k]=!S.acc[k]; layoutUI(); });
+function openAcc(k){ if(!S.acc[k]){ S.acc[k]=true; } }
+$("resetAll").onclick=()=>{ scnStop(true); simStop(false); for(const k in GOD) delete GOD[k]; C0.lep="e"; C0.sel="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; applyConstants();
+  Object.assign(S,{spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial"});
+  loadRecipe({kind:"row",id:"one"}); S.groups=[mkGroup(26,0)]; label=""; cam.level="scene"; say("Every setting is back to its starting value."); structural(); };
 $("chemBtn").onclick=()=>{ S.chem=!S.chem; const was=SIM.on&&SIM.mode==="pair"; if(was){ simStop(false); simStart(); } else refreshUI(); };
 function spark(){ if(!(SIM.on&&SIM.mode==="pair"&&SIM.chem)) return; const n=SIM.atoms.length, hit=[];
   for(let i=0;i<n;i++) for(let s=0;s<SIM.bN[i];s++){ const j=SIM.bJ[i*NBMAX+s]; if(j>i&&Math.random()<0.1) hit.push(i,j); }
@@ -1470,7 +1593,7 @@ function refreshUI(){
 function molUI(){
   const why=molWhyNot(), shown=molShown(), r=MOL.res;
   document.querySelectorAll("[data-bond]").forEach(b=>{ b.classList.toggle("on",(b.dataset.bond==="1")===(S.bond&&!why)); b.disabled=!!why; });
-  $("bondNote").textContent=why?why:(S.bond&&MOL.pending?"solving…":"");
+  $("bondNote").textContent=why?"Not available for this scene: "+why+".":S.bond?(MOL.pending?"Solving the molecule…":"Electrons are shared across the whole molecule (Hartree–Fock)."):"Each atom keeps its own cloud.";
   const L=["Electrons","Ionization energy","Outer orbital radius","Nucleus radius","Total energy"];
   $("bookTitle").textContent=shown?"Molecular orbitals":"Orbital book"; $("bh1").textContent=shown?"Orbital":"Subshell"; $("bh4").innerHTML=shown?"Made of":"⟨r⟩, a₀";
   $("tabA").textContent=shown?"Energy levels":"Radial distribution";
@@ -1634,7 +1757,7 @@ function drawEnergy(){
   const B=chartBase(), {W,H,m,pw,ph}=B, T=SIM.trace;
   $("chartLegend").innerHTML=`<span>${SIM.mode==="quantum"?"Total electronic energy":"Interaction energy"} relative to the start, eV</span>`;
   ctx.textAlign="left"; ctx.textBaseline="top"; ctx.fillStyle="#5d6d83"; ctx.fillText("time, femtoseconds  ·  falling means the atoms are finding a more stable arrangement",m.l,H-15);
-  if(T.length<2){ ctx.fillStyle="#8494a8"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("Press Run in the Scene panel to let the atoms move; their energy is traced here.",m.l+pw/2,m.t+ph/2); CH={kind:"energy",B}; return; }
+  if(T.length<2){ ctx.fillStyle="#8494a8"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("Press Run under the view to let the atoms move; their energy is traced here.",m.l+pw/2,m.t+ph/2); CH={kind:"energy",B}; return; }
   const e0=T[0][1], t0=T[0][0], t1=T[T.length-1][0]; let lo=0, hi=0; for(const p of T){ lo=Math.min(lo,p[1]-e0); hi=Math.max(hi,p[1]-e0); }
   const pad=(hi-lo)*0.1||0.01; lo-=pad; hi+=pad; const X=t=>m.l+(t-t0)/Math.max(t1-t0,1e-9)*pw, Y=v=>m.t+ph-(v-lo)/(hi-lo)*ph, step=niceStep((hi-lo)/4);
   ctx.strokeStyle="#162030"; ctx.fillStyle="#8494a8"; ctx.textAlign="right"; ctx.textBaseline="middle";
@@ -1764,7 +1887,7 @@ const A={
   run(T){ if(T!==undefined) setTemp(T); if(!SIM.on) simStart(); },
   orbital(n,l,m){ const g=S.groups[0], o=ensureOrb(g.sp,n,l); if(!o) return; g.solo=o.id; g.soloM=m; structural(true); },
   whole(){ const g=S.groups[0]; g.solo=null; g.soloM=null; structural(true); },
-  color(c){ S.color=c; bakeMol(); }, sm(m){ S.sm=m; }, tab(t){ S.tab=t; }, shape(x){ S.shape=x; structural(false); },
+  color(c){ S.color=c; bakeMol(); }, sm(m){ S.sm=m; }, tab(t){ S.tab=t; S.chartOff=false; }, shape(x){ S.shape=x; structural(false); },
   level(lv){ goLevel(lv); },
   ramp(key,to,over){ const from=key==="temp"?S.temp:C0[key]; RUN.ramps.push({key,from,to,t0:performance.now(),dur:over*1000}); },
   consts(o){ Object.assign(C0,o); if(o.lep) C0.sel=o.lep; constantsChanged(); },
@@ -1785,7 +1908,7 @@ const SCN=[
     [6,()=>A.ramp("temp",3000,22),"Heating to 3,000 K. The energy trace climbs as bonds stretch."],
     [30,null,"The lattice has lost its order: ions wander and the surface boils away."]]},
   {id:"burn",name:"Hydrogen burns",tag:"Chemistry",c:"#eb6263",dur:50,blurb:"Hydrogen and oxygen sit together harmlessly until a spark starts a chain reaction.",steps:[
-    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("burn",450,1500); },"Hydrogen and oxygen molecules at 1,500 K. Every atom's bonds are full, so collisions do nothing. The tally under Forces lists what exists."],
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("burn",450,1500); },"Hydrogen and oxygen molecules at 1,500 K. Every atom's bonds are full, so collisions do nothing. The tally under the view lists what exists."],
     [9,()=>spark(),"A spark breaks one molecule in ten into loose atoms."],
     [13,null,"Each loose atom can take a partner from an intact molecule, freeing another atom to do the same. The chart tracks every species."],
     [30,null,"OH and HO₂ appear first, then water. It is slow at this scale: each step needs a hard, well-aimed collision."],
@@ -1847,7 +1970,9 @@ const SCN=[
     [6,()=>A.ramp("temp",200,20),"Cooling. In two dimensions each ion wants four neighbours of the opposite charge."],
     [28,null,"Patches of checkerboard appear and merge."]]}
 ];
-$("sims").innerHTML=SCN.map(x=>`<button data-scn="${x.id}" style="--c:${x.c}"><b>${x.name}</b><span>${x.blurb}</span><em>${x.tag} · ${x.dur} s</em><i></i></button>`).join("");
+$("sims").innerHTML=SCN.map(x=>`<button data-scn="${x.id}" style="--c:${x.c}"><b>${x.name}</b><em>${x.tag} · ${x.dur} s</em><i></i></button>`).join("");
+const simDesc=id=>{ const x=SCN.find(q=>q.id===id)||RUN.scn; $("simDesc").textContent=x?x.blurb:"Hover a simulation to read what it shows; click to play it. Everything stays adjustable while it runs."; };
+$("sims").addEventListener("mouseover",e=>{ const b=e.target.closest("[data-scn]"); if(b) simDesc(b.dataset.scn); }); $("sims").addEventListener("mouseleave",()=>simDesc()); simDesc();
 $("sims").addEventListener("click",e=>{ const b=e.target.closest("[data-scn]"); if(b) scnStart(b.dataset.scn); });
 $("capStop").onpointerdown=e=>e.stopPropagation(); $("capStop").onclick=()=>scnStop(true);
 function scnStart(id){
@@ -1888,11 +2013,11 @@ window.__AT={SIM,S,energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=k
 /* ---------- boot ---------- */
 function snapshot(){ const custom=S.recipe.kind==="custom"; return {recipe:S.recipe,cells:S.cells,active:S.active,label,
   groups:S.groups.map(g=>({Z:g.Z,q:g.q,solo:g.solo,soloM:g.soloM,sites:custom?g.sites:undefined})),
-  spacing:S.spacing,color:S.color,sm:S.sm,shape:S.shape,weight:S.weight,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,pen:S.pen,border:S.border,bsize:S.bsize,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab}; }
+  spacing:S.spacing,color:S.color,sm:S.sm,shape:S.shape,weight:S.weight,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,chartOff:S.chartOff,ltab:S.ltab,hideL:S.hideL,hideR:S.hideR,acc:S.acc,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,pen:S.pen,border:S.border,bsize:S.bsize,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab}; }
 function restore(d){
   if(!d||!d.recipe||!d.groups||!d.groups.length) return false;
   if(d.consts&&PART[d.consts.lep]){ Object.assign(C0,d.consts); C0.sel=C0.lep; applyConstants(); }
-  ["cells","spacing","color","sm","shape","weight","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","temp","boxN","boxA","wall","dim","brush","pen","border","bsize","tableMode","tab"].forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
+  ["cells","spacing","color","sm","shape","weight","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","chartOff","ltab","hideL","hideR","acc","temp","boxN","boxA","wall","dim","brush","pen","border","bsize","tableMode","tab"].forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
   if(!["sm","sub","dens","elem"].includes(S.color)) S.color="sm";
   if(d.recipe.kind==="custom"){ S.recipe={kind:"custom"}; S.groups=d.groups.filter(g=>g.sites).map(g=>({Z:g.Z,q:g.q,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM,sites:g.sites})); if(!S.groups.length) return false; }
   else if(d.recipe.kind==="row"&&!ROWS[d.recipe.id]){ S.recipe={kind:"row",id:"edited"}; S.groups=d.groups.map(g=>Object.assign(mkGroup(g.Z,g.q),{solo:g.solo||null,soloM:g.soloM==null?null:g.soloM})); }

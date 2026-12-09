@@ -12,6 +12,8 @@ An interactive 3D atom, molecule and particle simulator that runs entirely in th
 
 A three-minute showcase video of the main view is in `demo/atom-terminal-showcase.mp4`.
 
+Layout: the Library (left) loads simulations, molecules, crystals and sandboxes; playback controls sit under the view; settings (right) are grouped into collapsible sections.
+
 Build:
 
 ```bash
