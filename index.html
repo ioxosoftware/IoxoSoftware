@@ -244,9 +244,12 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
             <label class="label" for="boxN">Atoms</label><input type="range" id="boxN" min="100" max="6000" step="100" value="600"><output id="boxNOut"></output>
             <label class="label" for="boxA">Gap</label><input type="range" id="boxA" min="3" max="12" step="0.5" value="6"><output id="boxAOut"></output>
           </div>
+          <div class="row"><span class="label">Border</span><span class="seg"><button class="btn" data-border="box">Box</button><button class="btn" data-border="round">Round</button></span></div>
           <div class="row"><span class="label">Walls</span><span class="seg"><button class="btn" data-wall="bounce">Bounce</button><button class="btn" data-wall="wrap">Wrap around</button><button class="btn" data-wall="none">None</button></span>
             <span class="seg"><button class="btn" data-dim="3">3D</button><button class="btn" data-dim="2">2D</button></span></div>
-          <div class="ctl" style="margin-top:8px"><label class="label" for="brushR">Cursor size</label><input type="range" id="brushR" min="0.04" max="0.5" step="0.01" value="0.18"><output id="brushROut"></output></div>
+          <div class="ctl" style="margin-top:8px"><label class="label" for="bsize">Border size</label><input type="range" id="bsize" min="0.5" max="4" step="0.05" value="1"><output id="bsizeOut"></output>
+            <label class="label" for="brushR">Cursor size</label><input type="range" id="brushR" min="0.04" max="0.5" step="0.01" value="0.18"><output id="brushROut"></output>
+            <label class="label" for="pen">Cursor strength</label><input type="range" id="pen" min="0.2" max="6" step="0.1" value="1"><output id="penOut"></output></div>
           <div id="matBox">
             <div class="row" style="margin-top:10px"><span class="label">Interaction matrix</span><span class="legend"><span><i class="sw" style="--c:#338ced;height:7px"></i>attract</span><span><i class="sw" style="--c:#e76624;height:7px"></i>repel</span></span></div>
             <div class="mat" id="mat"></div>
@@ -365,6 +368,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:16px;margin:0}
           <p>Simulations are scripted runs of the same controls you can use yourself: each one sets up a scene, then changes temperature, zoom, colouring or the constants on a timer. Nothing in them is pre-recorded, so two runs never look identical.</p>
           <p>Chemical bonds (the Bonds switch): each neutral atom has a number of bonds it can make, set by its column in the periodic table. Two atoms with a bond to spare join when they meet; a bonded pair is held by a Morse spring; a stretched bond snaps; and a loose atom can take a partner from a weaker bond, releasing the energy difference as heat. Bond strengths and lengths are estimates from measured radii, electronegativities and melting points, not solved quantum mechanics. Metals bond to up to twelve neighbours.</p>
           <p>Thermostat: when on, the atoms are held near the chosen temperature, so reaction heat drains away. Switch it off and energy is conserved instead: an exothermic reaction heats the gas, which speeds the reaction up. Each partner swap is charged or credited the difference in bond energy, so the bookkeeping holds to within a few percent.</p>
+          <p>Border: any scene running pair forces sits inside a box or a round wall, drawn in the view. Atoms bounce off it, wrap around to the opposite side (box only), or ignore it. Shrinking it with Border size squeezes the atoms together.</p>
           <p>Cursor tools (top left of the view): Add drops atoms of the selected element inside the ring, Erase removes what the ring covers, Collect and Push apply a force towards or away from it. In 3D the ring acts along the whole line of sight through it. Using a tool starts the forces if they are not already running.</p>
           <p>Sandbox: up to 6,000 atoms in a box under those same pair forces, with electric forces between ions faded out beyond 16 Å so the simulation stays fast. A thermostat holds the temperature, which is why hot vapours can cool into droplets and crystals.</p>
           <p>Standard Model controls: sizes scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², which is exact for this non-relativistic model. Proton and neutron masses and the stability verdicts are simple estimates.</p>
@@ -646,7 +650,7 @@ function xtalSites(x,n){
 
 /* ---------- state ---------- */
 const MAX_GROUPS=10;
-let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,wide:false,temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,tableMode:"block",tab:"radial"};
+let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",sm:"type",shape:"orb",weight:"boost",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,wide:false,temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial"};
 const cam={yaw:0.6,pitch:0.32,dist:10,F:1/Math.tan(0.35),center:[0,0,0],anim:null,level:"scene"};
 let clock=0;
 let sceneR=5, nAtoms=1, perAtom=0, label="", dirty=true;
@@ -1287,7 +1291,7 @@ function simStart(){
   else{ SIM.mode="pair"; SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n);
     const sps=ensureTables(); SIM.react=0; SIM.debt=0;
     SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; });
-    SIM.box=S.recipe.kind==="box"?{L:S.recipe.L}:null; SIM.rc=S.groups.some(g=>g.q!==0)?30:16; SIM.next=new Int32Array(n);
+    SIM.flat=S.recipe.kind==="box"&&S.dim===2; SIM.L0=S.recipe.kind==="box"?S.recipe.L:Math.max(24,2.6*sceneR); SIM.box={L:SIM.L0*S.bsize}; borderLines(); SIM.rc=S.groups.some(g=>g.q!==0)?30:16; SIM.next=new Int32Array(n);
     chemInit(); if(!SIM.chem&&S.groups.some(g=>g.q===0&&!CLOSED.includes(g.Z))) SIM.warn="bonds are switched off";
     pairForces(); bondLines(); }
   refreshUI();
@@ -1319,7 +1323,7 @@ function chemTables(n){ // per-pair bond parameters and per-atom valence for the
 function chemInit(){
   const n=SIM.atoms.length, ns=SIM.ns, X=SIM.X; SIM.chem=S.chem; SIM.stepN=0; SIM.lineN=0; chemTables(n);
   if(!SIM.chem) return;
-  const L=SIM.box&&S.wall==="wrap"?SIM.box.L:0, list=[];
+  const L=wrapOn()?SIM.box.L:0, list=[];
   for(let i=0;i<n;i++){ if(!SIM.val[i]) continue; for(let j=i+1;j<n;j++){ const pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]]; if(!pc) continue;
       let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(Math.abs(dx)>pc.cap&&!L) continue; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
       const R=Math.sqrt(dx*dx+dy*dy+dz*dz); if(R<pc.r0[0]*1.3) list.push([R/pc.r0[0],i,j]); } }
@@ -1341,7 +1345,7 @@ function slotOf(i,j){ const b=i*NBMAX; for(let s=0;s<SIM.bN[i];s++) if(SIM.bJ[b+
 function addBond(i,j,o){ SIM.bJ[i*NBMAX+SIM.bN[i]]=j; SIM.bO[i*NBMAX+SIM.bN[i]++]=o; SIM.bJ[j*NBMAX+SIM.bN[j]]=i; SIM.bO[j*NBMAX+SIM.bN[j]++]=o; SIM.used[i]+=o; SIM.used[j]+=o; }
 function setOrder(i,j,o){ const a=slotOf(i,j), b=slotOf(j,i), d=o-SIM.bO[i*NBMAX+a]; SIM.bO[i*NBMAX+a]=o; SIM.bO[j*NBMAX+b]=o; SIM.used[i]+=d; SIM.used[j]+=d; }
 function removeBond(i,j){ for(const [p,q] of [[i,j],[j,i]]){ const s=slotOf(p,q); if(s<0) continue; SIM.used[p]-=SIM.bO[p*NBMAX+s]; const l=--SIM.bN[p]; SIM.bJ[p*NBMAX+s]=SIM.bJ[p*NBMAX+l]; SIM.bO[p*NBMAX+s]=SIM.bO[p*NBMAX+l]; } }
-function kick(list,E){ for(const i of list){ const v=Math.sqrt(2*E/list.length/SIM.M[i]), cz=2*Math.random()-1, sz=Math.sqrt(1-cz*cz), ph=Math.random()*6.2832; SIM.V[i*3]+=v*sz*Math.cos(ph); SIM.V[i*3+1]+=v*sz*Math.sin(ph); if(!(SIM.box&&S.dim===2)) SIM.V[i*3+2]+=v*cz; } }
+function kick(list,E){ for(const i of list){ const v=Math.sqrt(2*E/list.length/SIM.M[i]), cz=2*Math.random()-1, sz=Math.sqrt(1-cz*cz), ph=Math.random()*6.2832; SIM.V[i*3]+=v*sz*Math.cos(ph); SIM.V[i*3+1]+=v*sz*Math.sin(ph); if(!(SIM.flat)) SIM.V[i*3+2]+=v*cz; } }
 const morseE=(pc,o,R)=>{ const x=Math.exp(-pc.a*(R-pc.r0[o-1])); return pc.D[o-1]*((1-x)*(1-x)-1); };
 function distIJ(i,j,L){ const X=SIM.X; let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); } return Math.sqrt(dx*dx+dy*dy+dz*dz); }
 function gkE(i,j,L){ const k=SIM.si[i]*SIM.ns+SIM.si[j], R=distIJ(i,j,L); if(R>SIM.rc&&SIM.atoms.length>300) return 0; PAIR.evalPair(SIM.tabs[k],R,po); let e=po[0]*SIM.mul[k]; if(e>0&&SIM.pc[k]) e*=0.4; return e; }
@@ -1399,6 +1403,15 @@ function census(){ // connected groups of bonded atoms, named by formula
     tally[name]=(tally[name]||0)+1; }
   return Object.keys(tally).map(k=>[k,tally[k]]).sort((a,b)=>b[1]-a[1]);
 }
+function borderLines(){
+  SIM.borderN=0; if(!gl||!SIM.box||S.wall==="none") return; const h=SIM.box.L/2, v=[], seg=(a,b)=>v.push(a,b);
+  if(S.border==="round"){ const R=h*1.24, n=72, ring=(f)=>{ for(let i=0;i<n;i++){ const a=i/n*6.2832, b=(i+1)/n*6.2832; seg(f(Math.cos(a)*R,Math.sin(a)*R),f(Math.cos(b)*R,Math.sin(b)*R)); } };
+    ring((x,y)=>[x,y,0]); if(!SIM.flat){ ring((x,y)=>[x,0,y]); ring((x,y)=>[0,x,y]); } }
+  else if(SIM.flat){ const c=[[-h,-h,0],[h,-h,0],[h,h,0],[-h,h,0]]; for(let i=0;i<4;i++) seg(c[i],c[(i+1)%4]); }
+  else for(let a=0;a<8;a++) for(let d=0;d<3;d++){ if(a>>d&1) continue; const p=[a&1?h:-h,a&2?h:-h,a&4?h:-h], q=p.slice(); q[d]=h; seg(p,q); }
+  const d=new Float32Array(v.length*ST), dash=S.wall==="wrap"?0.5:1; v.forEach((p,i)=>{ d[i*ST]=p[0]; d[i*ST+1]=p[1]; d[i*ST+2]=p[2]; d[i*ST+3]=0.62*dash; d[i*ST+4]=0.58*dash; d[i*ST+5]=0.44*dash; });
+  if(!SIM.borderBuf) SIM.borderBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,SIM.borderBuf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW); SIM.borderN=v.length;
+}
 function bondLines(){
   if(!gl||!SIM.bN||!SIM.chem){ SIM.lineN=0; return; } const n=SIM.atoms.length, X=SIM.X, h=SIM.box?SIM.box.L/2:1e9; let m=0; for(let i=0;i<n;i++) m+=SIM.bN[i];
   if(!SIM.lineData||SIM.lineData.length<m*ST) SIM.lineData=new Float32Array(Math.max(m,64)*ST*2); const d=SIM.lineData; let o=0;
@@ -1430,16 +1443,17 @@ function pairIJ(i,j,L,rc){
   if(rc&&R>0.75*rc){ let t=1-(R-0.75*rc)/(0.25*rc); t=t*t*(3-2*t); f*=t; e*=t; }
   epAcc+=e; f/=R; F[i*3]+=f*dx; F[i*3+1]+=f*dy; F[i*3+2]+=f*dz; F[j*3]-=f*dx; F[j*3+1]-=f*dy; F[j*3+2]-=f*dz;
 }
+const wrapOn=()=>!!SIM.box&&S.wall==="wrap"&&S.border==="box";
 const HALF=[[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],[0,1,1],[0,1,-1],[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1]];
 function pairForces(){
-  const n=SIM.atoms.length, X=SIM.X, F=SIM.F, box=SIM.box, wrap=box&&S.wall==="wrap"; F.fill(0); epAcc=0;
+  const n=SIM.atoms.length, X=SIM.X, F=SIM.F, box=SIM.box, wrap=wrapOn(); F.fill(0); epAcc=0;
   let rc=SIM.rc; if(wrap) rc=Math.min(rc,box.L/2);
   let lo=[0,0,0], size=[0,0,0];
   if(wrap){ lo=[-box.L/2,-box.L/2,-box.L/2]; size=[box.L,box.L,box.L]; }
   else{ const hi=[-1e9,-1e9,-1e9]; lo=[1e9,1e9,1e9]; for(let i=0;i<n;i++) for(let d=0;d<3;d++){ const v=X[i*3+d]; if(v<lo[d]) lo[d]=v; if(v>hi[d]) hi[d]=v; } size=[hi[0]-lo[0]+1e-6,hi[1]-lo[1]+1e-6,hi[2]-lo[2]+1e-6]; }
-  const nc=size.map(v=>Math.max(1,Math.min(48,Math.floor(v/rc)))), small=n<=300||(wrap&&(nc[0]<3||nc[1]<3||(S.dim===3&&nc[2]<3)));
+  const nc=size.map(v=>Math.max(1,Math.min(48,Math.floor(v/rc)))), small=n<=300||(wrap&&(nc[0]<3||nc[1]<3||(!SIM.flat&&nc[2]<3)));
   if(small){ const L=wrap?box.L:0, cut=n>300||wrap?rc:0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) pairIJ(i,j,L,cut); }
-  else{ if(wrap&&S.dim===2) nc[2]=1;
+  else{ if(wrap&&SIM.flat) nc[2]=1;
     const tot=nc[0]*nc[1]*nc[2], head=SIM.head&&SIM.head.length===tot?SIM.head:(SIM.head=new Int32Array(tot)), next=SIM.next, L=wrap?box.L:0; head.fill(-1);
     for(let i=0;i<n;i++){ let c=0; for(let d=2;d>=0;d--){ let q=Math.floor((X[i*3+d]-lo[d])/size[d]*nc[d]); q=q<0?0:q>=nc[d]?nc[d]-1:q; c=c*nc[d]+q; } next[i]=head[c]; head[c]=i; }
     for(let cz=0;cz<nc[2];cz++) for(let cy=0;cy<nc[1];cy++) for(let cx=0;cx<nc[0];cx++){ const c=(cz*nc[1]+cy)*nc[0]+cx;
@@ -1450,30 +1464,32 @@ function pairForces(){
         const c2=(az*nc[1]+ay)*nc[0]+ax; if(c2===c) continue;
         for(let i=head[c];i>=0;i=next[i]) for(let j=head[c2];j>=0;j=next[j]) pairIJ(i,j,L,rc); } } }
   if(SIM.chem) bondForces(wrap?box.L:0);
-  const T=SIM.tool; if(T){ const rad=T.rad, k=T.sign*0.004;         // pointer: pull towards or push away from the line under the cursor
+  const T=SIM.tool; if(T){ const rad=T.rad, k=T.sign*0.004*S.pen;         // pointer: pull towards or push away from the line under the cursor
     for(let i=0;i<n;i++){ const px=X[i*3]-T.o[0], py=X[i*3+1]-T.o[1], pz=X[i*3+2]-T.o[2], t=px*T.d[0]+py*T.d[1]+pz*T.d[2];
       const vx=T.o[0]+t*T.d[0]-X[i*3], vy=T.o[1]+t*T.d[1]-X[i*3+1], vz=T.o[2]+t*T.d[2]-X[i*3+2], dd=Math.sqrt(vx*vx+vy*vy+vz*vz); if(dd>rad||dd<1e-6) continue;
-      const w=k*(1-dd/rad)/dd*SIM.M[i]/40000+k*(1-dd/rad)/dd; F[i*3]+=w*vx; F[i*3+1]+=w*vy; F[i*3+2]+=w*vz; } }
+      const w=k*8*(1-0.7*dd/rad)/dd*SIM.M[i]/20000; /* same acceleration for light and heavy atoms, strong enough to beat the thermostat's drag */ F[i*3]+=w*vx; F[i*3+1]+=w*vy; F[i*3+2]+=w*vz; } }
   SIM.epot=epAcc;
 }
 const gauss1=()=>{ let u=0; for(let i=0;i<12;i++) u+=Math.random(); return u-6; };
 function pairStep(dt){
-  const n=SIM.atoms.length, X=SIM.X, V=SIM.V, F=SIM.F, M=SIM.M, c=S.thermo?Math.exp(-0.002*dt):1, kT=KB*S.temp, box=SIM.box, flat=box&&S.dim===2, h=box?box.L/2:0;
+  const n=SIM.atoms.length, X=SIM.X, V=SIM.V, F=SIM.F, M=SIM.M, c=S.thermo?Math.exp(-0.002*dt):1, kT=KB*S.temp, box=SIM.box, flat=SIM.flat, h=box?box.L/2:0;
   for(let i=0;i<n;i++){ if(SIM.hold===i){ V[i*3]=V[i*3+1]=V[i*3+2]=0; continue; }
     for(let d=0;d<3;d++){ V[i*3+d]+=0.5*dt*F[i*3+d]/M[i]; let x=X[i*3+d]+dt*V[i*3+d];
-      if(box){ if(S.wall==="wrap"){ if(x>h) x-=box.L; else if(x<-h) x+=box.L; } else if(S.wall==="bounce"){ if(x>h){ x=2*h-x; V[i*3+d]=-Math.abs(V[i*3+d]); } else if(x<-h){ x=-2*h-x; V[i*3+d]=Math.abs(V[i*3+d]); } } }
+      if(wrapOn()){ if(x>h) x-=box.L; else if(x<-h) x+=box.L; } else if(S.wall==="bounce"&&S.border==="box"){ if(x>h){ x=Math.max(-h,2*h-x); V[i*3+d]=-Math.abs(V[i*3+d]); } else if(x<-h){ x=Math.min(h,-2*h-x); V[i*3+d]=Math.abs(V[i*3+d]); } }
       X[i*3+d]=x; }
-    if(flat){ X[i*3+2]=0; V[i*3+2]=0; } }
+    if(flat){ X[i*3+2]=0; V[i*3+2]=0; }
+    if(S.border==="round"&&S.wall!=="none"){ const x=X[i*3], y=X[i*3+1], z=X[i*3+2], r=Math.sqrt(x*x+y*y+z*z), Rr=h*1.24;       // round wall: turn the outward part of the velocity back in
+      if(r>Rr){ const nx=x/r, ny=y/r, nz=z/r, vn=V[i*3]*nx+V[i*3+1]*ny+V[i*3+2]*nz, back=Math.max(Rr*0.5,2*Rr-r)/r; X[i*3]=x*back; X[i*3+1]=y*back; X[i*3+2]=z*back; if(vn>0){ V[i*3]-=2*vn*nx; V[i*3+1]-=2*vn*ny; V[i*3+2]-=2*vn*nz; } } } }
   pairForces(); let ek=0, cx=0,cy=0,cz=0, mt=0;
   for(let i=0;i<n;i++){ if(SIM.hold===i) continue; const sg=Math.sqrt((1-c*c)*kT/M[i]); for(let d=0;d<3;d++) V[i*3+d]=(V[i*3+d]+0.5*dt*F[i*3+d]/M[i])*c+sg*gauss1();
     if(flat) V[i*3+2]=0; cx+=M[i]*V[i*3]; cy+=M[i]*V[i*3+1]; cz+=M[i]*V[i*3+2]; mt+=M[i]; }
-  for(let i=0;i<n;i++){ if(SIM.hold==null&&!box){ V[i*3]-=cx/mt; V[i*3+1]-=cy/mt; V[i*3+2]-=cz/mt; } ek+=0.5*M[i]*(V[i*3]**2+V[i*3+1]**2+V[i*3+2]**2); }
+  for(let i=0;i<n;i++){ if(SIM.hold==null&&S.wall==="none"){ V[i*3]-=cx/mt; V[i*3+1]-=cy/mt; V[i*3+2]-=cz/mt; } ek+=0.5*M[i]*(V[i*3]**2+V[i*3+1]**2+V[i*3+2]**2); }
   if(S.thermo) SIM.debt=0; else if(SIM.debt>0&&ek>0){ const pay=Math.min(SIM.debt,0.01*ek), sc=Math.sqrt(1-pay/ek); SIM.debt-=pay; for(let i=0;i<n*3;i++) V[i]*=sc; ek-=pay; }
   SIM.time+=dt; SIM.stepN++; SIM.temp=2*ek/((flat?2:3)*n*KB);
 }
 function simAfterMove(){ // nuclei markers, scene radius, trace
   if((!(SIM.nbTick=(SIM.nbTick||0)+1&31)||!SIM.on)&&nAtoms<=800) findNeighbours();
-  const fixedR=SIM.box?SIM.box.L*0.87:0; sceneR=fixedR; S.groups.forEach(g=>{ const ext=shownExtent(g); if(!fixedR) g.pos.forEach(p=>{ sceneR=Math.max(sceneR,Math.hypot(p[0],p[1],p[2])+ext); });
+  const fixedR=SIM.box&&S.wall!=="none"?Math.max(SIM.box.L*0.87,8):0; sceneR=fixedR; S.groups.forEach(g=>{ const ext=shownExtent(g); if(!fixedR) g.pos.forEach(p=>{ sceneR=Math.max(sceneR,Math.hypot(p[0],p[1],p[2])+ext); });
     if(gl&&g.nucBuf){ const d=new Float32Array(g.pos.length*ST); g.pos.forEach((p,i)=>{ d[i*ST]=p[0]; d[i*ST+1]=p[1]; d[i*ST+2]=p[2]; }); gl.bindBuffer(gl.ARRAY_BUFFER,g.nucBuf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW); } });
   dirty=true;
 }
@@ -1501,24 +1517,28 @@ $("boxFill").onclick=()=>{ const seen={}, sp=[]; S.groups.forEach(g=>{ const k=g
 const boxRebuild=()=>{ if(S.recipe.kind==="box") boxLoad(Object.assign({},S.recipe,{T:undefined})); else sandboxUI(); };
 $("boxN").onchange=e=>{ S.boxN=+e.target.value; boxRebuild(); }; $("boxN").oninput=e=>{ $("boxNOut").textContent=(+e.target.value).toLocaleString("en-US"); };
 $("boxA").onchange=e=>{ S.boxA=+e.target.value; boxRebuild(); }; $("boxA").oninput=e=>{ $("boxAOut").textContent=(+e.target.value).toFixed(1)+" Å"; };
-document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{ S.wall=b.dataset.wall; sandboxUI(); });
+document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{ S.wall=b.dataset.wall; SIM.head=null; borderLines(); sandboxUI(); dirty=true; });
+document.querySelectorAll("[data-border]").forEach(b=>b.onclick=()=>{ S.border=b.dataset.border; SIM.head=null; borderLines(); sandboxUI(); dirty=true; });
+$("bsize").oninput=e=>{ S.bsize=+e.target.value; if(SIM.box){ SIM.box.L=SIM.L0*S.bsize; SIM.head=null; borderLines(); } sandboxUI(); dirty=true; };
+$("pen").oninput=e=>{ S.pen=+e.target.value; sandboxUI(); };
 document.querySelectorAll("[data-dim]").forEach(b=>b.onclick=()=>{ S.dim=+b.dataset.dim; boxRebuild(); });
 document.querySelectorAll("[data-tool]").forEach(b=>{ b.onpointerdown=e=>e.stopPropagation(); b.onclick=()=>{ S.tool=b.dataset.tool; sandboxUI(); }; });
 $("brushR").oninput=e=>{ S.brush=+e.target.value; sandboxUI(); };
 const TOOLC={add:"#3ccf91",erase:"#f0616d",pull:"#efe3b0",push:"#338ced",heat:"#e76624",cool:"#9887ef"};
 /* where the cursor's line meets the working plane: the sheet in 2D, otherwise the plane through the view centre */
 function toolPoint(T){
-  if(SIM.box&&S.dim===2&&Math.abs(T.d[2])>1e-3){ const t=-T.o[2]/T.d[2]; return [T.o[0]+t*T.d[0],T.o[1]+t*T.d[1],0]; }
+  if(SIM.flat&&Math.abs(T.d[2])>1e-3){ const t=-T.o[2]/T.d[2]; return [T.o[0]+t*T.d[0],T.o[1]+t*T.d[1],0]; }
   const f=T.fwd, t=((cam.center[0]-T.o[0])*f[0]+(cam.center[1]-T.o[1])*f[1]+(cam.center[2]-T.o[2])*f[2])/(T.d[0]*f[0]+T.d[1]*f[1]+T.d[2]*f[2]);
   return [T.o[0]+t*T.d[0],T.o[1]+t*T.d[1],T.o[2]+t*T.d[2]];
 }
 function brushApply(now){
-  const T=SIM.tool; if(T&&SIM.on&&SIM.mode==="pair"&&(S.tool==="heat"||S.tool==="cool")){ const hot=S.tool==="heat", flat2=SIM.box&&S.dim===2;
+  const T=SIM.tool; if(T&&SIM.on&&SIM.mode==="pair"&&(S.tool==="heat"||S.tool==="cool")){ const hot=S.tool==="heat", flat2=SIM.flat;
     for(let i=0;i<SIM.atoms.length;i++){ const px=SIM.X[i*3]-T.o[0], py=SIM.X[i*3+1]-T.o[1], pz=SIM.X[i*3+2]-T.o[2], t=px*T.d[0]+py*T.d[1]+pz*T.d[2]; if(Math.hypot(px-t*T.d[0],py-t*T.d[1],pz-t*T.d[2])>T.rad) continue;
-      const f=hot?1.06:0.9, j=hot?Math.sqrt(KB*400/SIM.M[i]):0; for(let d=0;d<(flat2?2:3);d++) SIM.V[i*3+d]=SIM.V[i*3+d]*f+j*gauss1(); } return; }
-  if(!T||!SIM.on||SIM.mode!=="pair"||(S.tool!=="add"&&S.tool!=="erase")||now-(SIM.lastBrush||0)<(S.tool==="add"?45:70)) return; SIM.lastBrush=now;
+      const hotEnough=hot&&keOf(i)>1.5*KB*20000; if(hotEnough) continue;        // heat adds roughly 200 K a second per unit of strength, up to 20,000 K
+      const f=hot?1+0.003*S.pen:Math.max(0.8,1-0.02*S.pen), j=hot?Math.sqrt(KB*3*S.pen/SIM.M[i]):0; for(let d=0;d<(flat2?2:3);d++) SIM.V[i*3+d]=SIM.V[i*3+d]*f+j*gauss1(); } return; }
+  if(!T||!SIM.on||SIM.mode!=="pair"||(S.tool!=="add"&&S.tool!=="erase")||now-(SIM.lastBrush||0)<(S.tool==="add"?70/S.pen:70)) return; SIM.lastBrush=now;
   SIM.atoms.forEach((a,i)=>{ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; });
-  const P=toolPoint(T), flat=SIM.box&&S.dim===2, h=SIM.box?SIM.box.L/2-0.5:1e9;
+  const P=toolPoint(T), flat=SIM.flat, h=SIM.box?SIM.box.L/2-0.5:1e9;
   if(S.tool==="add"){ if(SIM.atoms.length>=6000) return; const src=S.groups[S.active]; let p=null;
     for(let tries=0;tries<12&&!p;tries++){ const r=T.rad*0.85*Math.sqrt(Math.random()), a=Math.random()*6.2832, u=r*Math.cos(a), v=r*Math.sin(a);
       const c=[P[0]+u*T.right[0]+v*T.up[0],P[1]+u*T.right[1]+v*T.up[1],flat?0:P[2]+u*T.right[2]+v*T.up[2]].map(x=>Math.max(-h,Math.min(h,x)));
@@ -1544,6 +1564,8 @@ function matColor(e){ const t=Math.min(1,Math.log10(1+Math.abs(e)*HA/0.002)/Math
 function spName(sp){ return SYM[sp.Z-1]+chargeSup(sp.q); }
 function sandboxUI(){
   const on=(sel,attr,v)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle("on",b.dataset[attr]===String(v)));
+  on("[data-border]","border",S.border); $("bsize").value=S.bsize; $("bsizeOut").textContent="×"+S.bsize.toFixed(2); $("pen").value=S.pen; $("penOut").textContent="×"+S.pen.toFixed(1);
+  document.querySelector('[data-wall="wrap"]').disabled=S.border==="round";
   on("[data-wall]","wall",S.wall); on("[data-dim]","dim",S.dim); on("[data-tool]","tool",S.tool); on("[data-box]","box",S.recipe.kind==="box"?S.recipe.id:"");
   $("boxN").value=S.boxN; $("boxNOut").textContent=S.boxN.toLocaleString("en-US"); $("boxA").value=S.boxA; $("boxAOut").textContent=S.boxA.toFixed(1)+" Å";
   view.style.cursor=S.tool==="rotate"?"":"none"; $("brushR").value=S.brush; $("brushROut").textContent=Math.round(S.brush*100)+"%"; if(S.tool==="rotate") $("brush").style.display="none";
@@ -1748,6 +1770,7 @@ function draw(){
       for(let i=0;i<g.pos.length;i++){ const p=g.pos[i]; gl.uniform3f(U.uOff,p[0]-C[0],p[1]-C[1],p[2]-C[2]); if(hop) gl.uniform3fv(U.uNb,g.nbs.subarray(i*12,i*12+12)); gl.drawArrays(gl.POINTS,g.starts[i],perAtom); } });
     gl.uniform1f(U.uHop,0);
     if(SIM.lineN&&SIM.lineBuf&&!mShown){ bindBuf(SIM.lineBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.8); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.lineN); }
+    if(SIM.borderN&&SIM.on&&SIM.mode==="pair"){ bindBuf(SIM.borderBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.7); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.borderN); }
     // nuclei as markers until the camera is close enough to resolve one
     if(S.nuc&&!detail){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,Math.max(2.5,Math.min(6,px*0.3))); gl.uniform1f(U.uAlpha,0.9); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]);
       S.groups.forEach((g,gi)=>{ if(!g.nucBuf) return; bindBuf(g.nucBuf); const c=S.color==="sm"?smColor("p"):rgb(groupHex(gi)).map(v=>v*.6+.4); gl.uniform3f(U.uTint,c[0],c[1],c[2]); gl.drawArrays(gl.POINTS,0,g.pos.length); }); }
@@ -2125,7 +2148,7 @@ const A={
   atom(Z){ loadRecipe({kind:"row",id:"one"}); S.groups=[mkGroup(Z,0)]; label=""; structural(); },
   mol(id,spacing){ S.bond=true; loadRecipe({kind:"mol",id}); if(spacing) S.spacing=spacing; structural(); },
   xtal(id,cells){ S.cells=cells; loadRecipe({kind:"xtal",id}); structural(); },
-  box(id,n,T,o){ o=o||{}; const B=BOXES[id]; S.boxN=n; S.boxA=o.a||B.a; S.dim=o.dim||3; S.wall=o.wall||"bounce"; boxLoad({kind:"box",id,name:B.name,mols:B.mols,species:B.species||[],T}); },
+  box(id,n,T,o){ o=o||{}; const B=BOXES[id]; S.boxN=n; S.boxA=o.a||B.a; S.dim=o.dim||3; S.wall=o.wall||"bounce"; S.border="box"; S.bsize=1; boxLoad({kind:"box",id,name:B.name,mols:B.mols,species:B.species||[],T}); },
   run(T){ if(T!==undefined) setTemp(T); if(!SIM.on) simStart(); },
   orbital(n,l,m){ const g=S.groups[0], o=ensureOrb(g.sp,n,l); if(!o) return; g.solo=o.id; g.soloM=m; structural(true); },
   whole(){ const g=S.groups[0]; g.solo=null; g.soloM=null; structural(true); },
@@ -2253,11 +2276,11 @@ window.__AT={SIM,S,energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=k
 /* ---------- boot ---------- */
 function snapshot(){ const custom=S.recipe.kind==="custom"; return {recipe:S.recipe,cells:S.cells,active:S.active,label,
   groups:S.groups.map(g=>({Z:g.Z,q:g.q,solo:g.solo,soloM:g.soloM,sites:custom?g.sites:undefined})),
-  spacing:S.spacing,color:S.color,sm:S.sm,shape:S.shape,weight:S.weight,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab}; }
+  spacing:S.spacing,color:S.color,sm:S.sm,shape:S.shape,weight:S.weight,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,pen:S.pen,border:S.border,bsize:S.bsize,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab}; }
 function restore(d){
   if(!d||!d.recipe||!d.groups||!d.groups.length) return false;
   if(d.consts&&PART[d.consts.lep]){ Object.assign(C0,d.consts); C0.sel=C0.lep; applyConstants(); }
-  ["cells","spacing","color","sm","shape","weight","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","temp","boxN","boxA","wall","dim","brush","tableMode","tab"].forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
+  ["cells","spacing","color","sm","shape","weight","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","temp","boxN","boxA","wall","dim","brush","pen","border","bsize","tableMode","tab"].forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
   if(!["sm","sub","dens","elem"].includes(S.color)) S.color="sm";
   if(d.recipe.kind==="custom"){ S.recipe={kind:"custom"}; S.groups=d.groups.filter(g=>g.sites).map(g=>({Z:g.Z,q:g.q,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM,sites:g.sites})); if(!S.groups.length) return false; }
   else if(d.recipe.kind==="row"&&!ROWS[d.recipe.id]){ S.recipe={kind:"row",id:"edited"}; S.groups=d.groups.map(g=>Object.assign(mkGroup(g.Z,g.q),{solo:g.solo||null,soloM:g.soloM==null?null:g.soloM})); }
