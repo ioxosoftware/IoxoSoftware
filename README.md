@@ -10,6 +10,8 @@ An interactive 3D atom, molecule and particle simulator that runs entirely in th
 - `src/data.js` holds per-element reference data and precomputed values.
 - `build.py` assembles the pieces into `index.html`.
 
+A three-minute showcase video of the main view is in `demo/atom-terminal-showcase.mp4`.
+
 Build:
 
 ```bash
