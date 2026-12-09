@@ -1574,8 +1574,8 @@ const MULTI={6:[1.78,2.42,3],7:[2.5,5.7,3],8:[3.4,0,2],15:[1.7,2.4,3],16:[1.6,0,
 function chemOf(sp){
   if(sp.chem) return sp.chem; const Z=sp.Z, d=ELD[Z-1], cat=d[4], metal=/metal|lanthanoid|actinoid/.test(cat)&&cat!=="nonmetal"&&cat!=="metalloid", col=cellPos(Z)[1];
   let val=0; if(sp.q===0&&!CLOSED.includes(sp.Ne)) val=metal?12:Z===1?1:col===13?3:col===14?4:col===15?3:col===16?2:col===17?1:0;
-  const D=metal?30*8.617e-5*(d[6]||1000)/6:(D_HOMO[Z]||2.0), ang=!metal&&val===2&&col===16?104.5:!metal&&val===3&&col===15?107:0;
-  return sp.chem={val,metal,D,chi:d[1]||1.5,rc:(d[2]?d[2]/100:d[9]*0.8)*ANG,mult:MULTI[Z]||[1.7,2.3,metal||val<2?1:2],ang:ang*Math.PI/180};
+  const D=metal?30*8.617e-5*(d[6]||1000)/6:(D_HOMO[Z]||2.0), ang=!metal&&val===2&&col===16?104.5:!metal&&val===3&&col===15?107:!metal&&val===4&&col===14?-1:0;
+  return sp.chem={val,metal,D,chi:d[1]||1.5,rc:(d[2]?d[2]/100:d[9]*0.8)*ANG,mult:MULTI[Z]||[1.7,2.3,metal||val<2?1:2],ang:ang<0?-1:ang*Math.PI/180};
 }
 function pairChem(A,B){
   const a=chemOf(A), b=chemOf(B); if(!a.val||!b.val) return null;
@@ -1628,7 +1628,7 @@ function gkE(i,j,L){ const k=SIM.si[i]*SIM.ns+SIM.si[j], R=distIJ(i,j,L); if(R>S
 function localPE(list,L){ let e=0; const ns=SIM.ns, X=SIM.X;
   for(const a of list){ const nb=SIM.bN[a];
     for(let s=0;s<nb;s++){ const j=SIM.bJ[a*NBMAX+s]; if(list.includes(j)&&j<a) continue; e+=morseE(SIM.pc[SIM.si[a]*ns+SIM.si[j]],SIM.bO[a*NBMAX+s],distIJ(a,j,L)); }
-    const th0=SIM.angs[SIM.si[a]]; if(th0&&nb>=2) for(let s1=0;s1<nb;s1++) for(let s2=s1+1;s2<nb;s2++){ const j=SIM.bJ[a*NBMAX+s1], k=SIM.bJ[a*NBMAX+s2];
+    const th0=angleOf(a,nb); if(th0&&nb>=2) for(let s1=0;s1<nb;s1++) for(let s2=s1+1;s2<nb;s2++){ const j=SIM.bJ[a*NBMAX+s1], k=SIM.bJ[a*NBMAX+s2];
       let ax=X[j*3]-X[a*3], ay=X[j*3+1]-X[a*3+1], az=X[j*3+2]-X[a*3+2], bx=X[k*3]-X[a*3], by=X[k*3+1]-X[a*3+1], bz=X[k*3+2]-X[a*3+2];
       if(L){ ax-=L*Math.round(ax/L); ay-=L*Math.round(ay/L); az-=L*Math.round(az/L); bx-=L*Math.round(bx/L); by-=L*Math.round(by/L); bz-=L*Math.round(bz/L); }
       const c=Math.max(-0.999,Math.min(0.999,(ax*bx+ay*by+az*bz)/Math.sqrt((ax*ax+ay*ay+az*az)*(bx*bx+by*by+bz*bz)))), d=Math.acos(c)-th0; e+=0.08*d*d; } }
@@ -1638,6 +1638,7 @@ const keOf=t=>0.5*SIM.M[t]*(SIM.V[t*3]**2+SIM.V[t*3+1]**2+SIM.V[t*3+2]**2);
 function settle(list,dK){ // give (dK>0) or take (dK<0) kinetic energy so a bond change conserves energy; what cannot be taken becomes a loan
   if(dK>0){ kick(list,dK); return; } let have=0; for(const t of list) have+=keOf(t); if(have<1e-12){ SIM.debt=(SIM.debt||0)-dK; return; }
   const pay=Math.min(-dK,have*0.9), sc=Math.sqrt(1-pay/have); SIM.debt=(SIM.debt||0)+(-dK-pay); for(const t of list){ SIM.V[t*3]*=sc; SIM.V[t*3+1]*=sc; SIM.V[t*3+2]*=sc; } }
+const angleOf=(i,nb)=>{ const t=SIM.angs[SIM.si[i]]; return t>0?t:t<0?(nb===3?2.0943951:nb===4?1.9106332:0):0; };
 function bondForces(L){
   const n=SIM.atoms.length, X=SIM.X, F=SIM.F, ns=SIM.ns, brk=[], up=[];
   for(let i=0;i<n;i++){ const nb=SIM.bN[i]; if(!nb) continue;
@@ -1646,7 +1647,7 @@ function bondForces(L){
       const R=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6, r0=pc.r0[o-1], D=pc.D[o-1], x=Math.exp(-pc.a*(R-r0)); epAcc+=D*((1-x)*(1-x)-1);
       const f=-2*D*pc.a*x*(1-x)/R; F[i*3]+=f*dx; F[i*3+1]+=f*dy; F[i*3+2]+=f*dz; F[j*3]-=f*dx; F[j*3+1]-=f*dy; F[j*3+2]-=f*dz;
       if(R>r0+3.3/pc.a) brk.push(i,j); else if(o<pc.max&&R<pc.r0[0]&&SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j]) up.push(i,j); }
-    const th0=SIM.angs[SIM.si[i]]; if(th0&&nb>=2) for(let s1=0;s1<nb;s1++) for(let s2=s1+1;s2<nb;s2++){ const j=SIM.bJ[i*NBMAX+s1], k=SIM.bJ[i*NBMAX+s2];   // bent molecules: water, ammonia
+    const th0=angleOf(i,nb); if(th0&&nb>=2) for(let s1=0;s1<nb;s1++) for(let s2=s1+1;s2<nb;s2++){ const j=SIM.bJ[i*NBMAX+s1], k=SIM.bJ[i*NBMAX+s2];   // bent molecules, flat carbon sheets, tetrahedral carbon
       let ax=X[j*3]-X[i*3], ay=X[j*3+1]-X[i*3+1], az=X[j*3+2]-X[i*3+2], bx=X[k*3]-X[i*3], by=X[k*3+1]-X[i*3+1], bz=X[k*3+2]-X[i*3+2];
       if(L){ ax-=L*Math.round(ax/L); ay-=L*Math.round(ay/L); az-=L*Math.round(az/L); bx-=L*Math.round(bx/L); by-=L*Math.round(by/L); bz-=L*Math.round(bz/L); }
       const la=Math.sqrt(ax*ax+ay*ay+az*az), lb=Math.sqrt(bx*bx+by*by+bz*bz), c=Math.max(-0.999,Math.min(0.999,(ax*bx+ay*by+az*bz)/(la*lb))), th=Math.acos(c), sn=Math.sqrt(1-c*c), g=0.16*(th-th0)/sn;

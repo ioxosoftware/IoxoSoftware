@@ -8,7 +8,7 @@ A laboratory for matter at three scales, running entirely in the browser and lai
 
 Open `index.html` in a browser. There is nothing to install and no server.
 
-A three-minute showcase video of the main view is in `demo/atom-terminal-showcase.mp4`.
+A showcase video of the main view (3 min 41 s) is in `demo/atom-terminal-showcase.mp4`.
 
 ## What you can do
 
