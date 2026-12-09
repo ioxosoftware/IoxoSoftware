@@ -235,7 +235,7 @@ function molEngine(){
       let v=st.v[i*3+d]+0.5*st.dt*st.F[i*3+d]/st.m[i]; v=v*c+Math.sqrt((1-c*c)*kT/st.m[i])*gauss1(); st.v[i*3+d]=v; com[d]+=st.m[i]*v; }
     for(let i=0;i<n;i++) mt+=st.m[i];
     for(let i=0;i<n;i++) for(let d=0;d<3;d++){ if(st.hold!==i&&st.hold==null) st.v[i*3+d]-=com[d]/mt; ek+=0.5*st.m[i]*st.v[i*3+d]*st.v[i*3+d]; }
-    st.time+=st.dt; st.ekin=ek; st.temp=2*ek/(3*n*KB);
+    st.time+=st.dt; st.ekin=ek; st.temp=2*ek/(Math.max(1,3*n-3)*KB);       // centre-of-mass motion is removed, so 3n-3 ways to move
   }
   function mdFrame(st){
     const R=scf(st.atoms,null,{D0:st.D}); st.D=R.D;
@@ -264,6 +264,6 @@ function molEngine(){
     if(msg.hold!==undefined) md.hold=msg.hold;
     if(msg.move){ const a=md.atoms[msg.move.i]; a.x=msg.move.p[0]; a.y=msg.move.p[1]; a.z=msg.move.p[2]; md.F=null; } }
   function mdStop(){ md=null; }
-  return {run,scf,supported,mdStart,mdTick,mdSet,mdStop};
+  return {run,scf,supported,mdStart,mdTick,mdSet,mdStop,_test:{evalBasis,sample,walk,get md(){ return md; }}};
 }
 if(typeof module!=="undefined") module.exports=molEngine;

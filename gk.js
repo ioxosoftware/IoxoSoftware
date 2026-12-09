@@ -30,8 +30,12 @@ function pairEngine(){
     for(let k=0;k<NT;k++){ const k0=Math.max(0,k-1), k1=Math.min(NT-1,k+1); F[k]=-(E[k1]-E[k0])/(RMIN*Math.exp(k1*DL)-RMIN*Math.exp(k0*DL)); }
     return {E,F,qq:A.gk.q*B.gk.q}; }
   /* energy and radial force at distance R */
+  /* energy and radial force at distance R: one cubic per table interval, so the force is exactly the slope of the energy */
   function evalPair(T,R,out){ if(R>=RMAX){ out[0]=T.qq/R; out[1]=T.qq/(R*R); return; }
-    const x=Math.max(0,Math.log(R/RMIN)/DL), i=Math.min(NT-2,x|0), f=Math.min(1,x-i); out[0]=T.E[i]+(T.E[i+1]-T.E[i])*f; out[1]=T.F[i]+(T.F[i+1]-T.F[i])*f; }
+    const x=Math.max(0,Math.log(R/RMIN)/DL), i=Math.min(NT-2,x|0), r0=RMIN*Math.exp(i*DL), d=r0*(Math.exp(DL)-1), t=Math.min(1,Math.max(0,(R-r0)/d)), t2=t*t, t3=t2*t;
+    const e0=T.E[i], e1=T.E[i+1], m0=-T.F[i]*d, m1=-T.F[i+1]*d;
+    out[0]=(2*t3-3*t2+1)*e0+(t3-2*t2+t)*m0+(-2*t3+3*t2)*e1+(t3-t2)*m1;
+    out[1]=-((6*t2-6*t)*e0+(3*t2-4*t+1)*m0+(-6*t2+6*t)*e1+(3*t2-2*t)*m1)/d; }
   /* one-line summary of a pair: well depth and where, or how strongly it repels */
   function summary(T){ let k0=0; for(let k=0;k<NT;k++) if(T.E[k]<T.E[k0]) k0=k;
     if(T.E[k0]<-1e-6&&k0>0) return {e:T.E[k0],r:RMIN*Math.exp(k0*DL)};

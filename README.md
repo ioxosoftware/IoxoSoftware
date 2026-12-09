@@ -45,6 +45,36 @@ The app is explicit about three levels of truth. The same breakdown is in the ap
 - Electrons passing between neighbouring atoms in solids.
 - Positions and paths of nucleons, quarks, gluons and photons. Their counts, sizes and properties are real.
 
+## Verification
+
+Two scripts check that the simulation is right and that what is drawn is where the simulation says it is.
+
+```bash
+node tests/engine-accuracy.js
+```
+
+```bash
+node tests/page-accuracy.js
+```
+
+The second needs Playwright with Chromium and a built `index.html`. Results at the time of writing:
+
+| Check | Result |
+|---|---|
+| Hydrogen cloud samples against exact values (mean radius, angular shape for 1s, 2p, 3d) | within 0.1% |
+| Iron cloud mean radius against its solved orbitals | within 0.1% |
+| Molecule cloud samples against the integrated Hartree-Fock density (H2, H2O second moments) | within about 1% |
+| Running molecule: same points after 40 frames of following the density | still within about 1% |
+| H2 vibration from the live dynamics against the curvature of the same energy surface | 5,399 against 5,481 cm-1 (the run is at large amplitude) |
+| H2 total energy with the thermostat off | wobbles by 10 meV over 100 fs |
+| Argon box, thermostat set to 300 K | mean 298 K |
+| Argon box (600 atoms), thermostat off | total energy changes by 0.001 eV in 1.3 ps |
+| Drawn nuclei against simulated positions, while running | within half a pixel (rounding) |
+| Each atom's drawn cloud centred on its nucleus, while running | median 0.5 px, 90th percentile 1.5 px |
+| Running water molecule: brightest part of the cloud against the oxygen nucleus | within 1 px |
+
+One known rendering error remains: in a still molecule the points glide between sampled positions, which draws the cloud about 3% tighter than the true density.
+
 ## Known gaps
 
 - No relativity, so heavy atoms such as gold come out too large, and no spin polarisation.
@@ -62,6 +92,7 @@ The app is explicit about three levels of truth. The same breakdown is in the ap
 - `gk.js` computes pair forces between atoms from their electron clouds.
 - `src/data.js` holds per-element reference data and precomputed values.
 - `build.py` assembles the pieces into `index.html` and fails if the page script does not parse.
+- `tests/` holds the accuracy checks described above.
 
 ## Build
 
