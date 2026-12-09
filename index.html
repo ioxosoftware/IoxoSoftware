@@ -484,7 +484,7 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
           <h4>Solved from the equations</h4>
           <ul>
             <li><b>Single atoms and ions</b>, all 118 elements: a self-consistent Kohn–Sham calculation (local density approximation) on a 1,300-point radial grid. Orbitals, energies, sizes and ionization energies come from it. One-electron atoms are exact.</li>
-            <li><b>Small molecules of hydrogen to neon</b>: restricted Hartree–Fock in the STO-3G basis, giving molecular orbitals, partial charges, dipoles and the forces on each nucleus.</li>
+            <li><b>Small molecules of hydrogen to neon</b>: restricted Hartree–Fock in the STO-3G basis, giving molecular orbitals, partial charges, dipoles and the forces on each nucleus. While such a molecule runs, the cloud is re-solved at every step and the same sample points follow it.</li>
             <li><b>Forces between separate atoms</b>: computed from the overlap of their electron clouds (Gordon–Kim model). Right for noble gases and ions.</li>
             <li><b>Changed constants</b>: sizes scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², exact for this non-relativistic model.</li>
           </ul>
@@ -496,7 +496,7 @@ input.edit{font:inherit;color:var(--text);background:var(--panel-2);border:1px s
           <h4>Illustrative only</h4>
           <ul>
             <li><b>Moving points.</b> Each point is a sample of where an electron is found. Orbitals with m ≠ 0 carry a real current; all other drift is there to show the cloud as samples and leaves the density unchanged.</li>
-            <li><b>Electrons passing between neighbours</b> in solids and clusters.</li>
+            <li><b>Electrons passing between neighbours</b> in solids, and along chemical bonds while forces run. Each separate atom is drawn with its own random orientation.</li>
             <li><b>Inside the nucleus</b>: counts, sizes and particle properties are real; the positions and paths of nucleons, quarks, gluons and photons are not.</li>
           </ul>
           <h4>Known gaps</h4>
@@ -1304,10 +1304,22 @@ function molEngine(){
   }
   function mdFrame(st){
     const R=scf(st.atoms,null,{D0:st.D}); st.D=R.D;
-    const S=sample(R,st.atoms,st.K,null);
+    if(!st.wpos||st.wmo.some(v=>v>=R.nocc)){ const S=sample(R,st.atoms,st.K,null); st.wpos=S.pos; st.wmo=S.mo; }
+    const W=walk(R,st.atoms,st);
     return {id:st.id,md:true,atoms:st.atoms.map(a=>[a.x,a.y,a.z]),time:st.time,ekin:st.ekin||0,temp:st.temp||0,
       n:R.n,nocc:R.nocc,Ne:R.Ne,eps:Array.from(R.eps),Etot:R.Etot,Enuc:R.Enuc,conv:R.conv,iters:R.iters,charges:R.charges,comp:R.comp,dipole:R.dipole,solo:null,
-      pos:S.pos,mo:S.mo,sgn:S.sgn,rho:S.rho,near:S.near,wid:S.wid};
+      pos:st.wpos.slice(),mo:st.wmo,rho:W.rho,near:W.near};
+  }
+  /* advance every sample point by two Metropolis steps in the current density, so the cloud follows the nuclei */
+  function walk(R,atoms,st){
+    const B=R.B, n=R.n, C=R.C, no=R.nocc, chi=new Float64Array(n), P=st.wpos, K=P.length/3, rho=new Float32Array(K), near=new Uint8Array(K);
+    const dens=(x,y,z)=>{ evalBasis(B,x,y,z,chi); let d=0; for(let i=0;i<no;i++){ let s=0; for(let m=0;m<n;m++) s+=C[m*n+i]*chi[m]; d+=s*s; } return d; };
+    const g=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2)*1.732;
+    for(let w=0;w<K;w++){ let x=P[w*3], y=P[w*3+1], z=P[w*3+2], d=dens(x,y,z);
+      for(let s=0;s<2;s++){ const sg=s?0.1:0.4, nx=x+g()*sg, ny=y+g()*sg, nz=z+g()*sg, nd=dens(nx,ny,nz); if(nd>=d||Math.random()*d<nd){ x=nx; y=ny; z=nz; d=nd; } }
+      P[w*3]=x; P[w*3+1]=y; P[w*3+2]=z; rho[w]=d;
+      let bi=0, bd=1e9; for(let q=0;q<atoms.length;q++){ const t=(x-atoms[q].x)**2+(y-atoms[q].y)**2+(z-atoms[q].z)**2; if(t<bd){ bd=t; bi=q; } } near[w]=bi; }
+    return {rho,near};
   }
   function mdStart(msg){ md={id:msg.id,atoms:msg.atoms.map(a=>({Z:a.Z,x:a.x,y:a.y,z:a.z})),m:msg.atoms.map(a=>a.m),v:new Float64Array(msg.atoms.length*3),
     dt:msg.dt,T:msg.T,gamma:msg.gamma,K:msg.K,time:0,D:null,F:null,hold:null}; const R=scf(md.atoms,null,{}); md.D=R.D; return md; }
@@ -1362,13 +1374,24 @@ function molResult(r){
   r.groups=molMsg.groups; MOL.res=r; MOL.key=molMsg.key; MOL.K=molMsg.K;
   molAdopt(r); bakeMol(); refreshUI(); buildTags(); dirty=true;
 }
-function molAdopt(r){
+function molAdopt(r,keep){
   const n=r.pos.length/3, sorted=Float32Array.from(r.rho).sort(); MOL.rank=new Float32Array(n);
   for(let i=0;i<n;i++) MOL.rank[i]=Math.pow(lower(sorted,r.rho[i])/n,1.6);
+  if(keep&&MOL.spin&&MOL.spin.length===n*4) return;       // the same points as last frame keep their motion
   MOL.spin=new Float32Array(n*4); for(let i=0;i<n;i++){ const z=2*Math.random()-1, t=Math.sqrt(1-z*z), a=Math.random()*6.2832; MOL.spin[i*4]=t*Math.cos(a); MOL.spin[i*4+1]=z; MOL.spin[i*4+2]=t*Math.sin(a); MOL.spin[i*4+3]=(Math.random()<0.5?-1:1)*(1.2+2.2*Math.random()); }
 }
 const moColor=(i,nocc)=>ramp(0.32+0.68*(nocc>1?i/(nocc-1):1));
+function bakeRun(){ // while forces run, the same points persist; each frame gives them a new place to glide to
+  const r=MOL.res, n=r.pos.length/3, d=new Float32Array(n*ST2), prev=MOL.prev&&MOL.prev.length===r.pos.length?MOL.prev:r.pos, mc=[]; for(let i=0;i<r.nocc;i++) mc.push(moColor(i,r.nocc));
+  for(let i=0;i<n;i++){ const o=i*ST2; d[o]=prev[i*3]; d[o+1]=prev[i*3+1]; d[o+2]=prev[i*3+2];
+    const c=S.color==="elem"?rgb(groupHex(r.groups[r.near[i]])):mc[Math.min(r.mo[i],r.nocc-1)]; d[o+3]=c[0]; d[o+4]=c[1]; d[o+5]=c[2]; d[o+6]=MOL.rank[i];
+    d[o+7]=MOL.spin[i*4]; d[o+8]=MOL.spin[i*4+1]; d[o+9]=MOL.spin[i*4+2]; d[o+10]=MOL.spin[i*4+3]; d[o+11]=r.pos[i*3]; d[o+12]=r.pos[i*3+1]; d[o+13]=r.pos[i*3+2]; }
+  const now=performance.now(); MOL.dtFrame=MOL.tFrame?0.6*(MOL.dtFrame||120)+0.4*Math.min(600,now-MOL.tFrame):120; MOL.tFrame=now; MOL.prev=r.pos; MOL.n=n; MOL.run=true;
+  if(gl){ if(!MOL.vbo) MOL.vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,MOL.vbo); gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW); }
+}
 function bakeMol(){
+  if(SIM.on&&SIM.mode==="quantum"&&MOL.run&&MOL.res&&MOL.res.md){ bakeRun(); return; }
+  MOL.run=false;
   const r=MOL.res; if(!r||!r.pos) return; const n=r.pos.length/3, d=new Float32Array(n*ST2), solo=r.solo!=null;
   const cp=rgb("#338ced"), cn=rgb("#e76624"), mc=[]; for(let i=0;i<r.nocc;i++) mc.push(moColor(i,r.nocc));
   let a=0, b=0;                                   // [a,b) = the samples one walker left behind, in order
@@ -1450,7 +1473,7 @@ function simStart(){
   const n=SIM.atoms.length; SIM.on=true; SIM.time=0; SIM.trace=[]; SIM.comp=[]; SIM.compKeys=[]; SIM.hold=null; SIM.id=++MOL.id; SIM.warn="";
   let nb=0; S.groups.forEach(g=>nb+=(g.Z>2?5:1)*g.sites.length);
   if(molActive()&&nb<=16&&MOL.worker){ SIM.mode="quantum"; clearTimeout(MOL.timer); MOL.pending=false;
-    MOL.worker.postMessage({type:"md",id:SIM.id,atoms:SIM.atoms.map(a=>({Z:a.g.Z,x:a.p[0],y:a.p[1],z:a.p[2],m:atomMass(a.g.Z)})),dt:nb<=2?16:20,T:S.temp,gamma:S.thermo?0.003:0,K:Math.min(24000,S.count*1000)}); }
+    MOL.worker.postMessage({type:"md",id:SIM.id,atoms:SIM.atoms.map(a=>({Z:a.g.Z,x:a.p[0],y:a.p[1],z:a.p[2],m:atomMass(a.g.Z)})),dt:nb<=2?16:20,T:S.temp,gamma:S.thermo?0.003:0,K:Math.min(S.count*1000,nb<=2?140000:nb<=7?70000:45000)}); MOL.prev=null; MOL.tFrame=0; MOL.run=false; }
   else{ SIM.mode="pair"; SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n);
     const sps=ensureTables(); SIM.react=0; SIM.debt=0;
     SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; });
@@ -1501,7 +1524,7 @@ function simSync(map){
   SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; const q=map[i]; if(q>=0){ SIM.V[i*3]=o.V[q*3]; SIM.V[i*3+1]=o.V[q*3+1]; SIM.V[i*3+2]=o.V[q*3+2]; } });
   chemTables(n);
   for(let i=0;i<n;i++){ const q=map[i]; if(q<0||!o.bN) continue; SIM.cool[i]=o.cool[q]; for(let t=0;t<o.bN[q];t++){ const j=inv[o.bJ[q*NBMAX+t]]; if(j>i&&SIM.pc[SIM.si[i]*SIM.ns+SIM.si[j]]) addBond(i,j,o.bO[q*NBMAX+t]); } }
-  nAtoms=n; perAtom=Math.max(40,Math.min(perAtom,Math.floor(S.count*1000/n))); if(n<=800) findNeighbours(); else S.groups.forEach(g=>g.nbs=null);
+  nAtoms=n; perAtom=Math.max(40,Math.min(perAtom,Math.floor(S.count*1000/n))); if(SIM.chem) bondNeighbours(); else if(n<=800) findNeighbours(); else S.groups.forEach(g=>g.nbs=null);
   pairForces(); bondLines(); simAfterMove(); buildTags(); hud();
 }
 function slotOf(i,j){ const b=i*NBMAX; for(let s=0;s<SIM.bN[i];s++) if(SIM.bJ[b+s]===j) return s; return -1; }
@@ -1650,8 +1673,16 @@ function pairStep(dt){
   if(S.thermo) SIM.debt=0; else if(SIM.debt>0&&ek>0){ const pay=Math.min(SIM.debt,0.01*ek), sc=Math.sqrt(1-pay/ek); SIM.debt-=pay; for(let i=0;i<n*3;i++) V[i]*=sc; ek-=pay; }
   SIM.time+=dt; SIM.stepN++; SIM.temp=2*ek/((flat?2:3)*n*KB);
 }
+function bondNeighbours(){ // electrons are shared along chemical bonds: each atom's outer points visit its bonded partners
+  const X=SIM.X, L=wrapOn()?SIM.box.L:0, at=SIM.atoms, idx=new Map(); S.groups.forEach(g=>{ g.nbs=new Float32Array(g.pos.length*12); g.pos.forEach((p,k)=>idx.set(p,k)); });
+  for(let i=0;i<at.length;i++){ const nb=SIM.bN[i]; if(!nb) continue; const g=at[i].g, k=idx.get(at[i].p); if(k===undefined) continue;
+    for(let s=0;s<Math.min(4,nb);s++){ const j=SIM.bJ[i*NBMAX+s]; let dx=X[j*3]-X[i*3], dy=X[j*3+1]-X[i*3+1], dz=X[j*3+2]-X[i*3+2]; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
+      g.nbs[k*12+s*3]=dx; g.nbs[k*12+s*3+1]=dy; g.nbs[k*12+s*3+2]=dz; } }
+}
 function simAfterMove(){ // nuclei markers, scene radius, trace
-  if((!(SIM.nbTick=(SIM.nbTick||0)+1&31)||!SIM.on)&&nAtoms<=800) findNeighbours();
+  const tick=(SIM.nbTick=(SIM.nbTick||0)+1);
+  if(SIM.on&&SIM.mode==="pair"&&SIM.chem&&SIM.bN&&SIM.atoms.length===nAtoms){ if(!(tick&3)) bondNeighbours(); }
+  else if((!(tick&31)||!SIM.on)&&nAtoms<=800) findNeighbours();
   const fixedR=SIM.box&&S.wall!=="none"?Math.max(SIM.box.L*0.87,8):0; sceneR=fixedR; S.groups.forEach(g=>{ const ext=shownExtent(g); if(!fixedR) g.pos.forEach(p=>{ sceneR=Math.max(sceneR,Math.hypot(p[0],p[1],p[2])+ext); });
     if(gl&&g.nucBuf){ const d=new Float32Array(g.pos.length*ST); g.pos.forEach((p,i)=>{ d[i*ST]=p[0]; d[i*ST+1]=p[1]; d[i*ST+2]=p[2]; }); gl.bindBuffer(gl.ARRAY_BUFFER,g.nucBuf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW); } });
   dirty=true;
@@ -1669,7 +1700,7 @@ function simFrame(r){
   if(!SIM.on||SIM.mode!=="quantum"||r.id!==SIM.id) return;
   if(r.error){ simStop(); say("Quantum forces stopped: "+r.error); refreshUI(); return; }
   r.atoms.forEach((q,i)=>{ const p=SIM.atoms[i].p; if(SIM.hold===i) return; p[0]=q[0]; p[1]=q[1]; p[2]=q[2]; });
-  r.groups=SIM.atoms.map(a=>a.gi); MOL.res=r; MOL.key=MOL.want="md"; molAdopt(r); bakeMol();
+  r.groups=SIM.atoms.map(a=>a.gi); MOL.res=r; MOL.key=MOL.want="md"; molAdopt(r,true); bakeRun();
   SIM.time=r.time; SIM.temp=r.temp; SIM.epot=r.Etot; simTrace(r.Etot*HA); simAfterMove();
 }
 function boxLoad(rec){ say(""); S.acc.rules=true; loadRecipe(rec); if(rec.T!==undefined) S.temp=rec.T; structural(); simStart(); }
@@ -1711,13 +1742,13 @@ function brushApply(now){
     for(let tries=0;tries<12&&!p;tries++){ const r=T.rad*0.85*Math.sqrt(Math.random()), a=Math.random()*6.2832, u=r*Math.cos(a), v=r*Math.sin(a);
       const c=[P[0]+u*T.right[0]+v*T.up[0],P[1]+u*T.right[1]+v*T.up[1],flat?0:P[2]+u*T.right[2]+v*T.up[2]].map(x=>Math.max(-h,Math.min(h,x)));
       let ok=true; for(let i=0;i<SIM.atoms.length&&ok;i++){ const q=SIM.atoms[i].p, dx=q[0]-c[0], dy=q[1]-c[1], dz=q[2]-c[2]; if(dx*dx+dy*dy+dz*dz<6.5) ok=false; } if(ok) p=c; }
-    if(!p) return; const g=src; g.pos.push(p); g.starts.push(Math.floor(Math.random()*(g.cloud.K-perAtom+1)));
+    if(!p) return; const g=src; g.pos.push(p); g.starts.push(Math.floor(Math.random()*(g.cloud.K-perAtom+1))); if(g.quats) g.quats.push(randQuat());
     if(gl){ if(g.nucBuf) gl.deleteBuffer(g.nucBuf); g.nucBuf=gl.createBuffer(); }
     const map=SIM.atoms.map((_,i)=>i); SIM.atoms.push({g,gi:S.groups.indexOf(g),p}); map.push(-1); simSync(map); }
   else{ const keep=[], map=[]; let gone=0;
     SIM.atoms.forEach((a,i)=>{ const q=a.p, px=q[0]-T.o[0], py=q[1]-T.o[1], pz=q[2]-T.o[2], t=px*T.d[0]+py*T.d[1]+pz*T.d[2];
       const dd=flat?Math.hypot(q[0]-P[0],q[1]-P[1]):Math.hypot(px-t*T.d[0],py-t*T.d[1],pz-t*T.d[2]);
-      if(dd<T.rad&&SIM.atoms.length-gone>2){ gone++; const k=a.g.pos.indexOf(a.p); a.g.pos.splice(k,1); a.g.starts.splice(k,1); } else { keep.push(a); map.push(i); } });
+      if(dd<T.rad&&SIM.atoms.length-gone>2){ gone++; const k=a.g.pos.indexOf(a.p); a.g.pos.splice(k,1); a.g.starts.splice(k,1); if(a.g.quats) a.g.quats.splice(k,1); } else { keep.push(a); map.push(i); } });
     if(!gone) return; SIM.atoms=keep; const act=S.groups[S.active];
     S.groups=S.groups.filter(g=>g.pos.length>0); S.active=Math.max(0,S.groups.indexOf(act)); SIM.atoms.forEach(a=>a.gi=S.groups.indexOf(a.g)); simSync(map); }
 }
@@ -1832,17 +1863,19 @@ let gl=null, U={}, aP,aC,aT,aS,aK=[], maxPt=32; const ST2=20; const clouds={};
   try{ gl=canvas.getContext("webgl",{alpha:false,antialias:false})||canvas.getContext("experimental-webgl"); }catch(e){}
   if(!gl){ $("nogl").style.display="flex"; return; }
   const vs=`attribute vec3 aPos;attribute vec3 aCol;attribute float aT;attribute vec4 aSpin;attribute vec3 aK1;attribute vec3 aK2;attribute vec3 aK3;
-uniform float uTravel,uHop;uniform vec3 uNb[4];
+uniform float uTravel,uHop,uLerp,uFog;uniform vec4 uQ;uniform vec3 uNb[4];
 uniform vec4 uRot;uniform float uDist,uF,uAspect,uSize,uNuc,uMode,uTime,uWorld,uMaxPt,uWob;uniform vec3 uClip,uOff,uTint;varying vec3 vCol;
 vec3 ramp(float t){vec3 a=vec3(.10,.04,.24),b=vec3(.45,.09,.47),c=vec3(.80,.22,.36),d=vec3(.98,.56,.10),e=vec3(1.,.98,.72);
 if(t<.3)return mix(a,b,t/.3);if(t<.55)return mix(b,c,(t-.3)/.25);if(t<.78)return mix(c,d,(t-.55)/.23);return mix(d,e,(t-.78)/.22);}
 void main(){vec3 q=aPos;
 float hh=fract(sin(dot(aPos,vec3(127.1,311.7,74.7))*43.17)*43758.5453);
-if(uTravel>.5){float u=fract(uTime*(.035+.03*hh)+hh)*4.;float sg=floor(u);float f=u-sg;vec3 a,b,c,d;
+if(uTravel>1.5){q=mix(aPos,aK1,uLerp);}
+else if(uTravel>.5){float u=fract(uTime*(.035+.03*hh)+hh)*4.;float sg=floor(u);float f=u-sg;vec3 a,b,c,d;
 if(sg<1.){a=aK3;b=aPos;c=aK1;d=aK2;}else if(sg<2.){a=aPos;b=aK1;c=aK2;d=aK3;}else if(sg<3.){a=aK1;b=aK2;c=aK3;d=aPos;}else{a=aK2;b=aK3;c=aPos;d=aK1;}
 q=.5*(2.*b+(c-a)*f+(2.*a-5.*b+4.*c-d)*f*f+(3.*b-a-3.*c+d)*f*f*f);}
 if(uWob>0.){vec3 k=aSpin.xyz;vec3 e1=normalize(cross(k,vec3(.31,.52,.79)));vec3 e2=cross(k,e1);float an=aSpin.w*(uTime+40.);q+=uWob*(cos(an)*e1+sin(an)*e2);}
 else if(aSpin.w!=0.){float an=aSpin.w*uTime;float c=cos(an),s=sin(an);vec3 k=aSpin.xyz;q=q*c+cross(k,q)*s+k*dot(k,q)*(1.-c);}
+q=q+2.*cross(uQ.xyz,cross(uQ.xyz,q)+uQ.w*q);
 if(uHop>.5&&aT<.22){float ix=floor(fract(hh*5.37)*4.);vec3 nb=ix<1.?uNb[0]:(ix<2.?uNb[1]:(ix<3.?uNb[2]:uNb[3]));
 float ph=fract(uTime*(.045+.04*fract(hh*7.3))+hh*3.1);q+=nb*smoothstep(.3,.7,abs(ph*2.-1.));}
 vec3 p=q+uOff;
@@ -1850,13 +1883,14 @@ vCol=uMode<.5?aCol:(uMode<1.5?ramp(aT):uTint);
 float x1=uRot.x*p.x+uRot.y*p.z;float z1=-uRot.y*p.x+uRot.x*p.z;
 float y2=uRot.z*p.y-uRot.w*z1;float z2=uRot.w*p.y+uRot.z*z1;float w=uDist-z2;
 if(p.x>uClip.x||p.y>uClip.y||p.z>uClip.z||w<uDist*0.02){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
+vCol*=mix(1.18,.42,clamp((w-uDist)/max(uFog,1e-9)*.5+.5,0.,1.));
 gl_Position=vec4(uF/uAspect*x1,uF*y2,0.,w);
-gl_PointSize=uWorld>0.?clamp(aT*uWorld/w,1.5,uMaxPt):(uNuc>0.?uNuc:clamp(uSize*uDist/w,1.,24.));}`;
+gl_PointSize=uWorld>0.?clamp(aT*uWorld/w,1.5,uMaxPt):(uNuc>0.?uNuc:clamp(uSize*uDist/w,1.,11.));}`;
   const fs=`precision mediump float;varying vec3 vCol;uniform float uAlpha;
 void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.1,d);gl_FragColor=vec4(vCol*uAlpha*a,1.);}`;
   const mk=(t,src)=>{ const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); return s; };
   const pr=gl.createProgram(); gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); gl.useProgram(pr);
-  ["uRot","uDist","uF","uAspect","uSize","uClip","uAlpha","uOff","uTint","uNuc","uMode","uTime","uWorld","uMaxPt","uWob","uTravel","uHop","uNb"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  ["uRot","uDist","uF","uAspect","uSize","uClip","uAlpha","uOff","uTint","uNuc","uMode","uTime","uWorld","uMaxPt","uWob","uTravel","uHop","uNb","uLerp","uFog","uQ"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
   aP=gl.getAttribLocation(pr,"aPos"); aC=gl.getAttribLocation(pr,"aCol"); aT=gl.getAttribLocation(pr,"aT"); aS=gl.getAttribLocation(pr,"aSpin"); aK=[gl.getAttribLocation(pr,"aK1"),gl.getAttribLocation(pr,"aK2"),gl.getAttribLocation(pr,"aK3")];
   gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aC); gl.enableVertexAttribArray(aT); gl.enableVertexAttribArray(aS);
   const pr2=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE); maxPt=Math.min(96,pr2&&pr2[1]||32);
@@ -1874,6 +1908,7 @@ function findNeighbours(){ // up to four close atoms per atom, only where both h
       if(d>lim*lim) continue; let k=best.length; while(k>0&&best[k-1][0]>d) k--; if(k<4){ best.splice(k,0,[d,dx,dy,dz]); if(best.length>4) best.pop(); } }
     best.forEach((v,k)=>{ a.g.nbs[a.i*12+k*3]=v[1]; a.g.nbs[a.i*12+k*3+1]=v[2]; a.g.nbs[a.i*12+k*3+2]=v[3]; }); }
 }
+function randQuat(){ const u=Math.random(), v=Math.random()*6.2832, w=Math.random()*6.2832, a=Math.sqrt(1-u), b=Math.sqrt(u); return [a*Math.sin(v),a*Math.cos(v),b*Math.sin(w),b*Math.cos(w)]; }
 function cloudFor(g,K){
   const k=[g.sp.key,g.solo,g.soloM,S.shape,S.weight,K].join("|");
   if(!clouds[k]){ const data=sampleCloud(g,K); let vbo=null; if(gl){ vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vbo); gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW); } clouds[k]={vbo,K}; }
@@ -1886,7 +1921,7 @@ function buildClouds(){
   if(perAtom>K) perAtom=K;
   S.groups.forEach((g,gi)=>{
     used[cloudFor(g,K)]=1;
-    g.starts=g.pos.map(()=>Math.floor(Math.random()*(K-perAtom+1)));
+    g.starts=g.pos.map(()=>Math.floor(Math.random()*(K-perAtom+1))); g.quats=g.pos.map(()=>nAtoms>1?randQuat():[0,0,0,1]);
     if(gl){ if(g.nucBuf) gl.deleteBuffer(g.nucBuf); const d=new Float32Array(g.pos.length*ST); g.pos.forEach((p,i)=>{ d[i*ST]=p[0]; d[i*ST+1]=p[1]; d[i*ST+2]=p[2]; });
       g.nucBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,g.nucBuf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW); }
   });
@@ -1956,20 +1991,20 @@ function draw(){
   if(gl){
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform4f(U.uRot,Math.cos(cam.yaw),Math.sin(cam.yaw),Math.cos(cam.pitch),Math.sin(cam.pitch));
-    gl.uniform1f(U.uDist,cam.dist); gl.uniform1f(U.uF,cam.F); gl.uniform1f(U.uAspect,vw/vh); gl.uniform1f(U.uTime,clock); gl.uniform1f(U.uMaxPt,maxPt); gl.uniform1f(U.uWorld,0); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); gl.uniform1f(U.uHop,0);
+    gl.uniform1f(U.uDist,cam.dist); gl.uniform1f(U.uF,cam.F); gl.uniform1f(U.uAspect,vw/vh); gl.uniform1f(U.uTime,clock); gl.uniform1f(U.uMaxPt,maxPt); gl.uniform1f(U.uWorld,0); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); gl.uniform1f(U.uHop,0); gl.uniform1f(U.uFog,Math.max(sceneR,cam.dist*0.02)); gl.uniform4f(U.uQ,0,0,0,1);
     const px=pxA0*dpr;
     gl.uniform1f(U.uSize,Math.max(1.5*dpr,Math.min(5*dpr,px*Math.min(sceneR*0.012,0.16))));
     const alpha=0.17*S.inten*Math.sqrt(200000/Math.max(perAtom*nAtoms,1))*Math.min(1.6,Math.max(0.55,cam.dist/(sceneR*3.2)));
     gl.uniform3f(U.uClip,...S.clip.map((c,i)=>c>=1?1e9:(2*c-1)*sceneR-C[i]));
     gl.uniform1f(U.uMode,S.color==="sub"?0:S.color==="dens"?1:2); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,alpha);
     const eTint=smColor(C0.lep), mShown=molShown();
-    if(mShown&&MOL.vbo){ const solo=MOL.res.solo!=null; bindBuf(MOL.vbo,true); gl.uniform1f(U.uTravel,solo?0:1); gl.uniform1f(U.uMode,S.color==="dens"?1:S.color==="sm"?2:0); gl.uniform3f(U.uTint,eTint[0],eTint[1],eTint[2]);
+    if(mShown&&MOL.vbo){ const solo=MOL.res.solo!=null; bindBuf(MOL.vbo,true); gl.uniform1f(U.uTravel,MOL.run?2:solo?0:1); if(MOL.run) gl.uniform1f(U.uLerp,Math.min(1,(performance.now()-MOL.tFrame)/Math.max(30,MOL.dtFrame))); gl.uniform1f(U.uMode,S.color==="dens"?1:S.color==="sm"?2:0); gl.uniform3f(U.uTint,eTint[0],eTint[1],eTint[2]);
       gl.uniform1f(U.uAlpha,0.17*S.inten*Math.sqrt(200000/Math.max(MOL.n,1))*Math.min(1.6,Math.max(0.55,cam.dist/(sceneR*3.2))));
       gl.uniform1f(U.uWob,solo?0.07:0.03); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MOL.n); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); }
     else S.groups.forEach((g,gi)=>{ if(!g.cloud||!g.cloud.vbo) return; bindBuf(g.cloud.vbo); gl.uniform3f(U.uTint,...(S.color==="sm"?eTint:rgb(groupHex(gi))));
       const hop=g.nbs&&g.nbs.length>=g.pos.length*12&&!g.solo; gl.uniform1f(U.uHop,hop?1:0);
-      for(let i=0;i<g.pos.length;i++){ const p=g.pos[i]; gl.uniform3f(U.uOff,p[0]-C[0],p[1]-C[1],p[2]-C[2]); if(hop) gl.uniform3fv(U.uNb,g.nbs.subarray(i*12,i*12+12)); gl.drawArrays(gl.POINTS,g.starts[i],perAtom); } });
-    gl.uniform1f(U.uHop,0);
+      for(let i=0;i<g.pos.length;i++){ const p=g.pos[i]; gl.uniform3f(U.uOff,p[0]-C[0],p[1]-C[1],p[2]-C[2]); if(hop) gl.uniform3fv(U.uNb,g.nbs.subarray(i*12,i*12+12)); const qt=g.quats&&g.quats[i]; if(qt) gl.uniform4f(U.uQ,qt[0],qt[1],qt[2],qt[3]); gl.drawArrays(gl.POINTS,g.starts[i],perAtom); } });
+    gl.uniform1f(U.uHop,0); gl.uniform4f(U.uQ,0,0,0,1);
     if(SIM.lineN&&SIM.lineBuf&&!mShown){ bindBuf(SIM.lineBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.8); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.lineN); }
     if(SIM.borderN&&SIM.on&&SIM.mode==="pair"){ bindBuf(SIM.borderBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.7); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.borderN); }
     // nuclei as markers until the camera is close enough to resolve one
@@ -2181,8 +2216,8 @@ $("mChips").addEventListener("click",e=>{ const m=e.target.closest("[data-m]"); 
   g.soloM=v==="all"?null:+v; structural(false); });
 document.querySelectorAll("[data-color]").forEach(b=>b.onclick=()=>{ S.color=b.dataset.color; bakeMol(); dirty=true; refreshUI(); });
 document.querySelectorAll("[data-bond]").forEach(b=>b.onclick=()=>{ S.bond=b.dataset.bond==="1"; say(""); requestMol(); refreshUI(); dirty=true; });
-document.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>{ S.shape=b.dataset.shape; structural(false); });
-document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ S.weight=b.dataset.w; structural(false); });
+document.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>{ S.shape=b.dataset.shape; if(SIM.on){ buildClouds(); refreshUI(); } else structural(false); });
+document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{ S.weight=b.dataset.w; if(SIM.on){ buildClouds(); refreshUI(); } else structural(false); });
 document.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{ S.tableMode=b.dataset.tm; refreshUI(); });
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; hoverX=null; tip.style.display="none"; refreshUI(); });
 $("spin").onclick=()=>{ S.spin=!S.spin; refreshUI(); };

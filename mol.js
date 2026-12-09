@@ -239,10 +239,22 @@ function molEngine(){
   }
   function mdFrame(st){
     const R=scf(st.atoms,null,{D0:st.D}); st.D=R.D;
-    const S=sample(R,st.atoms,st.K,null);
+    if(!st.wpos||st.wmo.some(v=>v>=R.nocc)){ const S=sample(R,st.atoms,st.K,null); st.wpos=S.pos; st.wmo=S.mo; }
+    const W=walk(R,st.atoms,st);
     return {id:st.id,md:true,atoms:st.atoms.map(a=>[a.x,a.y,a.z]),time:st.time,ekin:st.ekin||0,temp:st.temp||0,
       n:R.n,nocc:R.nocc,Ne:R.Ne,eps:Array.from(R.eps),Etot:R.Etot,Enuc:R.Enuc,conv:R.conv,iters:R.iters,charges:R.charges,comp:R.comp,dipole:R.dipole,solo:null,
-      pos:S.pos,mo:S.mo,sgn:S.sgn,rho:S.rho,near:S.near,wid:S.wid};
+      pos:st.wpos.slice(),mo:st.wmo,rho:W.rho,near:W.near};
+  }
+  /* advance every sample point by two Metropolis steps in the current density, so the cloud follows the nuclei */
+  function walk(R,atoms,st){
+    const B=R.B, n=R.n, C=R.C, no=R.nocc, chi=new Float64Array(n), P=st.wpos, K=P.length/3, rho=new Float32Array(K), near=new Uint8Array(K);
+    const dens=(x,y,z)=>{ evalBasis(B,x,y,z,chi); let d=0; for(let i=0;i<no;i++){ let s=0; for(let m=0;m<n;m++) s+=C[m*n+i]*chi[m]; d+=s*s; } return d; };
+    const g=()=>(Math.random()+Math.random()+Math.random()+Math.random()-2)*1.732;
+    for(let w=0;w<K;w++){ let x=P[w*3], y=P[w*3+1], z=P[w*3+2], d=dens(x,y,z);
+      for(let s=0;s<2;s++){ const sg=s?0.1:0.4, nx=x+g()*sg, ny=y+g()*sg, nz=z+g()*sg, nd=dens(nx,ny,nz); if(nd>=d||Math.random()*d<nd){ x=nx; y=ny; z=nz; d=nd; } }
+      P[w*3]=x; P[w*3+1]=y; P[w*3+2]=z; rho[w]=d;
+      let bi=0, bd=1e9; for(let q=0;q<atoms.length;q++){ const t=(x-atoms[q].x)**2+(y-atoms[q].y)**2+(z-atoms[q].z)**2; if(t<bd){ bd=t; bi=q; } } near[w]=bi; }
+    return {rho,near};
   }
   function mdStart(msg){ md={id:msg.id,atoms:msg.atoms.map(a=>({Z:a.Z,x:a.x,y:a.y,z:a.z})),m:msg.atoms.map(a=>a.m),v:new Float64Array(msg.atoms.length*3),
     dt:msg.dt,T:msg.T,gamma:msg.gamma,K:msg.K,time:0,D:null,F:null,hold:null}; const R=scf(md.atoms,null,{}); md.D=R.D; return md; }
