@@ -27,8 +27,8 @@ const chk=(name,ok,detail)=>{ n++; out.push((ok?"pass  ":"FAIL  ")+name+(detail!
     chk("provenance: imported, not verified, with file name",/imported · not verified · g2_H2O\.xyz/.test(s.cfg)&&/Imported from g2_H2O\.xyz \(XYZ file\).*has not checked/.test(s.tip),s.cfg);
     chk("the import is listed as a scene",s.list.includes("g2_H2O")); }
   /* ---- 2. pasted text in the Import section ---- */
-  { await pg.click("#impBtn"); await pg.fill("#impText",fix("caffeine_v2000.mol")); await pg.click("#impRead"); await settle(); const s=await st();
-    chk("pasted MOL text: caffeine, 24 atoms, separate atoms with the reason",s.n===24&&s.kind==="sandbox"&&/not solved as a whole because it has 24 atoms/.test(s.msg),s.msg);
+  { await pg.click("#impBtn"); await pg.fill("#impText",fix("caffeine_v2000.mol")); await pg.click("#impRead"); await pg.waitForTimeout(500); const m0=(await st()).msg; await settle(); const s=await st();      // the message is read at once: solving 24 atoms as a whole takes several seconds
+    chk("pasted MOL text: caffeine, 24 atoms, is solved as a whole and the message names the method",s.n===24&&s.kind==="molecule"&&/shown as a molecule, solved as a whole \(restricted Hartree–Fock \/ STO-3G\)/.test(m0)&&/solved/.test(s.hud),m0+" | "+s.hud);
     chk("summary shows format, formula and the not-verified sentence",/MOL/.test(s.info)&&/C8 H10 N4 O2/.test(s.info)&&/Imported, not verified/.test(s.info)); }
   /* ---- 3. drop on the view: a CIF becomes a crystal with its cell ---- */
   { await pg.evaluate(([t,name])=>{ const dt=new DataTransfer(); dt.items.add(new File([t],name,{type:"text/plain"})); const v=document.getElementById("view"), ev=k=>v.dispatchEvent(new DragEvent(k,{bubbles:true,cancelable:true,dataTransfer:dt})); ev("dragenter"); window.__hint=document.getElementById("dropHint").classList.contains("show"); ev("dragover"); ev("drop"); },[fix("x_halite.cif"),"x_halite.cif"]);

@@ -1156,7 +1156,7 @@ function molEngine(){
      Only the 3N-6 (3N-5) internal directions are displaced: moving or turning the whole molecule costs no energy, and what
      it does to the dipole moment is known exactly (a charge is carried along, a dipole is turned). */
   function* hessGen(atoms0,opts){
-    opts=opts||{}; const o=optsOf(opts), nat=atoms0.length, n3=3*nat, h=opts.step>0?opts.step:FD_STEP, x=new Float64Array(n3); atoms0.forEach((a,i)=>{ x[i*3]=a.x; x[i*3+1]=a.y; x[i*3+2]=a.z; });
+    opts=opts||{}; const o=optsOf(opts), nat=atoms0.length, n3=3*nat, h=opts.fdStep>0?opts.fdStep:FD_STEP, x=new Float64Array(n3); atoms0.forEach((a,i)=>{ x[i*3]=a.x; x[i*3+1]=a.y; x[i*3+2]=a.z; });
     const ref=yield* forceGen(setXYZ(atoms0,x),o,opts.D0,true), H=new Float64Array(n3*n3), dmu=ref.mu?new Float64Array(3*n3):null;
     const T=rigidBasis(x,new Float64Array(nat).fill(1)), Pm=new Float64Array(n3*n3); for(let i=0;i<n3;i++) Pm[i*n3+i]=1; for(const u of T) for(let i=0;i<n3;i++) for(let j=0;j<n3;j++) Pm[i*n3+j]-=u[i]*u[j];
     const es=eigSym(Pm,n3), V=[]; for(let k=0;k<n3;k++) if(es.w[k]>0.5){ const v=new Float64Array(n3); for(let i=0;i<n3;i++) v[i]=es.U[i*n3+k]; V.push(v); }

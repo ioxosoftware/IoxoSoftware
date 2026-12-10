@@ -8,10 +8,11 @@ gk=(r/"gk.js").read_text().replace('if(typeof module!=="undefined") module.expor
 geo=(r/"geom.js").read_text().replace('if(typeof module!=="undefined") module.exports=geomLib;','')
 mol=(r/"mol.js").read_text().replace('if(typeof module!=="undefined") module.exports=molEngine;','')
 io=(r/"io.js").read_text().replace('if(typeof module!=="undefined") module.exports=ioLib;','')   # reading and writing structure files
+qmui=(r/"src/qmui.js").read_text()                                                               # the Method controls: atom treatment, molecule method and basis, optimisation, vibrations (page code)
 ioui=(r/"src/ioui.js").read_text()                                                               # the Import and Export controls (page code, inlined inside the page script)
-assert "/*__DATA__*/" in s and "/*__SOLVER__*/" in s and "/*__IO__*/" in s and "/*__IOUI__*/" in s
-assert "</script>" not in io and "</script>" not in ioui
-s=s.replace("/*__DATA__*/",dat).replace("/*__SOLVER__*/",sol).replace("/*__MOL__*/",mol).replace("/*__GK__*/",gk).replace("/*__BIO__*/",bio).replace("/*__GEOM__*/",geo).replace("/*__IO__*/",io).replace("/*__IOUI__*/",ioui)
+assert "/*__DATA__*/" in s and "/*__SOLVER__*/" in s and "/*__IO__*/" in s and "/*__IOUI__*/" in s and "/*__QMUI__*/" in s
+assert "</script>" not in io and "</script>" not in ioui and "</script>" not in qmui
+s=s.replace("/*__DATA__*/",dat).replace("/*__SOLVER__*/",sol).replace("/*__MOL__*/",mol).replace("/*__GK__*/",gk).replace("/*__BIO__*/",bio).replace("/*__GEOM__*/",geo).replace("/*__IO__*/",io).replace("/*__QMUI__*/",qmui).replace("/*__IOUI__*/",ioui)
 (r/"index.html").write_text(s)
 print(len(s),"bytes")
 import subprocess,tempfile,os

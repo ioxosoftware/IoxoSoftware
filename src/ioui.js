@@ -117,9 +117,10 @@ function impShow(it,fresh){
   const s=it.s, n=s.atoms.length, set={}; let how;
   if(it.kind==="xtal"){ let k=3; while(k>1&&n*k*k*k>6000) k--; set.cells=k; how="a crystal: its unit cell repeated "+k+" × "+k+" × "+k+" (Cells per side, under Crystal, changes that)"; }
   else if(it.kind==="bio") how=n>6000?"a fixed structure, drawn with a few points for each atom":"a fixed structure";
-  else{ const ok=it.d.molSolver.ok&&!it.noH; if(ok) set.bond=true; how=ok?"a molecule, solved as a whole":"separate atoms"; }
+  else{ if(!it.noH) set.bond=true; how=""; }
   loadScene({kind:it.kind,id:it.id},{set,name:it.short});
-  if(fresh){ const why=simWhy(), extra=it.kind==="mol"&&!it.d.molSolver.ok&&it.d.molSolver.reasons[0]?" It is not solved as a whole because "+it.d.molSolver.reasons[0]+".":"";
+  const mw=it.kind==="mol"?molWhyNot():""; if(!how) how=mw?"separate atoms":"a molecule, solved as a whole ("+molSetup().label+")";      // the method and basis set chosen under Method decide what can be solved
+  if(fresh){ const why=simWhy(), extra=it.kind==="mol"&&mw?" It is not solved as a whole because "+mw+".":"";
     say("Imported "+it.short+": "+fmtCountOf(n,"atom","atoms")+", shown as "+how+"."+extra+(why&&nAtoms>1?" Forces are not offered: "+why+".":"")+" Not verified.",{act:"Undo",run:undoRun}); }
 }
 const IMP_AS={molecule:"Molecule",crystal:"Crystal",life:"Fixed structure"}, IMP_UNIT={xyz:"Frame",pdb:"Model",mmcif:"Model",sdf:"Record",cif:"Data block"};
@@ -200,14 +201,16 @@ function geomState(){ const r=S.recipe, M=r.kind==="mol"?MOLS[r.id]:null, bx=bio
   if(SIM.on||SIM.resume||SIM.time>0||r.kind==="custom"&&r.start) out.push("after simulated motion"+(SIM.time>0?" ("+fmtTime(SIM.time*DER.fsPerAu)+")":""));
   return out; }
 function provNow(){
-  const kind=sceneKind(), it=impItem(), r=S.recipe, bx=bioOf(), st=geomState(), lda="Kohn–Sham density-functional theory in the local density approximation, solved by Atom Terminal";
+  const kind=sceneKind(), it=impItem(), r=S.recipe, bx=bioOf(), st=geomState(), lda="Kohn–Sham density-functional theory, "+atomMethod(null,true)+", solved by Atom Terminal";
   let method, basis="", source, forces="", short;
   if(kind==="atom") method="single atoms: "+lda;
   else if(molShown()){ if(MOL.res.label) method=MOL.res.label+", solved by Atom Terminal"; else{ method="restricted Hartree–Fock, solved by Atom Terminal"; basis="STO-3G"; } }
   else method="each atom drawn with its own electron cloud ("+lda+"); the structure is not solved as a whole";
-  if(SIM.on||SIM.trace.length>1) forces=SIM.mode==="quantum"?"quantum forces from Hartree–Fock energy differences":"pair forces from the overlap of the atoms' electron clouds (Gordon–Kim model)"+(SIM.chem&&canBond()?" plus an estimated bond model":"");
+  if(SIM.on||SIM.trace.length>1) forces=SIM.mode==="quantum"?(MOL.res&&MOL.res.label?"quantum forces: derivatives of the "+molLabel(MOL.res)+" energy":"quantum forces from Hartree–Fock energy differences"):"pair forces from the overlap of the atoms' electron clouds (Gordon–Kim model)"+(SIM.chem&&canBond()?" plus an estimated bond model":"");
   if(it){ source=it.prov; short="imported from "+it.file+", not verified"; }
+  else if(r.kind==="mol"&&MOLS[r.id]&&MOLS[r.id].calc){ source="built-in geometry computed with "+MOLS[r.id].calc+" (Curtiss et al., J. Chem. Phys. 106, 1063 (1997), as shipped in ASE); not measured"; short="computed geometry ("+MOLS[r.id].calc+"), not measured"; }
   else if(r.kind==="mol"){ source="built-in geometry at measured bond lengths and angles"; short="measured bond lengths and angles"; }
+  else if(r.kind==="custom"&&r.opt){ source="geometry optimised by Atom Terminal on the "+r.opt.label+" energy surface; computed, not measured"; short="geometry optimised here ("+r.opt.label+"), not measured"; }
   else if(r.kind==="xtal"){ source="built-in lattice at its measured lattice constant"; short="measured lattice constant"; }
   else if(r.kind==="bio"&&bx){ source="measured structure"+(bx.src?": "+bx.src:""); short="measured structure"+(bx.src?", "+bx.src.split(",")[0]:""); }
   else if(r.kind==="box"){ source="atoms placed at random in a box by Atom Terminal"; short="random start in a box"; }
@@ -314,10 +317,14 @@ function expChart(){
   if(!c){ say("There is no chart to export.",{bad:true}); return; }
   if(c.kind==="radial"){ const sp=c.sp; what="Radial density of "+plain(symQ(S.groups[S.active].Z,S.groups[S.active].q)); suffix="radial"; columns=["r (Å)","all electrons (e/Å)"].concat(c.subs.map(s=>s.id+(s.virtual&&!s.occ?" empty, as if 1 e":"")+" (e/Å)"));
     for(let i=c.i0;i<=c.i0+c.n;i++) rows.push([+(sp.r[i]*A0).toPrecision(6),+(sp.tot[i]/A0).toPrecision(6)].concat(c.subs.map(s=>+(c.val(s,i)/A0).toPrecision(6))));
-    meta.push("Electrons per ångström of radius, against distance from the nucleus; solved (Kohn–Sham, local density approximation)"); }
-  else if(c.kind==="levels"){ const r=c.r; what="Orbital energies"; suffix="levels"; columns=["orbital","energy (eV)","electrons","label","made of"]; for(let i=0;i<r.n;i++) rows.push([i+1,+(r.eps[i]*HA).toFixed(4),i<r.nocc?2:0,moTag(r,i),plain(moComp(r,i))]); meta.push("Orbital energies of the solved molecule"); }
+    meta.push("Electrons per ångström of radius, against distance from the nucleus; solved (Kohn–Sham, "+atomMethod(sp.mode,true)+")"); }
+  else if(c.kind==="levels"){ const r=c.r, un=moUn(r); what="Orbital energies"; suffix="levels"; columns=["orbital"].concat(un?["spin"]:[],["energy (eV)","electrons","label","made of"]);
+    for(const b of (un?[false,true]:[false])) for(let i=0;i<r.n;i++) rows.push([i+1].concat(un?[b?"down":"up"]:[],[+(moEps(r,b)[i]*HA).toFixed(4),i<moNocc(r,b)?(un?1:2):0,moTag(r,i,b),plain(moComp(r,i,b))])); meta.push("Orbital energies of the solved molecule ("+molLabel(r)+")"); }
+  else if(c.kind==="ir"){ const V=c.V; if(!V){ say("There is no spectrum yet: press Vibrations under Method first, then export it.",{bad:true}); return; } const f=V.f; what="Vibrations and infrared strengths"; suffix="vibrations"; columns=["mode","wavenumber (cm-1)","infrared strength (km/mol)","period (fs)","reduced mass (u)"];
+    f.freqs.forEach((v,k)=>rows.push([k+1,+(+v).toFixed(2),f.ir?+(+f.ir[k]).toFixed(3):null,v?+fsOf(v).toFixed(3):null,+(+f.modes[k].reducedMass).toFixed(4)]));
+    meta.push("Harmonic vibrations of "+V.label+", computed by Atom Terminal from second derivatives of the energy; unscaled; a negative wavenumber is an imaginary frequency (a saddle point). Infrared strengths: double-harmonic approximation"); }
   else if(c.kind==="trend"){ const P=c.P, u=P.unit?" ("+P.unit+")":""; what="Periodic trend: "+P.name; suffix="trend"; columns=["Z","symbol","element"].concat(P.model?[P.name+", solved"+u]:[],[P.name+", "+P.measName+u]);
-    for(let Z=1;Z<=118;Z++){ const m=P.meas(Z); rows.push([Z,SYM[Z-1],NAME[Z-1]].concat(P.model?[+(+P.model(Z)).toPrecision(6)]:[],[m==null?null:m])); } meta.push("Solved: Kohn–Sham, local density approximation. "+P.measName[0].toUpperCase()+P.measName.slice(1)+": the reference data built into Atom Terminal; an empty cell means no measurement"); }
+    for(let Z=1;Z<=118;Z++){ const m=P.meas(Z); rows.push([Z,SYM[Z-1],NAME[Z-1]].concat(P.model?[+(+P.model(Z)).toPrecision(6)]:[],[m==null?null:m])); } meta.push("Solved: Kohn–Sham, "+atomMethod(null,true)+". "+P.measName[0].toUpperCase()+P.measName.slice(1)+": the reference data built into Atom Terminal; an empty cell means no measurement"); }
   else if(c.kind==="energy"){ const T=SIM.trace; if(T.length<2){ say("The energy trace is empty: press Run first, then export it.",{bad:true}); return; } what="Energy trace"; suffix="energy"; columns=["time (fs)","energy change (eV)"]; T.forEach(p=>rows.push([+(+p[0]).toFixed(3),+(p[1]-T[0][1]).toFixed(6)]));
     meta.push((SIM.mode==="quantum"?"Total electronic energy":"Interaction energy")+" relative to the start of the run"); }
   else if(c.kind==="comp"){ const T=SIM.comp; if(T.length<2){ say("The tally is empty: press Run with Reactions on first, then export it.",{bad:true}); return; } what="Tally over time"; suffix="tally"; columns=["time (fs)"].concat(SIM.compKeys); T.forEach(r=>rows.push([+(+r.t).toFixed(3)].concat(SIM.compKeys.map(k=>r.c[k]||0))));
@@ -330,8 +337,10 @@ $("expCsv").onclick=expChart;
 function expScene(){
   const pv=provNow(), g=S.groups[S.active], results={};
   if(pv.kind==="atom"){ const sp=g.sp, ie=ionization(sp); results.atom={element:SYM[g.Z-1],protons:g.Z,charge:g.q,electrons:sp.Ne,configuration:sp.cfg,ionisation_energy_eV:ie==null?null:+(ie*HA/27.2114).toFixed(4),outer_radius_A:+(sp.out.rpeak*A0).toFixed(4),
-    subshells:sp.subs.map(s=>({id:s.id,electrons:s.occ,energy_eV:+(s.E*HA).toFixed(4),mean_radius_A:+(s.r*A0).toFixed(4)})),status:"solved (Kohn–Sham, local density approximation)"}; }
-  if(molShown()){ const r=MOL.res; results.molecule={total_energy_hartree:r.Etot,filled_orbitals:r.nocc,orbital_energies_hartree:Array.from(r.eps),mulliken_charges:Array.from(r.charges),dipole_debye:+(r.dipole*A0/0.529177).toFixed(4),status:"solved ("+(r.label||"restricted Hartree–Fock, STO-3G basis")+")"}; }
+    subshells:sp.subs.map(s=>({id:s.id,electrons:s.occ,energy_eV:+(s.E*HA).toFixed(4),mean_radius_A:+(s.r*A0).toFixed(4),spin_up_electrons:sp.pol?s.up:undefined,spin_down_electrons:sp.pol?s.dn:undefined,spin_up_energy_eV:sp.pol?+(s.Eup*HA).toFixed(4):undefined,spin_down_energy_eV:sp.pol?+(s.Edn*HA).toFixed(4):undefined})),unpaired_electrons:sp.unpaired,status:"solved (Kohn–Sham, "+atomMethod(sp.mode,true)+")"}; }
+  if(molShown()){ const r=MOL.res; results.molecule={total_energy_hartree:r.Etot,filled_orbitals:r.nocc,orbital_energies_hartree:Array.from(r.eps),spin_down_orbital_energies_hartree:r.epsB?Array.from(r.epsB):undefined,filled_spin_down_orbitals:r.epsB?r.nbeta:undefined,charge:r.charge||0,unpaired_electrons:r.epsB?r.nalpha-r.nbeta:0,S2:r.epsB?r.S2:undefined,mulliken_charges:Array.from(r.charges),dipole_debye:+(r.dipole*A0/0.529177).toFixed(4),status:"solved ("+(r.label||"restricted Hartree–Fock, STO-3G basis")+")"};
+    const o=JOB.opt&&JOB.opt.key===molKeyNow()?JOB.opt:null, V=vibNow(); if(o) results.optimisation={converged:o.converged,steps:o.steps,largest_force_hartree_per_bohr:o.gmax,energy_change_eV:+o.dE.toFixed(6),status:"geometry optimised by Atom Terminal ("+o.label+"); computed, not measured"};
+    if(V) results.vibrations={wavenumbers_cm1:Array.from(V.f.freqs,v=>+(+v).toFixed(2)),infrared_km_per_mol:V.f.ir?Array.from(V.f.ir,v=>+(+v).toFixed(3)):null,zero_point_energy_hartree:V.f.zpe,imaginary_modes:V.f.nImaginary,status:"harmonic vibrations computed by Atom Terminal ("+V.label+"), unscaled; a negative wavenumber is an imaginary frequency"}; }
   if(SIM.trace.length>1){ const T=SIM.trace; results.run={time_fs:+(SIM.time*DER.fsPerAu).toFixed(3),temperature_K:+(+SIM.temp).toFixed(1),energy_change_eV:+(T[T.length-1][1]-T[0][1]).toFixed(6),forces:pv.forces,status:SIM.mode==="quantum"?"solved":"pair forces solved from electron clouds; bonds estimated"}; }
   const text=IO.writeScene({structure:sceneStruct(),provenance:{appVersion:"",date:expStamp(),method:pv.line,basis:pv.basis,sources:[pv.source],note:pv.note||undefined},scene:{title:pv.scene,detail:pv.detail,kind:pv.kind,mode:S.mode,setup:setupCode()},results},{indent:1});
   deliver({name:expName("scene","json"),what:"Scene (JSON)",text,mime:IO.MIME.scene,note:"It holds the atoms in ångströms, the results on screen, where each comes from, and a setup code that Import reads back with every setting."});
@@ -374,7 +383,10 @@ async function expJob(eng,IO,d,post,alive){
   }catch(err){ post({id:d.id,exp:true,error:String(err&&err.message||err)}); }
 }
 const EXPW_SRC="const IO=("+ioLib.toString()+")();let expLive=0;"+expJob.toString()+"function expRun(d){expLive=d.id;expJob(eng,IO,d,m=>postMessage(m),()=>expLive===d.id);}";
-function expMolWhy(){ return !molShown()?"it needs a molecule solved as a whole: load one under Molecule":altered()?"the constants are changed, and these files are written in the units of our universe":""; }
+function expMolWhy(){ if(!molShown()) return "it needs a molecule solved as a whole: load one under Molecule"; if(altered()) return "the constants are changed, and these files are written in the units of our universe";
+  const r=MOL.res, bs=r.basis||"sto-3g"; if(moUn(r)) return "this molecule has unpaired electrons, and these files are written for paired electrons only";
+  if(S.groups.some(g=>(bs==="def2-svp"&&g.Z>2)||(bs==="sto-3g"&&g.Z>20))) return "this basis set uses spherical d functions, which these file writers do not cover; choose 3-21G, 6-31G or 6-31G* under Method";
+  return ""; }
 function expOrbital(){ const r=MOL.res; return MOL.solo!=null&&MOL.solo<r.n?MOL.solo:r.nocc-1; }
 function expMol(what){
   const why=expMolWhy(); if(why){ say("Not offered here: "+why+".",{bad:true}); return; } if(EXP.busy){ say("One file is still being made. Wait for it, or press Cancel under Export."); return; }
@@ -406,12 +418,12 @@ function ioUI(){
   [["expCap",EXP.cap],["expLight",EXP.light]].forEach(([id,on])=>{ const b=$(id); if(b.classList.contains("on")!==on) b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
   const recB=$("expRec"); setText(recB,EXP.recOn?"Stop":"Record"); recB.classList.toggle("on",!!EXP.recOn); recB.setAttribute("aria-disabled",!REC_TYPE); recB.title=!REC_TYPE?"Record · this browser offers no video recorder for the view":EXP.recOn?"Stop · end the recording and keep the video":"Record · start recording the view";
   setText($("expRecNote"),REC_TYPE?"Records the view as it is drawn, without the caption strip, until Stop or the time limit. The file is "+REC_TYPE.name+(REC_TYPE.ext==="mp4"?", the only kind this browser records.":"."):"This browser cannot record the view: it offers no video recorder for a canvas. A screen recorder will do the same job.");
-  const tab=chartTab(), tn=tab==="radial"?(molShown()?"orbital energies":"radial density"):tab==="trend"?"periodic trend":tab==="energy"?"energy trace":"tally over time"; $("expCsv").title="Chart as CSV · the "+tn+" shown in the chart, as a table";
+  const tab=chartTab(), tn=tab==="radial"?(molShown()?"orbital energies":"radial density"):tab==="trend"?"periodic trend":tab==="energy"?"energy trace":tab==="ir"?"vibrations and infrared strengths":"tally over time"; $("expCsv").title="Chart as CSV · the "+tn+" shown in the chart, as a table";
   document.querySelectorAll("[data-expfmt]").forEach(b=>{ const k=b.dataset.expfmt, why=expFmtWhy(k), t=({xyz:"XYZ · element and position of every atom, in ångströms",pdb:"PDB · the atoms in Protein Data Bank layout",mol:"MOL · one molecule with its bonds",cif:"CIF · a crystal's cell and the atoms in it"})[k]+(why?" · not offered here: "+why:""); if(b.title!==t) b.title=t; b.setAttribute("aria-disabled",!!why); });
   const mw=expMolWhy(); ["expCubeD","expCubeO","expMolden"].forEach(id=>$(id).setAttribute("aria-disabled",!!mw));
   if(!mw){ const r=MOL.res, o=expOrbital(), tag=moTag(r,o); setText($("expCubeO"),"Orbital "+(o+1)+" cube"); $("expCubeO").title="Orbital cube · orbital "+(o+1)+(tag?" ("+tag+")":"")+" on a grid, with its sign";
     setText($("expMolNote"),"From the solved molecule ("+(r.label||"restricted Hartree–Fock, STO-3G basis")+"): the electron density or one orbital on a grid of points 0.2 bohr apart, as a Gaussian cube file, or the basis set and every orbital as a Molden file. Other programs read both. The orbital is the one picked under Molecular orbitals, or the highest filled one."); }
-  else{ setText($("expCubeO"),"Orbital cube"); $("expCubeO").title="Orbital cube · not offered here: "+mw; setText($("expMolNote"),"Density and orbital files are offered when "+mw.replace(/^it needs /,"there is ")+"."); }
+  else{ setText($("expCubeO"),"Orbital cube"); $("expCubeO").title="Orbital cube · not offered here: "+mw; setText($("expMolNote"),/^it needs /.test(mw)?"Density and orbital files are offered when "+mw.replace(/^it needs /,"there is ")+".":"Density and orbital files are not offered here: "+mw+"."); }
   $("expCubeD").title="Density cube · the electron density on a grid"+(mw?" · not offered here: "+mw:""); $("expMolden").title="Molden file · atoms, basis set and orbitals"+(mw?" · not offered here: "+mw:"");
   setText($("sumExp"),EXP.recOn?"recording…":EXP.busy?"making a file…":"picture · video · data · files");
 }

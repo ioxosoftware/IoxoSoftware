@@ -13,8 +13,8 @@ The mode row at the top of the page chooses what the left column lists. Loading 
 | Mode | What it holds |
 |---|---|
 | Tours | 17 guided simulations with captions. Each one loads scenes and works the same controls you can use yourself. |
-| Atom | Any of the 118 elements or its ions, alone or in a row of atoms to compare radii. Orbitals, energies and radii are solved. The zoom goes about 30,000-fold down to the nucleus, drawn from its measured charge density. |
-| Molecule | 31 molecules at measured bond lengths and angles. 22 of them, made of hydrogen to neon atoms, are solved as a whole, with molecular orbitals, partial charges, dipoles and quantum forces on the nuclei. The larger or heavier ones are drawn as separate atoms. |
+| Atom | Any of the 118 elements or its ions, alone or in a row of atoms to compare radii. Orbitals, energies and radii are solved, spin-polarised and scalar-relativistic by default (two switches under Method). The zoom goes about 30,000-fold down to the nucleus, drawn from its measured charge density. |
+| Molecule | 43 molecules: 31 at measured bond lengths and angles, and 12 second-row molecules and radicals at computed geometries, labelled as such. 41 of them are solved as a whole with molecular orbitals, partial charges and dipoles; Method chooses Hartree-Fock, LDA, PBE, B3LYP or MP2 and one of five basis sets, optimises the geometry and finds the vibrations, the infrared spectrum and the thermochemistry. Buckminsterfullerene and uranium hexafluoride are drawn as separate atoms. |
 | Crystal | 13 lattices at measured lattice constants, from sodium chloride to graphene and a carbon nanotube. Press Run to heat or melt them. |
 | Sandbox | 13 boxes of up to 6,000 atoms that condense, crystallise, melt and react under forces solved from their own electron clouds, with rules you can edit. |
 | Life | 40 measured structures from the Protein Data Bank: the 20 amino acids, the DNA and RNA nucleotides, ATP, haem, a DNA double helix, proteins from insulin to haemoglobin, and a complete virus particle of 175,440 atoms. |
@@ -27,8 +27,8 @@ The mode row at the top of the page chooses what the left column lists. Loading 
 | Left column | The scene list of the current mode, Your structures (Import a file, and the structures imported so far), the Element picker (a periodic table with heat maps and a box to find an element by name or symbol), and a table of the atoms in the scene with counts and charges, with Undo beside it |
 | View (centre) | The electron cloud, the Spin switch and the zoom levels (Scene, Atom, Nucleus), pens to add, erase, collect, push, heat and cool (a row across the top of the view on a phone), and one line at the bottom that says what the dots are and how they are coloured |
 | Playback bar (under the view) | Run, Reset, Kick, Spark, temperature and the Thermostat, with a status line on its own row. A tick on the temperature slider marks the measured melting point of the loaded crystal where there is one. The bar is hidden where forces cannot run: a single atom and Life structures. The tally of what exists sits at the bottom of the view. |
-| Charts (under the view) | Radial distribution or molecular energy levels, periodic trends against measured data, energy trace, composition over time. Only the charts that apply to the scene are offered. |
-| Settings (right column) | Orbital book and quantum numbers, Look, World and physics, Interaction rules, Standard Model constants, Save and share, How the model works |
+| Charts (under the view) | Radial distribution or molecular energy levels, periodic trends against measured data, energy trace, composition over time, and the infrared spectrum of a molecule once its vibrations are computed. Only the charts that apply to the scene are offered. |
+| Settings (right column) | Method (how the atoms or the molecule are solved; Optimise geometry and Vibrations), Orbital book and quantum numbers, Look, World and physics, Interaction rules, Standard Model constants, Save and share, How the model works |
 
 In the view, drag to rotate, scroll or pinch to zoom, Shift + drag or right-drag to pan, and double-click (or press the lit zoom level again) to re-centre and straighten. A click on an atom selects and names it. The slow rotation (Spin) is on by default and is held, not switched off, where it would mislead: while a pen is selected, for a flat sheet, for a row of atoms side by side and while a molecule moves under quantum forces.
 
@@ -62,7 +62,7 @@ Import (top bar), Import a file (left column, Your structures), a file dropped a
 
 A file may be gzipped. Reading is done by `io.js`; files above about 2 MB are read in a background worker. The limit is 500,000 atoms.
 
-- **Where it goes.** A molecule of up to 14 hydrogen-to-neon atoms with paired electrons is solved as a whole, like the built-in ones. A file with a repeating cell becomes a crystal: the cell is outlined and repeated with Cells per side (up to 60,000 atoms). Proteins, nucleic acids and anything above 6,000 atoms are shown as a fixed structure with the large-structure renderer. Everything else is drawn as separate atoms. Show as, under Import, overrides the choice.
+- **Where it goes.** A molecule small enough for the method and basis set chosen under Method (up to 128 basis functions, elements up to xenon with STO-3G) is solved as a whole, like the built-in ones. A file with a repeating cell becomes a crystal: the cell is outlined and repeated with Cells per side (up to 60,000 atoms). Proteins, nucleic acids and anything above 6,000 atoms are shown as a fixed structure with the large-structure renderer. Everything else is drawn as separate atoms. Show as, under Import, overrides the choice.
 - **The label.** An imported scene says "imported · not verified" with the file name wherever a built-in scene says measured, and its tooltip adds: "Atom positions are as given in the file; Atom Terminal has not checked where they come from."
 - **Forces** are offered as for built-in scenes and refused with the reason otherwise: above 6,000 atoms, or when a carbon-based structure lists no hydrogen atoms.
 - **What is changed on the way in**, each with a note under Import: formal charges that add up to zero are dropped for a molecule; partial charges are rounded to whole charges; ions outside −1 to +4 make every atom neutral; the first of several alternative positions is used; a CIF that names a space group without listing operators is not expanded.
@@ -103,16 +103,22 @@ Every number in the app is one of three things: solved, measured or estimated. T
 
 **Solved**
 
-- Single atoms and ions: self-consistent Kohn-Sham (local density approximation, VWN correlation) on a 1,300-point radial grid. Total energies match the NIST reference values for this method to about one part in 100,000, and ionisation energies are within about 0.6 eV of measured on average.
-- Small molecules of hydrogen to neon atoms: restricted Hartree-Fock in the STO-3G basis, with McMurchie-Davidson integrals. Total energies match published STO-3G values for H2, H2O, NH3, CH4, N2, CO2, HF, CO and benzene.
-- Forces between separate atoms (pair forces): the Gordon-Kim electron-gas model applied to the solved densities. An argon pair settles at 3.70 A (measured 3.76) and Na+ Cl- at 2.46 A (measured 2.36).
+- Single atoms and ions: self-consistent Kohn-Sham on a 1,300-point radial grid, with two switches under Method that are both on when the page opens.
+  - **Spin-polarised**: the local spin density approximation (Slater exchange, Vosko-Wilk-Nusair 1980 correlation) with Hund's-rule occupations, each subshell taken as round. The orbital book gives every energy for spin-up and spin-down electrons.
+  - **Scalar-relativistic**: the radial equation of Koelling and Harmon (1977): mass increase and Darwin term, spin-orbit splitting averaged out, point nucleus.
+  - With both off, the original solver runs and returns its original numbers. One-electron atoms are solved exactly (the Dirac 1s energy with relativity on).
+  - Every atom number says which treatment produced it, and the measured value stays beside it. Relativity is set aside while the electromagnetic strength is changed, because the scaling rule below is exact only without it.
+- Molecules: restricted Hartree-Fock in the STO-3G basis set by default (the original path, unchanged numbers). Method offers Hartree-Fock, the published density functionals LDA, PBE and B3LYP, and MP2, in the published basis sets STO-3G (hydrogen to xenon), 3-21G and 6-31G (to krypton), 6-31G* and def2-SVP (to argon), with McMurchie-Davidson integrals up to d functions, up to 128 basis functions (90 for MP2). A molecule can carry a charge and unpaired electrons; radicals and triplets are solved unrestricted. Each choice shows a plain description, its size and an estimated waiting time.
+- Optimise geometry: quasi-Newton steps on the chosen energy surface with analytic forces (energy differences for MP2), played as the real intermediate geometries. The result is labelled computed, not measured.
+- Vibrations: harmonic frequencies from second derivatives of the energy at the optimised shape, infrared strengths in the double-harmonic approximation, zero-point energy, and thermochemistry from the ideal-gas, rigid-rotor, harmonic-oscillator model at the playback temperature. A chosen mode can be shown swinging at 1, 3 or 10 times its zero-point amplitude; the nuclei follow the computed mode and the cloud drawn is the resting cloud carried with the nearest atom.
+- Forces between separate atoms (pair forces): the Gordon-Kim electron-gas model applied to the solved densities. An argon pair settles at 3.73 A (measured 3.76) and Na+ Cl- at 2.45 A (measured 2.36), the same with either atom treatment.
 - Changed constants: lengths scale as 1 / (lepton mass x electromagnetic strength) and energies as mass x strength squared, which is exact for a non-relativistic model.
 
 **Measured**
 
 - Life structures use atom positions measured by X-ray crystallography, and nothing else. Amino acids are cut from lysozyme (1AKI), nucleotides from DNA (1BNA) and transfer RNA (1EHZ), and small molecules are taken as measured bound in a crystal. X-rays do not see hydrogen atoms, so only the virus file lists any. The structures are not solved as a whole, and forces are not offered. Each atom is drawn with its own solved cloud.
 - The nucleus is drawn from its measured charge density: an exponential for the proton, a Gaussian for the lightest nuclei and a Fermi shape (flat core, soft skin) for the rest, sized by the measured charge radius. For most nuclei the radius is an estimate from a fit to measured radii, good to about 1%, and the app labels it as estimated.
-- Molecules use measured bond lengths and angles, and crystals use measured lattice constants.
+- Molecules use measured bond lengths and angles, and crystals use measured lattice constants. The exception is the list "Heavier atoms and radicals": twelve second-row molecules and radicals (HCl, H2S, PH3, SiH4, SO2, Cl2, NaCl, OH, NO, O2, CH3, NO2) whose starting geometries are computed, the MP2(full)/6-31G(d) geometries of the G2/97 test set (Curtiss, Raghavachari, Redfern and Pople, J. Chem. Phys. 106, 1063 (1997)) as shipped in ASE. The page labels them "computed geometry". Their ionisation energies shown as measured come with the same data set and are measured. `tools/qm-library.py` regenerates the list.
 - Measured ionisation energies, atomic radii, electronegativities and dipoles are shown beside the solved values.
 
 **Estimated**
@@ -175,16 +181,50 @@ The readers and writers themselves are checked by `tests/io-test.js` (126 checks
 
 Not measured here: this machine has no GPU, so the 4K picture was drawn by a software renderer and no frame rate was taken while recording. Fetch by identifier was tested against a stub server and with the network cut, not against the real Protein Data Bank or PubChem, which cannot be reached from the build machine.
 
+### Atoms and molecules against reference codes
+
+```bash
+node tests/atomphys-accuracy.js      # the atom solver's spin and relativity against PySCF, GPAW, SciPy and exact formulas
+node tests/molchem-accuracy.js       # molecule energies, 81 cases against PySCF
+node tests/molopt-accuracy.js        # forces, optimised geometries, frequencies, intensities, thermochemistry against PySCF
+node tests/page-quantum.js           # the Method controls in the built page (56 checks), then:
+python3 tools/quantum-check-page.py  # what the page showed, against PySCF
+```
+
+Reference values are never typed in: they are computed by the reference code in `tools/*-ref.py` (PySCF 2.15.1, GPAW 26.11.0, SciPy 1.18.1) or, for the last script, at the moment it runs. Results at the time of writing:
+
+| Check | Result |
+|---|---|
+| Atom solver, both switches off, 588 atoms and ions | identical to the solver before the switches existed |
+| One-electron ions, Z = 1 to 118: 1s and 2s with relativity against the Dirac formula | within 9e-10 Z² hartree |
+| Total energy, LDA and LSDA, 50 cases over 24 elements, against PySCF in a large basis | 7e-10 hartree (He) to 1.1e-4 (U), always below PySCF |
+| Relativistic shift of the total energy, 56 cases over 29 elements, against GPAW's all-electron atom | within 1e-5 of the shift |
+| All 65 scalar-relativistic levels of Ne, Xe, Au, U and Og in a fixed potential, against an independent SciPy solution | within 4e-7 hartree up to U; 3e-5 hartree for the 1s of Og |
+| First ionisation energy against measurement, mean over the 102 elements with a measured value (`tools/atom-modes-table.js`) | 0.35 eV spin-polarised and relativistic (the default); 0.42 eV spin only; 0.70 eV relativity only; 0.55 eV neither |
+| Nitrogen and oxygen | paired: 13.74 and 16.60 eV, the wrong order; spin-polarised and relativistic: 15.00 and 13.89 eV (measured 14.53 and 13.62) |
+| Gold | ionisation energy 7.61 eV with both off, 9.92 eV by default (measured 9.22); its 6s density peak moves from 1.48 to 1.23 Å |
+| Molecule total energies, 81 cases (Hartree-Fock, LDA, PBE, B3LYP, MP2; five basis sets; closed and open shells) against PySCF | within 2.3e-7 hartree |
+| Forces, 24 cases against PySCF | within 4e-7 hartree/bohr (8.4e-6 for MP2, by energy differences) |
+| Optimised geometries against PySCF with geomeTRIC | interatomic distances within 0.00004 Å |
+| Harmonic frequencies and infrared intensities at the same geometry | within 0.31 cm-1 and 0.20 km/mol |
+| In the page: total energy on screen against PySCF at the same geometry, seven cases (water with Hartree-Fock/STO-3G, Hartree-Fock/6-31G and B3LYP/6-31G*, triplet oxygen, hydroxyl radical, water cation, hydrogen chloride with MP2/6-31G*) | within 3.4e-7 hartree; ⟨S²⟩ equal to six decimals |
+| In the page: water optimised with Hartree-Fock/STO-3G | PySCF's largest force at that geometry 3.5e-5 hartree/bohr; frequencies 2169.7, 4139.7, 4390.8 against 2169.7, 4139.6, 4390.7 cm-1; zero-point energy, enthalpy and entropy at 300 K equal to the figures shown |
+| In the page: Hartree-Fock energy rebuilt by PySCF from the 6-31G Molden file | equal to nine decimal places (hartree) |
+
+Not measured here: waiting times on other machines (the estimates under Method come from one 4-core desktop), phones, and browsers other than Chromium. Relativity on its own makes ionisation energies worse on average, as the table shows; it corrects the sizes and inner levels of heavy atoms.
+
 ## Known gaps
 
+- Atoms: no spin-orbit splitting and no term splittings; a point nucleus; an approximate functional. Negative ions the model does not bind (N⁻, for one) are refused. Relativity is set aside while the electromagnetic strength is changed.
+- Molecules: no relativity, no f functions, no excited states. MP2 corrects the energy only (the cloud and orbitals are the Hartree-Fock ones); its forces come from energy differences, so MP2 optimisation is offered up to 4 atoms and MP2 vibrations up to 3. Harmonic frequencies are unscaled and usually lie above measured bands.
+- The optimiser finds the nearest resting shape downhill: no transition states, no constraints, no conformer search. Floppy molecules converge slowly and their lowest frequencies are rough.
+- A vibration is shown with the resting cloud carried along by the atoms; the cloud is not solved again during the swing.
+- The charge of a molecule is set under Method (−2 to +2); charged atoms in an imported molecule are not turned into a molecular charge.
 - Import reads text formats only (no BinaryCIF, MMTF or trajectory binaries) and does not expand a CIF from its space-group name alone. Bonds in a file are kept for export but not drawn.
 - A setup code carries an imported structure only up to 20,000 atoms.
 - Pictures and video show the view, not the charts or tiles. Bond lines stay one pixel wide in a 4K picture. Video has no caption strip.
-- Cube and Molden files are written for restricted solutions in Cartesian basis functions.
-
-- No relativity, so heavy atoms such as gold come out too large, and no spin polarisation.
-- The molecular basis is minimal: shapes are right, but ionisation energies can be off by a few eV.
-- Quantum forces are limited to molecules of about the size of CO2. Larger scenes run with pair forces.
+- Cube and Molden files are written for restricted solutions in Cartesian basis functions: not for radicals and triplets, and not for def2-SVP or STO-3G beyond calcium, whose d functions are spherical.
+- Quantum forces at every step are limited to small molecules (about 30 basis functions with Hartree-Fock, 24 with a density functional). Larger scenes run with pair forces.
 - Electric forces between ions fade out beyond 16 A in large boxes.
 - Reactions are slow at this scale. Hydrogen and oxygen burn steadily, not explosively.
 
@@ -197,7 +237,9 @@ Not measured here: this machine has no GPU, so the 4K picture was drawn by a sof
 - `gk.js` computes pair forces between atoms from their electron clouds.
 - `io.js` reads and writes structure files (XYZ, PDB, mmCIF, CIF, MOL/SDF, LAMMPS data, cube, Molden, CSV, scene JSON).
 - `src/ioui.js` is the page side of Import and Export; `build.py` inlines it into the page script.
-- `geom.js` builds the extra molecules from measured bond lengths, angles and symmetry, and holds their measured dipoles.
+- `src/qmui.js` is the page side of Method: the atom switches, the molecule method and basis set, Optimise geometry, Vibrations, the infrared chart and thermochemistry.
+- `geom.js` builds the extra molecules from measured bond lengths, angles and symmetry, and holds their measured dipoles. Its block of second-row molecules and radicals at computed geometries is written by `tools/qm-library.py`.
+- `src/data.js` holds the element data; its last line, the solved ionisation energy and outer-orbital radius of every element for each atom treatment, is written by `tools/atom-modes-table.js`.
 - `src/data.js` holds per-element reference data and precomputed values.
 - `src/bio.js` holds the Life structures.
 - `build.py` assembles the pieces into `index.html` and fails if the page script does not parse.
