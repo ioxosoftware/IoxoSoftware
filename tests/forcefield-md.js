@@ -108,6 +108,28 @@ head("4. Atom reordering and unit handling");
 { let msg=""; try{ const s=lattice("fcc",5.27,[2,2,2]); MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x:s.x,type:s.type,box:{L:s.L,wall:"wrap"},dt:1,io:"native"}); }catch(e){ msg=e.message; }
   row("box smaller than 2 cutoffs","refused with a plain message",msg?"refused":"accepted","refused",/too small/.test(msg)); }
 
+/* ---- 4b. what the page's controls ask of the engine: Kick, the Heat and Cool pens, lines for the eye, the speed cap ---- */
+head("4b. Kick, Heat and Cool pens, near-neighbour links, speed cap");
+{ const s=lattice("fcc",5.27,[5,5,5]), mk=()=>MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x:s.x,type:s.type,box:{L:s.L,wall:"wrap"},dt:fsToTu(2),T:0,io:"native",seed:3});
+  const a=mk(); a.set({kick:1500}); const Tk=a.temp; row("Kick of 1,500 K on atoms at rest","temperature straight after (K), "+s.n+" atoms",Tk.toFixed(0),"1500 +- 150",Math.abs(Tk-1500)<150);
+  const b=mk(); b.thermalise(100); const v0=b.velocities(), br={o:[0,0,0],d:[0,0,1],rad:6,hot:true,pen:2}; for(let k=0;k<50;k++) b.set({brush:br}); const v1=b.velocities(), x=b.positions(); let inn=0, out=0, dIn=0, dOut=0;
+  for(let i=0;i<s.n;i++){ const r=Math.hypot(x[i*3],x[i*3+1]), d=Math.abs(v1[i*3]-v0[i*3])+Math.abs(v1[i*3+1]-v0[i*3+1])+Math.abs(v1[i*3+2]-v0[i*3+2]); if(r<=6){ inn++; dIn+=d; } else { out++; dOut+=d; } }
+  row("Heat pen, 50 applications","atoms changed inside the ring / outside it",inn+" of "+inn+" / "+(dOut>0?"some":"0")+" of "+out,"all / none",inn>0&&dIn>0&&dOut===0);
+  const T1=b.temp; for(let k=0;k<50;k++) b.set({brush:Object.assign({},br,{hot:false,rad:1e3})}); row("Cool pen over the whole box, 50 applications","temperature before -> after (K)",T1.toFixed(0)+" -> "+b.temp.toFixed(0),"(1-0.04)^100 of it",Math.abs(b.temp/T1-Math.pow(0.96,100))<1e-6);
+  const f=MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x:s.x,type:s.type,box:{L:s.L,wall:"wrap",flat:false},dt:fsToTu(2),T:0,io:"native",seed:3}); f.set({box:{L:s.L,wall:"bounce",flat:true}}); f.set({kick:300}); const vz=f.velocities(); let mz=0; for(let i=0;i<s.n;i++) mz=Math.max(mz,Math.abs(vz[i*3+2]));
+  row("Kick in a flat (2D) scene","largest velocity out of the sheet",String(mz),"0",mz===0); }
+{ const s=lattice("diamond",3.567,[3,3,3]), sim=MD.create({pot:FF.create("tersoff-sic",{species:["C"]}),n:s.n,x:s.x,type:s.type,box:{L:s.L,wall:"wrap"},dt:fsToTu(0.5),T:0,io:"native",seed:1});
+  const L=sim.links(Float64Array.from([1.8])), per=new Int32Array(s.n); let ok=true; for(let q=0;q<L.length;q+=3){ per[L[q]]++; per[L[q+1]]++; if(L[q]===L[q+1]||L[q+2]!==1) ok=false; }
+  row("links, periodic diamond","pairs within 1.8 A: count, and neighbours per atom",L.length/3+" pairs, "+Math.min(...per)+" to "+Math.max(...per)+" each",2*s.n+" pairs, 4 each",ok&&L.length/3===2*s.n&&Math.min(...per)===4&&Math.max(...per)===4);
+  row("","no distance given for the pair: no links",String(sim.links(Float64Array.from([0])).length),"0",sim.links(Float64Array.from([0])).length===0); }
+{ const s=lattice("fcc",5.27,[4,4,4]), x=Float64Array.from(s.x); x[3]=x[0]+0.9; x[4]=x[1]; x[5]=x[2];      // two argon atoms 0.9 A apart: thousands of eV of repulsion
+  const mk=dmax=>MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x,type:s.type,box:{L:s.L,wall:"wrap"},dt:fsToTu(2),T:60,thermo:true,io:"native",seed:9,dmax});
+  const c=mk(0.4); let far=0, prev=c.positions(); for(let k=0;k<200;k++){ c.step(1); const now=c.positions(); for(let i=0;i<s.n;i++){ let d=0; for(let q=0;q<3;q++){ let e=Math.abs(now[i*3+q]-prev[i*3+q]); if(e>s.L[q]/2) e=Math.abs(e-s.L[q]); d+=e*e; } far=Math.max(far,Math.sqrt(d)); } prev=now; }
+  row("speed cap (dmax 0.4 A), two atoms started 0.9 A apart","furthest any atom moved in one step (A); atoms slowed",far.toFixed(3)+"; "+c.limited,"<= 0.4; > 0",far<=0.4+1e-9&&c.limited>0);
+  row("","temperature after 200 steps with the thermostat at 60 K",c.temp.toFixed(0)+" K","finite, < 200",isFinite(c.temp)&&c.temp<200);
+  const u=mk(0.4), w=MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x:s.x,type:s.type,box:{L:s.L,wall:"wrap"},dt:fsToTu(2),T:60,thermo:true,io:"native",seed:9,dmax:0.4}), z=MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x:s.x,type:s.type,box:{L:s.L,wall:"wrap"},dt:fsToTu(2),T:60,thermo:true,io:"native",seed:9});
+  w.step(100); z.step(100); row("speed cap on a sensible start","atoms slowed, and energy against the same run without the cap (eV)",w.limited+", "+Math.abs(w.etot-z.etot).toExponential(1),"0, 0",w.limited===0&&w.etot===z.etot); }
+
 /* ---- 5. worker protocol (same code as in the browser, driven here through a stand-in port) ---- */
 head("5. Worker message protocol");
 const done=new Promise(res=>{ const s=lattice("fcc",5.27,[4,4,4]), port={postMessage(m){ setTimeout(()=>onMsg(m),0); },onmessage:null}; MD.workerMain(port);

@@ -16,7 +16,7 @@ The mode row at the top of the page chooses what the left column lists. Loading 
 | Atom | Any of the 118 elements or its ions, alone or in a row of atoms to compare radii. Orbitals, energies and radii are solved, spin-polarised and scalar-relativistic by default (two switches under Method). The zoom goes about 30,000-fold down to the nucleus, drawn from its measured charge density. |
 | Molecule | 43 molecules: 31 at measured bond lengths and angles, and 12 second-row molecules and radicals at computed geometries, labelled as such. 41 of them are solved as a whole with molecular orbitals, partial charges and dipoles; Method chooses Hartree-Fock, LDA, PBE, B3LYP or MP2 and one of five basis sets, optimises the geometry and finds the vibrations, the infrared spectrum and the thermochemistry. Buckminsterfullerene and uranium hexafluoride are drawn as separate atoms. |
 | Crystal | 13 lattices at measured lattice constants, from sodium chloride to graphene and a carbon nanotube. Press Run to heat or melt them. |
-| Sandbox | 13 boxes of up to 6,000 atoms that condense, crystallise, melt and react under forces solved from their own electron clouds, with rules you can edit. |
+| Sandbox | 14 boxes of atoms that condense, crystallise, melt and react. Forces come from a published model where one covers the atoms (noble gases, copper, carbon), otherwise from the atoms' own electron clouds with rules you can edit. A few hundred atoms to start with; up to 80,000 in a background worker. |
 | Life | 40 measured structures from the Protein Data Bank: the 20 amino acids, the DNA and RNA nucleotides, ATP, haem, a DNA double helix, proteins from insulin to haemoglobin, and a complete virus particle of 175,440 atoms. |
 
 ## The layout
@@ -64,7 +64,7 @@ A file may be gzipped. Reading is done by `io.js`; files above about 2 MB are re
 
 - **Where it goes.** A molecule small enough for the method and basis set chosen under Method (up to 128 basis functions, elements up to xenon with STO-3G) is solved as a whole, like the built-in ones. A file with a repeating cell becomes a crystal: the cell is outlined and repeated with Cells per side (up to 60,000 atoms). Proteins, nucleic acids and anything above 6,000 atoms are shown as a fixed structure with the large-structure renderer. Everything else is drawn as separate atoms. Show as, under Import, overrides the choice.
 - **The label.** An imported scene says "imported · not verified" with the file name wherever a built-in scene says measured, and its tooltip adds: "Atom positions are as given in the file; Atom Terminal has not checked where they come from."
-- **Forces** are offered as for built-in scenes and refused with the reason otherwise: above 6,000 atoms, or when a carbon-based structure lists no hydrogen atoms.
+- **Forces** are offered as for built-in scenes and refused with the reason otherwise: above the largest scene its forces can run (10,000 to 80,000 atoms, see Forces from), or when a carbon-based structure lists no hydrogen atoms.
 - **What is changed on the way in**, each with a note under Import: formal charges that add up to zero are dropped for a molecule; partial charges are rounded to whole charges; ions outside −1 to +4 make every atom neutral; the first of several alternative positions is used; a CIF that names a space group without listing operators is not expanded.
 - **By identifier.** Fetch downloads one entry from the Protein Data Bank (mmCIF) or PubChem (SDF with a 3D shape that PubChem computes). This is the only part of the page that uses the network. Without a connection, or where the page is not allowed to use one, it says so and points to Choose a file.
 
@@ -89,6 +89,62 @@ Any underlined number can be typed over: slider readouts, atom counts, charges, 
 
 Save and share also offers Save to file and Open file, and Help (or the ? key) brings back the first note and opens the in-page guide at its list of keys.
 
+### Forces from: published models, the page's own forces, and large scenes
+
+World and physics has a control named **Forces from**. It offers up to three kinds of force for the scene on screen, and each is labelled wherever it is used: in the control, in the note under it, in the status line under the view and in the settings summary.
+
+| Choice | Label | What it is |
+|---|---|---|
+| Published model · *name* | published model | A force field from the literature, offered when it covers every atom in the scene. Parameters are read from files shipped with LAMMPS and moltemplate, never typed in, and each model is checked against LAMMPS. Not measured, and not solved from the electrons. |
+| Electron clouds | solved here | Pair forces from the overlap of the two atoms' own solved electron clouds (Gordon-Kim). Right for noble gases and ions; no covalent or metallic bonding. |
+| Electron clouds + bond rules | estimated | The same pair forces plus this page's own bond rules. Not a published reactive force field: it shows which bonds can form and roughly how much energy that releases; rates and products are not quantitative. |
+
+A newly loaded scene starts on the best-founded choice available, and the status line says which is active.
+
+| Scene | Starts on | Citation |
+|---|---|---|
+| Diamond, graphene, nanotube, carbon vapour, a buckyball as separate atoms | Tersoff carbon | J. Tersoff, Phys. Rev. B 39, 5566 (1989); erratum 41, 3248 (1990) |
+| Silicon, Si block | Stillinger-Weber (Tersoff 1989 and 1988 also offered) | F. H. Stillinger and T. A. Weber, Phys. Rev. B 31, 5262 (1985) |
+| Copper, gold, copper vapour, Cu block (also silver, nickel, palladium, platinum and their alloys) | embedded atom | S. M. Foiles, M. I. Baskes and M. S. Daw, Phys. Rev. B 33, 7983 (1986) |
+| Iron | embedded atom | M. I. Mendelev and others, Philos. Mag. 83, 3977 (2003) |
+| Aluminium, germanium (your own scenes) | embedded atom; Tersoff | K. W. Jacobsen, J. K. Norskov and M. J. Puska, Phys. Rev. B 35, 7423 (1987); Tersoff 1989 |
+| Argon, noble mix, Argon × 40,000 | Lennard-Jones, OPLS-AA values | W. L. Jorgensen, D. S. Maxwell and J. Tirado-Rives, J. Am. Chem. Soc. 118, 11225 (1996), parameter file of July 2008 |
+| Salt vapour, ion soup, NaCl, CsCl | electron clouds (solved here); the OPLS-AA ion values are offered | same OPLS-AA file |
+| Everything with hydrogen, nitrogen or oxygen; CaF2, ZnS, SrTiO3, the five-metal alloy | the page's own forces | none: no published model here covers them |
+
+Things to know:
+
+- **Salt is not on a published model by default.** The usual choice for alkali halides is the Tosi-Fumi table, but no package this project can reach ships it and nothing here is entered from memory. The published ion values that are available (OPLS-AA) were fitted for ions in water. `tools/sandbox-ion-check.js` settles the rock-salt crystal in the page at 0 K under both choices: the Na-Cl distance comes out at 2.86 A (343 ions) and 2.93 A (729 ions) with the page's own forces and 2.99 A with the OPLS-AA values, against the measured 2.820 A, that is 1.4% to 3.9% too wide against 6.0%. LAMMPS gives the same 6.5% for the infinite OPLS-AA crystal. The OPLS-AA values stay on offer under Forces from, with this caveat in the note.
+- **No published reactive force field.** ReaxFF was not ported. Reactions use the page's own estimated bond rules and say so.
+- **Edited constants switch published models off**, because they describe the real world; the page's own forces follow the constants. A scene with a hand-edited electron configuration does the same.
+- **Wrap-around walls** need a box at least 2.2 times as wide as the model's reach; in a smaller one the forces fall back to the electron clouds and the note says so.
+- **Bond lines under Tersoff and Stillinger-Weber** join atoms closer than 1.18 times the sum of their measured covalent radii. They are drawn and counted for the eye; the model has no bond list. Embedded-atom metals show none.
+- **The Add pen** will not drop an atom closer to another than the distance at which the model's own two-atom energy has risen by 0.5 eV, so a dropped atom is not fired out. If atoms are forced together anyway (a box squeezed into a sphere, say), their speed is capped at 0.4 A a step while they separate, and the page says so.
+- **An element the model does not cover**, added with the pen, moves the scene to the page's own forces, and the page says so.
+- **Reactions** (the switch below Forces from) belongs to the page's own bond rules. Pressed under a published model, it switches to Electron clouds + bond rules.
+- Changing Forces from keeps the atoms where they are and how fast they move. Undo brings the previous choice back, and a setup code carries the choice.
+
+**Large scenes.** Every published model, and the page's own forces above 6,000 atoms, run in a Web Worker (`md.js`): cell and neighbour lists in typed arrays, velocity Verlet with the same thermostat, walls, 2D mode, held atom and pens as before. The page keeps drawing while the worker computes. One worker, one processor core; there is no WebGPU path (none could be tested here, so none is shipped). Where a browser gives the page no worker, the same engine runs on the page thread.
+
+Largest scene offered for each source of force. The engine columns are from `tools/forcefield-bench.js` (md.js in a Chromium worker with frames posted, and single-core LAMMPS on the same 4-core 2.1 GHz machine as the yardstick). The last column is the pace the built page itself reached at or near the limit on that machine, where the view is drawn in software and competes with the worker for the processor; a computer with a graphics card will differ.
+
+| Forces | Limit (atoms) | md.js at about 55,000 atoms (ms per step) | LAMMPS, one core | In the page here, at the limit (steps per second) |
+|---|---|---|---|---|
+| Lennard-Jones (noble gases) | 80,000 | 63 | 32 | 18 (argon gas, 80,000) |
+| Tersoff | 60,000 | 82 (diamond) | 97 | 10 (diamond, 57,096); 27 (carbon vapour, 60,000) |
+| Stillinger-Weber | 60,000 | 74 (silicon) | 55 | 13 (silicon, 57,096) |
+| Embedded atom | 40,000 | 115 (copper) | 79 | 17 (copper, 34,461); 35 (copper vapour, 40,000); 26 (iron, 17,261) |
+| OPLS-AA ions | 20,000 | 244 | not timed | 63 (salt vapour, 20,000) |
+| Electron clouds, neutral atoms | 60,000 | 77 (Node) | - | 23 (argon gas, 60,000) |
+| Electron clouds, ions | 10,000 | not timed | - | 11 (rock salt, 9,261); 6 (calcium fluoride, 9,262) |
+| Electron clouds + bond rules | 20,000 | not timed | - | 18 to 27 (four gases at 30,000); 9 (zinc sulfide, 28,396); 4 (five-metal alloy, 29,660) |
+
+The limits are set so that a gas runs at well over 10 steps a second and the densest library crystal still moves at about 5. A scene's first frame arrived 1.0 to 1.4 seconds after it was asked for at these sizes (2.7 s for the alloy), which includes starting the worker.
+
+The view and the status line's tooltip show the atom count and the steps per second actually reached, whichever engine runs. Above 6,000 atoms a scene is drawn with two to eight points per atom, each taken from that element's own solved cloud; when the atoms move, only their centres are sent to the graphics card again. An undo step copies every position up to 20,000 atoms; a larger scene is rebuilt from its recipe.
+
+Three library scenes show the scale: **Argon × 40,000** (Sandboxes), and **Cu block** (17,969 atoms) and **Si block** (14,725 atoms) under Crystals. Cells per side goes to 20 and the Atoms slider to 80,000; Run is refused, with the reason and the limit, when the scene is larger than its forces can run.
+
 ### Keyboard, screen reader and touch
 
 Everything can be reached without a mouse. Tab moves between controls; Enter or Space selects a row of the scene table or the orbital book, opens an underlined number and opens a tile's note. The periodic table is one tab stop: arrow keys move between elements, Home and End go to the ends of a row, Enter chooses. With the view focused, the arrow keys turn it, + and − zoom, 0 or Home straightens it and 1, 2, 3 choose Scene, Atom and Nucleus. Space runs and pauses, Esc ends a tour, puts a pen down or leaves Focus view, Ctrl + Z is Undo, F is Focus view and ? is Help.
@@ -111,7 +167,7 @@ Every number in the app is one of three things: solved, measured or estimated. T
 - Molecules: restricted Hartree-Fock in the STO-3G basis set by default (the original path, unchanged numbers). Method offers Hartree-Fock, the published density functionals LDA, PBE and B3LYP, and MP2, in the published basis sets STO-3G (hydrogen to xenon), 3-21G and 6-31G (to krypton), 6-31G* and def2-SVP (to argon), with McMurchie-Davidson integrals up to d functions, up to 128 basis functions (90 for MP2). A molecule can carry a charge and unpaired electrons; radicals and triplets are solved unrestricted. Each choice shows a plain description, its size and an estimated waiting time.
 - Optimise geometry: quasi-Newton steps on the chosen energy surface with analytic forces (energy differences for MP2), played as the real intermediate geometries. The result is labelled computed, not measured.
 - Vibrations: harmonic frequencies from second derivatives of the energy at the optimised shape, infrared strengths in the double-harmonic approximation, zero-point energy, and thermochemistry from the ideal-gas, rigid-rotor, harmonic-oscillator model at the playback temperature. A chosen mode can be shown swinging at 1, 3 or 10 times its zero-point amplitude; the nuclei follow the computed mode and the cloud drawn is the resting cloud carried with the nearest atom.
-- Forces between separate atoms (pair forces): the Gordon-Kim electron-gas model applied to the solved densities. An argon pair settles at 3.73 A (measured 3.76) and Na+ Cl- at 2.45 A (measured 2.36), the same with either atom treatment.
+- Forces between separate atoms (pair forces, "Electron clouds · solved here" under Forces from): the Gordon-Kim electron-gas model applied to the solved densities. An argon pair settles at 3.73 A (measured 3.76) and Na+ Cl- at 2.45 A (measured 2.36), the same with either atom treatment.
 - Changed constants: lengths scale as 1 / (lepton mass x electromagnetic strength) and energies as mass x strength squared, which is exact for a non-relativistic model.
 
 **Measured**
@@ -121,9 +177,14 @@ Every number in the app is one of three things: solved, measured or estimated. T
 - Molecules use measured bond lengths and angles, and crystals use measured lattice constants. The exception is the list "Heavier atoms and radicals": twelve second-row molecules and radicals (HCl, H2S, PH3, SiH4, SO2, Cl2, NaCl, OH, NO, O2, CH3, NO2) whose starting geometries are computed, the MP2(full)/6-31G(d) geometries of the G2/97 test set (Curtiss, Raghavachari, Redfern and Pople, J. Chem. Phys. 106, 1063 (1997)) as shipped in ASE. The page labels them "computed geometry". Their ionisation energies shown as measured come with the same data set and are measured. `tools/qm-library.py` regenerates the list.
 - Measured ionisation energies, atomic radii, electronegativities and dipoles are shown beside the solved values.
 
+**Published model**
+
+- Forces from a force field in the literature, where one covers every atom of the scene: Tersoff (carbon, silicon, silicon carbide, germanium), Stillinger-Weber (silicon), embedded-atom models (copper, silver, gold, nickel, palladium, platinum and their alloys; aluminium; iron), Lennard-Jones with OPLS-AA values (noble gases), and OPLS-AA ions with a pairwise damped-shifted-force Coulomb sum. The citations are in the table under "Forces from" above, in `ff.js`, and beside the control in the page. These are fitted formulas: not measured, and not solved from the electrons here.
+
 **Estimated**
 
-- Bonds while forces run: valence from the periodic table, bond strengths and lengths from measured radii, electronegativities and melting points. Bonds form, break and swap partners, with energy tracked through each change.
+- Lines and the tally under a published model: Tersoff and Stillinger-Weber have no bond list, so atoms closer than 1.18 times the sum of their measured covalent radii are drawn joined and counted, for the eye only.
+- Bonds while forces run (Electron clouds + bond rules): valence from the periodic table, bond strengths and lengths from measured radii, electronegativities and melting points. Bonds form, break and swap partners, with energy tracked through each change.
 - Proton and neutron masses, and the stability verdicts, when the constants are changed.
 
 **Not drawn**
@@ -158,8 +219,8 @@ The second needs Playwright with Chromium and a built `index.html`. Results at t
 | Molecule while forces run: same points after 40 frames of following the density | still within about 1% |
 | H2 vibration while forces run against the curvature of the same energy surface | 5,399 against 5,481 cm-1 (the run is at large amplitude) |
 | H2 total energy with the Thermostat off | wobbles by 10 meV over 100 fs |
-| Argon box, Thermostat set to 300 K | mean 298 K |
-| Argon box (600 atoms), Thermostat off | total energy changes by 0.001 eV in 1.3 ps |
+| Argon box (now on its published Lennard-Jones model, in the worker), Thermostat set to 300 K | mean 299 and 304 K in two runs of 12 readings |
+| Argon box (600 atoms), Thermostat off | total energy changes by 0.004 and 0.011 eV in 17 ps |
 | Drawn nuclei against simulated positions, while forces run | within about 0.7 px (rounding) |
 | Each atom's drawn cloud centred on its nucleus, while forces run | median 0.6 px, 90th percentile 1.5 px in a view 536 px tall; median 0.7 px, 90th percentile 2 to 2.6 px in the 686 px view of the test's 1560 × 1000 window |
 | Water molecule while forces run: brightest part of the cloud against the oxygen nucleus | within 1 px in a view 536 px tall; up to 1.5 px in the 686 px view |
@@ -167,6 +228,18 @@ The second needs Playwright with Chromium and a built `index.html`. Results at t
 The pixel figures grow with the view, because a taller view draws the same scene larger. `tests/page-accuracy.js` runs in a 1560 × 1000 window, where the view is 686 px tall.
 
 A still molecule is drawn directly from its sampled points.
+
+`tests/page-sandbox.js` drives Forces from and the worker engine through the page's own controls in Chromium (69 checks): the starting forces of every library scene, the labels and citations, switching forces with the motion kept, the thermostat, every wall setting and 2D in the worker, each pen, an element the model does not cover, the tally and composition chart under Tersoff, pause and resume, Undo, setup codes, changed constants, the three large scenes, the page's own forces and Spark above 6,000 atoms, and the refusal above a limit.
+
+| Check | Result |
+|---|---|
+| Published models against LAMMPS 22 Jul 2025 on 32 configurations (`tests/forcefield-accuracy.js`, 209 checks) | energies within 3e-14 relative and forces within 6e-13 eV/A, with two exceptions: the ionic model (1e-6 and 6e-7 eV/A, which is LAMMPS's own 7-digit erfc) and iron (3e-10 and 1e-3 eV/A, because its table is stored at one tenth of its resolution) |
+| Lattice constants, md.js against LAMMPS | equal to 2e-6 A: argon 5.2654, diamond 3.5656, silicon 5.4310 (Stillinger-Weber), copper 3.6150, iron 2.8553 A |
+| Energy conservation with the Thermostat off, every model (`tests/forcefield-md.js`, 70 checks) | wander below 2e-3 kT per atom |
+| md.js port of the page's own forces and bond rules against the running page, 8 sandboxes (`tests/forcefield-browser.js`) | forces within 1e-6 hartree/bohr, energies to 6 decimals |
+| Argon on the published model in the page, Thermostat set to 200 K | mean 200.1 K |
+| The same, Thermostat off | total energy changes by 7e-7 eV per atom over 2.4 ps |
+| Rock salt settled at 0 K in the page: Na-Cl distance, measured 2.820 A (`tools/sandbox-ion-check.js`) | page's own forces 2.859 A (343 ions), 2.929 A (729 ions); OPLS-AA ions 2.993 and 2.989 A |
 
 `tests/page-io.js` drives Import and Export through the page's own controls in Chromium (60 checks): every way in, the crystal cell and supercell, refusals with reasons, setup codes in a fresh page, pictures at screen size and 4K, a recorded video that plays back, each CSV, the JSON round trip, structure files read back with `io.js`, and the blocked-download fallback inside a sandboxed frame. `tools/io-check-page.py` then checks the files the page itself downloaded against PySCF 2.15.1:
 
@@ -180,6 +253,18 @@ A still molecule is drawn directly from its sampled points.
 The readers and writers themselves are checked by `tests/io-test.js` (126 checks against ASE, gemmi, Biopython, RDKit and PySCF reference answers) and `tools/io-check-writers.py`.
 
 Not measured here: this machine has no GPU, so the 4K picture was drawn by a software renderer and no frame rate was taken while recording. Fetch by identifier was tested against a stub server and with the network cut, not against the real Protein Data Bank or PubChem, which cannot be reached from the build machine.
+
+### Force fields against LAMMPS
+
+```bash
+node tests/forcefield-accuracy.js    # ff.js against LAMMPS: energies, forces, lattice constants (209 checks)
+node tests/forcefield-md.js          # md.js: energy conservation, thermostat, walls, 2D, worker protocol, Kick, pens, links, speed cap (70 checks)
+node tests/forcefield-browser.js     # md.js against the page's running sandbox, and the worker in Chromium (26 checks)
+node tests/page-sandbox.js           # Forces from and large scenes in the built page (69 checks)
+node tools/sandbox-ion-check.js      # rock salt settled in the page under the page's own forces and the OPLS-AA ions
+```
+
+The LAMMPS reference values and the data block of `ff.js` are written by `tools/forcefield-ref.py` (pip packages lammps 2025.7.22, mpich, moltemplate 2.23.0, ase), which reads every parameter from the files those packages ship. The results are in the table under Verification above.
 
 ### Atoms and molecules against reference codes
 
@@ -225,7 +310,9 @@ Not measured here: waiting times on other machines (the estimates under Method c
 - Pictures and video show the view, not the charts or tiles. Bond lines stay one pixel wide in a 4K picture. Video has no caption strip.
 - Cube and Molden files are written for restricted solutions in Cartesian basis functions: not for radicals and triplets, and not for def2-SVP or STO-3G beyond calcium, whose d functions are spherical.
 - Quantum forces at every step are limited to small molecules (about 30 basis functions with Hartree-Fock, 24 with a density functional). Larger scenes run with pair forces.
-- Electric forces between ions fade out beyond 16 A in large boxes.
+- Electric forces between ions fade out beyond 16 A in large boxes (the page's own forces); the published ion model uses a damped pairwise sum out to 12 A, not an Ewald sum.
+- Published models cover a short list of materials (see Forces from). There is no Tosi-Fumi salt, no atomistic water, no ReaxFF, no CaF2, ZnS or SrTiO3 model; those scenes run on the page's own forces. Tersoff has no forces between graphene sheets or between nanotubes. The Lennard-Jones forces are cut off smoothly at 2.5 sigma, which costs solid argon about 8% of its binding.
+- Large scenes: one worker on one core, no WebGPU, no pressure control, cubic boxes only. Above 20,000 atoms Undo rebuilds a scene from its recipe instead of restoring every position. Above 6,000 atoms each atom is drawn with a few points, and a click no longer selects single atoms.
 - Reactions are slow at this scale. Hydrogen and oxygen burn steadily, not explosively.
 
 ## Files
@@ -235,6 +322,9 @@ Not measured here: waiting times on other machines (the estimates under Method c
 - `solver.js` solves one atom or ion.
 - `mol.js` solves small molecules and runs their quantum dynamics.
 - `gk.js` computes pair forces between atoms from their electron clouds.
+- `ff.js` holds the published force fields and the neighbour lists; its data block is written by `tools/forcefield-ref.py` from files shipped with LAMMPS and moltemplate.
+- `md.js` is the molecular dynamics core for published models and large scenes, with a port of the page's own forces and bond rules; the page starts it in a Web Worker from its own source text.
+- `src/mdui.js` is the page side of Forces from: the choice of forces, the worker, limits and provenance text.
 - `io.js` reads and writes structure files (XYZ, PDB, mmCIF, CIF, MOL/SDF, LAMMPS data, cube, Molden, CSV, scene JSON).
 - `src/ioui.js` is the page side of Import and Export; `build.py` inlines it into the page script.
 - `src/qmui.js` is the page side of Method: the atom switches, the molecule method and basis set, Optimise geometry, Vibrations, the infrared chart and thermochemistry.

@@ -152,6 +152,7 @@ b,strong{font-weight:600}
 button:disabled,input:disabled{opacity:.4;cursor:default}
 button:disabled:hover{border-color:var(--line-2);color:inherit;background:var(--panel-2)}
 .btn-primary:disabled,.btn-primary:disabled:hover{border-color:var(--line-2);color:inherit}
+select.field.ffsel{flex:1 1 0;min-width:0;max-width:100%;cursor:pointer;text-overflow:ellipsis;appearance:auto} select.field option{background:var(--panel-2);color:var(--text)}
 .field{justify-content:flex-start;cursor:text} .field::placeholder{color:var(--faint)} .field:focus{border-color:var(--accent);outline:none}
 .seg{display:inline-flex;flex-wrap:wrap}
 .seg .btn+.btn,.ladder .btn+.btn{margin-left:-1px}
@@ -476,7 +477,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
         <section class="panel grp" data-grp="crystal">
           <header class="ph"><span class="label">Crystals</span><span class="help ph-meta">measured lattices</span></header>
           <div class="body"><div class="row" id="xtalBtns"></div>
-            <div class="ctl ctl-wide mt"><label class="label" for="cells">Cells per side</label><input type="range" id="cells" min="1" max="6" step="1" value="3"><output id="cellsOut"></output></div></div>
+            <div class="ctl ctl-wide mt"><label class="label" for="cells">Cells per side</label><input type="range" id="cells" min="1" max="20" step="1" value="3"><output id="cellsOut"></output></div></div>
         </section>
         <section class="panel grp" data-grp="life">
           <header class="ph"><span class="label">Life</span><span class="help ph-meta">measured structures</span></header>
@@ -494,7 +495,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <div class="body"><div class="row"><span id="boxBtns" class="row"></span><button class="btn" id="boxFill" title="This scene's atoms · fill a box with the atom types now in the scene">This scene's atoms</button></div>
             <p class="prose">Uses the rows under In the scene. Add rows with + Add atom and the Element picker, then press This scene's atoms.</p>
             <div class="ctl mt">
-              <label class="label" for="boxN">Atoms</label><input type="range" id="boxN" min="100" max="6000" step="100" value="600"><output id="boxNOut"></output>
+              <label class="label" for="boxN">Atoms</label><input type="range" id="boxN" min="100" max="80000" step="100" value="600"><output id="boxNOut"></output>
               <label class="label" for="boxA">Spacing</label><input type="range" id="boxA" min="3" max="12" step="0.5" value="6"><output id="boxAOut"></output>
             </div></div>
         </section>
@@ -650,7 +651,10 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
         <div class="acc-b"><div class="body">
           <div id="molRow"><div class="row"><span class="label">Molecule</span><span class="seg"><button class="btn" data-bond="1">Solved as a whole</button><button class="btn" data-bond="0">Separate atoms</button></span></div>
           <p class="prose" id="bondNote"></p></div>
-          <div class="row"><span class="label">Reactions</span><button class="btn btn-toggle" id="chemBtn">On</button><span class="help grow">bonds form, break and swap while forces run</span></div>
+          <div class="row"><label class="label" for="ffSel">Forces from</label><select class="field ffsel" id="ffSel" title="Forces from · where the forces between separate atoms come from: a published model, this page's own solution from the electron clouds, or that plus its estimated bond rules"></select></div>
+          <p class="prose" id="ffLine"></p>
+          <details class="more"><summary>What these forces leave out, and how large a scene they run</summary><p class="prose" id="ffNote"></p></details>
+          <div class="row"><span class="label">Reactions</span><button class="btn btn-toggle" id="chemBtn">On</button><span class="help grow">this page's estimated bond rules: bonds form, break and swap while forces run</span></div>
           <div class="row"><span class="label">Box shape</span><span class="seg"><button class="btn" data-border="box">Cube</button><button class="btn" data-border="round">Sphere</button></span></div>
           <div class="row"><span class="label">Walls</span><span class="seg"><button class="btn" data-wall="bounce">Bounce</button><button class="btn" data-wall="wrap">Wrap around</button><button class="btn" data-wall="none">None</button></span></div>
           <div class="row"><span class="label">Dimensions</span><span class="seg"><button class="btn" data-dim="3" title="3D · atoms move in all three directions">3D</button><button class="btn" data-dim="2" title="2D · atoms stay in one flat sheet">2D</button></span></div>
@@ -665,7 +669,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
       <section class="panel acc" data-acc="rules">
         <button class="ph acc-h"><span class="label">Interaction rules</span><span class="help ph-meta" id="sumRules"></span></button>
         <div class="acc-b"><div class="body">
-          <p class="prose lead" id="rulesHint">The matrix of forces between each pair of atom types appears here while forces run on a scene of separate atoms. Load a sandbox or press Run.</p>
+          <p class="prose lead" id="rulesHint">The matrix of forces between each pair of atom types appears here while the page's own electron-cloud forces run on a scene of separate atoms. Load a sandbox or press Run; a published model (Forces from, under World and physics) has fixed rules and shows none.</p>
           <div id="matBox">
             <div class="row"><span class="legend"><span><i class="sw bar" style="--c:var(--s)"></i>attract (−)</span><span><i class="sw bar" style="--c:var(--p)"></i>repel (+)</span><span>well depth in eV</span></span></div>
             <div class="mat" id="mat"></div>
@@ -764,17 +768,17 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Atom</b> shows one atom, or a row of atoms, from any of the 118 elements, down to the nucleus.</li>
             <li><b>Molecule</b> solves small molecules as a whole, with a choice of method and basis set, and can optimise their shape and find their vibrations.</li>
             <li><b>Crystal</b> builds measured lattices.</li>
-            <li><b>Sandbox</b> fills a box with up to 6,000 atoms that move and react.</li>
+            <li><b>Sandbox</b> fills a box with atoms that move and react: a few hundred to begin with, and tens of thousands in a background worker when you ask for them.</li>
             <li><b>Life</b> draws measured structures from biology, up to a complete virus.</li>
           </ul>
-          <p class="prose">Three words say where a number comes from: solved, measured or estimated. They appear under the top tiles and in tooltips, and are explained below. A structure you bring in yourself carries a fourth label: imported, not verified.</p>
+          <p class="prose">Three words say where a number comes from: solved, measured or estimated. They appear under the top tiles and in tooltips, and are explained below. A structure you bring in yourself carries a fourth label: imported, not verified. Forces between separate atoms can carry a fifth: published model.</p>
           <h4>Solved</h4>
           <ul class="prose">
             <li><b>Single atoms and ions</b>, all 118 elements: a self-consistent Kohn–Sham calculation on a 1,300-point radial grid. Orbitals, energies, radii and ionisation energies come from it. One-electron atoms are exact. Two switches under Method choose the treatment, and both are on when the page opens. <b>Spin-polarised</b> (local spin density approximation, Vosko–Wilk–Nusair 1980) lets unpaired electrons differ from paired ones, with Hund's-rule occupations; the orbital book then gives each energy for spin-up and spin-down electrons. <b>Scalar-relativistic</b> (the radial equation of Koelling and Harmon, 1977) adds the mass increase of fast electrons and the Darwin term, which shrinks the s orbitals of heavy atoms; spin–orbit splitting is averaged out and the nucleus is a point. Every atom number says which treatment produced it.</li>
             <li><b>Molecules</b>: the default is restricted Hartree–Fock in the STO-3G basis set. Method offers Hartree–Fock, three published density functionals (LDA, PBE, B3LYP) and MP2, with the published basis sets STO-3G (hydrogen to xenon), 3-21G and 6-31G (to krypton), 6-31G* and def2-SVP (to argon), up to 128 basis functions (90 for MP2). A molecule may carry a charge and unpaired electrons; radicals and triplets are solved with separate orbitals for the two spins (unrestricted). Results are molecular orbitals, partial charges, dipoles and the force on each nucleus. While forces run, a small molecule is solved again at every step and the same points follow its cloud.</li>
             <li><b>Optimise geometry</b> moves the atoms downhill on the chosen method's energy surface until the forces vanish and plays the real intermediate steps. The result is the equilibrium shape for that method and basis set, labelled computed, not measured.</li>
             <li><b>Vibrations</b>: harmonic frequencies from second derivatives of the energy at the optimised shape, infrared strengths from the change of the dipole moment (double-harmonic approximation), the zero-point energy, and thermochemistry from the ideal-gas, rigid-rotor, harmonic-oscillator model (McQuarrie 1976) at the playback temperature. A chosen vibration can be shown swinging: the nuclei follow the computed mode at a stated multiple of its zero-point amplitude, and the cloud drawn is the resting cloud carried along with the nearest atom, not solved again.</li>
-            <li><b>Forces between separate atoms</b> (pair forces): solved from the overlap of their electron clouds (Gordon–Kim model). Right for noble gases and ions.</li>
+            <li><b>Forces between separate atoms</b> (pair forces): solved from the overlap of their electron clouds (Gordon–Kim model). Right for noble gases and ions. Under Forces from (World and physics) this choice reads Electron clouds · solved here; it is where ionic scenes and every scene with changed constants start.</li>
             <li><b>Changed constants</b>: lengths scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², exact for this non-relativistic model.</li>
           </ul>
           <h4>Measured</h4>
@@ -784,9 +788,19 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Life structures</b>: atom positions measured by X-ray crystallography, from the Protein Data Bank. Each atom is drawn with its own solved cloud. The structure is not solved as a whole and forces are not offered.</li>
             <li><b>The nucleus</b>: drawn from its measured charge density. An exponential for the proton, a Gaussian for the lightest nuclei, and a flat core with a soft skin for the rest.</li>
           </ul>
+          <h4>Published models</h4>
+          <ul class="prose">
+            <li><b>Forces from</b>, under World and physics, offers a force field from the literature wherever one covers every atom in the scene, and library scenes start on it: Tersoff for diamond, graphene, nanotubes and carbon vapour, Stillinger–Weber for silicon, embedded-atom models for copper, gold and iron, Lennard-Jones for the noble gases. The status line under the view names the forces in use, and the note under the control gives the citation and what the model leaves out.</li>
+            <li><b>What a published model is</b>: a formula with parameters its authors fitted to measurements or to larger calculations. It is not measured and it is not solved from the electrons here. The parameters are read, not retyped, from the files shipped with LAMMPS and moltemplate, and every model is checked against LAMMPS itself (energies and forces on 32 test configurations, lattice constants, energy conservation).</li>
+            <li><b>The models</b>:<span id="ffList"></span></li>
+            <li><b>Salt and other ionic scenes</b> start on the page's own electron-cloud forces. The published ion values on offer (OPLS-AA) were fitted for ions dissolved in water and give a rock-salt crystal 6% to 8% too wide, so they are a choice, not the default. No package available to this project ships the Tosi–Fumi alkali-halide table, and nothing here is typed in from memory.</li>
+            <li><b>Not covered</b>: molecules and reactions (hydrogen, nitrogen, oxygen), calcium fluoride, zinc sulfide, strontium titanate, the five-metal alloy and mixtures across models. Those scenes use the page's own forces. Published models describe the real world, so they are switched off while constants are changed.</li>
+            <li><b>Large scenes</b>: every published model, and the page's own forces above 6,000 atoms, run in a background worker on one processor core, with neighbour lists so the cost grows in step with the number of atoms. Limits per source of force run from 10,000 atoms (the page's own forces between ions) to 80,000 (noble gases); the view shows the steps per second actually reached. Above 6,000 atoms each atom is drawn with two to eight points taken from its own solved cloud instead of a full cloud.</li>
+          </ul>
           <h4>Estimated</h4>
           <ul class="prose">
-            <li><b>Bonds while forces run</b>: how many bonds an atom makes, how strong and how long they are, from measured radii, electronegativities and melting points. Bonds form, break and swap partners; energy is tracked through every change.</li>
+            <li><b>Bonds while forces run</b> (Forces from: Electron clouds + bond rules): how many bonds an atom makes, how strong and how long they are, from measured radii, electronegativities and melting points. Bonds form, break and swap partners; energy is tracked through every change. These are this page's own rules, not a published reactive force field: they show which bonds can form and roughly how much energy that releases, while rates and products are not quantitative.</li>
+            <li><b>Lines under a published model</b>: Tersoff and Stillinger–Weber have no bond list, so atoms closer than 1.18 times the sum of their measured covalent radii are drawn joined and counted in the tally, for the eye only.</li>
             <li><b>Nuclear radii</b> with no direct measurement: a fit to measured radii, good to about 1 percent.</li>
             <li><b>Proton and neutron masses</b>, and the stability verdicts, under changed constants.</li>
           </ul>
@@ -794,7 +808,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <ul class="prose">
             <li><b>Your own structures</b>: Import (top bar, the Library, a file dropped on the page, or pasted text) reads XYZ and extended XYZ, PDB, mmCIF, crystal CIF, MOL and SDF, LAMMPS data, Gaussian cube and this page's own scene files. The atoms are shown exactly where the file puts them. The page cannot know whether those positions were measured, computed or drawn by hand, so the scene says imported, not verified, with the file name, wherever a built-in scene would say measured.</li>
             <li><b>What happens to it</b>: a molecule small enough for the chosen method and basis set (Method) is solved as a whole like the built-in ones. A file with a repeating cell becomes a crystal: its cell is outlined and repeated with Cells per side. Proteins, nucleic acids and anything above 6,000 atoms are shown as a fixed structure. Everything else is drawn as separate atoms.</li>
-            <li><b>Forces</b> are offered where they are for built-in scenes, and refused with the reason otherwise: above 6,000 atoms, or when a carbon-based structure lists no hydrogen atoms and is therefore incomplete.</li>
+            <li><b>Forces</b> are offered where they are for built-in scenes, and refused with the reason otherwise: above the largest scene the forces in use can run (10,000 to 80,000 atoms, stated under Forces from), or when a carbon-based structure lists no hydrogen atoms and is therefore incomplete.</li>
             <li><b>What is changed on the way in</b>, always with a note under Import: formal charges that add up to zero are dropped for a molecule; partial charges are rounded to whole charges; ions outside −1 to +4 make every atom neutral; only the first of several alternative positions is shown; a CIF that names a space group but lists no symmetry operators is not expanded. Bonds listed in a file are kept for export but are not drawn.</li>
             <li><b>By identifier</b>: Fetch asks the Protein Data Bank or PubChem for one entry over the network. It is a convenience only. A PubChem 3D shape is computed by PubChem, not measured.</li>
           </ul>
@@ -1088,7 +1102,9 @@ const XTAL={
   caf2:{name:"CaF₂",label:"Calcium fluoride · fluorite lattice",a:5.463,sp:[[20,2],[9,-1]],basis:[FCC,[.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>[x,y,z])))]},
   zns:{name:"ZnS",label:"Zinc sulfide · zinc-blende lattice",a:5.409,sp:[[30,0],[16,0]],basis:[FCC,sh(FCC,[.25,.25,.25])]},
   srtio3:{name:"SrTiO₃",label:"Strontium titanate · perovskite lattice",a:3.905,sp:[[38,0],[22,0],[8,0]],basis:[[[0,0,0]],[[.5,.5,.5]],[[.5,.5,0],[.5,0,.5],[0,.5,.5]]]},
-  hea:{name:"CrMnFeCoNi",label:"CrMnFeCoNi alloy · five metals at random on one lattice",a:3.59,sp:[[24,0],[25,0],[26,0],[27,0],[28,0]],basis:[FCC],alloy:true}
+  hea:{name:"CrMnFeCoNi",label:"CrMnFeCoNi alloy · five metals at random on one lattice",a:3.59,sp:[[24,0],[25,0],[26,0],[27,0],[28,0]],basis:[FCC],alloy:true},
+  cubig:{name:"Cu block",label:"Copper block · face-centred cubic, 16 cells per side",a:3.615,sp:[[29,0]],basis:[FCC],big:16},
+  sibig:{name:"Si block",label:"Silicon block · diamond cubic, 12 cells per side",a:5.431,sp:[[14,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))],big:12}
 };
 function xtalSites(x,n){
   if(x.imp){ const k=impCells(x.imp,n), sc=IO.supercell(x.imp.s,[k,k,k]), c=[0,0,0]; sc.atoms.forEach(a=>{ c[0]+=a.x; c[1]+=a.y; c[2]+=a.z; }); x.imp.cen=c.map(v=>v/sc.atoms.length); return x.sp.map(sp=>sc.atoms.filter(a=>a.Z===sp[0]&&Math.round(a.charge||0)===sp[1]).map(a=>[a.x,a.y,a.z])); }      // an imported unit cell, repeated
@@ -1105,7 +1121,7 @@ function xtalSites(x,n){
 
 /* ---------- state ---------- */
 const MAX_GROUPS=10;
-let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",colorU:false,penZ:null,sm:"type",shape:"orb",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,wide:false,chartOff:null,started:false,mode:"tours",hideL:false,hideR:false,accU:{},temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial",apol:true,arel:true,mmeth:"hf",mbasis:"sto-3g",mq:0,munp:null,vamp:3};
+let S={recipe:{kind:"row",id:"one"},groups:[],active:0,spacing:1,cells:3,color:"sm",colorU:false,penZ:null,sm:"type",shape:"orb",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,wide:false,chartOff:null,started:false,mode:"tours",hideL:false,hideR:false,accU:{},temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial",apol:true,arel:true,mmeth:"hf",mbasis:"sto-3g",mq:0,munp:null,vamp:3,ff:""};
 const cam={yaw:0.6,pitch:0.32,dist:10,F:1/Math.tan(0.35),center:[0,0,0],anim:null,level:"scene"};
 let clock=0;
 let sceneR=5, atomsR=5, nAtoms=1, perAtom=0, label="", dirty=true;
@@ -1218,7 +1234,7 @@ function undoUI(){ const b=$("undoBtn"), top=UNDO[UNDO.length-1]; b.disabled=!to
 function setStart(rec,v){ Object.defineProperty(rec,"start",{value:v,writable:true,configurable:true,enumerable:false}); }   // where a custom scene's atoms were when Run was last pressed; kept out of setup codes
 function startDrop(){ if(S.recipe.start) setStart(S.recipe,null); }
 function undoPush(what){
-  const run=SIM.on, small=nAtoms<=6000, pair=run&&SIM.mode==="pair"&&!!SIM.X, at=pair?new Map():null;      // positions are copied for every scene that can be edited; a whole virus is rebuilt from its recipe instead
+  const run=SIM.on, small=nAtoms<=SNAP_MAX, pair=run&&SIM.mode==="pair"&&!!SIM.X&&small, at=pair?new Map():null;      // positions are copied for every scene that can be edited; a whole virus is rebuilt from its recipe instead
   if(pair) SIM.atoms.forEach((a,i)=>{ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; at.set(a.p,i); });
   const d=snapshot(); LAYOUT_KEYS.forEach(k=>delete d[k]); delete d.groups; delete d.recipe; d.clip=d.clip.slice(); d.iso=Object.assign({},d.iso); d.consts.mass=Object.assign({},d.consts.mass);
   UNDO.push({what,d,recipe:S.recipe,start:S.recipe.start,label,active:S.active,god:Object.assign({},GOD),running:run,
@@ -1235,7 +1251,7 @@ function undoRun(){
   else if(st.groups[0].sites){ S.recipe=st.recipe; S.groups=st.groups.map(o=>over({sites:o.sites,part:o.part},o)); }
   else{ loadRecipe(st.recipe,true); S.groups.forEach((g,i)=>{ if(st.groups[i]) over(g,st.groups[i]); }); }
   label=st.label; S.active=Math.min(st.active,S.groups.length-1); structural(); faceView();
-  if(st.running){ simStart(); if(SIM.on&&SIM.mode==="pair"&&st.groups[0].vel){ let i=0; st.groups.forEach(o=>o.vel.forEach(v=>{ if(i<SIM.atoms.length&&isFinite(v[0])){ SIM.V[i*3]=v[0]; SIM.V[i*3+1]=v[1]; SIM.V[i*3+2]=v[2]; } i++; })); } }
+  if(st.running){ simStart(); if(SIM.on&&SIM.mode==="pair"&&st.groups[0].vel){ let i=0; st.groups.forEach(o=>o.vel.forEach(v=>{ if(i<SIM.atoms.length&&isFinite(v[0])){ SIM.V[i*3]=v[0]; SIM.V[i*3+1]=v[1]; SIM.V[i*3+2]=v[2]; } i++; })); if(SIM.eng==="wk") wkInit(false); } }
   if(st.start!==undefined&&S.recipe===st.recipe) setStart(S.recipe,st.start);
   say("Undone: "+st.what+".");
 }
@@ -1244,8 +1260,8 @@ $("undoBtn").onclick=()=>undoRun();
 function penGroup(make){ // the group the Add pen drops into: the picked element, or the selected row when none was picked
   if(S.penZ==null) return S.groups[S.active];
   let g=S.groups.find(x=>x.Z===S.penZ&&x.q===0&&!x.occ); if(g||!make) return g||null;
-  const sp=species(S.penZ,0); if(S.groups.length>=MAX_GROUPS||!sp||!S.groups[0].cloud){ say("The scene already holds "+MAX_GROUPS+" kinds of atom, the most it can, so the pen cannot add "+NAME[S.penZ-1].toLowerCase()+".",{bad:true}); return null; }
-  const pos=[]; g={Z:S.penZ,q:0,occ:null,solo:null,soloM:null,sites:pos,pos,starts:[],quats:[],sp}; cloudFor(g,S.groups[0].cloud.K); if(gl) g.nucBuf=gl.createBuffer(); S.groups.push(g); return g;
+  const sp=species(S.penZ,0); if(S.groups.length>=MAX_GROUPS||!sp||(!MEGA.on&&!S.groups[0].cloud)){ say("The scene already holds "+MAX_GROUPS+" kinds of atom, the most it can, so the pen cannot add "+NAME[S.penZ-1].toLowerCase()+".",{bad:true}); return null; }
+  const pos=[]; g={Z:S.penZ,q:0,occ:null,solo:null,soloM:null,sites:pos,pos,starts:[],quats:[],sp}; if(!MEGA.on){ cloudFor(g,S.groups[0].cloud.K); if(gl) g.nucBuf=gl.createBuffer(); } S.groups.push(g); return g;      // a large scene is drawn from one shared buffer, rebuilt when the atom list changes
 }
 function pickElement(Z){
   const low=NAME[Z-1].toLowerCase();
@@ -1381,7 +1397,8 @@ const BOXES={
   air:{name:"Air",what:"four nitrogen molecules per oxygen molecule",mols:[["n2",4],["o2",1]],T:300,a:7},
   steam:{name:"Steam",what:"water molecules",mols:[["h2o",1]],T:500,a:6},
   haber:{name:"N₂ + H₂",what:"one nitrogen per three hydrogen molecules",mols:[["n2",1],["h2",3]],T:2000,a:6},
-  rust:{name:"Iron + O₂",what:"two iron atoms per oxygen molecule",mols:[["fe",2],["o2",1]],T:1800,a:6}
+  rust:{name:"Iron + O₂",what:"two iron atoms per oxygen molecule",mols:[["fe",2],["o2",1]],T:1800,a:6},
+  argonbig:{name:"Argon × 40,000",what:"40,000 argon atoms, run in a background worker,",species:[[18,0]],T:60,a:4.5,big:40000}
 };
 function TPL(id){ if(id==="fe") return [[26,0,[0,0,0]]]; if(id==="o2") return [[8,0,[0.604,0,0]],[8,0,[-0.604,0,0]]]; const out=[]; MOLS[id].g.forEach(g=>g[2].forEach(p=>out.push([g[0],g[1],p]))); return out; }
 const BOARD=["u","c","t","g","H","d","s","b","ph",null,"e","mu","tau","Z",null,"ne","nm","nt","W",null];
@@ -1543,20 +1560,23 @@ function hud(){
   if(g&&g.sp&&cam.level==="nucleus"&&$("nucHint").textContent){ $("hudN").textContent=$("nucHint").textContent; return; }
   if(g&&g.sp&&cam.level==="atom"&&!molShown()&&!MEGA.on){ $("hudN").innerHTML=symQ(g.Z,g.q)+" · "+fmtCountOf(g.sp.Ne,"electron","electrons")+" · outer "+g.sp.out.id+"<sup>"+g.sp.out.occ+"</sup>"; return; }
   $("hudN").textContent=JOB.on&&!MOL.pending?base+(JOB.phase||"working")+"… · Cancel is under Method":molActive()&&MOL.pending?base+"solving the molecule"+(MOL.progress>0&&MOL.progress<1?" "+fmtPct(MOL.progress):"")+"…":
-    base+fmtCountOf(drawnPoints(),"point","points")+(fewPoints()?" while forces run":"")+(molShown()?" · solved ("+(MOL.res.label?molLabel(MOL.res):"Hartree–Fock")+")":"");
+    base+fmtCountOf(drawnPoints(),"point","points")+(rateText()?" · "+rateText():"")+(fewPoints()?" while forces run":"")+(molShown()?" · solved ("+(MOL.res.label?molLabel(MOL.res):"Hartree–Fock")+")":"");
 }
 
 /* ---------- forces: atoms move under quantum (Hartree-Fock) forces or pair forces from cloud overlap ---------- */
 /*__GK__*/
+/*__FF__*/
+/*__MD__*/
 const PAIR=pairEngine(), KB=3.166811e-6;
-const SIM={comp:[],compKeys:[],on:false,mode:"",id:0,time:0,temp:0,epot:0,trace:[],atoms:[],X:null,V:null,F:null,M:null,si:null,tabs:null,ns:0,hold:null,lastUI:0,warn:""};
+const SIM={comp:[],compKeys:[],on:false,mode:"",id:0,time:0,temp:0,epot:0,trace:[],atoms:[],X:null,V:null,F:null,M:null,si:null,tabs:null,ns:0,hold:null,lastUI:0,warn:"",eng:"page",plan:null,rate:0};
+/*__MDUI__*/
 function atomMass(Z){ const A=Math.max(massNumber(Z),Z); return (Z*PART.p.mass+(A-Z)*PART.n.mass)/DER.ml; }
 function simWhy(){
   const bx=bioOf(); if(bx&&bx.noH) return bx.imp?"the imported file lists no hydrogen atoms, so forces on it would be wrong":"X-rays do not see hydrogen atoms, so this measured structure has none and forces on it would be wrong";
   if(impNoH()) return "the imported file lists no hydrogen atoms, so forces on it would be wrong";
   if(nAtoms<2) return "forces need two or more atoms";
   if(molActive()){ if(molLive()&&MOL.worker) return ""; if(S.bond) return (MOL.worker?"this molecule is too large to solve at every step with this method":"quantum forces need a background worker, which this browser did not give the page")+"; set Molecule to Separate atoms (World and physics) to run with pair forces"; }
-  if(nAtoms>6000) return "there are too many atoms to run (limit 6,000)";
+  { const P=ffPlan(); if(nAtoms>P.limit) return "there are too many atoms to run with these forces ("+P.tag+": limit "+fmtCount(P.limit)+")"; }
   return "";
 }
 function freezeLayout(){ // from here on the atoms own their positions
@@ -1593,13 +1613,17 @@ function simStart(){
   let nb=0; S.groups.forEach(g=>nb+=(g.Z>2?5:1)*g.sites.length);
   if(molActive()&&molLive()&&MOL.worker){ SIM.mode="quantum"; clearTimeout(MOL.timer); MOL.pending=false; const gen=molSetup().gen; if(gen) nb=Math.max(nb,molSetup().nbf);
     MOL.worker.postMessage(Object.assign({type:"md",id:SIM.id,atoms:SIM.atoms.map(a=>({Z:a.g.Z,x:a.p[0],y:a.p[1],z:a.p[2],m:atomMass(a.g.Z)})),dt:nb<=2?12:16,T:S.temp,gamma:S.thermo?0.003:0,K:Math.min(S.count*1000,nb<=2?140000:nb<=7?70000:gen?30000:45000)},gen||{})); MOL.prev=null; MOL.tFrame=0; MOL.run=false; }
-  else{ SIM.mode="pair"; SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n);
+  else{ SIM.mode="pair"; const P=SIM.plan=ffPlan(); SIM.rate=0; SIM.rateT=0; SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n);
     const sps=ensureTables(); SIM.react=0; SIM.debt=0;
     SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; });
     SIM.flat=S.recipe.kind==="box"&&S.dim===2; SIM.L0=S.recipe.kind==="box"?S.recipe.L:Math.max(24,2.6*sceneR); SIM.box={L:SIM.L0*S.bsize}; borderLines(); SIM.rc=S.groups.some(g=>g.q!==0)?30:16; SIM.next=new Int32Array(n);
-    chemInit(); if(!SIM.chem&&S.groups.some(g=>g.q===0&&!CLOSED.includes(g.Z))) SIM.warn="Reactions are off";
-    if(keep&&R0.n===n){ simResume(R0); SIM.X0=R0.X0; }
-    else{ pairForces(); if(S.recipe.kind==="xtal"&&!canBond()&&S.wall!=="wrap") SIM.X0=SIM.X.slice(); }     // where a crystal's atoms started, to measure how far they move
+    const again=keep&&R0.n===n, C=SIM.carry&&SIM.carry.n===n?SIM.carry:null;
+    if(P.eng==="page") engBegin(false); else{ if(SIM.eng==="wk") wkStop(); SIM.eng="wk"; chemTables(n); SIM.stepN=0; SIM.lineN=0; SIM.chem=false; }
+    if(again){ simResume(R0); SIM.X0=R0.X0; }
+    else if(C){ SIM.V.set(C.V); SIM.time=C.time; SIM.trace=C.trace; SIM.comp=C.comp; SIM.compKeys=C.compKeys; }      // other forces, the same motion
+    if(P.eng==="wk") engBegin(again);
+    if(!P.id&&!SIM.chem&&S.groups.some(g=>g.q===0&&!CLOSED.includes(g.Z))) SIM.warn="Reactions are off";
+    if(!again&&S.recipe.kind==="xtal"&&!(P.id?SIM.chem:canBond())&&S.wall!=="wrap") SIM.X0=SIM.X.slice();     // where a crystal's atoms started, to measure how far they move
     bondLines(); }
   refreshUI();
 }
@@ -1643,13 +1667,14 @@ function chemInit(){
 }
 /* the atom list changed (a pen added or erased atoms): rebuild every per-atom array, keeping velocities and bonds */
 function simSync(map){
-  const n=SIM.atoms.length, o={V:SIM.V,bN:SIM.bN,bJ:SIM.bJ,bO:SIM.bO,cool:SIM.cool}, oldN=o.V.length/3, inv=new Int32Array(oldN).fill(-1); map.forEach((q,a)=>{ if(q>=0) inv[q]=a; });
+  const n=SIM.atoms.length, o={V:SIM.V,bN:SIM.bN,bJ:SIM.bJ,bO:SIM.bO,cool:SIM.cool}, P0=SIM.plan; nAtoms=n; const P=SIM.plan=ffPlan(), oldN=o.V.length/3, inv=new Int32Array(oldN).fill(-1); map.forEach((q,a)=>{ if(q>=0) inv[q]=a; });
   const sps=ensureTables(); SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n); SIM.next=new Int32Array(n); SIM.head=null; SIM.hold=null; SIM.X0=null; SIM.resume=null;
   SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; const q=map[i]; if(q>=0){ SIM.V[i*3]=o.V[q*3]; SIM.V[i*3+1]=o.V[q*3+1]; SIM.V[i*3+2]=o.V[q*3+2]; } });
   chemTables(n);
   for(let i=0;i<n;i++){ const q=map[i]; if(q<0||!o.bN) continue; SIM.cool[i]=o.cool[q]; for(let t=0;t<o.bN[q];t++){ const j=inv[o.bJ[q*NBMAX+t]]; if(j>i&&SIM.pc[SIM.si[i]*SIM.ns+SIM.si[j]]) addBond(i,j,o.bO[q*NBMAX+t]); } }
-  nAtoms=n; perAtom=Math.max(40,Math.min(perAtom,Math.floor(S.count*1000/n)));
-  pairForces(); bondLines(); simAfterMove(); buildTags(); hud();
+  if(MEGA.on!==(n>PAGE_MAX)) buildClouds(); else if(!MEGA.on) perAtom=Math.max(40,Math.min(perAtom,Math.floor(S.count*1000/n)));
+  SIM.rc=S.groups.some(g=>g.q!==0)?30:16; engBegin(true); bondLines(); simAfterMove(); buildTags(); hud();
+  if(P0&&P0.id&&P0.id!==P.id){ const t=FF_SHORT[P0.id].replace(/^./,c=>c.toUpperCase())+" does not cover the atoms now in the scene, so the forces come from "+(P.id?"the published model "+P.entry.name:"the electron clouds")+"."; if(STROKE) STROKE.note=t; else say(t); }
 }
 function slotOf(i,j){ const b=i*NBMAX; for(let s=0;s<SIM.bN[i];s++) if(SIM.bJ[b+s]===j) return s; return -1; }
 function addBond(i,j,o){ SIM.bJ[i*NBMAX+SIM.bN[i]]=j; SIM.bO[i*NBMAX+SIM.bN[i]++]=o; SIM.bJ[j*NBMAX+SIM.bN[j]]=i; SIM.bO[j*NBMAX+SIM.bN[j]++]=o; SIM.used[i]+=o; SIM.used[j]+=o; }
@@ -1743,13 +1768,14 @@ const godKey=(a,b)=>a.key<b.key?a.key+"|"+b.key:b.key+"|"+a.key;
 function ensureTables(){ // one table per pair of distinct species in the scene
   const sps=[]; S.groups.forEach(g=>{ if(!sps.includes(g.sp)) sps.push(g.sp); });
   const ns=sps.length; SIM.sps=sps; SIM.ns=ns; SIM.tabs=[]; SIM.mul=new Float64Array(ns*ns); SIM.sum=[];
+  if(SIM.plan&&SIM.plan.id){ SIM.tabs=null; SIM.mul.fill(1); return sps; }      // a published model brings its own forces: no pair tables are solved
   for(let i=0;i<ns;i++) for(let j=0;j<ns;j++){ const k=i*ns+j; if(j<i){ SIM.tabs[k]=SIM.tabs[j*ns+i]; SIM.sum[k]=SIM.sum[j*ns+i]; }
     else{ const ck=sps[i].key+"|"+sps[j].key+"|"+sps[i].mk+"|"+sps[j].mk; SIM.tabs[k]=TABC[ck]||(TABC[ck]=PAIR.table(sps[i],sps[j])); SIM.sum[k]=PAIR.summary(SIM.tabs[k]); }
     const m=GOD[godKey(sps[i],sps[j])]; SIM.mul[k]=m===undefined?1:m; }
   return sps;
 }
 const TABC={};
-function simStop(resolve){ if(!SIM.on) return; if(SIM.mode==="quantum"&&SIM.qNext) SIM.atoms.forEach((a,i)=>{ const q=SIM.qNext[i]; if(q){ a.p[0]=q[0]; a.p[1]=q[1]; a.p[2]=q[2]; } }); SIM.qNext=null; SIM.on=false; SIM.tool=null; if(SIM.mode==="quantum"&&MOL.worker){ MOL.worker.postMessage({type:"mdStop"}); MOL.key=""; if(resolve!==false) requestMol(); } }
+function simStop(resolve){ if(!SIM.on) return; if(SIM.mode==="quantum"&&SIM.qNext) SIM.atoms.forEach((a,i)=>{ const q=SIM.qNext[i]; if(q){ a.p[0]=q[0]; a.p[1]=q[1]; a.p[2]=q[2]; } }); SIM.qNext=null; SIM.on=false; SIM.tool=null; if(SIM.mode==="pair") wkStop(); if(SIM.mode==="quantum"&&MOL.worker){ MOL.worker.postMessage({type:"mdStop"}); MOL.key=""; if(resolve!==false) requestMol(); } }
 const po=[0,0]; let epAcc=0;
 function pairIJ(i,j,L,rc){
   const X=SIM.X, F=SIM.F; let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2];
@@ -1808,16 +1834,19 @@ function pairStep(dt){
 function simAfterMove(){ // nuclei markers, scene radius, trace
   const tick=(SIM.nbTick=(SIM.nbTick||0)+1);
   const fixedR=SIM.box&&S.wall!=="none"?Math.max(SIM.box.L*0.87,8):0; sceneR=fixedR; S.groups.forEach(g=>{ const ext=shownExtent(g); if(!fixedR) g.pos.forEach(p=>{ sceneR=Math.max(sceneR,Math.hypot(p[0],p[1],p[2])+ext); });
-    if(gl&&g.nucBuf){ const d=new Float32Array(g.pos.length*ST); g.pos.forEach((p,i)=>{ d[i*ST]=p[0]; d[i*ST+1]=p[1]; d[i*ST+2]=p[2]; }); gl.bindBuffer(gl.ARRAY_BUFFER,g.nucBuf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW); } });
+    if(gl&&g.nucBuf&&!MEGA.on){ const d=new Float32Array(g.pos.length*ST); g.pos.forEach((p,i)=>{ d[i*ST]=p[0]; d[i*ST+1]=p[1]; d[i*ST+2]=p[2]; }); gl.bindBuffer(gl.ARRAY_BUFFER,g.nucBuf); gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW); } });
+  if(MEGA.on) megaMove();
   dirty=true;
 }
 function simTrace(e){ SIM.trace.push([SIM.time*DER.fsPerAu,e]); if(SIM.trace.length>900) SIM.trace.splice(0,SIM.trace.length-900); }
 function simTick(now){
   if(!SIM.on) return;
-  if(SIM.mode==="pair"){ const t0=performance.now(), light=S.groups.some(g=>g.Z<3), dt=light?16:40; let k=0;
+  if(SIM.mode==="pair"&&ffPlan().key!==SIM.plan.key){ const was=SIM.plan, P=ffPlan(); simRestart(); if(was.id&&!P.id) say(P.note||"Forces now come from the electron clouds."); if(!SIM.on) return; }      // the box, the constants or the atoms changed what can run
+  if(SIM.mode==="pair"&&SIM.eng==="wk"){ const k=wkTick(now); if(k){ rateAdd(k,now); simTrace(SIM.epot*27.2114); bondLines(); simAfterMove(); } }
+  else if(SIM.mode==="pair"){ const t0=performance.now(), light=S.groups.some(g=>g.Z<3), dt=light?16:40; let k=0;
     do{ pairStep(dt); k++; }while(k<10&&performance.now()-t0<9);
     SIM.atoms.forEach((a,i)=>{ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; });
-    simTrace(SIM.epot*27.2114); bondLines(); simAfterMove(); }
+    rateAdd(k,now); simTrace(SIM.epot*27.2114); bondLines(); simAfterMove(); }
   if(SIM.mode==="quantum") quantumGlide();
   if(now-SIM.lastUI>450){ SIM.lastUI=now; refreshUI(); }
 }
@@ -1840,11 +1869,15 @@ const recName=rec=>rec.kind==="mol"&&MOLS[rec.id]?MOLS[rec.id].name:rec.kind==="
 function toView(){ if(stacked()) try{ $("view").parentNode.scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"}); }catch(e){} }      // stacked layout: a picked scene is brought on screen
 function loadScene(rec,o){ o=o||{};
   undoPush("loaded "+(o.name||recName(rec))); scnStop(true); say("");
-  S.thermo=true; S.penZ=null; if(o.set) Object.assign(S,o.set); S.mode=o.mode||KIND_OF[rec.kind]; if(rec.kind!=="box") S.temp=300;
+  S.thermo=true; S.penZ=null; S.ff=""; S.chem=true;      // a newly loaded scene starts on its best-founded forces
+  { const big=rec.kind==="xtal"?(XTAL[rec.id]||{}).big:rec.kind==="box"?(BOXES[rec.id]||{}).big:0;      // a large library scene brings its own size and gives the earlier one back afterwards
+    if(rec.kind==="xtal"){ if(big){ if(S.cellsWas==null) S.cellsWas=S.cells; S.cells=big; } else if(S.cellsWas!=null){ S.cells=S.cellsWas; S.cellsWas=null; } }
+    if(rec.kind==="box"){ if(big){ if(S.boxNWas==null) S.boxNWas=S.boxN; S.boxN=big; } else if(S.boxNWas!=null){ S.boxN=S.boxNWas; S.boxNWas=null; } } }
+  if(o.set) Object.assign(S,o.set); S.mode=o.mode||KIND_OF[rec.kind]; if(rec.kind!=="box") S.temp=300;
   loadRecipe(rec); if(o.groups){ S.groups=o.groups; label=""; } if(rec.kind==="box"&&rec.T!==undefined) S.temp=rec.T;
   if(!S.colorU) S.color=rec.kind!=="row"&&new Set(S.groups.map(g=>g.Z)).size>1?"elem":"sm";       // two or more elements: tell them apart; an explicit choice always wins
   structural(); faceView(); if(rec.kind==="box") simStart();
-  if((rec.kind==="box"||rec.kind==="xtal")&&S.groups.some((a,i)=>S.groups.some((b,j)=>j>=i&&GOD[godKey(a.sp,b.sp)]!==undefined)))
+  if((rec.kind==="box"||rec.kind==="xtal")&&!ffPlan().id&&S.groups.some((a,i)=>S.groups.some((b,j)=>j>=i&&GOD[godKey(a.sp,b.sp)]!==undefined)))
     say("Your edited rules are still in force.",{act:"Reset rules",run:()=>{ for(const k in GOD) delete GOD[k]; $("godReset").click(); refreshUI(); }});
   if(!o.stay) toView();
 }
@@ -1873,7 +1906,7 @@ $("bsize").oninput=e=>{ S.bsize=+e.target.value; if(SIM.box){ SIM.box.L=SIM.L0*S
 
 document.querySelectorAll("[data-dim]").forEach(b=>b.onclick=()=>{ const v=+b.dataset.dim; if(v===S.dim&&S.recipe.kind==="box") return; boxRebuild("dim",()=>{ S.dim=v; }); });
 const PEN_TITLE={}; document.querySelectorAll("[data-tool]").forEach(b=>PEN_TITLE[b.dataset.tool]=b.title);
-function penWhy(){ const bx=bioOf(); return (bx&&bx.noH)||nAtoms>6000?simWhy():""; }      // scenes where no pen can work; a single atom or a large molecule still takes pens
+function penWhy(){ const bx=bioOf(); return (bx&&bx.noH)||nAtoms>PAGE_MAX?simWhy():""; }      // scenes where no pen can work; a single atom or a large molecule still takes pens
 document.querySelectorAll("[data-tool]").forEach(b=>{ b.onpointerdown=e=>e.stopPropagation(); b.onclick=()=>{
   if(b.getAttribute("aria-disabled")==="true"){ say("Pens need forces, and forces are not available here: "+penWhy()+".",{bad:true}); return; }
   S.tool=b.dataset.tool; SIM.toolT=null; $("penBox").classList.toggle("compact",phone()); sandboxUI(); layoutUI();
@@ -1930,7 +1963,8 @@ function toolPoint(T){
   return [T.o[0]+t*T.d[0],T.o[1]+t*T.d[1],T.o[2]+t*T.d[2]];
 }
 function brushApply(now){
-  const T=SIM.tool; if(T&&SIM.on&&SIM.mode==="pair"&&(S.tool==="heat"||S.tool==="cool")){ const hot=S.tool==="heat", flat2=SIM.flat; let ek=0, cnt=0;
+  const T=SIM.tool; if(T&&SIM.on&&SIM.mode==="pair"&&SIM.eng==="wk"&&(S.tool==="heat"||S.tool==="cool")){ WK.w.postMessage({type:"set",brush:{o:T.o,d:T.d,rad:T.rad,hot:S.tool==="heat",pen:S.pen}}); SIM.toolT=ringTemp(T); return; }      // the worker applies the same rule to its own velocities
+  if(T&&SIM.on&&SIM.mode==="pair"&&(S.tool==="heat"||S.tool==="cool")){ const hot=S.tool==="heat", flat2=SIM.flat; let ek=0, cnt=0;
     for(let i=0;i<SIM.atoms.length;i++){ const px=SIM.X[i*3]-T.o[0], py=SIM.X[i*3+1]-T.o[1], pz=SIM.X[i*3+2]-T.o[2], t=px*T.d[0]+py*T.d[1]+pz*T.d[2]; if(Math.hypot(px-t*T.d[0],py-t*T.d[1],pz-t*T.d[2])>T.rad) continue;
       const hotEnough=hot&&keOf(i)>1.5*KB*20000;        // heat adds roughly 200 K a second per unit of strength, up to 20,000 K
       if(!hotEnough){ const f=hot?1+0.003*S.pen:Math.max(0.8,1-0.02*S.pen), j=hot?Math.sqrt(KB*3*S.pen/SIM.M[i]):0; for(let d=0;d<(flat2?2:3);d++) SIM.V[i*3+d]=SIM.V[i*3+d]*f+j*gauss1(); }
@@ -1939,18 +1973,20 @@ function brushApply(now){
   if(!T||!SIM.on||SIM.mode!=="pair"||(S.tool!=="add"&&S.tool!=="erase")||now-(SIM.lastBrush||0)<(S.tool==="add"?70/S.pen:70)) return; SIM.lastBrush=now;
   SIM.atoms.forEach((a,i)=>{ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; });
   const P=toolPoint(T), flat=SIM.flat, h=SIM.box?SIM.box.L/2-0.5:1e9;
-  if(S.tool==="add"){ if(SIM.atoms.length>=6000){ penSay("A scene holds at most 6,000 atoms."); return; } let p=null;
+  if(S.tool==="add"){ if(SIM.atoms.length>=SIM.plan.limit){ penSay("With these forces a scene holds at most "+fmtCount(SIM.plan.limit)+" atoms."); return; } let p=null; const gap2=penGap()**2;
     for(let tries=0;tries<12&&!p;tries++){ const r=T.rad*0.85*Math.sqrt(Math.random()), a=Math.random()*6.2832, u=r*Math.cos(a), v=r*Math.sin(a);
       const c=[P[0]+u*T.right[0]+v*T.up[0],P[1]+u*T.right[1]+v*T.up[1],flat?0:P[2]+u*T.right[2]+v*T.up[2]].map(x=>Math.max(-h,Math.min(h,x)));
-      let ok=true; for(let i=0;i<SIM.atoms.length&&ok;i++){ const q=SIM.atoms[i].p, dx=q[0]-c[0], dy=q[1]-c[1], dz=q[2]-c[2]; if(dx*dx+dy*dy+dz*dz<6.5) ok=false; } if(ok) p=c; }
-    if(!p){ penSay("No room under the ring: atoms start at least 1.3 Å apart. Make the pen larger or move it."); return; } const g=penGroup(true); if(!g) return; g.pos.push(p); g.starts.push(Math.floor(Math.random()*(g.cloud.K-perAtom+1))); if(g.quats) g.quats.push(randQuat());
-    if(gl){ if(g.nucBuf) gl.deleteBuffer(g.nucBuf); g.nucBuf=gl.createBuffer(); }
+      let ok=true; for(let i=0;i<SIM.atoms.length&&ok;i++){ const q=SIM.atoms[i].p, dx=q[0]-c[0], dy=q[1]-c[1], dz=q[2]-c[2]; if(dx*dx+dy*dy+dz*dz<gap2) ok=false; } if(ok) p=c; }
+    if(!p){ penSay("No room under the ring: atoms start at least "+fmtLen(Math.sqrt(gap2)*A0)+" apart. Make the pen larger or move it."); return; } const g=penGroup(true); if(!g) return; g.pos.push(p); if(g.cloud&&g.starts) g.starts.push(Math.floor(Math.random()*(g.cloud.K-perAtom+1))); if(g.quats) g.quats.push(randQuat());
+    if(gl&&!MEGA.on){ if(g.nucBuf) gl.deleteBuffer(g.nucBuf); g.nucBuf=gl.createBuffer(); }
     const map=SIM.atoms.map((_,i)=>i); SIM.atoms.push({g,gi:S.groups.indexOf(g),p}); map.push(-1); simSync(map); }
-  else{ const keep=[], map=[]; let gone=0, floor=false;
+  else{ const keep=[], map=[], dead=new Set(); let gone=0, floor=false;
     SIM.atoms.forEach((a,i)=>{ const q=a.p, px=q[0]-T.o[0], py=q[1]-T.o[1], pz=q[2]-T.o[2], t=px*T.d[0]+py*T.d[1]+pz*T.d[2];
       const dd=flat?Math.hypot(q[0]-P[0],q[1]-P[1]):Math.hypot(px-t*T.d[0],py-t*T.d[1],pz-t*T.d[2]);
       if(dd<T.rad&&SIM.atoms.length-gone<=2) floor=true;
-      if(dd<T.rad&&SIM.atoms.length-gone>2){ gone++; const k=a.g.pos.indexOf(a.p); a.g.pos.splice(k,1); a.g.starts.splice(k,1); if(a.g.quats) a.g.quats.splice(k,1); } else { keep.push(a); map.push(i); } });
+      if(dd<T.rad&&SIM.atoms.length-gone>2){ gone++; dead.add(a.p); } else { keep.push(a); map.push(i); } });
+    if(gone) S.groups.forEach(g=>{ const idx=[]; g.pos.forEach((p,k)=>{ if(!dead.has(p)) idx.push(k); }); if(idx.length===g.pos.length) return; const same=g.sites===g.pos;      // one pass per kind of atom, however many atoms the ring took
+      if(g.starts) g.starts=idx.map(k=>g.starts[k]); if(g.quats) g.quats=idx.map(k=>g.quats[k]); g.pos=idx.map(k=>g.pos[k]); if(same) g.sites=g.pos; });
     if(floor) penSay("Erase leaves the last two atoms, because forces need two. Use Undo or Start again.");
     if(!gone) return; SIM.atoms=keep; const act=S.groups[S.active];
     S.groups=S.groups.filter(g=>g.pos.length>0); S.active=Math.max(0,S.groups.indexOf(act)); SIM.atoms.forEach(a=>a.gi=S.groups.indexOf(a.g)); simSync(map); }
@@ -2003,7 +2039,7 @@ function sandboxUI(){
   $("god").value=m; $("godOut").textContent=fmtMult(m);
 }
 $("mat").addEventListener("click",e=>{ const b=e.target.closest("[data-mi]"); if(!b) return; matSel=[+b.dataset.mi,+b.dataset.mj]; sandboxUI(); });
-function setGod(i,j,m){ const ns=SIM.ns; SIM.mul[i*ns+j]=SIM.mul[j*ns+i]=m; if(m===1) delete GOD[godKey(SIM.sps[i],SIM.sps[j])]; else GOD[godKey(SIM.sps[i],SIM.sps[j])]=m; }
+function setGod(i,j,m){ const ns=SIM.ns; if(SIM.on&&SIM.eng==="wk"&&!WK.redo) WK.redo=performance.now(); SIM.mul[i*ns+j]=SIM.mul[j*ns+i]=m; if(m===1) delete GOD[godKey(SIM.sps[i],SIM.sps[j])]; else GOD[godKey(SIM.sps[i],SIM.sps[j])]=m; }
 $("god").oninput=e=>{ if(!matSel||!SIM.sps) return; setGod(matSel[0],matSel[1],+e.target.value); sandboxUI(); };
 $("godRandom").onclick=()=>{ if(!SIM.sps) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,Math.round((Math.random()*5-2)*10)/10); sandboxUI(); layoutUI(); };
 $("godReset").onclick=()=>{ if(!SIM.sps) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,1); sandboxUI(); layoutUI(); };
@@ -2041,7 +2077,7 @@ function faceView(){ // called when a scene is loaded or rebuilt: face-on for a 
   if(faceOn()){ cam.yaw=0; cam.pitch=0; cam.faced=true; } else if(cam.faced){ cam.yaw=0.6; cam.pitch=0.32; cam.faced=false; } dirty=true; }
 let homeAt=0;
 function viewHome(){ const now=performance.now(); if(now-homeAt<400) return; homeAt=now; const f=faceOn(); cam.yaw=f?0:0.6; cam.pitch=f?0:0.32; goLevel(cam.level||"scene",false,500); dirty=true; }   // re-centre, refit and straighten
-const rulesLive=()=>SIM.mode==="pair"&&!!SIM.sps&&(SIM.on||!!SIM.resume);   // forces run on separate atoms, or are paused and will carry on
+const rulesLive=()=>SIM.mode==="pair"&&!!SIM.sps&&!!SIM.tabs&&(SIM.on||!!SIM.resume);   // forces run on separate atoms, or are paused and will carry on
 const canBond=()=>!!SIM.sps&&SIM.sps.some(x=>chemOf(x).val>0);   // false for ions and noble gases: no bond can form between them
 let srRun=null;
 function simUI(){
@@ -2051,24 +2087,23 @@ function simUI(){
   { const X0=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null, X=X0&&X0.imp?null:X0, Zx=X&&X.sp.length===1?X.sp[0][0]:0, melt=X?(X.melt||(Zx&&Zx!==6?ELD[Zx-1][6]:0)):0, tk=$("tempTick"), on=melt>0&&melt<3000;      // measured melting points; carbon's forms do not melt at these pressures
     tk.hidden=!on; if(on){ tk.style.left=(melt/3000*100)+"%"; tk.title="melts at "+fmtTemp(melt)+", measured"; tk.classList.toggle("flip",melt>1860); tk.classList.toggle("mid",melt>=1200&&melt<=1860); setHTML(tk,"<span>melts "+fmtTemp(melt)+" · measured</span>"); } }
   $("temp").value=S.temp; if(!(EDIT&&EDIT.el===$("tempOut"))) $("tempOut").textContent=fmtTemp(S.temp); $("tempOut").title=S.temp===0?"0 K: the atoms settle to rest":"The temperature the Thermostat holds. Click to type a value";
-  $("chemBtn").classList.toggle("on",S.chem); const noSpark=!(SIM.on&&SIM.mode==="pair"&&SIM.chem); $("simSpark").setAttribute("aria-disabled",noSpark);
+  const FP=ffUI(), noSpark=!(SIM.on&&SIM.mode==="pair"&&SIM.chem)||!!SIM.linkOnly; $("simSpark").setAttribute("aria-disabled",noSpark);
   $("simRun").title=why?"Not available: "+why:SIM.on?"Pause · hold the atoms where they are (Space)":SIM.resume?"Run · carry on from where it was paused (Space)":"Run · let the atoms move under the forces between them (Space)";
   $("simKick").title=SIM.on?"Kick · give every atom a random shove":"Kick · works while the atoms are moving: press Run first"; $("simSpark").title=noSpark?"Spark · available while forces run with Reactions on":"Spark · break one bond in ten so loose atoms can start a chain reaction. With the Thermostat off the reaction heat stays in the gas.";
   $("simReset").title=S.recipe.kind==="custom"&&!S.recipe.from?"Reset · put the atoms back where they were when Run was last pressed":"Reset · rebuild "+recName(S.recipe.from||S.recipe)+" as it was loaded"; $("thermoBtn").title=S.thermo?"Thermostat on · atoms are held near the set temperature":"Thermostat off · energy is conserved, so reactions heat the gas";
-  $("chemBtn").textContent=S.chem?"On":"Off"; $("chemBtn").title=S.chem?"Reactions on · bonds form, break and swap while forces run":"Reactions off · atoms feel pair forces only";
   const cen=SIM.mode==="pair"&&SIM.chem&&SIM.bN&&SIM.atoms.length===nAtoms?census():null; $("censusRow").hidden=!(cen);
   if(cen&&SIM.on){ const rec={t:SIM.time*DER.fsPerAu,c:{}}; cen.forEach(c=>{ rec.c[c[0]]=c[1]; if(!SIM.compKeys.includes(c[0])) SIM.compKeys.push(c[0]); }); SIM.comp.push(rec); if(SIM.comp.length>400) SIM.comp.splice(0,SIM.comp.length-400); }
   $("thermoBtn").classList.toggle("on",S.thermo); SIM.cenTop=cen?cen.find(c=>!/^[A-Z][a-z]?[¹²³⁴-⁹]*[⁺⁻]?•?$/.test(c[0]))||null:null; layoutUI();
   SIM.cen=cen; if(cen) setHTML($("census"),cen.slice(0,9).map(c=>`<span class="pill">${c[0]} <b>×${fmtCount(c[1])}</b></span>`).join("")+(cen.length>9?`<span class="help">+${cen.length-9} more</span>`:""));
-  $("simNote").textContent=SIM.on?fmtTime(SIM.time*DER.fsPerAu)+" · "+fmtTemp(SIM.temp)+" · "+(SIM.mode==="quantum"?"quantum forces":SIM.chem&&canBond()?"pair forces + bonds":"pair forces")+(SIM.warn?" · "+SIM.warn:""):why||(SIM.resume?"paused at "+fmtTime(SIM.resume.time*DER.fsPerAu)+" · press Run to continue":SIM.pausedQ?"press Run to start again from rest":"press Run to let the atoms move");
-  $("simNote").title=$("simNote").textContent;
+  $("simNote").textContent=SIM.on?fmtTime(SIM.time*DER.fsPerAu)+" · "+fmtTemp(SIM.temp)+" · "+(SIM.mode==="quantum"?"quantum forces":SIM.plan.label)+(SIM.warn?" · "+SIM.warn:""):why||(SIM.resume?"paused at "+fmtTime(SIM.resume.time*DER.fsPerAu)+" · press Run to continue":SIM.pausedQ?"press Run to start again from rest":molActive()&&molLive()?"press Run to let the atoms move":"press Run · "+FP.label);
+  $("simNote").title=$("simNote").textContent+(SIM.on&&SIM.mode==="pair"?" · "+fmtCountOf(nAtoms,"atom","atoms")+(rateText()?" at "+rateText():"")+(SIM.eng==="wk"?(WK.local?", on the page thread (this browser gave no background worker)":", in a background worker"):"")+" · Forces from, under World and physics, says where these forces come from":"");
   capLive(); sceneUI();
 }
 $("simRun").onclick=()=>{
   if(RUN.scn&&RUN.paused){ const was=RUN.simWas; tourPause(false); if(!was&&!SIM.on) simStart(); return; }      // in a tour, Pause and Run hold and release the captions too
   if(RUN.scn&&SIM.on){ tourPause(true); return; }
   if(SIM.on){ simPause(); refreshUI(); } else simStart(); };
-$("simKick").onclick=()=>{ if(!SIM.on){ say("Kick works while the atoms are moving: press Run first.",{bad:true}); return; } if(SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",kick:1500}); else for(let i=0;i<SIM.atoms.length;i++) for(let d=0;d<3;d++) SIM.V[i*3+d]+=Math.sqrt(KB*1500/SIM.M[i])*gauss1(); };
+$("simKick").onclick=()=>{ if(!SIM.on){ say("Kick works while the atoms are moving: press Run first.",{bad:true}); return; } if(SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",kick:1500}); else if(SIM.eng==="wk") WK.w.postMessage({type:"set",kick:1500}); else for(let i=0;i<SIM.atoms.length;i++) for(let d=0;d<3;d++) SIM.V[i*3+d]+=Math.sqrt(KB*1500/SIM.M[i])*gauss1(); };
 $("thermoBtn").onclick=()=>{ S.thermo=!S.thermo; if(SIM.on&&SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",gamma:S.thermo?0.003:0}); simUI(); };
 /* ---- layout: side panels, tabs, collapsible settings with a one-line summary each ---- */
 const KIND_OF={row:"atom",mol:"molecule",xtal:"crystal",box:"sandbox",bio:"life"};
@@ -2094,7 +2129,7 @@ function layoutUI(){
   ptSum();
   $("sumOrb").textContent=shown?(MOL.solo!=null?"showing orbital "+(MOL.solo+1):moUn(MOL.res)?MOL.res.nalpha+" ↑ and "+MOL.res.nbeta+" ↓ filled":MOL.res.nocc+" filled"):g.solo?"showing "+g.solo:fmtCountOf(g.sp.Ne,"electron","electrons");
   $("sumLook").textContent="by "+cn[S.color]+" · "+fmtCountOf(drawnPoints(),"point","points");
-  $("sumWorld").textContent=(S.border==="round"?"sphere":"cube")+" · "+(S.wall==="none"?"no walls":S.wall==="wrap"?"wrap around":"bounce")+(S.chem?" · reactions on":" · reactions off");
+  $("sumWorld").textContent=(S.border==="round"?"sphere":"cube")+" · "+(S.wall==="none"?"no walls":S.wall==="wrap"?"wrap around":"bounce")+" · "+ffPlan().tag;
   $("sumRules").textContent=rulesLive()?fmtCountOf(SIM.sps.length,"atom type","atom types")+(Object.keys(GOD).length?" · edited rules":" · solved rules"):"shown while forces run";
   $("sumSm").textContent=altered()?"changed constants":"our universe";
   // only show what applies
@@ -2143,13 +2178,14 @@ document.querySelectorAll(".acc-h").forEach(h=>h.onclick=()=>{ const sec=h.paren
   if(open){ const s0=sec.closest(".side").getBoundingClientRect(), s=s0.height?s0:{top:0,bottom:window.innerHeight}, r=sec.getBoundingClientRect(), top=Math.max(s.top,0), bottom=Math.min(s.bottom,window.innerHeight);     // a section opened at the bottom edge is brought into view
     if(r.bottom>bottom+1) scrollSec(sec,r.height>bottom-top?"start":"nearest"); } });
 $("resetAll").onclick=()=>{ undoPush("reset every setting"); scnStop(true); simStop(false); for(const k in GOD) delete GOD[k]; C0.lep="e"; C0.sel="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; applyConstants();
-  Object.assign(S,{spacing:1,cells:3,color:"sm",colorU:false,penZ:null,sm:"type",shape:"orb",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial",accU:{},chartOff:null,mode:"tours",apol:true,arel:true,mmeth:"hf",mbasis:"sto-3g",mq:0,munp:null,vamp:3});
+  Object.assign(S,{spacing:1,cells:3,color:"sm",colorU:false,penZ:null,sm:"type",shape:"orb",inten:1,count:200,clip:[1,1,1],spin:true,motion:true,nuc:true,bond:true,chem:true,thermo:true,temp:300,boxN:600,boxA:6,wall:"bounce",dim:3,tool:"rotate",brush:0.18,pen:1,border:"box",bsize:1,tableMode:"block",tab:"radial",accU:{},chartOff:null,mode:"tours",apol:true,arel:true,mmeth:"hf",mbasis:"sto-3g",mq:0,munp:null,vamp:3,ff:"",cellsWas:null,boxNWas:null});
   loadRecipe({kind:"row",id:"one"}); S.groups=[mkGroup(26,0)]; label=""; cam.level="scene"; structural(); say("Every setting is back to its starting value.",{act:"Undo",run:undoRun}); };
-$("chemBtn").onclick=()=>{ S.chem=!S.chem; const was=SIM.on&&SIM.mode==="pair", st=S.recipe.start; if(was){ simStop(false); simStart(); if(st) setStart(S.recipe,st); } else refreshUI(); };
-function spark(){ if(!(SIM.on&&SIM.mode==="pair"&&SIM.chem)) return 0; const n=SIM.atoms.length, hit=[];
+$("chemBtn").onclick=()=>{ if(ffPlan().id){ if(ffPlan().bondable) ffChoose("bonds"); else say("These atoms have full shells, so this page's bond rules have nothing to join.",{bad:true}); return; }
+  S.ff="gk"; S.chem=!S.chem; const was=SIM.on&&SIM.mode==="pair", st=S.recipe.start; if(was){ simStop(false); simStart(); if(st) setStart(S.recipe,st); } else refreshUI(); };
+function spark(){ if(!(SIM.on&&SIM.mode==="pair"&&SIM.chem)||SIM.linkOnly) return 0; const n=SIM.atoms.length, hit=[];
   for(let i=0;i<n;i++) for(let s=0;s<SIM.bN[i];s++){ const j=SIM.bJ[i*NBMAX+s]; if(j>i&&Math.random()<0.1) hit.push(i,j); }
-  for(let q=0;q<hit.length;q+=2){ removeBond(hit[q],hit[q+1]); kick([hit[q],hit[q+1]],0.12); SIM.cool[hit[q]]=SIM.cool[hit[q+1]]=SIM.stepN+400; } return hit.length/2; }
-$("simSpark").onclick=()=>{ if(!(SIM.on&&SIM.mode==="pair"&&SIM.chem)){ say("Spark needs a running scene with Reactions on.",{bad:true}); return; } const n=spark();
+  for(let q=0;q<hit.length;q+=2){ removeBond(hit[q],hit[q+1]); kick([hit[q],hit[q+1]],0.12); SIM.cool[hit[q]]=SIM.cool[hit[q+1]]=SIM.stepN+400; } if(SIM.eng==="wk"&&hit.length) wkInit(true); return hit.length/2; }
+$("simSpark").onclick=()=>{ if(!(SIM.on&&SIM.mode==="pair"&&SIM.chem)||SIM.linkOnly){ say("Spark needs a running scene with Reactions on.",{bad:true}); return; } const n=spark();
   say(n?"Spark broke "+fmtCountOf(n,"bond","bonds")+" into loose atoms."+(S.thermo?" The Thermostat is holding "+fmtTemp(S.temp)+" and removes the reaction heat: switch it off to let the heat build.":""):"There are no bonds to break yet."); refreshUI(); };
 $("simReset").onclick=()=>{ undoPush("reset the scene"); simStop(false); if(S.recipe.from) S.recipe=S.recipe.from; const st=S.recipe.kind==="custom"&&S.recipe.start;
   if(st){ S.groups=st.groups.map(g=>({Z:g.Z,q:g.q,occ:g.occ||null,solo:null,soloM:null,sites:g.sites.map(p=>[p[0],p[1],p[2]])})); S.active=Math.min(S.active,S.groups.length-1); S.spacing=1; structural(); }   // a custom scene goes back to where Run was last pressed
@@ -2172,7 +2208,8 @@ vec3 ramp(float t){vec3 a=vec3(.10,.04,.24),b=vec3(.45,.09,.47),c=vec3(.80,.22,.
 if(t<.3)return mix(a,b,t/.3);if(t<.55)return mix(b,c,(t-.3)/.25);if(t<.78)return mix(c,d,(t-.55)/.23);return mix(d,e,(t-.78)/.22);}
 void main(){vec3 q=aPos;
 float hh=fract(sin(dot(aPos,vec3(127.1,311.7,74.7))*43.17)*43758.5453);
-if(uTravel>1.5){q=mix(aPos,aK1,uLerp);}
+if(uTravel>2.5){q=aPos+aK1;}
+else if(uTravel>1.5){q=mix(aPos,aK1,uLerp);}
 else if(uTravel>.5){float u=fract(uTime*(.035+.03*hh)+hh)*4.;float sg=floor(u);float f=u-sg;vec3 a,b,c,d;
 if(sg<1.){a=aK3;b=aPos;c=aK1;d=aK2;}else if(sg<2.){a=aPos;b=aK1;c=aK2;d=aK3;}else if(sg<3.){a=aK1;b=aK2;c=aK3;d=aPos;}else{a=aK2;b=aK3;c=aPos;d=aK1;}
 q=.5*(2.*b+(c-a)*f+(2.*a-5.*b+4.*c-d)*f*f+(3.*b-a-3.*c+d)*f*f*f);}
@@ -2206,19 +2243,24 @@ function cloudFor(g,K){
   g.cloud=clouds[k]; return k;
 }
 const PARTC=GROUP_HEX.map(rgb), partRGB=v=>v===255?[1,0.95,0.72]:PARTC[v%8];
-const MEGA={on:false,vbo:null,n:0};
+const MEGA={on:false,vbo:null,cbuf:null,cen:null,k:0,n:0};
 function buildMega(){ // one draw call: a few points per atom, each taken from that element's own solved cloud
-  const k=Math.max(2,Math.min(8,Math.round(S.count*1000/nAtoms))), NS=4096, n=nAtoms*k, d=new Float32Array(n*ST); let o=0; perAtom=k;
+  const k=Math.max(2,Math.min(8,Math.round(S.count*1000/nAtoms))), NS=4096, n=nAtoms*k, d=new Float32Array(n*ST), cen=new Float32Array(n*3); let o=0, oc=0; perAtom=k;      // level of detail: the more atoms, the fewer points each one gets
   {
     S.groups.forEach((g,gi)=>{ const cs=sampleCloud(g,NS), byPart=S.color==="part"&&g.part, byEl=S.color==="elem"||byPart; let col=rgb(groupHex(gi));
       for(let pi=0;pi<g.pos.length;pi++){ const p=g.pos[pi]; if(byPart){ const c0=partRGB(g.part[pi]), w=g.part[pi]===255?1.5:0.85; col=[c0[0]*w,c0[1]*w,c0[2]*w]; } for(let j=0;j<k;j++){ const r=((Math.random()*NS)|0)*ST, z=2*Math.random()-1, t=Math.sqrt(1-z*z), a=Math.random()*6.2832;
-        d[o]=p[0]+cs[r]; d[o+1]=p[1]+cs[r+1]; d[o+2]=p[2]+cs[r+2]; d[o+3]=byEl?col[0]:cs[r+3]; d[o+4]=byEl?col[1]:cs[r+4]; d[o+5]=byEl?col[2]:cs[r+5]; d[o+6]=cs[r+6];
+        cen[oc++]=p[0]; cen[oc++]=p[1]; cen[oc++]=p[2];      // each point is stored relative to its atom; the atom centres are a second, small buffer that is all a moving scene rewrites
+        d[o]=cs[r]; d[o+1]=cs[r+1]; d[o+2]=cs[r+2]; d[o+3]=byEl?col[0]:cs[r+3]; d[o+4]=byEl?col[1]:cs[r+4]; d[o+5]=byEl?col[2]:cs[r+5]; d[o+6]=cs[r+6];
         d[o+7]=t*Math.cos(a); d[o+8]=z; d[o+9]=t*Math.sin(a); d[o+10]=(Math.random()<0.5?-1:1)*(1.2+2.2*Math.random()); o+=ST; } } }); }
-  MEGA.on=true; MEGA.n=n; if(gl){ if(!MEGA.vbo) MEGA.vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,MEGA.vbo); gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW); }
+  MEGA.on=true; MEGA.n=n; MEGA.k=k; MEGA.cen=cen; if(gl){ if(!MEGA.vbo){ MEGA.vbo=gl.createBuffer(); MEGA.cbuf=gl.createBuffer(); } gl.bindBuffer(gl.ARRAY_BUFFER,MEGA.vbo); gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER,MEGA.cbuf); gl.bufferData(gl.ARRAY_BUFFER,cen,gl.DYNAMIC_DRAW); }
   S.groups.forEach(g=>{ g.nbs=null; g.cloud=null; }); hud(); dirty=true;
 }
+function megaMove(){ // the atoms of a large scene moved: only their centres are sent to the graphics card again
+  const k=MEGA.k, c=MEGA.cen; let tot=0, q=0; S.groups.forEach(g=>tot+=g.pos.length); if(!c||tot*k*3!==c.length){ buildMega(); return; }
+  S.groups.forEach(g=>{ const P=g.pos; for(let i=0;i<P.length;i++){ const p=P[i]; for(let j=0;j<k;j++){ c[q++]=p[0]; c[q++]=p[1]; c[q++]=p[2]; } } });
+  if(gl&&MEGA.cbuf){ gl.bindBuffer(gl.ARRAY_BUFFER,MEGA.cbuf); gl.bufferData(gl.ARRAY_BUFFER,c,gl.DYNAMIC_DRAW); } }
 function buildClouds(){
-  MEGA.on=false; if(nAtoms>6000){ buildMega(); return; }
+  MEGA.on=false; if(nAtoms>PAGE_MAX){ buildMega(); return; }
   perAtom=Math.max(40,Math.floor(S.count*1000/nAtoms));
   const K=Math.min(240000,Math.max(perAtom,Math.min(60000,perAtom*4))), used={};
   if(perAtom>K) perAtom=K;
@@ -2297,7 +2339,7 @@ function dragAtom(t,g,gi,p){
     const cy=Math.cos(cam.yaw), sn=Math.sin(cam.yaw), cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch), C=cam.center;
     const q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]], z1=-sn*q[0]+cy*q[2], w=cam.dist-(sp*q[1]+cp*z1), u=w/(vh*cam.F/2);
     p[0]+=u*(dx*cy-dy*sp*sn); p[1]-=u*dy*cp; p[2]+=u*(dx*sn+dy*sp*cy);       // the inverse of the camera basis in project(): screen-up is [sin yaw·sin pitch, cos pitch, −cos yaw·sin pitch]
-    if(SIM.on){ const i=SIM.hold; if(SIM.mode==="pair"){ SIM.X[i*3]=p[0]; SIM.X[i*3+1]=p[1]; SIM.X[i*3+2]=p[2]; } else MOL.worker.postMessage({type:"mdSet",move:{i,p:[p[0],p[1],p[2]]}}); }
+    if(SIM.on){ const i=SIM.hold; if(SIM.mode==="pair"){ SIM.X[i*3]=p[0]; SIM.X[i*3+1]=p[1]; SIM.X[i*3+2]=p[2]; if(SIM.eng==="wk") WK.w.postMessage({type:"set",hold:i,move:{i,p:[p[0],p[1],p[2]]}}); } else MOL.worker.postMessage({type:"mdSet",move:{i,p:[p[0],p[1],p[2]]}}); }
     else{ MOL.want=""; simAfterMove(); } dirty=true; });
   const up=()=>{ if(!down) return; down=false;
     if(!moved){ S.active=gi; S.penZ=null; refreshUI(); buildTags(); dirty=true; return; }
@@ -2324,11 +2366,12 @@ function draw(){
       gl.uniform1f(U.uWob,-1); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MOL.n); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); }
     else if(MEGA.on&&MEGA.vbo){ bindBuf(MEGA.vbo); gl.uniform1f(U.uMode,S.color==="sub"||S.color==="elem"||S.color==="part"?0:S.color==="dens"?1:2); gl.uniform3f(U.uTint,eTint[0],eTint[1],eTint[2]);
       gl.uniform1f(U.uAlpha,(DBG.noCloud?0:1)*0.22*S.inten*Math.sqrt(350000/Math.max(MEGA.n,1))*Math.min(1.6,Math.max(0.55,cam.dist/(sceneR*3.2))));
-      gl.uniform1f(U.uWob,-1); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MEGA.n); gl.uniform1f(U.uWob,0); }
+      if(aK[0]>=0){ gl.bindBuffer(gl.ARRAY_BUFFER,MEGA.cbuf); gl.enableVertexAttribArray(aK[0]); gl.vertexAttribPointer(aK[0],3,gl.FLOAT,false,12,0); }      // per point: the centre of its atom
+      gl.uniform1f(U.uTravel,3); gl.uniform1f(U.uWob,-1); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.POINTS,0,MEGA.n); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); }
     else S.groups.forEach((g,gi)=>{ if(!g.cloud||!g.cloud.vbo) return; bindBuf(g.cloud.vbo); gl.uniform3f(U.uTint,...(S.color==="sm"?eTint:rgb(groupHex(gi))));
       for(let i=0;i<g.pos.length;i++){ const p=g.pos[i]; gl.uniform3f(U.uOff,p[0]-C[0],p[1]-C[1],p[2]-C[2]); if(S.color==="part"&&g.part){ const c=partRGB(g.part[i]); gl.uniform3f(U.uTint,c[0],c[1],c[2]); } const qt=g.quats&&g.quats[i]; if(qt) gl.uniform4f(U.uQ,qt[0],qt[1],qt[2],qt[3]); gl.drawArrays(gl.POINTS,g.starts[i],perAtom); } });
     gl.uniform4f(U.uQ,0,0,0,1);
-    if(SIM.lineN&&SIM.lineBuf&&!mShown&&!DBG.noLines){ bindBuf(SIM.lineBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.8); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.lineN); }
+    if(SIM.lineN&&SIM.lineBuf&&!mShown&&!DBG.noLines){ bindBuf(SIM.lineBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.8*Math.min(1,Math.sqrt(3000/Math.max(1,SIM.lineN/2))));      /* thousands of bond lines are drawn fainter, so a large network does not hide the atoms */ gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.lineN); }
     if(SIM.borderN&&((SIM.on&&SIM.mode==="pair")||(!SIM.on&&S.recipe.kind==="box"))&&!DBG.noLines){ bindBuf(SIM.borderBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.7); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.borderN); }
     if(IMPV.cellN&&IMPV.cellBuf&&!DBG.noLines){ bindBuf(IMPV.cellBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.7); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,IMPV.cellN); }      // the outline of an imported crystal's cells
     // nuclei as markers until the camera is close enough to resolve one
@@ -2441,7 +2484,7 @@ function refreshUI(){
   on("[data-color]","color",S.color); on("[data-sm]","sm",S.sm); on("[data-shape]","shape",S.shape); on("[data-tab]","tab",chartTab());
   on("[data-bio]","bio",S.recipe.kind==="bio"?S.recipe.id:""); on("[data-row]","row",S.recipe.kind==="row"?S.recipe.id:""); on("[data-mol]","mol",S.recipe.kind==="mol"?S.recipe.id:""); on("[data-xtal]","xtal",S.recipe.kind==="xtal"?S.recipe.id:"");
   $("spin").classList.toggle("on",S.spin); $("nuc").classList.toggle("on",S.nuc); $("motion").classList.toggle("on",S.motion); markLevel(); ledger();
-  $("cells").value=S.cells; $("cells").disabled=S.recipe.kind!=="xtal"; { const X=S.recipe.kind==="xtal"?XTAL[S.recipe.id]:null, k=X&&X.imp?impCells(X.imp,S.cells):S.cells; $("cellsOut").textContent=k+" × "+k+" × "+k; $("cellsOut").title=fmtCountOf(k**3,"unit cell","unit cells")+(k<S.cells?" · held at "+k+" per side, the most this imported cell can be repeated here":""); }
+  $("cells").value=S.cells; $("cells").disabled=S.recipe.kind!=="xtal"; { const X=S.recipe.kind==="xtal"?XTAL[S.recipe.id]:null, k=X&&X.imp?impCells(X.imp,S.cells):S.cells; $("cellsOut").textContent=k<10?k+" × "+k+" × "+k:k+"³ cells"; $("cellsOut").title=fmtCountOf(k**3,"unit cell","unit cells")+(k<S.cells?" · held at "+k+" per side, the most this imported cell can be repeated here":""); }
   $("spacing").value=S.spacing; $("spacingOut").textContent=fmtMult(S.spacing);
   $("inten").value=S.inten; $("intenOut").textContent=fmtMult(S.inten);
   $("count").value=S.count; countUI();
@@ -2568,8 +2611,8 @@ function sceneUI(){
     else tile(2,NA,simWhy()?"forces not offered":"press Run",simWhy()||"Interaction energy relative to the start, once forces run");
     if(moved){ const X=SIM.X, X0=SIM.X0, n=X.length/3; let s=0; for(let i=0;i<n;i++) s+=Math.hypot(X[i*3]-X0[i*3],X[i*3+1]-X0[i*3+1],X[i*3+2]-X0[i*3+2]);
       tile(3,unitHTML(fmtLen(s/n*A0)),"computed mean","Average distance each atom has moved from where it started. In a solid it stays a fraction of an ångström; once the crystal melts it keeps climbing."); }
-    else if(live&&SIM.mode==="pair"&&SIM.chem&&SIM.bN){ let nb=0; for(let i=0;i<SIM.bN.length;i++) nb+=SIM.bN[i]; const top=SIM.cenTop, can=canBond(); tile(3,cnt(nb/2),top?top[0]+" ×"+cnt(top[1]):can?"none formed":S.groups.some(x=>x.q!==0)?"held by charge":"full shells",(can?"Bonds between atoms now, estimated":"Ions and noble gases have full shells, so no bonds form between these atoms")+(top?". Most common bonded group: "+top[0]:"")); }
-    else tile(3,NA,!S.chem?"reactions off":simWhy()?"forces not offered":"press Run","Bonds are counted while forces run with Reactions on");
+    else if(live&&SIM.mode==="pair"&&SIM.chem&&SIM.bN){ let nb=0; for(let i=0;i<SIM.bN.length;i++) nb+=SIM.bN[i]; const top=SIM.cenTop, can=canBond(); tile(3,cnt(nb/2),top?top[0]+" ×"+cnt(top[1]):can?"none formed":S.groups.some(x=>x.q!==0)?"held by charge":"full shells",(SIM.linkOnly?"Pairs of atoms closer than 1.18 times the sum of their measured covalent radii, counted for the eye; the published model has no bond list of its own":can?"Bonds between atoms now, estimated":"Ions and noble gases have full shells, so no bonds form between these atoms")+(top?". Most common bonded group: "+top[0]:"")); }
+    else tile(3,NA,simWhy()?"forces not offered":ffPlan().id&&!FF_COVALENT.includes(ffPlan().id)?"no bond list":!ffPlan().id&&!S.chem?"reactions off":"press Run",ffPlan().id?"A published model has no bond list; for covalent networks near neighbours are counted while forces run":"Bonds are counted while forces run with Reactions on");
   }
   sceneTitle=name||plain(sym);
   { const it=impItem(); if(it) detailTip=plain(detailTip||detail)+" · "+it.prov; }      // an imported scene always carries where it came from
@@ -2862,8 +2905,8 @@ const A={
   bio(id){ loadRecipe({kind:"bio",id}); structural(); }, clip(i,v){ S.clip[i]=v; },
   atom(Z){ loadRecipe({kind:"row",id:"one"}); S.groups=[mkGroup(Z,0)]; label=""; structural(); },
   mol(id,spacing,apart){ S.bond=!apart; loadRecipe({kind:"mol",id}); if(spacing) S.spacing=spacing; structural(); },
-  xtal(id,cells){ S.cells=cells; loadRecipe({kind:"xtal",id}); structural(); },
-  box(id,n,T,o){ o=o||{}; const B=BOXES[id]; S.boxN=n; S.boxA=o.a||B.a; S.dim=o.dim||3; S.wall=o.wall||"bounce"; S.border="box"; S.bsize=1; boxLoad({kind:"box",id,name:B.name,mols:B.mols,species:B.species||[],T}); },
+  xtal(id,cells){ S.cells=cells; S.ff=""; loadRecipe({kind:"xtal",id}); structural(); },
+  box(id,n,T,o){ o=o||{}; const B=BOXES[id]; S.ff=""; S.boxN=n; S.boxA=o.a||B.a; S.dim=o.dim||3; S.wall=o.wall||"bounce"; S.border="box"; S.bsize=1; boxLoad({kind:"box",id,name:B.name,mols:B.mols,species:B.species||[],T}); },
   run(T){ if(T!==undefined) setTemp(T); if(!SIM.on) simStart(); },
   orbital(n,l,m){ const g=S.groups[0], o=ensureOrb(g.sp,n,l); if(!o) return; g.solo=o.id; g.soloM=m; structural(true); },
   whole(){ const g=S.groups[0]; g.solo=null; g.soloM=null; structural(true); },
@@ -2872,17 +2915,17 @@ const A={
   ramp(key,to,over){ const from=key==="temp"?S.temp:C0[key]; RUN.ramps.push({key,from,to,t0:performance.now(),dur:over*1000}); },
   consts(o){ Object.assign(C0,o); if(o.lep) C0.sel=o.lep; constantsChanged(); },
   physics(){ C0.lep="e"; C0.sel="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; constantsChanged(); },
-  rules(kind){ if(!SIM.sps) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,kind==="real"?1:kind==="flip"?-1:Math.round((Math.random()*5-2)*10)/10); }
+  rules(kind){ if(!SIM.sps||!SIM.tabs) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,kind==="real"?1:kind==="flip"?-1:Math.round((Math.random()*5-2)*10)/10); }
 };
 const SCN=[
   {id:"salt",chart:true,name:"Salt crystallises",tag:"Sandbox",c:"#338ced",dur:45,blurb:"A hot vapour of sodium and chloride ions cools and locks into crystal grains.",steps:[
     [0,()=>{ A.color("elem"); A.tab("energy"); A.box("salt",700,2000); },"700 ions fly around as a 2,000 K vapour. Opposite charges already pair up."],
     [6,()=>A.ramp("temp",300,24),"Cooling begins. Watch pairs join into chains and clumps as the energy falls."],
     [30,null,"At room temperature the clumps settle into the alternating pattern of rock salt."]]},
-  {id:"argon",name:"Argon rain",tag:"Sandbox",c:"#00a888",dur:40,blurb:"A noble gas has only a faint attraction. Cool it enough and droplets still form.",steps:[
+  {id:"argon",name:"Argon rain",tag:"Sandbox",c:"#00a888",dur:40,blurb:"A noble gas has only a faint attraction. Cool it enough and its atoms still clump together.",steps:[
     [0,()=>{ A.color("elem"); A.tab("energy"); A.box("argon",900,160,{a:5.5}); },"Argon atoms at 160 K bounce off each other and never stick."],
-    [6,()=>A.ramp("temp",25,20),"Cooling towards 25 K. Their pull is 300 times weaker than salt's, so it only matters when they slow down."],
-    [28,null,"Cold enough: atoms gather into droplets held by that faint attraction."]]},
+    [6,()=>A.ramp("temp",25,20),"Cooling towards 25 K. Their pull is nearly 500 times weaker than the pull between two of salt's ions, so it only matters when they slow down."],
+    [28,null,"Cold enough: neighbours pair up and gather into small clumps held by that faint attraction."]]},
   {id:"melt",chart:true,name:"Melt a crystal",tag:"Crystal",c:"#e76624",dur:42,blurb:"A salt crystal is heated from room temperature until it shakes apart.",steps:[
     [0,()=>{ A.color("elem"); A.tab("energy"); A.xtal("nacl",3); A.run(300); },"343 ions sit in a perfect rock-salt lattice at 300 K, each jiggling in place."],
     [6,()=>A.ramp("temp",3000,22),"Heating to 3,000 K. The energy trace climbs as the ions are shaken apart."],
@@ -2897,10 +2940,10 @@ const SCN=[
     [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("loose",600,3000); },"600 loose atoms at 3,000 K. Hydrogen can make one bond, oxygen two, nitrogen three, carbon four."],
     [6,()=>A.ramp("temp",400,22),"Cooling. Atoms that meet with a bond to spare join; the tally fills with whatever chance assembles."],
     [30,null,"Expect water, methane-like fragments, carbon chains and oddities no chemist would bottle."]]},
-  {id:"copper",name:"A metal droplet",tag:"Sandbox",c:"#eb6263",dur:40,blurb:"Copper vapour cools into a droplet where every atom bonds to many neighbours.",steps:[
+  {id:"copper",name:"A metal droplet",tag:"Sandbox",c:"#eb6263",dur:40,blurb:"Copper vapour cools into clusters where every atom is held by many neighbours.",steps:[
     [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("copper",500,2500); },"Copper atoms as a 2,500 K vapour."],
-    [5,()=>A.ramp("temp",600,20),"Cooling. A metal atom is not limited to a few bonds: each one grabs up to twelve neighbours."],
-    [27,null,"Droplets of metal: a dense tangle of faint bonds, not separate molecules."]]},
+    [5,()=>A.ramp("temp",600,20),"Cooling. A metal atom is not limited to a few bonds: it is held by every neighbour it can reach, up to twelve in solid copper."],
+    [27,null,"Clusters of metal: atoms packed against as many neighbours as they can find, not separate molecules."]]},
   {id:"life",name:"Scale of life",tag:"Life",c:"#3ccf91",dur:62,blurb:"From one amino acid to a protein, DNA and a complete virus, each a measured structure at its real size.",steps:[
     [0,()=>{ A.color("elem"); A.clip(0,1); A.tab("radial"); A.bio("aa_ala"); },"Alanine as it sits inside a protein: the five atoms X-rays can see. Proteins are chains of these, in 20 varieties."],
     [9,()=>A.bio("insulin"),"Insulin: 51 amino acids in two chains, one colour each. Every point is drawn from the electron density around a measured atom position."],
@@ -2926,10 +2969,10 @@ const SCN=[
     [9,()=>spark(),"A spark frees some oxygen atoms."],
     [14,null,"An iron-oxygen bond is far stronger than an oxygen-oxygen one, so loose oxygen sticks to the iron clusters."],
     [30,null,"The tally fills with iron-oxygen clusters: the first step of rusting."]]},
-  {id:"tubesim",name:"Nanotube under heat",tag:"Crystal",c:"#338ced",dur:40,blurb:"A carbon nanotube holds its shape at room temperature, then is heated until it frays.",steps:[
-    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("energy"); A.xtal("tube",4); A.run(300); },"A carbon nanotube, every atom bonded to three neighbours. At 300 K it only shivers."],
+  {id:"tubesim",name:"Nanotube under heat",tag:"Crystal",c:"#338ced",dur:40,blurb:"A carbon nanotube holds its shape at room temperature, then is heated to 6,000 K, where it writhes and buckles.",steps:[
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("energy"); A.xtal("tube",4); A.run(300); },"A carbon nanotube: every atom away from its open ends is joined to three neighbours. At 300 K it only shivers."],
     [10,()=>A.ramp("temp",6000,20),"Heating towards 6,000 K. Carbon-carbon bonds are among the strongest there are."],
-    [32,null,"Bonds at the open ends give way first and the tube starts to fray."]]},
+    [32,null,"The tube writhes and buckles and a few bonds let go, yet in these few picoseconds it stays in one piece."]]},
   {id:"h2",chart:true,name:"Two atoms make a bond",tag:"Molecule",c:"#9887ef",dur:34,blurb:"Two hydrogen atoms are released apart and pull each other into a molecule.",steps:[
     [0,()=>{ A.color("sub"); A.tab("energy"); A.mol("h2",2.4); },"Two hydrogen atoms, 1.8 Å apart. Their electron clouds barely overlap."],
     [5,()=>A.run(0),"Released. The shared electrons pull both nuclei inwards; forces come from solving the molecule at every step."],
@@ -3071,7 +3114,7 @@ slotsUI();
 
 
 /*__QMUI__*/
-window.__AT={JOB,VIB,molSetup,SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
+window.__AT={FF,WK,ffPlan,MEGA,JOB,VIB,molSetup,SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
 /*__IOUI__*/
 
 /* ---------- type-in editing: any underlined value can be clicked and replaced ---------- */
@@ -3123,8 +3166,8 @@ document.querySelectorAll(".tapw").forEach(el=>{ el.textContent=TAP; });
 /* ---------- boot ---------- */
 function snapshot(){ const custom=S.recipe.kind==="custom"; return {recipe:S.recipe,cells:S.cells,active:S.active,label,
   groups:S.groups.map(g=>({Z:g.Z,q:g.q,occ:g.occ||undefined,solo:g.solo,soloM:g.soloM,sites:custom?g.sites:undefined})), iso:ISO,
-  spacing:S.spacing,color:S.color,colorU:S.colorU,penZ:S.penZ,sm:S.sm,shape:S.shape,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,chartOff:S.chartOff,started:S.started,mode:S.mode,hideL:S.hideL,hideR:S.hideR,accU:S.accU,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,pen:S.pen,border:S.border,bsize:S.bsize,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab,apol:S.apol,arel:S.arel,mmeth:S.mmeth,mbasis:S.mbasis,mq:S.mq,munp:S.munp,vamp:S.vamp}; }
-const SETTING_KEYS=["cells","spacing","color","colorU","penZ","sm","shape","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","chartOff","started","mode","hideL","hideR","accU","temp","boxN","boxA","wall","dim","brush","pen","border","bsize","tableMode","tab","apol","arel","mmeth","mbasis","mq","munp","vamp"];
+  spacing:S.spacing,color:S.color,colorU:S.colorU,penZ:S.penZ,sm:S.sm,shape:S.shape,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,chartOff:S.chartOff,started:S.started,mode:S.mode,hideL:S.hideL,hideR:S.hideR,accU:S.accU,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,pen:S.pen,border:S.border,bsize:S.bsize,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab,apol:S.apol,arel:S.arel,mmeth:S.mmeth,mbasis:S.mbasis,mq:S.mq,munp:S.munp,vamp:S.vamp,ff:S.ff}; }
+const SETTING_KEYS=["cells","spacing","color","colorU","penZ","sm","shape","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","chartOff","started","mode","hideL","hideR","accU","temp","boxN","boxA","wall","dim","brush","pen","border","bsize","tableMode","tab","apol","arel","mmeth","mbasis","mq","munp","vamp","ff"];
 function applySettings(d){ // every setting a snapshot carries; restore() and undo both come through here
   if(d.iso){ for(const k in ISO) delete ISO[k]; Object.assign(ISO,d.iso); }
   if(d.consts&&PART[d.consts.lep]){ Object.assign(C0,d.consts); C0.sel=C0.lep; applyConstants(); }
@@ -3137,6 +3180,7 @@ function restore(d){
   if(d.imp){ const id=impUnpack(d.imp); if(!id) return false; d.recipe=Object.assign({},d.recipe,{id}); delete d.imp; }      // an imported structure travels inside the setup
   else if(/^imp\d+$/.test(d.recipe.id||"")&&!impKnown(d.recipe)) return false;
   applySettings(d); if(d.mode===undefined) S.mode=KIND_OF[d.recipe.kind]||"tours";
+  if(d.ff===undefined) S.ff="gk";      // a setup saved before Forces from existed ran on the page's own forces, and still does
   if(d.recipe.kind==="custom"){ S.recipe=d.recipe.opt?{kind:"custom",opt:d.recipe.opt}:{kind:"custom"}; S.groups=d.groups.filter(g=>g.sites).map(g=>({Z:g.Z,q:g.q,occ:g.occ||null,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM,sites:g.sites})); if(!S.groups.length) return false; }
   else if(d.recipe.kind==="row"&&!ROWS[d.recipe.id]){ S.recipe={kind:"row",id:"edited"}; S.groups=d.groups.map(g=>Object.assign(mkGroup(g.Z,g.q),{occ:g.occ||null,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM})); }
   else{ loadRecipe(d.recipe,true); if(!S.groups.length) return false; S.groups.forEach((g,i)=>{ const o=d.groups[i]; if(o){ g.Z=o.Z; g.q=o.q; g.occ=o.occ||null; g.solo=o.solo||null; g.soloM=o.soloM==null?null:o.soloM; } }); }

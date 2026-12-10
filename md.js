@@ -22,7 +22,9 @@ function mdEngine(FF){
           v, mass        optional velocities (3n) and masses (per atom, Float64Array(n)); masses default to the potential's
           box            {L: edge or [lx,ly,lz], wall:"bounce"|"wrap"|"none", shape:"box"|"round", flat:false}
           dt, T, thermo, gamma   time step, target temperature (K), thermostat on/off, friction per time unit (page: 0.002 per atomic time unit)
-          seed, io, skin, kB, sort (false to keep atoms in the caller's order internally), time and debt (to continue an earlier run) */
+          seed, io, skin, kB, sort (false to keep atoms in the caller's order internally), time and debt (to continue an earlier run)
+          dmax           optional safety net: the furthest an atom may move in one step (as LAMMPS fix nve/limit). Atoms that would move further
+                         are slowed to that and counted in sim.limited; with sensible starting positions it never acts */
   function create(cfg){
     const pot=cfg.pot, n=cfg.n, U=factors(pot,cfg.io), R=rng(cfg.seed||12345);
     const X=new Float64Array(n*3), V=new Float64Array(n*3), F=new Float64Array(n*3), M=new Float64Array(n), type=Int32Array.from(cfg.type), X0=new Float64Array(n*3);
@@ -30,7 +32,7 @@ function mdEngine(FF){
     const sortable=!pot.noSort&&cfg.sort!==false&&n>=(cfg.sortFrom||3000); let tmpF=null, tmpI=null, cellKey=null, cellCount=null;
     for(let i=0;i<n*3;i++){ X[i]=cfg.x[i]*U.len; if(cfg.v) V[i]=cfg.v[i]*U.len/U.time; }
     for(let i=0;i<n;i++) M[i]=cfg.mass?cfg.mass[i]*U.mass:pot.mass[type[i]];
-    const S={pot,n,X,V,F,M,type,time:0,steps:0,epot:0,ekin:0,temp:0,hold:-1,tool:null,rebuilds:0,units:U,rng:R,debt:0,
+    const S={pot,n,X,V,F,M,type,time:0,steps:0,epot:0,ekin:0,temp:0,hold:-1,tool:null,rebuilds:0,units:U,rng:R,debt:0,dmax:(cfg.dmax||0)*U.len,limited:0,
       dt:(cfg.dt||0)*U.time, T:cfg.T||0, thermo:!!cfg.thermo, gamma:0, kB:cfg.kB||U.kB,
       box:{L:[1,1,1],p:[false,false,false]}, wall:"none", shape:"box", flat:false, nl:null, skin:0, rl:0};
     /* friction: the page's value (0.002 per atomic time unit, about 83 per picosecond) unless given */
@@ -72,7 +74,10 @@ function mdEngine(FF){
     function step(k){ k=k||1; const dt=S.dt, L=S.box.L;
       for(let q=0;q<k;q++){
         const wrap=S.wrap, bounce=S.wall==="bounce"&&S.shape==="box", round=S.shape==="round"&&S.wall!=="none", flat=S.flat, hold=S.hold<0?-1:where[S.hold], c=S.thermo?Math.exp(-S.gamma*dt):1, kT=S.kB*S.T;
+        const vmax2=S.dmax>0&&dt>0?(S.dmax/dt)*(S.dmax/dt):0;      // optional safety net (cfg.dmax): no atom moves further than dmax in one step
         for(let i=0;i<n;i++){ if(hold===i){ V[i*3]=V[i*3+1]=V[i*3+2]=0; continue; } const a=0.5*dt/M[i];
+          if(vmax2){ const vx=V[i*3]+a*F[i*3], vy=V[i*3+1]+a*F[i*3+1], vz=V[i*3+2]+a*F[i*3+2], s2=vx*vx+vy*vy+vz*vz;
+            if(!(s2<=vmax2)){ const f=s2>0&&isFinite(s2)?Math.sqrt(vmax2/s2):0; V[i*3]=f?vx*f:0; V[i*3+1]=f?vy*f:0; V[i*3+2]=f?vz*f:0; F[i*3]=F[i*3+1]=F[i*3+2]=0; S.limited++; } }
           for(let d=0;d<3;d++){ const o=i*3+d, h=L[d]/2; V[o]+=a*F[o]; let x=X[o]+dt*V[o];
             if(wrap){ if(S.box.p[d]){ if(x>=h) x-=L[d]; else if(x<-h) x+=L[d]; } }
             else if(bounce){ if(x>h){ x=Math.max(-h,2*h-x); V[o]=-Math.abs(V[o]); } else if(x<-h){ x=Math.min(h,-2*h-x); V[o]=Math.abs(V[o]); } }
@@ -84,6 +89,7 @@ function mdEngine(FF){
         let cx=0, cy=0, cz=0, mt=0;
         const hold2=S.hold<0?-1:where[S.hold];      // the list rebuild may have moved the held atom to another slot
         for(let i=0;i<n;i++){ if(hold2===i) continue; const a=0.5*dt/M[i]; V[i*3]+=a*F[i*3]; V[i*3+1]+=a*F[i*3+1]; V[i*3+2]+=a*F[i*3+2];
+          if(vmax2){ const s2=V[i*3]*V[i*3]+V[i*3+1]*V[i*3+1]+V[i*3+2]*V[i*3+2]; if(!(s2<=vmax2)){ const f=s2>0&&isFinite(s2)?Math.sqrt(vmax2/s2):0; V[i*3]=f?V[i*3]*f:0; V[i*3+1]=f?V[i*3+1]*f:0; V[i*3+2]=f?V[i*3+2]*f:0; S.limited++; } }
           if(S.thermo){ const sg=Math.sqrt((1-c*c)*kT/M[i]); V[i*3]=V[i*3]*c+sg*R.g(); V[i*3+1]=V[i*3+1]*c+sg*R.g(); V[i*3+2]=V[i*3+2]*c+sg*R.g(); }
           if(flat) V[i*3+2]=0; cx+=M[i]*V[i*3]; cy+=M[i]*V[i*3+1]; cz+=M[i]*V[i*3+2]; mt+=M[i]; }
         if(hold<0&&S.wall==="none"&&mt>0){ cx/=mt; cy/=mt; cz/=mt; for(let i=0;i<n;i++){ V[i*3]-=cx; V[i*3+1]-=cy; V[i*3+2]-=cz; } }
@@ -97,12 +103,27 @@ function mdEngine(FF){
     const out={sim:S, step, thermalise, forces,
       set(o){ if(o.T!==undefined) S.T=o.T; if(o.thermo!==undefined) S.thermo=!!o.thermo; if(o.dt!==undefined) S.dt=o.dt*U.time; if(o.gamma!==undefined) S.gamma=o.gamma/U.time; if(o.box){ setBox(o.box); forces(); }
         if(o.hold!==undefined) S.hold=o.hold===null?-1:o.hold; if(o.move){ const i=where[o.move.i]; X[i*3]=o.move.p[0]*U.len; X[i*3+1]=o.move.p[1]*U.len; X[i*3+2]=o.move.p[2]*U.len; S.nl=null; forces(); }
-        if(o.tool!==undefined) S.tool=o.tool?{o:o.tool.o.map(v=>v*U.len),d:o.tool.d,rad:o.tool.rad*U.len,k:o.tool.k/20000*(pot.units==="au"||cfg.io==="native"?1:U.len/(U.time*U.time))}:null; },
+        if(o.tool!==undefined) S.tool=o.tool?{o:o.tool.o.map(v=>v*U.len),d:o.tool.d,rad:o.tool.rad*U.len,k:o.tool.k/20000*(pot.units==="au"||cfg.io==="native"?1:U.len/(U.time*U.time))}:null;
+        /* the Kick button: every atom gets a random shove worth o.kick kelvin (the page's rule) */
+        if(o.kick){ for(let i=0;i<n;i++){ const s=Math.sqrt(S.kB*o.kick/M[i]); V[i*3]+=s*R.g(); V[i*3+1]+=s*R.g(); if(!S.flat) V[i*3+2]+=s*R.g(); } kinetic(); }
+        /* the Heat and Cool pens, one application (the page's rule): atoms within rad of the line through o along d are sped up
+           (a factor 1+0.003 pen and a random push worth 3 pen kelvin, up to 20,000 K) or slowed down (a factor 1-0.02 pen, at least 0.8) */
+        if(o.brush){ const B=o.brush, ox=B.o[0]*U.len, oy=B.o[1]*U.len, oz=B.o[2]*U.len, d=B.d, rad=B.rad*U.len, dims=S.flat?2:3;
+          for(let i=0;i<n;i++){ const px=X[i*3]-ox, py=X[i*3+1]-oy, pz=X[i*3+2]-oz, t=px*d[0]+py*d[1]+pz*d[2], qx=px-t*d[0], qy=py-t*d[1], qz=pz-t*d[2]; if(qx*qx+qy*qy+qz*qz>rad*rad) continue;
+            if(B.hot&&0.5*M[i]*(V[i*3]*V[i*3]+V[i*3+1]*V[i*3+1]+V[i*3+2]*V[i*3+2])>1.5*S.kB*20000) continue;
+            const f=B.hot?1+0.003*B.pen:Math.max(0.8,1-0.02*B.pen), j=B.hot?Math.sqrt(S.kB*3*B.pen/M[i]):0; for(let q=0;q<dims;q++) V[i*3+q]=V[i*3+q]*f+j*R.g(); } kinetic(); } },
+      /* pairs closer than a per-species-pair distance, as (i,j,1) triples in the caller's numbering: for drawing and counting only, the forces never use them.
+         rr: ns*ns distances in the caller's units (0 = never joined); pairs beyond the neighbour list's reach are not seen */
+      links(rr){ const nl=S.nl, ns=pot.ns, out=[]; if(!nl||!rr) return new Int32Array(0); const L=S.box.L, P=S.box.p, hx=P[0]?L[0]/2:Infinity, hy=P[1]?L[1]/2:Infinity, hz=P[2]?L[2]/2:Infinity, s2=U.len*U.len;
+        for(let i=0;i<n;i++){ const tb=type[i]*ns; for(let s=nl.start[i];s<nl.end[i];s++){ const j=nl.list[s]; if(pot.full&&j<i) continue; const r=rr[tb+type[j]]; if(!r) continue;
+            let dx=X[j*3]-X[i*3], dy=X[j*3+1]-X[i*3+1], dz=X[j*3+2]-X[i*3+2]; if(dx>hx) dx-=L[0]; else if(dx<-hx) dx+=L[0]; if(dy>hy) dy-=L[1]; else if(dy<-hy) dy+=L[1]; if(dz>hz) dz-=L[2]; else if(dz<-hz) dz+=L[2];
+            if(dx*dx+dy*dy+dz*dz<r*r*s2) out.push(order[i],order[j],1); } }
+        return Int32Array.from(out); },
       positions(arr){ arr=arr||new Float64Array(n*3); const s=1/U.len; for(let t=0;t<n;t++){ const i=order[t]*3; arr[i]=X[t*3]*s; arr[i+1]=X[t*3+1]*s; arr[i+2]=X[t*3+2]*s; } return arr; },
       velocities(arr){ arr=arr||new Float64Array(n*3); const s=U.time/U.len; for(let t=0;t<n;t++){ const i=order[t]*3; arr[i]=V[t*3]*s; arr[i+1]=V[t*3+1]*s; arr[i+2]=V[t*3+2]*s; } return arr; },
       forcesOut(arr){ arr=arr||new Float64Array(n*3); const s=U.len/U.en; for(let t=0;t<n;t++){ const i=order[t]*3; arr[i]=F[t*3]*s; arr[i+1]=F[t*3+1]*s; arr[i+2]=F[t*3+2]*s; } return arr; },
       get time(){ return S.time/U.time; }, get fs(){ return S.time/U.time*U.fs; }, get temp(){ return S.temp; }, get epot(){ return S.epot/U.en; }, get ekin(){ return S.ekin/U.en; }, get etot(){ return (S.epot+S.ekin-S.debt)/U.en; }, get debt(){ return S.debt/U.en; },
-      get steps(){ return S.steps; }, get pairs(){ return S.nl?S.nl.pairs:0; }, get rebuilds(){ return S.rebuilds; }, n, fsPerTime:U.fs };
+      get steps(){ return S.steps; }, get limited(){ return S.limited; }, get pairs(){ return S.nl?S.nl.pairs:0; }, get rebuilds(){ return S.rebuilds; }, n, fsPerTime:U.fs };
     if(cfg.debt) S.debt=cfg.debt*U.en; if(cfg.time) S.time=cfg.time*U.time;
     setBox(cfg.box||{L:1,wall:"none"}); forces(); kinetic();
     return out;
@@ -115,7 +136,7 @@ function mdEngine(FF){
         RMIN, RMAX  the table range from pairEngine() (0.7 and 18)
         rc          cutoff the page would use: 30 if any species is charged, else 16 (bohr)
         chem        null (reactions off) or {val:[ns], ang:[ns], metal:[ns], Z:[ns], pc:[ns*ns] of null|{D:[3],r0:[3],a,max,cap}}  (the page's chemOf / pairChem)
-        bonds, val  optional: Int32Array of (i,j,order) triples and Uint8Array of per-atom valences to start from (as returned by
+        bonds, val, cool  optional: Int32Array of (i,j,order) triples and Uint8Array of per-atom valences to start from (as returned by
                     pot.bonds() / pot.valences() or the worker's "state" message) instead of the automatic first assignment; reactions: count so far
      As on the page: a pair that is bonded feels the bond instead of the pair table, repulsion between atoms that can bond is
      scaled by 0.4, forces fade smoothly over the last quarter of the cutoff, and 300 atoms or fewer without wrap-around use no cutoff. */
@@ -168,6 +189,7 @@ function mdEngine(FF){
       const pay=Math.min(-dK,have*0.9), sc=Math.sqrt(1-pay/have); sim.debt+=(-dK-pay); for(const t of list){ V[t*3]*=sc; V[t*3+1]*=sc; V[t*3+2]*=sc; } }
     function chemStart(nl){ bN=new Uint8Array(n); bJ=new Int32Array(n*NB); bO=new Uint8Array(n*NB); used=new Uint8Array(n); cool=new Float64Array(n); val=new Uint8Array(n);
       for(let i=0;i<n;i++) val[i]=chem.val[type[i]];
+      if(o.cool) for(let i=0;i<n&&i<o.cool.length;i++) cool[i]=o.cool[i]||0;      // steps for which an atom freed by a spark may not bond again
       if(o.bonds){ for(let q=0;q<o.bonds.length;q+=3){ const i=o.bonds[q], j=o.bonds[q+1]; if(i<n&&j<n&&pcIJ(i,j)&&bN[i]<NB&&bN[j]<NB) addBond(i,j,o.bonds[q+2]); } if(o.val) val.set(o.val); else for(let i=0;i<n;i++) if(used[i]>val[i]) val[i]=used[i]; return; }
       const list=[];
       for(let i=0;i<n;i++){ if(!val[i]) continue; for(let s=nl.start[i];s<nl.end[i];s++){ const j=nl.list[s], pc=pcIJ(i,j); if(!pc) continue; const R=delta(i,j); if(R<pc.r0[0]*1.3) list.push([R/pc.r0[0],Math.min(i,j),Math.max(i,j)]); } }
@@ -232,27 +254,31 @@ function mdEngine(FF){
 
   /* ------------------------------------------------------------------ worker side
      Messages in:  {type:"init", id, cfg}   cfg as for create(), except pot: {ff:"lj-opls", opts:{species:[...]}} or {gk:{...as MD.gk}}
-                   {type:"run", budgetMs:12, maxSteps:10, f32:false}   keep stepping; one frame is posted per batch
+                   {type:"run", budgetMs:12, maxSteps:10, f32:false, v:false, links:null}   keep stepping; one frame is posted per batch
+                                                         (v: velocities in each frame; links: ns*ns distances, see sim.links)
                    {type:"ack"}                          the page has used a frame (at most two frames are ever in flight)
                    {type:"pause"}, {type:"set", ...}     (set takes the fields of sim.set, plus thermalise:T)
                    {type:"steps", k}                     do exactly k steps, then post one frame
                    {type:"state"}                        post {type:"state", x, v, bonds, val} in the caller's units
      Messages out: {type:"ready", id, n, rc, pairs, fsPerTime}, {type:"frame", id, x, time, fs, temp, epot, ekin, etot, steps, done, ms, pairs, bonds?, val?, reactions?}, {type:"error", id, message} */
   function workerMain(port){
-    let sim=null, id=0, running=false, credits=2, opt={budgetMs:12,maxSteps:10,f32:false}, scheduled=false;
+    let sim=null, id=0, running=false, credits=2, opt={budgetMs:12,maxSteps:10,f32:false,v:false,links:null}, scheduled=false, potKey="", potKept=null;
     const now=()=>typeof performance!=="undefined"?performance.now():Date.now();
     const chan=typeof MessageChannel!=="undefined"?new MessageChannel():null; if(chan) chan.port1.onmessage=()=>{ scheduled=false; tick(); };
     const later=()=>{ if(scheduled) return; scheduled=true; if(chan) chan.port2.postMessage(0); else setTimeout(()=>{ scheduled=false; tick(); },0); };
     function frame(done,ms){ const x=sim.positions(opt.f32?new Float32Array(sim.n*3):undefined), pot=sim.sim.pot;
-      const m={type:"frame",id,x,time:sim.time,fs:sim.fs,temp:sim.temp,epot:sim.epot,ekin:sim.ekin,etot:sim.etot,steps:sim.steps,done,ms,pairs:sim.pairs}, tr=[x.buffer];
-      if(pot.bonds&&pot.chem){ m.bonds=pot.bonds(); m.val=pot.valences(); m.reactions=pot.reactions(); tr.push(m.bonds.buffer,m.val.buffer); }
+      const m={type:"frame",id,x,time:sim.time,fs:sim.fs,temp:sim.temp,epot:sim.epot,ekin:sim.ekin,etot:sim.etot,steps:sim.steps,done,ms,pairs:sim.pairs,limited:sim.limited}, tr=[x.buffer];
+      if(pot.bonds&&pot.chem){ m.bonds=pot.bonds(); m.val=pot.valences(); m.reactions=pot.reactions(); m.debt=sim.debt; tr.push(m.bonds.buffer,m.val.buffer); }
+      else if(opt.links){ m.bonds=sim.links(opt.links); m.links=true; tr.push(m.bonds.buffer); }
+      if(opt.v){ m.v=sim.velocities(); tr.push(m.v.buffer); }
       port.postMessage(m,tr); }
     function tick(){ if(!running||!sim||credits<=0) return; const t0=now(); let k=0;
       try{ do{ sim.step(1); k++; }while(k<opt.maxSteps&&now()-t0<opt.budgetMs); }catch(e){ running=false; port.postMessage({type:"error",id,message:String(e&&e.message||e)}); return; }
-      credits--; frame(k,now()-t0); later(); }
+      credits--; try{ frame(k,now()-t0); }catch(e){ running=false; port.postMessage({type:"error",id,message:String(e&&e.message||e)}); return; } later(); }
     port.onmessage=ev=>{ const m=ev.data;
       try{
-        if(m.type==="init"){ running=false; id=m.id; const c=Object.assign({},m.cfg); c.pot=c.pot.ff?FF.create(c.pot.ff,c.pot.opts):gk(c.pot.gk); sim=create(c); credits=2;
+        if(m.type==="init"){ running=false; id=m.id; const c=Object.assign({},m.cfg); const pk=c.pot.ff?JSON.stringify([c.pot.ff,c.pot.opts]):"";      // a published potential's tables are kept from one init to the next
+          c.pot=c.pot.ff?(pk===potKey?potKept:FF.create(c.pot.ff,c.pot.opts)):gk(c.pot.gk); potKey=pk; potKept=pk?c.pot:null; opt.links=null; sim=create(c); credits=2;
           port.postMessage({type:"ready",id,n:sim.n,rc:sim.sim.pot.rc/sim.sim.units.len,pairs:sim.pairs,fsPerTime:sim.fsPerTime,epot:sim.epot}); }
         else if(!sim) return;
         else if(m.type==="run"){ Object.assign(opt,m); running=true; credits=2; later(); }

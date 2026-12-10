@@ -16,7 +16,8 @@ function row(name,what,got,limit,ok){ if(!ok) fails++; rows.push(pad(name,22)+pa
   rows.push("1. md.js Gordon-Kim path against the page's running sandbox (forces in hartree/bohr, energy in hartree)");
   rows.push(pad("scene",22)+pad("quantity",56)+pad("measured",22)+pad("limit",14));
   for(const [box,chem] of [["argon",false],["noble",false],["salt",false],["ions",false],["steam",true],["air",true],["burn",true],["methane",true]]){
-    await p.evaluate(([box,chem])=>{ const A=window.__AT; if(A.S.chem!==chem) document.getElementById("chemBtn").click(); document.querySelector('[data-box="'+box+'"]').click(); },[box,chem]);
+    /* the comparison is with the page's own forces, so they are chosen under Forces from (argon and the noble mix start on a published model) */
+    await p.evaluate(([box,chem])=>{ document.querySelector('[data-box="'+box+'"]').click(); const e=document.getElementById("ffSel"), v=chem?"bonds":"gk"; if(e.value!==v){ e.value=v; e.dispatchEvent(new Event("change",{bubbles:true})); } },[box,chem]);
     await p.waitForTimeout(1500);
     const r=await p.evaluate(async()=>{ const A=window.__AT, SIM=A.SIM, S=A.S, NB=12; if(!SIM.on||SIM.mode!=="pair") return {skip:"scene is not running on pair forces"};
       const bonds=()=>{ const o=[]; if(!SIM.bN||!SIM.chem) return o; for(let i=0;i<SIM.atoms.length;i++) for(let s=0;s<SIM.bN[i];s++){ const j=SIM.bJ[i*NB+s]; if(j>i) o.push(i,j,SIM.bO[i*NB+s]); } return o; };

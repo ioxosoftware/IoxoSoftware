@@ -10,6 +10,7 @@
      The shipped file does not name the papers in which the noble-gas and ion values were first fitted. The ion values were fitted for ions
      dissolved in water, not for crystals: see the measured lattice constants in the integration note.
    - Coulomb sum: damped shifted force, C. J. Fennell and J. D. Gezelter, J. Chem. Phys. 124, 234104 (2006). Pairwise, no Ewald sum.
+     (This one citation is written from memory: no file shipped with the reference packages carries it, so the page's own text names the method and LAMMPS's coul/dsf instead of printing it.)
    - Born-Mayer-Huggins form (as used by Tosi and Fumi for alkali halides): formula only, NO parameters are shipped, because no
      package available here ships the Tosi-Fumi table and nothing is entered from memory. The caller supplies A, rho, sigma, C, D.
    - Stillinger-Weber silicon: F. H. Stillinger and T. A. Weber, Phys. Rev. B 31, 5262 (1985). LAMMPS potentials/Si.sw.
@@ -287,10 +288,10 @@ function ffLib(){
      provenance:"Published model: Lennard-Jones 12-6 pair forces with the OPLS-AA values for the noble gases (Jorgensen, Maxwell and Tirado-Rives, J. Am. Chem. Soc. 118, 11225, 1996; parameter file of July 2008). Checked against LAMMPS.",
      approximation:"Forces fade out smoothly between 2.25 and 2.5 sigma, which makes the solid bind about 8% less than the same model without a cutoff. No quantum effects, so helium and neon are too classical."},
     {id:"ions-opls",name:"Ions: Lennard-Jones + Coulomb (OPLS-AA)",elements:["Li","Na","K","Rb","Cs","F","Cl","Br","I"],mix:true,charged:true,citation:CITE.opls+"; Coulomb sum: "+CITE.dsf,source:"moltemplate 2.23.0, force_fields/oplsaa2008.lt",
-     provenance:"Published model: point charges of +1 or -1 with Lennard-Jones cores, OPLS-AA values for the alkali and halide ions (Jorgensen, Maxwell and Tirado-Rives, J. Am. Chem. Soc. 118, 11225, 1996; parameter file of July 2008). Coulomb forces by the damped shifted force method (Fennell and Gezelter, J. Chem. Phys. 124, 234104, 2006). Checked against LAMMPS.",
+     provenance:"Published model: point charges of +1 or -1 with Lennard-Jones cores, OPLS-AA values for the alkali and halide ions (Jorgensen, Maxwell and Tirado-Rives, J. Am. Chem. Soc. 118, 11225, 1996; parameter file of July 2008). Coulomb forces by the damped shifted force method (the pairwise sum LAMMPS calls coul/dsf). Checked against LAMMPS.",
      approximation:"These values were fitted for ions dissolved in water, not for crystals; the rock-salt crystal they give is about 6% to 8% wider than the measured one. The Coulomb sum is a pairwise approximation to the full Ewald sum."},
     {id:"bmh",name:"Born-Mayer-Huggins + Coulomb (bring your own parameters)",elements:[],mix:true,charged:true,citation:CITE.bmh+"; Coulomb sum: "+CITE.dsf,source:"no parameters shipped",
-     provenance:"Born-Mayer-Huggins pair forces with the parameters you supplied. Coulomb forces by the damped shifted force method (Fennell and Gezelter, J. Chem. Phys. 124, 234104, 2006). The formula is checked against LAMMPS; the parameters are yours.",
+     provenance:"Born-Mayer-Huggins pair forces with the parameters you supplied. Coulomb forces by the damped shifted force method (the pairwise sum LAMMPS calls coul/dsf). The formula is checked against LAMMPS; the parameters are yours.",
      approximation:"The Coulomb sum is a pairwise approximation to the full Ewald sum."},
     {id:"sw-si",name:"Stillinger-Weber silicon",elements:["Si"],mix:false,charged:false,citation:CITE.sw,source:"LAMMPS potentials/Si.sw",
      provenance:"Published model: Stillinger-Weber silicon (Stillinger and Weber, Phys. Rev. B 31, 5262, 1985). Checked against LAMMPS.",approximation:"A classical model fitted to crystalline and liquid silicon; it does not describe electrons."},
