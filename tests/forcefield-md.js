@@ -41,7 +41,7 @@ function run(name,pot,s,T,dt,steps,opt){ const r=nve(name,pot,s,T,dt,steps,opt);
 { const s=lattice("zincblende",4.321,[3,3,3]); run("tersoff-sic SiC",FF.create("tersoff-sic",{species:["Si","C"]}),s,1000,0.25,4000); }
 { const s=lattice("graphene",1.4605,[4,6,1],30); run("tersoff-sic graphene",FF.create("tersoff-sic",{species:["C"]}),s,600,0.25,4000); }
 { const s=lattice("diamond",5.431,[3,3,3]); run("tersoff-si-1988",FF.create("tersoff-si-1988"),s,800,1,2000); }
-{ const s=lattice("diamond",5.553,[3,3,3]); run("tersoff-ge",FF.create("tersoff-ge"),s,600,1,2000); }
+{ const s=lattice("diamond",5.657,[3,3,3]); run("tersoff-ge",FF.create("tersoff-ge"),s,600,1,2000); }
 { const s=lattice("fcc",3.615,[4,4,4]); run("eam-fbd Cu",FF.create("eam-fbd",{species:["Cu"]}),s,600,2,1500); }
 { const s=lattice("fcc",3.9,[4,4,4]), type=s.type.map((_,i)=>(i*7)%6); run("eam-fbd 6-metal alloy",FF.create("eam-fbd"),s,600,2,1500,{type}); }
 { const s=lattice("fcc",3.9876,[4,4,4]); run("eam-al",FF.create("eam-al"),s,500,2,1500); }

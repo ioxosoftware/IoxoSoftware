@@ -63,7 +63,11 @@ const molKeyNow=()=>VIB.on?VIB.key0:molKeyOf(molAtoms())+molSetup().sig;      //
 /* ---- the atom switches ---- */
 const ieMean=mk=>{ let s=0,n=0; for(let Z=1;Z<=118;Z++){ const m=ELD[Z-1][3]; if(m==null) continue; s+=Math.abs(modelIE(Z,mk)-m); n++; } return [s/n,n]; };
 const IE_MEAN={}; ["","s","r","sr"].forEach(k=>IE_MEAN[k]=ieMean(k));
-function atomModeSet(k,v){ if(S[k]===v) return; S[k]=v; say(""); if(!resolveSpecies()) refreshUI(); dirty=true; }
+let QM_DELTA=null;      // what the switch just pressed changed, for the selected atom: shown under the switches until the atom or the treatment changes again
+function atomModeSet(k,v){ if(S[k]===v) return; const g=S.groups[S.active], Z=g.Z, ok=g.q===0&&!g.sp.custom&&!altered()&&g.sp.Ne>1, k0=modeKey(atomMode()), ie0=ok?modelIE(Z,k0):0, rp0=ok?modelRp(Z,k0):0;
+  S[k]=v; const k1=modeKey(atomMode());
+  QM_DELTA=ok&&k1!==k0?{Z,key:k1,text:(k==="arel"?"Relativity ":"Spin polarisation ")+(v?"switched on":"switched off")+": ionisation energy "+fmtEnergy(ie0)+" → "+fmtEnergy(modelIE(Z,k1))+" eV, outer orbital peak "+fmtLen(rp0)+" → "+fmtLen(modelRp(Z,k1))+"."}:null;
+  say(""); if(!resolveSpecies()) refreshUI(); dirty=true; }
 document.querySelectorAll("[data-apol]").forEach(b=>b.onclick=()=>atomModeSet("apol",b.dataset.apol==="1"));
 document.querySelectorAll("[data-arel]").forEach(b=>b.onclick=()=>atomModeSet("arel",b.dataset.arel==="1"));
 function methAtomUI(){
@@ -75,6 +79,7 @@ function methAtomUI(){
   if(sp.Ne===1) line+="One electron: solved exactly, with no functional"+(m.rel?" (the Dirac energy)":"")+".";
   else if(g.q===0&&!sp.custom&&!altered()) line+="<b>"+NAME[Z-1]+"</b>, solved "+(mk?"this way":"with both switched off")+": ionisation energy "+fmtEnergy(modelIE(Z,mk))+" eV"+(mk?" ("+fmtEnergy(modelIE(Z,""))+" eV with both switched off":"")+(d[3]!=null?(mk?"; ":" (")+"measured "+fmtEnergy(d[3])+" eV)":mk?")":"")+", outer orbital peak at "+fmtLen(modelRp(Z,mk))+(mk?" ("+fmtLen(modelRp(Z,""))+")":"")+".";
   else line+="Solved "+MODE_SHORT[mk].replace(" · ",", ")+".";
+  if(QM_DELTA&&QM_DELTA.Z===Z&&QM_DELTA.key===mk&&g.q===0&&!sp.custom&&!altered()) line="<b class=\"strong\">"+esc(QM_DELTA.text)+"</b> "+line;
   if(nAtoms>1) line+=" Applies to every atom drawn with its own cloud, and to the pair forces worked out from those clouds.";
   setHTML($("methAtomLine"),line);
   let t="<b>Solved here:</b> "+esc(atomMethod(m))+". ";
@@ -82,7 +87,8 @@ function methAtomUI(){
   if(m.rel) t+="Relativity enters as the mass increase of fast electrons and the Darwin term; spin–orbit splitting is averaged out and the nucleus is a point. ";
   const f=k=>fmtNum(IE_MEAN[k][0],2);
   t+="Over the "+IE_MEAN[""][1]+" elements with a measured first ionisation energy, the solved value misses it by "+f(mk)+" eV on average this way ("+f("sr")+" with both switches on, "+f("s")+" with spin only, "+f("r")+" with relativity only, "+f("")+" with neither). Relativity on its own does not improve ionisation energies; it corrects the size and the inner levels of heavy atoms. ";
-  t+="The functional is an approximation. Checked against PySCF, GPAW and the exact one-electron formulas (README). ";
+  t+="<b>Tail correction.</b> Far from the atom the potential is replaced by −(q+1)/r, the pull an outer electron really feels there (R. Latter, Phys. Rev. 99, 510, 1955). This lowers the orbital energies shown in the orbital book by about 1 to 5 eV compared with the plain functional. The ionisation energy on the tile is worked out differently: from the total energies of the atom and its ion, with the plain functional and no tail correction. ";
+  t+="The functional is an approximation. The plain functional is checked against the independent programs PySCF and GPAW and the exact one-electron formulas; the tail-corrected levels shown here are checked against an independent SciPy solution in the same potential (VALIDATION.md). ";
   setHTML($("methAtomNote"),t);
 }
 
@@ -101,7 +107,7 @@ function methMolUI(){
   $("mqOut").textContent=fmtChargeNum(st.charge); $("munpOut").textContent=st.unp; $("munpOut").title=["all electrons paired (a singlet)","one unpaired electron (a doublet, a radical)","two unpaired electrons (a triplet)","three unpaired electrons (a quartet)","four unpaired electrons (a quintet)"][st.unp]||st.unp+" unpaired electrons";
   let line;
   if(st.why) line="<b>Not solved as a whole:</b> "+esc(st.why[0].toUpperCase()+st.why.slice(1))+".";
-  else line="<b>"+esc(st.label)+"</b>: "+fmtCount(st.legacy?st.legNb:st.nbf)+" basis functions, "+fmtCountOf(st.ne,"electron","electrons")+(st.unp?", "+st.unp+" unpaired (spin-up and spin-down electrons get their own orbitals)":"")+". Solving takes "+fmtWait(qmEnergyMs(st)+500)+", an estimate. "+(molLive()?"Small enough to be solved again at every step while forces run.":"Too large to solve again at every step: forces then need Molecule set to Separate atoms.");
+  else line="<b>"+esc(st.label)+"</b>: "+fmtCount(st.legacy?st.legNb:st.nbf)+" basis functions, "+fmtCountOf(st.ne,"electron","electrons")+(st.unp?", "+st.unp+" unpaired (spin-up and spin-down electrons get their own orbitals)":"")+". Solving takes "+fmtWait(qmEnergyMs(st)+500)+", an estimate. "+(molLive()?"Quick enough to be solved again at every step, so Run moves the atoms on quantum forces.":simLiveQuick()?"Too slow to solve again at every step, so Run is not offered with this method: Hartree–Fock with STO-3G is quick enough for this molecule.":"Too slow to solve again at every step: to run forces, set Molecule to Separate atoms (World and physics).");
   setHTML($("methMolLine"),line);
   setHTML($("methMolNote"),Q_HINT[st.method]+" "+Q_BHINT[st.basis]+" Waiting times are estimated from timings in a browser on a 4-core desktop.");
   let pv="";
@@ -109,7 +115,7 @@ function methMolUI(){
     pv="<b>"+esc(molLabel(r))+"</b> · total energy "+fmtNum(r.Etot,6)+" hartree in "+fmtCountOf(r.iters,"cycle","cycles")+". Basis set "+QBAS[r.basis||"sto-3g"].name+": published; data from the Basis Set Exchange (Pritchard et al. 2019). ";
     if(dft) pv+="Integrated on "+fmtCount(r.gridPoints)+" grid points, which hold "+fmtNum(r.gridElectrons,5)+" of the "+r.Ne+" electrons. ";
     if(moUn(r)){ const u=r.nalpha-r.nbeta; pv+="Unrestricted: ⟨S²⟩ = "+fmtNum(r.S2,3)+"; a pure state with "+u+" unpaired has "+fmtNum(u/2*(u/2+1),3)+(r.S2-u/2*(u/2+1)>0.1?", so other spin states are mixed in":"")+". "; }
-    pv+="A finite basis set and an approximate method: energies, dipoles and gaps are estimates whose quality depends on both. Not relativistic. Checked against PySCF: total energies agree to 0.000001 hartree for the same method and basis set"+(dft?" on the same grid; the grid adds less than 0.00005 hartree":"")+"."; }
+    pv+="A finite basis set and an approximate method: energies, dipoles and gaps are estimates whose quality depends on both. Not relativistic. Checked against PySCF, an independent quantum-chemistry program: total energies agree to 0.000001 hartree for the same method and basis set"+(dft?" on the same grid; the grid adds less than 0.00005 hartree":"")+"."; }
   setHTML($("methProv"),pv); $("methProv").hidden=!pv; $("methProv").title=r?QBAS[r.basis||"sto-3g"].cite+(QMETH[r.method||"hf"]?" · "+QMETH[r.method||"hf"].cite:""):"";
   jobUI();
 }
@@ -142,8 +148,8 @@ function jobBegin(kind,sure){
   const why=jobWhy(kind); if(why){ say("Not offered here: "+why+".",{bad:true}); return; }
   if(JOB.on||JOB.play){ say("One calculation is still running. Wait for it, or press Cancel under Method."); return; }
   const est=jobEst(kind);
-  if(est>300000&&!sure){ say("This would take "+fmtWait(est)+" here (estimated). Choose a smaller basis set or a faster method, or start it anyway.",{bad:true,act:"Start anyway",run:()=>jobBegin(kind,true)}); return; }
-  if(est>20000&&!sure){ say("This will take "+fmtWait(est)+" (estimated) and can be cancelled under Method.",{act:"Start",run:()=>jobBegin(kind,true)}); return; }
+  if(est>20000&&!sure){ JOB.ask={kind,est,key:molKeyNow(),long:est>300000}; say(""); refreshUI(); try{ $("jobAsk").scrollIntoView({block:"nearest"}); }catch(e){} return; }      // asked under the buttons, and it waits there: a passing message could be missed
+  JOB.ask=null;
   if(SIM.on) simStop(false); vibStop(); if(MOL.solo!=null){ MOL.solo=null; MOL.soloB=false; }
   const w=jobWorker(); if(!w){ say("Not offered here: this browser gave the page no background worker.",{bad:true}); return; }
   const st=molSetup(), atoms=molAtoms().map(a=>({Z:a.Z,x:a.x,y:a.y,z:a.z})), had=JOB.opt&&JOB.opt.key===molKeyNow()&&JOB.opt.converged, job=kind==="opt"?"opt":had?"freq":"optfreq";
@@ -156,7 +162,9 @@ function jobFail(msg){ if(!JOB.on) return; JOB.on=false; if(JOB.w){ try{ JOB.w.t
 function jobCancel(silent){
   const was=JOB.on||JOB.play; if(JOB.on&&JOB.w){ try{ JOB.w.terminate(); }catch(e){} JOB.w=null; }      // ending the worker stops it at once; the next job makes a new one
   JOB.on=false; JOB.queue=[]; JOB.final=null; JOB.pend=null; JOB.gen=(JOB.gen||0)+1;
-  if(JOB.play){ JOB.play=false; JOB.busy=false; if(MOL.staged){ MOL.staged=null; MOL.id++; MOL.pending=false; } requestMol(); }
+  JOB.ask=null;
+  if(JOB.play){ JOB.play=false; JOB.busy=false; if(MOL.staged){ MOL.staged=null; MOL.id++; MOL.pending=false; }
+    if(S.groups.every(g=>g.pos)) requestMol(); }      // while another scene is being loaded its atoms have no positions yet: the loader asks for the solve itself
   if(was&&!silent){ say(JOB.nPlayed?"Cancelled. The atoms stay at the last step reached; Undo brings back the starting shape.":"Cancelled. Nothing was changed."); refreshUI(); }
 }
 function jobFrame(f){
@@ -180,7 +188,8 @@ function jobPump(){
   const st=molSetup(), slow=qmEnergyMs(st)>1800; let fr=JOB.queue.shift();
   if(slow||JOB.queue.length>10) while(JOB.queue.length){ fr=JOB.queue.shift(); if(!slow&&JOB.queue.length<=8) break; }      // a slow molecule, or a long path: skip ahead, always ending on the last geometry
   if(!JOB.on) while(JOB.queue.length&&JOB.queue[0].last&&fr.last) fr=JOB.queue.shift();
-  const lastOne=!JOB.on&&!JOB.queue.length, at0=molAtoms(); if(fr.atoms.length!==at0.length){ jobCancel(true); return; }
+  if(!S.groups.every(g=>g.pos)){ jobCancel(true); return; }
+  const lastOne=!JOB.on&&!JOB.queue.length, at0=molAtoms(); if(fr.atoms.length!==at0.length||!JOB.start||at0.some((a,i)=>!JOB.start[i]||a.Z!==JOB.start[i].Z)){ jobCancel(true); return; }      // the scene is no longer the molecule this job was started for
   let c=[0,0,0]; fr.atoms.forEach(p=>{ c[0]+=p[0]; c[1]+=p[1]; c[2]+=p[2]; }); c=c.map(v=>v/fr.atoms.length);
   const pos=fr.atoms.map(p=>[p[0]-c[0],p[1]-c[1],p[2]-c[2]]), atoms=at0.map((a,i)=>({Z:a.Z,x:pos[i][0],y:pos[i][1],z:pos[i][2]}));
   if(Math.max(...pos.map((p,i)=>Math.hypot(p[0]-at0[i].x,p[1]-at0[i].y,p[2]-at0[i].z)))<2e-4&&molShown()){ if(lastOne) jobSettle(); else jobLater(0); return; }      // nothing to move
@@ -188,7 +197,7 @@ function jobPump(){
   JOB.play=true; JOB.busy=true; const key=molKeyOf(atoms)+st.sig, id=++MOL.id, K=Math.min(300000,S.count*1000,lastOne?1e9:60000);
   molWorker(); clearTimeout(MOL.timer); MOL.pending=true; MOL.progress=0; MOL.err=""; MOL.want=key;
   molMsg=Object.assign({id,atoms,K,solo:null,key,groups:at0.map(a=>a.g)},st.gen||{});
-  MOL.staged={apply(){ let i=0; const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null, old=S.recipe.opt;
+  MOL.staged={apply(){ if(molAtoms().length!==pos.length){ JOB.busy=false; jobCancel(true); return; } let i=0; const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null, old=S.recipe.opt;
       S.groups.forEach(g=>{ g.pos.forEach(p=>{ const q=pos[i++]; p[0]=q[0]; p[1]=q[1]; p[2]=q[2]; }); g.sites=g.pos; }); S.spacing=1;
       if(S.recipe.kind!=="bio"){ const nm=old?old.name:M?M.label.split(" · ")[0]:"", sy=old?old.sym:M&&!M.imp?M.name:""; S.recipe={kind:"custom",opt:{name:nm,sym:sy,label:st.label,steps:0}}; label=(nm||"Molecule")+" · computed geometry"; }
       simAfterMove(); JOB.nPlayed++; JOB.busy=false; jobLater(lastOne?0:reduce?0:320); },
@@ -213,11 +222,18 @@ function jobSettle(){ // the job is over and every step has been played: write t
   if(!molShown()) requestMol(); refreshUI(); buildTags(); dirty=true;
 }
 $("jobOpt").onclick=()=>jobBegin("opt"); $("jobVib").onclick=()=>jobBegin("vib"); $("jobCancel").onclick=()=>jobCancel();
+$("jobAskGo").onclick=()=>{ const a=JOB.ask; if(!a) return; JOB.ask=null; jobBegin(a.kind,true); };
+$("jobAskNo").onclick=()=>{ JOB.ask=null; refreshUI(); };
+$("simFix").onclick=()=>{ if(!simLiveQuick()) return; undoPush("changed the method"); S.mmeth="hf"; S.mbasis="sto-3g"; MOL.solo=null; MOL.soloB=false; jobCancel(true); structural(false);
+  say("Method set to Hartree–Fock with STO-3G, the quickest here. Press Run to watch the molecule move.",{act:"Undo",run:undoRun}); };
 function jobUI(){
   const st=molSetup(), busy=JOB.on||JOB.play, key=st.why?"":molKeyNow(), wo=jobWhy("opt"), wv=jobWhy("vib");
   $("jobOpt").setAttribute("aria-disabled",!!wo||busy); $("jobVib").setAttribute("aria-disabled",!!wv||busy);
   $("jobOpt").title="Optimise geometry · move the atoms downhill until the forces on them vanish"+(wo?" · not offered here: "+wo:""); $("jobVib").title="Vibrations · every way the molecule can vibrate, how strongly each absorbs infrared light, and the thermochemistry"+(wv?" · not offered here: "+wv:"");
   $("jobBusy").hidden=!busy;
+  if(JOB.ask&&(busy||(JOB.ask.kind==="opt"?wo:wv)||JOB.ask.key!==key)) JOB.ask=null;      // the molecule or the method changed: the question no longer applies
+  { const a=JOB.ask; $("jobAsk").hidden=!a; $("jobVib").classList.toggle("on",!!a&&a.kind==="vib"); $("jobOpt").classList.toggle("on",!!a&&a.kind==="opt");
+    if(a){ const nm=a.kind==="opt"?"Optimise geometry":"Vibrations"; setHTML($("jobAskTxt"),"<b>Not started yet.</b> "+nm+" will take "+fmtWait(a.est)+" here (an estimate)"+(a.long?": a smaller basis set or a faster method would be quicker":"")+". It runs in the background and can be cancelled."); setText($("jobAskGo"),"Start · "+fmtWait(a.est).replace(/^about /,"")); } }
   if(busy){ const el=(performance.now()-JOB.t0)/1000; setText($("jobBusyTxt"),(JOB.on?(JOB.phase||"working"):"showing the steps")+" · "+fmtCount(el)+" s"); $("jobBar").style.width=Math.round(100*Math.max(0.02,Math.min(1,JOB.on?JOB.prog:1)))+"%"; }
   setHTML($("jobNote"),wo&&wv?"Not offered here: "+esc(wo)+".":
     "<b>Optimise geometry</b> moves the atoms downhill until the forces on them vanish, showing each step: "+fmtWait(jobEst("opt"))+". <b>Vibrations</b> "+(JOB.opt&&JOB.opt.key===key&&JOB.opt.converged?"uses this optimised shape":"optimises first")+", then finds every vibration, its infrared strength and the thermochemistry: "+fmtWait(jobEst("vib"))+". Estimates."+(wv&&!wo?" Vibrations are not offered here: "+esc(wv)+".":""));
@@ -245,7 +261,8 @@ function vibUI(key,busy){
   t+=f.ir?"Infrared strength in km/mol, from how much each vibration changes the dipole moment (double-harmonic approximation). ":"MP2: frequencies only, no infrared strengths. ";
   if(f.stationary===false) t+="<b>The forces are not zero at this geometry, so these frequencies are not meaningful: optimise the geometry first.</b> ";
   if(f.nImaginary>0) t+="<b>"+(f.nImaginary===1?"One imaginary frequency":f.nImaginary+" imaginary frequencies")+": this shape is a saddle point (the top of a barrier), not a minimum.</b> ";
-  t+="Checked against PySCF: frequencies agree to 0.5 cm⁻¹ and strengths to 0.3 km/mol for the same method, basis set and geometry.";
+  { const dft=/(LDA|PBE|B3LYP)/.test(V.label);
+    t+="Checked against PySCF, an independent quantum-chemistry program: frequencies agree to 0.5 cm⁻¹ and strengths to 0.3 km/mol for the same method, basis set and geometry"+(dft?", on the same integration grid. The grid used here is coarser than a converged one, which moves the frequencies of a density functional by up to about 3 cm⁻¹":"")+". The geometry found here with the default stopping rule is within about 0.001 Å of the one an independent optimiser finds."; }
   setHTML($("vibNote"),t);
   const T=S.temp; if(V.thermoT!==T){ V.thermoT=T; V.thermo=null; try{ V.thermo=QENG.thermo(V.atoms,Array.from(f.freqs),{T:T>0?T:298.15,P:101325,E:f.E,masses:f.masses?Array.from(f.masses):undefined,mult:molSetup().mult}); }catch(e){ V.thermo=null; } }
   const th=V.thermo, kJ=2625.4996, kv=[];
@@ -253,7 +270,7 @@ function vibUI(key,busy){
     if(T>0){ kv.push(["Enthalpy above the energy at rest",fmtNum(th.enthalpyCorrection*kJ,1)+" kJ/mol"],["Gibbs energy above the energy at rest",fmtNum(th.gibbsCorrection*kJ,1)+" kJ/mol"],["Entropy",fmtNum(th.S,1)+" J/(mol K)"],["Heat capacity at constant pressure",fmtNum(th.Cp,1)+" J/(mol K)"]); }
     kv.push(["Rotational symmetry number",String(th.sigma)]); }
   setHTML($("thermoOut"),kv.map(x=>`<span>${x[0]}</span><span>${x[1]}</span>`).join(""));
-  setHTML($("thermoNote"),th?"<b>Published model:</b> ideal gas, rigid rotor, harmonic oscillator (McQuarrie 1976), "+(T>0?"at "+fmtTemp(T)+" (the Temperature slider) and 101,325 Pa":"zero-point energy only at 0 K: raise Temperature for the rest")+". Slow twisting motions are treated as vibrations, which overestimates their entropy. Atomic masses: standard atomic weights. The symmetry number is found from the shape.":"");
+  setHTML($("thermoNote"),th?"<b>Published model:</b> ideal gas, rigid rotor, harmonic oscillator (McQuarrie 1976), "+(T>0?"at "+fmtTemp(T)+" (the Temperature slider) and 101,325 Pa":"zero-point energy only at 0 K: raise Temperature for the rest")+". Slow twisting motions are treated as vibrations, which overestimates their entropy. Atomic masses: standard atomic weights. The symmetry number (in how many ways the molecule can be turned so that it looks the same) is found from the shape.":"");
 }
 function vibBake(){ // one buffer holding both turning points of the swing; the view glides between them (the same drawing path as a molecule on quantum forces)
   const r=MOL.res, n=r.pos.length/3, d=new Float32Array(n*ST2), solo=r.solo!=null, cp=rgb("#338ced"), cn=rgb("#e76624"), mc=[]; for(let i=0;i<r.nocc;i++) mc.push(moColor(i,r.nocc));

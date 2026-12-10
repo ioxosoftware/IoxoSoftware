@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atom Terminal</title>
 <meta name="claude:search" content="Atom Terminal is an interactive laboratory for matter, from one nucleus to a whole virus, laid out like a dark trading terminal. Six modes: guided tours, single atoms of all 118 elements down to the nucleus, small molecules solved as a whole, measured crystals, sandboxes of thousands of atoms that condense, crystallise and react under forces solved from their electron clouds, and measured structures from biology. Includes pens, editable interaction rules and adjustable Standard Model constants. Also known as an atomic orbital viewer, molecular dynamics sandbox or particle life with real atoms.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* The two typefaces are carried inside the page (build.py inlines src/fonts/*.woff2 here), so nothing is fetched from the network.
+   IBM Plex Mono and IBM Plex Sans Condensed, Latin subset, weights 400, 500 and 600. Copyright IBM Corp. (2017, 2019), with Reserved Font Name "Plex".
+   Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org); the licence text is in src/fonts/ of the source. */
+/*__FONTS__*/
 /* Layout idea: a single-theme trading terminal. The mode's scene list and the scene table left,
    the view and a chart centre, the orbital book and settings right.
    Every size, gap and colour below comes from the tokens in :root; the script reads the same
@@ -126,6 +128,7 @@ b,strong{font-weight:600}
 .startstrip{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-2) var(--sp-3) var(--sp-2) var(--pad-x);background:var(--panel);border:1px solid var(--line)}
 .startstrip .prose{flex:1;min-width:0;max-width:none;font-size:var(--fs-3);line-height:1.3}
 #startCard{flex-wrap:wrap;justify-content:flex-end;padding-bottom:var(--sp-3)}
+#startCard,#modeNote{flex-shrink:0}      /* the column scrolls; these never give up height, so the buttons stay inside their box */
 #startCard .prose{flex:1 1 100%;color:var(--text)}
 #startTips{color:var(--dim)}
 #modeNote{display:block;max-width:none;font-size:var(--fs-3);line-height:1.3;color:var(--text);padding:var(--sp-3) var(--pad-x);border-color:var(--line-2)}
@@ -330,6 +333,7 @@ textarea.field{display:block;width:100%;height:76px;padding:var(--sp-3) var(--sp
 .cap p{margin:0;font-family:var(--sans);font-size:var(--fs-4);line-height:1.3;color:var(--text);min-height:2.6em;max-height:3.9em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 .cap u{display:block;padding:var(--sp-2) 0;cursor:pointer;text-decoration:none;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
 .cap u i{display:block;height:2px;background:var(--accent);width:0}
+.les-look{outline:2px solid var(--accent);outline-offset:-2px}      /* the section a lesson step names, outlined for a moment */
 .cap.lesson p{max-height:none;display:block;-webkit-line-clamp:unset;font-size:var(--fs-3);line-height:1.4}      /* a lesson step is an instruction to read and carry out, so it is never cut short */
 #clsDesc{min-height:4.35em}
 .transport{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--pad-x);border-top:1px solid var(--line);white-space:nowrap}
@@ -373,13 +377,15 @@ textarea.field{display:block;width:100%;height:76px;padding:var(--sp-3) var(--sp
 .app[data-kind=molecule] [data-tab=trend],.app[data-kind=molecule] [data-tab=comp],
 .app[data-kind=crystal] [data-tab=radial],.app[data-kind=crystal] [data-tab=trend],.app[data-kind=sandbox] [data-tab=radial],.app[data-kind=sandbox] [data-tab=trend],
 .app:not([data-kind=molecule]) [data-tab=ir]{display:none}
-.updn{display:block;color:var(--faint);font-size:var(--fs-2);white-space:nowrap} .updn2{display:inline-flex;flex-direction:column;line-height:1.25;white-space:nowrap}
+.updn{display:inline-block;margin-left:var(--sp-1);color:var(--faint);font-size:var(--fs-1);white-space:nowrap;word-spacing:-.4em} .updn2{display:inline-flex;gap:var(--sp-1);white-space:nowrap;font-size:var(--fs-1);letter-spacing:-.03em;word-spacing:-.4em}      /* one line per subshell, so the table is no taller than before the two spins were shown */
+#book .occ{width:14px;margin-right:var(--sp-1)} #book td,#book+* td{padding-left:var(--sp-1);padding-right:var(--sp-1)}
 details.more{margin-top:var(--sp-4)} details.more+.row{margin-top:var(--sp-5)} details.more>summary{cursor:pointer;color:var(--dim);font-size:var(--fs-2);text-transform:uppercase;letter-spacing:var(--caps)} details.more>summary:hover{color:var(--text)} details.more>.prose{margin-top:var(--sp-3)}
 #methMol .prose+.prose,#methAtom .row+.prose,#methMol .row+.prose{margin-top:var(--sp-4)} #methMol .prose+.row{margin-top:var(--sp-4)}
 #methMol .seg .btn:disabled{opacity:.45} #vibRows tr{cursor:pointer} #vibRows td:nth-child(n+2){text-align:right} #thermoOut:empty{display:none}
 #methMol .stepper+.label{margin-left:var(--sp-5)} #optOut b,#vibNote b{color:var(--text);font-weight:500}
 .app[data-kind=atom] [data-acc=world],.app[data-kind=atom] [data-acc=rules],.app[data-kind=life] [data-acc=world],.app[data-kind=life] [data-acc=rules],.app[data-kind=molecule] [data-acc=rules],
 .app[data-kind=crystal]:not([data-altered]) [data-acc=sm],.app[data-kind=sandbox]:not([data-altered]) [data-acc=sm],.app[data-kind=life]:not([data-altered]) [data-acc=sm]{display:none}
+@media (min-width:1151px){ .app[data-mode=atom] #impPanel{order:1} .app[data-mode=atom] #sideL>.panel:not(.grp):not(.acc){order:2} }
 @media (max-width:1150px){
   html,body{height:auto} .app{height:auto}
   .shell,.app.hideL .shell,.app.hideR .shell{display:flex;flex-direction:column}
@@ -459,14 +465,15 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
       <div class="startstrip" id="startCard"><span class="prose"><span id="startWhat"></span> <span id="startTips"></span></span><button class="btn" id="startMore" title="What is this? · open How the model works">What is this?</button><button class="btn" id="startHide" title="Hide this note">Got it</button></div>
       <p class="startstrip prose" id="modeNote" hidden></p>
         <section class="panel grp" data-grp="tours">
-          <header class="ph"><span class="label">Simulations</span><span class="help ph-meta">guided, with captions</span></header>
+          <header class="ph"><span class="label">Simulations</span><span class="help ph-meta">guided, with captions</span><button class="btn btn-sm" id="clsJump" title="Classroom · ten lessons with worksheets and teacher notes, further down this column">Classroom · ten lessons</button></header>
           <div class="sims" id="sims"></div>
           <p class="prose" id="simDesc"></p>
         </section>
         <section class="panel grp" data-grp="tours" id="clsPanel">
           <header class="ph"><span class="label">Classroom</span><span class="help ph-meta">ten lessons · 40 to 50 minutes</span></header>
           <div class="body"><div class="row" id="clsBtns"></div>
-            <p class="prose" id="clsDesc"></p></div>
+            <p class="prose" id="clsDesc"></p>
+            <div class="row"><button class="btn" id="clsGuide" title="Teacher guide · what is solved, measured, taken from a published model or estimated; devices, limits and troubleshooting. Opens in a new tab, ready to print">Teacher guide</button><span class="help grow">opens in a new tab, ready to print</span></div></div>
         </section>
         <section class="panel grp" data-grp="atom">
           <header class="ph"><span class="label">One atom</span><span class="help ph-meta">any of the 118 elements</span></header>
@@ -504,7 +511,8 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <div class="ctl mt">
               <label class="label" for="boxN">Atoms</label><input type="range" id="boxN" min="100" max="80000" step="100" value="600"><output id="boxNOut"></output>
               <label class="label" for="boxA">Spacing</label><input type="range" id="boxA" min="3" max="12" step="0.5" value="6"><output id="boxAOut"></output>
-            </div></div>
+            </div>
+            <p class="help" id="boxMax"></p></div>
         </section>
         <section class="panel grp" id="impPanel">
           <header class="ph"><span class="label">Your structures</span><span class="help ph-meta">imported · not verified</span></header>
@@ -550,12 +558,13 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <div class="rec overlay" id="recBadge" role="status"><i></i><span id="recTime"></span><button class="btn btn-sm" id="recStop" title="Stop · end the recording and keep the video">Stop</button></div>
           <div class="nogl" id="nogl">This browser could not start WebGL, so the electron cloud cannot be drawn. The tables and charts still work.</div>
         </div>
-        <div class="cap" id="cap"><div class="caphead"><small id="capName"></small><span class="capbtns"><button class="btn btn-sm" id="capPrev" title="Back · the step before (←)">Back</button><button class="btn btn-sm" id="capPause" title="Pause · hold the atoms and the captions together (Space)">Pause</button><button class="btn btn-sm" id="capFwd" title="Next · skip to the next step (→)">Next</button><button class="btn btn-sm" id="capAgain" title="Play again · this tour from its first step" hidden>Play again</button><button class="btn btn-sm" id="capNextTour" hidden></button><button class="btn btn-sm" id="capStop" title="End tour · the scene stays loaded and keeps running (Esc)">End tour</button></span></div><p id="capText" aria-live="polite"></p><u title="Progress · click to jump to the step at that point"><i id="capBar"></i></u></div>
+        <div class="cap" id="cap"><div class="caphead"><small id="capName"></small><span class="capbtns"><button class="btn btn-sm" id="capPrev" title="Back · the step before (←)">Back</button><button class="btn btn-sm" id="capPause" title="Pause · hold the atoms and the captions together (Space)">Pause</button><button class="btn btn-sm" id="capFwd" title="Next · skip to the next step (→)">Next</button><button class="btn btn-sm" id="capAgain" title="Play again · this tour from its first step" hidden>Play again</button><button class="btn btn-sm" id="capNextTour" hidden></button><button class="btn btn-sm" id="capSheet" title="Worksheet · this lesson's one-page student worksheet, in a new tab, ready to print" hidden>Worksheet</button><button class="btn btn-sm" id="capNotes" title="Teacher notes · objectives, the lesson in full, the answer key and common misconceptions, in a new tab, ready to print" hidden>Teacher notes</button><button class="btn btn-sm" id="capStop" title="End tour · the scene stays loaded and keeps running (Esc)">End tour</button></span></div><p id="capText" aria-live="polite"></p><u title="Progress · click to jump to the step at that point"><i id="capBar"></i></u></div>
         <div class="transport">
           <button class="btn btn-primary" id="simRun">Run</button><button class="btn" id="simReset">Reset</button><button class="btn" id="simKick">Kick</button><button class="btn" id="simSpark">Spark</button>
           <span class="tsep"></span>
           <label class="label" for="temp"><span class="lg">Temperature</span><span class="sm">Temp</span></label><span class="tempwrap"><input type="range" id="temp" min="0" max="3000" step="50" value="300" title="Temperature" aria-label="Temperature"><i id="tempTick" hidden></i></span><output id="tempOut"></output>
           <button class="btn btn-toggle" id="thermoBtn">Thermostat</button>
+          <button class="btn btn-sm" id="simFix" title="Switch Method to Hartree–Fock with the STO-3G basis set, the quickest here, so the molecule can be solved again at every step" hidden>Use Hartree–Fock / STO-3G</button>
           <span class="help" id="simNote"></span>
         </div>
         <div class="msg" id="msg" role="status"></div>
@@ -592,6 +601,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
               <details class="more"><summary>About this method and basis set</summary><p class="prose" id="methMolNote"></p><p class="prose" id="methProv"></p></details>
               <div class="row"><span class="label wide">Shape and vibrations · solved in the background</span><button class="btn" id="jobOpt">Optimise geometry</button><button class="btn" id="jobVib">Vibrations</button></div>
               <p class="prose" id="jobNote"></p>
+              <div id="jobAsk" role="status" hidden><p class="prose" id="jobAskTxt"></p><div class="row"><button class="btn on" id="jobAskGo" title="Start · begin this calculation now">Start</button><button class="btn" id="jobAskNo" title="Not now · do not start it">Not now</button></div></div>
               <div id="jobBusy" hidden><div class="row"><span class="help grow" id="jobBusyTxt" role="status"></span><button class="btn btn-sm" id="jobCancel" title="Cancel · stop this calculation now">Cancel</button></div><span class="bar"><i id="jobBar"></i></span></div>
               <p class="prose" id="optOut" role="status" hidden></p>
             </div>
@@ -739,7 +749,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <div class="row"><span class="label wide">Video of the view · WebM</span><span class="seg"><button class="btn" data-rec="10" title="Stop by itself after 10 seconds">10 s</button><button class="btn" data-rec="30" title="Stop by itself after 30 seconds">30 s</button><button class="btn" data-rec="60" title="Stop by itself after 60 seconds">60 s</button></span><button class="btn" id="expRec">Record</button></div>
           <p class="prose" id="expRecNote"></p>
           <div class="row"><span class="label wide">Data</span><button class="btn" id="expCsv">Chart as CSV</button><button class="btn" id="expScene" title="Scene as JSON · the atoms, the settings and the results, with where each comes from">Scene as JSON</button></div>
-          <div class="row"><span class="label wide">Structure file</span><span class="seg"><button class="btn" data-expfmt="xyz">XYZ</button><button class="btn" data-expfmt="pdb">PDB</button><button class="btn" data-expfmt="mol">MOL</button><button class="btn" data-expfmt="cif">CIF</button></span></div>
+          <div class="row"><span class="label wide">Structure file</span><span class="seg"><button class="btn" data-expfmt="xyz">XYZ</button><button class="btn" data-expfmt="pdb">PDB</button><button class="btn" data-expfmt="mol">MOL</button><button class="btn" data-expfmt="sdf">SDF</button><button class="btn" data-expfmt="cif">CIF</button><button class="btn" data-expfmt="lammps">LAMMPS</button></span></div>
           <div class="row"><span class="label wide">Solved molecule</span><button class="btn" id="expCubeD">Density cube</button><button class="btn" id="expCubeO">Orbital cube</button><button class="btn" id="expMolden">Molden file</button></div>
           <p class="prose" id="expMolNote"></p>
           <div id="expBusy" hidden><div class="row"><span class="help grow" id="expBusyTxt"></span><button class="btn btn-sm" id="expCancel">Cancel</button></div><span class="bar"><i id="expBar"></i></span></div>
@@ -778,14 +788,14 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Sandbox</b> fills a box with atoms that move and react: a few hundred to begin with, and tens of thousands in a background worker when you ask for them.</li>
             <li><b>Life</b> draws measured structures from biology, up to a complete virus.</li>
           </ul>
-          <p class="prose">Three words say where a number comes from: solved, measured or estimated. They appear under the top tiles and in tooltips, and are explained below. A structure you bring in yourself carries a fourth label: imported, not verified. Forces between separate atoms can carry a fifth: published model.</p>
+          <p class="prose">Four labels say where a number comes from: solved, measured, published model or estimated. They appear under the top tiles, in tooltips and beside the controls, and are explained below. A structure you bring in yourself carries a fifth label: imported, not verified.</p>
           <h4>Solved</h4>
           <ul class="prose">
-            <li><b>Single atoms and ions</b>, all 118 elements: a self-consistent Kohn–Sham calculation on a 1,300-point radial grid. Orbitals, energies, radii and ionisation energies come from it. One-electron atoms are exact. Two switches under Method choose the treatment, and both are on when the page opens. <b>Spin-polarised</b> (local spin density approximation, Vosko–Wilk–Nusair 1980) lets unpaired electrons differ from paired ones, with Hund's-rule occupations; the orbital book then gives each energy for spin-up and spin-down electrons. <b>Scalar-relativistic</b> (the radial equation of Koelling and Harmon, 1977) adds the mass increase of fast electrons and the Darwin term, which shrinks the s orbitals of heavy atoms; spin–orbit splitting is averaged out and the nucleus is a point. Every atom number says which treatment produced it.</li>
+            <li><b>Single atoms and ions</b>, all 118 elements: a self-consistent Kohn–Sham calculation on a 1,300-point radial grid. Orbitals, energies, radii and ionisation energies come from it. One-electron atoms are exact. Two switches under Method choose the treatment, and both are on when the page opens. <b>Spin-polarised</b> (local spin density approximation, Vosko–Wilk–Nusair 1980) lets unpaired electrons differ from paired ones, with Hund's-rule occupations; the orbital book then gives each energy for spin-up and spin-down electrons. <b>Scalar-relativistic</b> (the radial equation of Koelling and Harmon, 1977) adds the mass increase of fast electrons and the Darwin term, which shrinks the s orbitals of heavy atoms; spin–orbit splitting is averaged out and the nucleus is a point. Every atom number says which treatment produced it. In every treatment the potential far from the atom is replaced by −(q+1)/r, the pull an outer electron really feels there (the tail correction of R. Latter, Phys. Rev. 99, 510, 1955). It lowers the orbital energies in the orbital book by about 1 to 5 eV compared with the plain functional. The ionisation energy on the tile is worked out differently: it is the difference between the total energies of the atom and its ion, both with the plain functional and no tail correction.</li>
             <li><b>Molecules</b>: the default is restricted Hartree–Fock in the STO-3G basis set. Method offers Hartree–Fock, three published density functionals (LDA, PBE, B3LYP) and MP2, with the published basis sets STO-3G (hydrogen to xenon), 3-21G and 6-31G (to krypton), 6-31G* and def2-SVP (to argon), up to 128 basis functions (90 for MP2). A molecule may carry a charge and unpaired electrons; radicals and triplets are solved with separate orbitals for the two spins (unrestricted). Results are molecular orbitals, partial charges, dipoles and the force on each nucleus. While forces run, a small molecule is solved again at every step and the same points follow its cloud.</li>
             <li><b>Optimise geometry</b> moves the atoms downhill on the chosen method's energy surface until the forces vanish and plays the real intermediate steps. The result is the equilibrium shape for that method and basis set, labelled computed, not measured.</li>
             <li><b>Vibrations</b>: harmonic frequencies from second derivatives of the energy at the optimised shape, infrared strengths from the change of the dipole moment (double-harmonic approximation), the zero-point energy, and thermochemistry from the ideal-gas, rigid-rotor, harmonic-oscillator model (McQuarrie 1976) at the playback temperature. A chosen vibration can be shown swinging: the nuclei follow the computed mode at a stated multiple of its zero-point amplitude, and the cloud drawn is the resting cloud carried along with the nearest atom, not solved again.</li>
-            <li><b>Forces between separate atoms</b> (pair forces): solved from the overlap of their electron clouds (Gordon–Kim model). Right for noble gases and ions. Under Forces from (World and physics) this choice reads Electron clouds · solved here; it is where ionic scenes and every scene with changed constants start.</li>
+            <li><b>Forces between separate atoms</b> (pair forces): solved from the overlap of their electron clouds by the published electron-gas model of Gordon and Kim (J. Chem. Phys. 56, 3122, 1972). The model was made for closed-shell atoms and ions (noble gases, salts) and is approximate there too: rock salt left to settle comes out about 1% wider than measured. Up to 2,500 ions every pair is summed; beyond that, and with wrap-around walls, the forces between ions are faded out between 12 and 16 Å instead of being summed to any distance, which makes a salt block settle wider. Under Forces from (World and physics) this choice reads Electron clouds · solved here; it is where ionic scenes and every scene with changed constants start.</li>
             <li><b>Changed constants</b>: lengths scale as 1 / (lepton mass × electromagnetic strength) and energies as mass × strength², exact for this non-relativistic model.</li>
           </ul>
           <h4>Measured</h4>
@@ -822,7 +832,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <h4>Export</h4>
           <ul class="prose">
             <li><b>Picture</b>: the view as a PNG at screen size, 1920 or 3840 pixels wide. For the larger sizes the scene is drawn again at that size, not stretched. The caption strip states the scene, the method and the source. Light background inverts lightness and keeps hues, so the brightest parts of a cloud print darkest. Bond lines stay one pixel wide at every size.</li>
-            <li><b>Video</b>: the browser's own recorder on the view, as WebM, until Stop or the time limit. It records what is drawn, at the size of the view, without labels or caption.</li>
+            <li><b>Video</b>: the browser's own recorder on the view, as WebM, until Stop or the time limit. It records what is drawn, at the size of the view, with the atom labels and, when Caption strip is on, the same strip of scene, method, source and scale bar as a picture.</li>
             <li><b>Data</b>: the chart on screen as CSV, and the scene as JSON with the atoms, the results, where each comes from and a setup code.</li>
             <li><b>Structure files</b>: XYZ, PDB and MOL for the atoms on screen, CIF for an imported crystal or one cell of a built-in cubic lattice. A MOL file needs bonds; when the scene has none from a file they are guessed by distance (closer than the sum of covalent radii, Cordero et al. 2008, plus 0.45 Å) and written as single bonds. That is a drawing rule, not chemistry.</li>
             <li><b>Solved molecules</b>: the electron density or one orbital on a grid as a Gaussian cube file, and the basis set with every orbital as a Molden file. Both are made in the background and can be cancelled.</li>
@@ -847,6 +857,24 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li>Import reads text files only: no binary formats, and no symmetry expansion from a space-group name alone. A setup carries an imported structure only up to 20,000 atoms; above that, import the file again.</li>
             <li>Pictures and video show the view only. Video cannot be made where the browser has no recorder, and the page then says so.</li>
           </ul>
+          <h4>Words used here</h4>
+          <ul class="prose" id="glossary">
+            <li><b>Basis set</b>: the fixed kit of simple functions from which each molecular orbital is built. A larger set bends more freely and costs more time. STO-3G is the smallest here.</li>
+            <li><b>Hartree–Fock</b>: each electron moves in the average field of the others. <b>Density functional</b> (LDA, PBE, B3LYP): the energy is worked out from the electron density with a published recipe. <b>MP2</b>: Hartree–Fock plus an estimate of how electrons avoid one another.</li>
+            <li><b>B3LYP (VWN-RPA form)</b>: B3LYP is used in two slightly different forms, which differ in one ingredient (the correlation fit of Vosko, Wilk and Nusair). This is the form the reference program PySCF computes under that name, so the two can be compared.</li>
+            <li><b>Restricted, unrestricted</b>: restricted pairs two electrons in every orbital; unrestricted gives spin-up and spin-down electrons their own orbitals, as radicals and triplets need.</li>
+            <li><b>HOMO, LUMO</b>: the highest filled and the lowest empty molecular orbital.</li>
+            <li><b>Made of (shares)</b>: how much of an orbital sits on each kind of atom and orbital, by Mulliken's book-keeping rule. It is a convention: with larger basis sets a share can pass 100%.</li>
+            <li><b>Harmonic</b>: a vibration treated as a perfect spring. Real bonds are not, so measured bands usually lie lower.</li>
+            <li><b>cm⁻¹ (wavenumber)</b>: how many waves of the absorbed light fit in one centimetre; higher means a faster vibration. <b>km/mol</b>: how strongly a vibration absorbs infrared light.</li>
+            <li><b>Zero-point energy</b>: the vibration energy a molecule keeps even at absolute zero.</li>
+            <li><b>Rotational symmetry number</b>: in how many ways the molecule can be turned so that it looks the same (2 for water, 12 for methane). It enters the entropy.</li>
+            <li><b>Sigma</b> (σ): in the Lennard-Jones model, the distance at which two atoms neither attract nor repel; roughly one atomic diameter.</li>
+            <li><b>Ewald sum</b>: the standard way of adding up electric forces between ions out to any distance in a repeating box. Not used here; the notes under Forces from say what is used.</li>
+            <li><b>Thermostat</b>: a rule that nudges the atoms' speeds towards the temperature you set.</li>
+            <li><b>PySCF, GPAW, LAMMPS, SciPy</b>: independent, widely used research programs. "Checked against" one of them means the same model was computed there and the numbers compared; VALIDATION.md in the source lists every comparison.</li>
+            <li><b>hartree, bohr</b>: the atomic units of energy and length: 27.2 eV and 0.529 Å. <b>Å</b>: ångström, a ten-billionth of a metre. <b>fs, ps</b>: femtosecond and picosecond, 10⁻¹⁵ and 10⁻¹² s.</li>
+          </ul>
           <h4>Keys</h4>
           <ul class="prose" id="keysList"></ul>
           <h4>Driving it</h4>
@@ -857,7 +885,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>In the view</b>: drag to rotate, scroll or pinch to zoom, Shift + drag or right-drag to pan, double-click or double-tap to re-centre and straighten. Click or tap an atom to select and name it. From the keyboard, Tab to the view and use the arrow keys, + and −, 0 and 1, 2, 3. Spin, at the top right, turns the slow rotation on or off; it is held while a pen is selected, for a flat sheet, for a row of atoms and while a molecule moves.</li>
             <li><b>Pens</b> on the left edge of the view (a row across its top on a phone) add, erase, collect, push, heat and cool. One click or tap acts once; hold or drag for more. With a pen selected, right-drag or Alt + drag still rotates. Shift + scroll, [ ] or the Pen size slider resizes the pen and Esc puts it down.</li>
             <li><b>Scene, Atom and Nucleus</b> at the top right of the view zoom to each level; pressing the lit one again straightens the view.</li>
-            <li><b>Classroom</b>, under Tours, lists ten lessons. A lesson loads its starting scene and shows its instructions under the view, one step at a time, with Back and Next; nothing plays by itself and every control stays free. End lesson puts the instructions away. The teacher guide, answer keys and printable worksheets are in the docs/classroom folder that comes with this page.</li>
+            <li><b>Classroom</b>, under Tours, lists ten lessons. A lesson loads its starting scene and shows its instructions under the view, one step at a time, with Back and Next; nothing plays by itself and every control stays free. End lesson puts the instructions away. Every lesson is recorded with the methods the page opens with, so starting one sets Method back to them. The lesson bar has two more buttons: Worksheet opens the lesson's one-page student worksheet and Teacher notes opens the full lesson with its answer key, each in a new tab ready to print. Teacher guide, under the lesson list, opens the guide for teachers the same way. All of it is carried inside this page; the same files are in the docs/classroom folder of the source.</li>
             <li><b>Tours</b> can be paused with Pause or Space, which holds the atoms and the captions together, and stepped through with Back and Next or the ← and → keys. End tour, or Esc, leaves the scene loaded and running.</li>
             <li><b>Focus view</b>, or the F key, hides both columns and the chart and enlarges the text in the view for a projector. From there, Library or Settings brings back that one column.</li>
             <li><b>Settings</b> on the right open the sections that suit the scene. Click a header to open or close any section.</li>
@@ -979,7 +1007,7 @@ const atomMode=()=>({spin:!!S.apol,rel:!!S.arel&&C0.alpha===1}), modeKey=m=>(m.s
 const modeOpt=(m,o)=>{ o=o||{}; if(m.spin) o.spin=true; if(m.rel) o.rel=true; return o; };
 const MODE_SHORT={"":"spins paired · non-relativistic",s:"spin-polarised · non-relativistic",r:"spins paired · scalar-relativistic",sr:"spin-polarised · scalar-relativistic"};
 const atomMethod=(m,short)=>{ m=m||atomMode(); return short?(m.spin?"local spin density approximation":"local density approximation")+(m.rel?", scalar-relativistic":""):
-  "Kohn–Sham equations for a spherical atom, "+(m.spin?"local spin density approximation with Hund's-rule occupations":"local density approximation")+" (Vosko–Wilk–Nusair 1980)"+(m.rel?", scalar-relativistic radial equation of Koelling and Harmon (1977)":", non-relativistic"); };
+  "Kohn–Sham equations for a spherical atom, "+(m.spin?"local spin density approximation with Hund's-rule occupations":"local density approximation")+" (Vosko–Wilk–Nusair 1980)"+(m.rel?", scalar-relativistic radial equation of Koelling and Harmon (1977)":", non-relativistic")+", with the tail correction of Latter (1955) to the potential far from the atom"; };
 function species(Z,q,cfg){
   const md=atomMode(), mk=modeKey(md), k0=Z+"_"+q+(cfg?"_"+cfgKey(cfg):""), k=k0+"|"+mk; if(k in SP) return SP[k];
   const subs=cfg?cfg.map(x=>({n:x.n,l:x.l,occ:x.occ})):configFor(Z,q), have={}; subs.forEach(s=>have[key(s.n,s.l)]=1);
@@ -1104,10 +1132,10 @@ const XTAL={
   cu:{name:"Cu",label:"Copper · face-centred cubic",a:3.615,sp:[[29,0]],basis:[FCC]},
   fe:{name:"Fe",label:"Iron · body-centred cubic",a:2.866,sp:[[26,0]],basis:[[[0,0,0],[.5,.5,.5]]]},
   au:{name:"Au",label:"Gold · face-centred cubic",a:4.078,sp:[[79,0]],basis:[FCC]},
-  cscl:{name:"CsCl",label:"Caesium chloride · simple cubic, two ions per cell",a:4.123,sp:[[55,1],[17,-1]],basis:[[[0,0,0]],[[.5,.5,.5]]]},
+  cscl:{name:"CsCl",label:"Caesium chloride · simple cubic, two ions per cell",polar:true,a:4.123,sp:[[55,1],[17,-1]],basis:[[[0,0,0]],[[.5,.5,.5]]]},
   gra:{name:"Graphene",label:"Graphene · one sheet, C–C 1.42 Å",sp:[[6,0]],sheet:true},
   tube:{name:"Nanotube",label:"Carbon nanotube (6,6) · 8.1 Å across",sp:[[6,0]],tube:true},
-  caf2:{name:"CaF₂",label:"Calcium fluoride · fluorite lattice",a:5.463,sp:[[20,2],[9,-1]],basis:[FCC,[.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>[x,y,z])))]},
+  caf2:{name:"CaF₂",label:"Calcium fluoride · fluorite lattice",polar:true,a:5.463,sp:[[20,2],[9,-1]],basis:[FCC,[.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>[x,y,z])))]},
   zns:{name:"ZnS",label:"Zinc sulfide · zinc-blende lattice",a:5.409,sp:[[30,0],[16,0]],basis:[FCC,sh(FCC,[.25,.25,.25])]},
   srtio3:{name:"SrTiO₃",label:"Strontium titanate · perovskite lattice",a:3.905,sp:[[38,0],[22,0],[8,0]],basis:[[[0,0,0]],[[.5,.5,.5]],[[.5,.5,0],[.5,0,.5],[0,.5,.5]]]},
   hea:{name:"CrMnFeCoNi",label:"CrMnFeCoNi alloy · five metals at random on one lattice",a:3.59,sp:[[24,0],[25,0],[26,0],[27,0],[28,0]],basis:[FCC],alloy:true},
@@ -1121,10 +1149,15 @@ function xtalSites(x,n){
     for(let i=0;i<nx;i++) for(let j=0;j<ny;j++) for(const b of [[0,0],[0,d],[a/2,1.5*d],[a/2,2.5*d]]) out.push([(i+b[0]/a)*a,j*3*d+b[1],0]);
     return [out]; }
   if(x.alloy){ const all=xtalSites({a:x.a,basis:x.basis},n)[0], out=x.sp.map(()=>[]); all.forEach(p=>out[(Math.random()*x.sp.length)|0].push(p)); return out.map((o,i)=>o.length?o:[all[i]]); }
-  return x.basis.map(B=>{ const out=[];
+  /* A block of n cells per side. Normally it is closed: the sites on its far faces are included, so every face looks alike.
+     For ions that can leave the block with a large net charge (CsCl: 64 Cs+ against 27 Cl-; fluorite: +128), and a real crystal is neutral.
+     So when the closed block of an ionic crystal would carry more than one unit of charge it is cut to whole unit cells, which are neutral. */
+  const cut=whole=>x.basis.map(B=>{ const out=[], lim=whole?n-1e-6:n+1e-6;
     for(let i=0;i<=n;i++) for(let j=0;j<=n;j++) for(let k=0;k<=n;k++) for(const b of B){ const p=[i+b[0],j+b[1],k+b[2]];
-      if(p[0]<=n+1e-6&&p[1]<=n+1e-6&&p[2]<=n+1e-6) out.push([p[0]*x.a,p[1]*x.a,p[2]*x.a]); }
+      if(p[0]<=lim&&p[1]<=lim&&p[2]<=lim) out.push([p[0]*x.a,p[1]*x.a,p[2]*x.a]); }
     return out; });
+  const closed=cut(false), Q=x.sp?closed.reduce((t,o,i)=>t+o.length*(x.sp[i]?x.sp[i][1]:0),0):0;
+  return Math.abs(Q)>1?cut(true):closed;
 }
 
 /* ---------- state ---------- */
@@ -1150,7 +1183,9 @@ function loadRecipe(rec,keepView){
     for(let i=0;i<n;i++){ const u=units[i%units.length], c=pts[i], th=Math.random()*6.2832, cz=flat?1:2*Math.random()-1, sz=Math.sqrt(1-cz*cz), ph=Math.random()*6.2832, ct=Math.cos(th), st=Math.sin(th);
       for(const at of u){ const v=at[2], x=(v[0]*ct-v[1]*st)*ANG, y=(v[0]*st+v[1]*ct)*ANG, z=v[2]*ANG;       // spin in plane, then tilt the plane's normal to a random direction
         const tx=flat?x:x*cz+z*sz, tz=flat?0:-x*sz+z*cz; put(at[0],at[1],[c[0]+tx*Math.cos(ph)-y*Math.sin(ph),c[1]+tx*Math.sin(ph)+y*Math.cos(ph),c[2]+tz]); } }
-    groups=order; rec.L=m*a; lab=(rec.name||"Sandbox")+" · box "+fmtLen(m*S.boxA*S.bsize); }
+    groups=order; rec.L=m*a;
+    if(/× [\d,]+$/.test(rec.name||"")){ const tot=order.reduce((t,g)=>t+g.sites.length,0); rec.name=rec.name.replace(/× [\d,]+$/,"× "+fmtCount(tot)); }      // a scene named by its size keeps a true name when the Atoms slider changes the size
+    lab=(rec.name||"Sandbox")+" · box "+fmtLen(m*S.boxA*S.bsize); }
   else if(rec.kind==="bio"){ const Bx=BIO[rec.id]; if(!Bx) return; lab=Bx.label;
     { const by={}, ord=[], n=Bx.z.length, M=Bx.m||[1,0,0,0,0,1,0,0,0,0,1,0];
       const pt={}, virus=!!Bx.m; for(let k=0;k<M.length;k+=12) for(let i=0;i<n;i++){ const x=Bx.p[i*3]/100, y=Bx.p[i*3+1]/100, z=Bx.p[i*3+2]/100, Z=Bx.z[i]; if(!by[Z]){ by[Z]=[]; pt[Z]=[]; ord.push(Z); }
@@ -1470,6 +1505,7 @@ const molActive=()=>S.bond&&!molWhyNot();
 function molAtoms(){ const a=[]; S.groups.forEach((g,gi)=>g.pos.forEach(p=>a.push({Z:g.Z,x:p[0],y:p[1],z:p[2],g:gi}))); return a; }
 const molKeyOf=a=>a.map(t=>t.Z+":"+t.x.toFixed(4)+","+t.y.toFixed(4)+","+t.z.toFixed(4)).join(";");
 const molShown=()=>molActive()&&MOL.res&&MOL.key===MOL.want&&!!MOL.res.pos;
+const molSolving=()=>molActive()&&MOL.pending&&!molShown();      // a molecule is on its way: the orbital table and the chart say so and do not fall back to one lone atom meanwhile
 function molWorker(){
   if(MOL.worker||MOL.inline) return;
   try{ const src="const eng=("+molEngine.toString()+")();let live=0;function tick(id){if(live!==id)return;try{const f=eng.mdTick();if(!f)return;postMessage(f);}catch(err){postMessage({id,md:true,error:String(err&&err.message||err)});return;}setTimeout(()=>tick(id),0);}"+
@@ -1583,10 +1619,15 @@ function simWhy(){
   const bx=bioOf(); if(bx&&bx.noH) return bx.imp?"the imported file lists no hydrogen atoms, so forces on it would be wrong":"X-rays do not see hydrogen atoms, so this measured structure has none and forces on it would be wrong";
   if(impNoH()) return "the imported file lists no hydrogen atoms, so forces on it would be wrong";
   if(nAtoms<2) return "forces need two or more atoms";
-  if(molActive()){ if(molLive()&&MOL.worker) return ""; if(S.bond) return (MOL.worker?"this molecule is too large to solve at every step with this method":"quantum forces need a background worker, which this browser did not give the page")+"; set Molecule to Separate atoms (World and physics) to run with pair forces"; }
+  if(molActive()){ if(molLive()&&MOL.worker) return ""; if(S.bond){ if(!MOL.worker) return "quantum forces need a background worker, which this browser did not give the page; set Molecule to Separate atoms (World and physics) to run with pair forces";
+      const st=molSetup(), quick=st.method==="hf"&&st.basis==="sto-3g";      // say what is slow: the method chosen, or (on the quickest method) the size of the molecule
+      return quick?"this molecule is too large to solve again at every step, which is what moving it on quantum forces needs; set Molecule to Separate atoms (World and physics) to run it with pair forces"
+        :st.label+" is too slow to solve again at every step, which is what moving the atoms on quantum forces needs"+(simLiveQuick()?"; choose Hartree–Fock with STO-3G under Method to watch it move":"; set Molecule to Separate atoms (World and physics) to run it with pair forces"); } }
   { const P=ffPlan(); if(nAtoms>P.limit) return "there are too many atoms to run with these forces ("+P.tag+": limit "+fmtCount(P.limit)+")"; }
   return "";
 }
+/* would the quickest method (Hartree–Fock with the STO-3G basis set) be fast enough to move this molecule? */
+function simLiveQuick(){ const m=S.mmeth, b=S.mbasis; if(m==="hf"&&b==="sto-3g") return false; let ok=false; S.mmeth="hf"; S.mbasis="sto-3g"; try{ ok=!molSetup().why&&molLive(); }catch(e){} S.mmeth=m; S.mbasis=b; molSetup(); return ok; }
 function freezeLayout(){ // from here on the atoms own their positions
   if(S.recipe.kind==="row") S.recipe={kind:"custom",from:S.recipe};
   S.groups.forEach(g=>{ g.sites=g.pos; }); S.spacing=1;
@@ -1691,7 +1732,10 @@ function removeBond(i,j){ for(const [p,q] of [[i,j],[j,i]]){ const s=slotOf(p,q)
 function kick(list,E){ for(const i of list){ const v=Math.sqrt(2*E/list.length/SIM.M[i]), cz=2*Math.random()-1, sz=Math.sqrt(1-cz*cz), ph=Math.random()*6.2832; SIM.V[i*3]+=v*sz*Math.cos(ph); SIM.V[i*3+1]+=v*sz*Math.sin(ph); if(!(SIM.flat)) SIM.V[i*3+2]+=v*cz; } }
 const morseE=(pc,o,R)=>{ const x=Math.exp(-pc.a*(R-pc.r0[o-1])); return pc.D[o-1]*((1-x)*(1-x)-1); };
 function distIJ(i,j,L){ const X=SIM.X; let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); } return Math.sqrt(dx*dx+dy*dy+dz*dz); }
-function gkE(i,j,L){ const k=SIM.si[i]*SIM.ns+SIM.si[j], R=distIJ(i,j,L); if(R>SIM.rc&&SIM.atoms.length>300) return 0; PAIR.evalPair(SIM.tabs[k],R,po); let e=po[0]*SIM.mul[k]; if(e>0&&SIM.pc[k]) e*=0.4; return e; }
+/* Up to this many atoms, in open space or between walls, every pair is summed with no cutoff. For ions that matters: a Coulomb sum that is cut
+   at a fixed distance does not hold a salt crystal at the right size, and the sum over a finite block is exact when no pair is left out. */
+const noCutMax=()=>SIM.rc>16?2500:300;
+function gkE(i,j,L){ const k=SIM.si[i]*SIM.ns+SIM.si[j], R=distIJ(i,j,L); if(R>SIM.rc&&SIM.atoms.length>noCutMax()) return 0; PAIR.evalPair(SIM.tabs[k],R,po); let e=po[0]*SIM.mul[k]; if(e>0&&SIM.pc[k]) e*=0.4; return e; }
 /* potential energy held by a few atoms: their bonds, their bond angles, and their overlap with each other */
 function localPE(list,L){ let e=0; const ns=SIM.ns, X=SIM.X;
   for(const a of list){ const nb=SIM.bN[a];
@@ -1803,8 +1847,8 @@ function pairForces(){
   let lo=[0,0,0], size=[0,0,0];
   if(wrap){ lo=[-box.L/2,-box.L/2,-box.L/2]; size=[box.L,box.L,box.L]; }
   else{ const hi=[-1e9,-1e9,-1e9]; lo=[1e9,1e9,1e9]; for(let i=0;i<n;i++) for(let d=0;d<3;d++){ const v=X[i*3+d]; if(v<lo[d]) lo[d]=v; if(v>hi[d]) hi[d]=v; } size=[hi[0]-lo[0]+1e-6,hi[1]-lo[1]+1e-6,hi[2]-lo[2]+1e-6]; }
-  const nc=size.map(v=>Math.max(1,Math.min(48,Math.floor(v/rc)))), small=n<=300||(wrap&&(nc[0]<3||nc[1]<3||(!SIM.flat&&nc[2]<3)));
-  if(small){ const L=wrap?box.L:0, cut=n>300||wrap?rc:0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) pairIJ(i,j,L,cut); }
+  const nc=size.map(v=>Math.max(1,Math.min(48,Math.floor(v/rc)))), nmax=noCutMax(), small=n<=300||(!wrap&&n<=nmax)||(wrap&&(nc[0]<3||nc[1]<3||(!SIM.flat&&nc[2]<3)));
+  if(small){ const L=wrap?box.L:0, cut=n>nmax||wrap?rc:0; for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) pairIJ(i,j,L,cut); }
   else{ if(wrap&&SIM.flat) nc[2]=1;
     const tot=nc[0]*nc[1]*nc[2], head=SIM.head&&SIM.head.length===tot?SIM.head:(SIM.head=new Int32Array(tot)), next=SIM.next, L=wrap?box.L:0; head.fill(-1);
     for(let i=0;i<n;i++){ let c=0; for(let d=2;d>=0;d--){ let q=Math.floor((X[i*3+d]-lo[d])/size[d]*nc[d]); q=q<0?0:q>=nc[d]?nc[d]-1:q; c=c*nc[d]+q; } next[i]=head[c]; head[c]=i; }
@@ -2026,6 +2070,7 @@ function sandboxUI(){
   on("[data-border]","border",S.border); $("bsize").value=S.bsize; $("bsizeOut").textContent=fmtMult(S.bsize); 
   document.querySelector('[data-wall="wrap"]').disabled=S.border==="round";
   on("[data-wall]","wall",S.wall); on("[data-dim]","dim",S.dim); on("[data-tool]","tool",S.tool); $("app").dataset.tool=S.tool; on("[data-box]","box",S.recipe.kind==="box"?S.recipe.id:"");
+  { const P=S.recipe.kind==="box"&&S.groups.length?ffPlan():null; setText($("boxMax"),P?"Atoms: up to "+fmtCount(Math.min(80000,P.limit))+" run with the forces in use ("+P.tag+"). Above "+fmtCount(PAGE_MAX)+" they run in a background worker.":"Atoms: up to 80,000, depending on the forces a scene uses."); }
   $("boxN").value=S.boxN; $("boxNOut").textContent=fmtCount(S.recipe.kind==="box"?nAtoms:S.boxN); $("boxNOut").title=S.recipe.kind==="box"&&nAtoms!==S.boxN?"Atoms in the box now; "+fmtCount(S.boxN)+" were asked for":""; $("boxA").value=S.boxA; $("boxAOut").textContent=fmtLen(S.boxA);
   view.classList.toggle("pen",S.tool!=="rotate"); spinUI();
   { const pw=penWhy(); document.querySelectorAll("#tools [data-tool]").forEach(b=>{ if(b.dataset.tool==="rotate") return; const off=String(!!pw), t=pw?"Not available: "+pw:PEN_TITLE[b.dataset.tool]; if(b.getAttribute("aria-disabled")!==off) b.setAttribute("aria-disabled",off); if(b.title!==t) b.title=t; }); }
@@ -2105,6 +2150,7 @@ function simUI(){
   SIM.cen=cen; if(cen) setHTML($("census"),cen.slice(0,9).map(c=>`<span class="pill">${c[0]} <b>×${fmtCount(c[1])}</b></span>`).join("")+(cen.length>9?`<span class="help">+${cen.length-9} more</span>`:""));
   $("simNote").textContent=SIM.on?fmtTime(SIM.time*DER.fsPerAu)+" · "+fmtTemp(SIM.temp)+" · "+(SIM.mode==="quantum"?"quantum forces":SIM.plan.label)+(SIM.warn?" · "+SIM.warn:""):why||(SIM.resume?"paused at "+fmtTime(SIM.resume.time*DER.fsPerAu)+" · press Run to continue":SIM.pausedQ?"press Run to start again from rest":molActive()&&molLive()?"press Run to let the atoms move":"press Run · "+FP.label);
   $("simNote").title=$("simNote").textContent+(SIM.on&&SIM.mode==="pair"?" · "+fmtCountOf(nAtoms,"atom","atoms")+(rateText()?" at "+rateText():"")+(SIM.eng==="wk"?(WK.local?", on the page thread (this browser gave no background worker)":", in a background worker"):"")+" · Forces from, under World and physics, says where these forces come from":"");
+  { const fx=$("simFix"), show=!SIM.on&&!!why&&molActive()&&S.bond&&!!MOL.worker&&!molLive()&&simLiveQuick(); if(fx.hidden===show) fx.hidden=!show; }
   capLive(); sceneUI();
 }
 $("simRun").onclick=()=>{
@@ -2122,7 +2168,7 @@ function sceneKind(){ // what the loaded scene is; drives the tiles, the playbac
   if(k==="bio"&&molWhyNot()) return "life";
   return molActive()?"molecule":"sandbox";
 }
-const ACC_DEF={atom:["orb","meth","sm"],molecule:["orb","meth","look"],crystal:["world","rules"],sandbox:["world","rules"],life:["look"]};
+const ACC_DEF={atom:["orb","sm"],molecule:["orb","meth","look"],crystal:["world","rules"],sandbox:["world","rules"],life:["look"]};
 function accOpen(k,kind){ if(k==="pt"&&S.mode==="atom") return true; if(k==="pt"&&S.tool==="add"&&S.accU.pt!==false) return true; return S.accU[k]!==undefined?!!S.accU[k]:ACC_DEF[kind].includes(k); }
 const chartHidden=()=>S.chartOff==null?(window.innerHeight<820||window.innerWidth<=560):S.chartOff;
 function layoutUI(){
@@ -2479,7 +2525,8 @@ function refreshUI(){
   $("addAtom").disabled=S.groups.length>=MAX_GROUPS; undoUI();
   { const one=$("oneAtom"), is=nAtoms===1&&S.groups.length===1&&g.q===0&&!g.occ; setHTML(one,"One atom · "+sym); one.classList.toggle("on",is); one.setAttribute("aria-pressed",is); one.title="One atom · show a single "+NAME[g.Z-1].toLowerCase()+" atom"; }
   const rows=sp.subs.slice().reverse().concat(sp.virt);
-  if(!shownM){ setHTML($("book"),rows.map(s=>`<tr data-id="${s.id}" tabindex="0" class="${g.solo===s.id?"on":""} ${s.virtual?"virt":""}"${g.solo===s.id?' aria-current="true"':""}><td><span class="orb"><i style="--c:${TYPE_HEX[s.l]}"></i>${s.id}</span></td>
+  if(!shownM&&molSolving()){ setHTML($("book"),`<tr class="virt"><td colspan="4" class="wrap">Solving the molecule… its orbitals are listed here when the solve ends.</td></tr>`); setHTML($("mChips"),`<span class="prose grow">The table and the Energy levels chart return when the molecule is solved.</span>`); }
+  else if(!shownM){ setHTML($("book"),rows.map(s=>`<tr data-id="${s.id}" tabindex="0" class="${g.solo===s.id?"on":""} ${s.virtual?"virt":""}"${g.solo===s.id?' aria-current="true"':""}><td><span class="orb"><i style="--c:${TYPE_HEX[s.l]}"></i>${s.id}</span></td>
 <td><span class="occ" style="--c:${TYPE_HEX[s.l]}"><i style="width:${100*s.occ/s.cap}%"></i></span><span data-edit="occ:${s.id}">${s.occ}</span>/${s.cap}${sp.pol&&s.occ?`<small class="updn" title="${s.up} spin-up and ${s.dn} spin-down electrons (Hund's rule)">${s.up}↑ ${s.dn}↓</small>`:""}</td><td>${sp.pol&&s.Eup!==undefined&&Math.abs(s.Eup-s.Edn)*HA>=0.005?`<span class="updn2" title="Spin-up and spin-down electrons of this subshell have different energies in a spin-polarised atom"><span>↑ ${fmtEnergy(s.Eup*HA)}</span><span>↓ ${fmtEnergy(s.Edn*HA)}</span></span>`:fmtEnergy(s.E*HA)}</td><td>${fmtLen(s.r*A0)}</td></tr>`).join(""));
   const chips=$("mChips");
   if(g.solo){ const s=rows.find(r=>r.id===g.solo), round=g.soloM===null&&s.l>0&&(s.occ===0||s.occ===s.cap);
@@ -2503,11 +2550,12 @@ function molUI(){
   const why=molWhyNot(), shown=molShown(), r=MOL.res;
   document.querySelectorAll("[data-bond]").forEach(b=>{ b.classList.toggle("on",(b.dataset.bond==="1")===(S.bond&&!why)); b.disabled=!!why; });
   $("bondNote").textContent=why?"Not available for this scene: "+why+".":S.bond?(MOL.pending?"Solving the molecule…":"Electrons are shared across the whole molecule ("+(shown?molLabel(r):molSetup().label)+"). Method chooses how it is solved."):"Each atom keeps its own cloud.";
-  $("bookTitle").textContent=shown?"Molecular orbitals":"Orbital book"; $("bh1").textContent=shown?"Orbital":"Subshell"; $("bh1").title=shown?(moUn(r)?"One orbital shared by the whole molecule; here spin-up (↑) and spin-down (↓) electrons have their own orbitals, one electron each":"One orbital shared by the whole molecule; each holds two electrons"):"A layer of electrons, named by its number n and its shape letter s, p, d or f"; $("bh4").innerHTML=shown?"Made of":'<span class="nc">⟨r⟩</span>'; $("bh4").title=shown?"Which atoms and orbital shapes the orbital is built from (Mulliken shares: an estimate, which in larger basis sets can pass 100%)":"Mean distance of the subshell's electrons from the nucleus";
-  $("tabA").textContent=shown?"Energy levels":"Radial distribution"; $("tabA").title=shown?"Energy levels · the orbital energies of the solved molecule":"Radial distribution · electron density against distance from the nucleus";
-  if(!shown) return;
+  const solving=molSolving();
+  $("bookTitle").textContent=shown||solving?"Molecular orbitals":"Orbital book"; $("bh1").textContent=shown?"Orbital":"Subshell"; $("bh1").title=shown?(moUn(r)?"One orbital shared by the whole molecule; here spin-up (↑) and spin-down (↓) electrons have their own orbitals, one electron each":"One orbital shared by the whole molecule; each holds two electrons"):"A layer of electrons, named by its number n and its shape letter s, p, d or f"; $("bh4").innerHTML=shown?"Made of":'<span class="nc">⟨r⟩</span>'; $("bh4").title=shown?"Which atoms and orbital shapes the orbital is built from (Mulliken shares: an estimate, which in larger basis sets can pass 100%)":"Mean distance of the subshell's electrons from the nucleus";
+  $("tabA").textContent=shown||solving?"Energy levels":"Radial distribution"; $("tabA").title=shown||solving?"Energy levels · the orbital energies of the solved molecule":"Radial distribution · electron density against distance from the nucleus";
+  if(!shown){ if(solving) $("bookSym").innerHTML=formulaHTML(); return; }
   const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null, same=M&&M.g.every((g,i)=>S.groups[i]&&S.groups[i].Z===g[0])&&Math.abs(S.spacing-1)<1e-6;
-  const formula=S.groups.map(g=>SYM[g.Z-1]+(g.sites.length>1?"<sub>"+g.sites.length+"</sub>":"")).join("");
+  const formula=formulaHTML();
   $("bookSym").innerHTML=M&&same?M.name:formula;
   const un=moUn(r), cap=un?1:2, order=[]; for(const b of (un?[false,true]:[false])){ const no=moNocc(r,b); for(let i=Math.min(r.n-1,no+2);i>=0;i--) order.push([i,b]); }
   const soloOn=(i,b)=>MOL.solo===i&&(!un||!!MOL.soloB===b), arrow=b=>un?(b?" ↓":" ↑"):"";
@@ -2515,7 +2563,7 @@ function molUI(){
     return `<tr data-mo="${i}"${b?' data-mob="1"':""} tabindex="0" class="${on?"on":""} ${occ?"":"virt"}"${on?' aria-current="true"':""}><td><span class="orb" title="${tag==="HOMO"?"HOMO · the highest filled orbital":tag==="LUMO"?"LUMO · the lowest empty orbital":""}${un?(tag==="HOMO"||tag==="LUMO"?" · ":"")+(b?"spin-down":"spin-up")+" orbital":""}"><i style="--c:${c}"></i>${i+1}${arrow(b)}${tag&&tag!=="empty"?" · "+tag:""}</span></td>
 <td><span class="occ" style="--c:${c}"><i style="width:${occ?100:0}%"></i></span>${occ?cap:0}/${cap}</td><td>${fmtEnergy(moEps(r,b)[i]*HA)}</td><td class="wrap">${moComp(r,i,b)}</td></tr>`; }).join(""));
   setHTML($("mChips"),MOL.solo!=null?`<span class="help grow">Orbital ${MOL.solo+1}${un?(MOL.soloB?" ↓":" ↑"):""}${MOL.pending?", sampling…":""}. With Colour by set to Orbital, <span class="c-s">blue</span> and <span class="c-p">orange</span> are opposite signs of the wavefunction.</span><button class="btn push" data-m="exitmo">Show whole molecule</button>`:
-    `<span class="prose grow">${un?"This molecule has unpaired electrons, so spin-up (↑) and spin-down (↓) electrons have their own orbitals, one electron each (unrestricted solution).":"Each row is one orbital shared by the whole molecule, holding two electrons."} HOMO is the highest filled one, LUMO the lowest empty one. ${TAP} a row to see it alone.${r.method==="mp2"?" The orbitals and the cloud are the Hartree–Fock ones: MP2 corrects the energy only.":""}</span>`);
+    `<span class="prose grow">${un?"This molecule has unpaired electrons, so spin-up (↑) and spin-down (↓) electrons have their own orbitals, one electron each (unrestricted solution).":"Each row is one orbital shared by the whole molecule, holding two electrons."} HOMO is the highest filled one, LUMO the lowest empty one. ${TAP} a row to see it alone.${r.basis&&r.basis!=="sto-3g"?" The shares under Made of are a book-keeping rule (Mulliken); with larger basis sets one share can pass 100% while another goes below zero.":""}${r.method==="mp2"?" The orbitals and the cloud are the Hartree–Fock ones: MP2 corrects the energy only.":""}</span>`);
 }
 function qnUI(){
   const g=S.groups[S.active], sp=g.sp, shown=molShown(); $("qnBox").hidden=!!(shown);
@@ -2523,7 +2571,7 @@ function qnUI(){
   const o=(g.solo&&sp.orbs.find(x=>x.id===g.solo))||sp.out, n=o.n, l=o.l, m=g.solo&&g.soloM!==null?g.soloM:0;
   $("qn").value=n; $("ql").value=l; $("ql").max=Math.min(n-1,3); $("qm").value=m; $("qm").min=-l; $("qm").max=l; $("ql").disabled=n===1; $("qm").disabled=l===0;
   $("qnOut").textContent=n; $("qlOut").textContent=l+" ("+LET[l]+")"; $("qmOut").textContent=fmtChargeNum(m);
-  $("qnNote").textContent=g.solo?(g.soloM===null?"showing all of "+g.solo:"showing one "+g.solo+" orbital"):"n sets the size, l the shape, m the direction · move a slider to isolate one orbital";
+  $("qnNote").textContent=g.solo?(g.soloM===null?"showing all of "+g.solo:"showing one "+g.solo+" orbital"):(document.body.classList.contains("les-qn")?"":"n sets the size, l the shape, m the direction · ")+"move a slider to isolate one orbital";      // lesson 1 asks which number does what: the answer is not printed beside the question
 }
 function setQN(){
   const g=S.groups[S.active]; let n=+$("qn").value, l=Math.min(+$("ql").value,n-1,3), m=Math.max(-l,Math.min(l,+$("qm").value));
@@ -2536,6 +2584,14 @@ const TILE_L={atom:["Electrons","Ionisation energy","Radius","Nucleus"],molecule
   crystal:["Atoms","Temperature","Energy","Bonds"],sandbox:["Atoms","Temperature","Energy","Bonds"],life:["Atoms","Electrons","Size","Mass"]};
 const TILE_ID=["tE","tI","tR","tN"], plain=h=>String(h).replace(/<[^>]*>/g,"");
 let sceneTitle="";
+/* One formula writer for every place that names a molecule by its atoms. A composition the library knows is written the way the library writes it
+   (H₂O, NH₃, CH₄); anything else is in Hill order: carbon, then hydrogen, then the other elements alphabetically (all alphabetical without carbon). */
+let FORM_LIB=null;
+function formulaHTML(){ const cnt={}; S.groups.forEach(g=>{ cnt[g.Z]=(cnt[g.Z]||0)+g.sites.length; }); const key=o=>Object.keys(o).map(Number).sort((a,b)=>a-b).map(Z=>Z+":"+o[Z]).join(",");
+  if(!FORM_LIB){ FORM_LIB={}; for(const id in MOLS){ const M=MOLS[id]; if(M.imp||!M.name||/[a-z]{3}/.test(M.name)||M.name.length>9||M.charge) continue; const c={}; M.g.forEach(g=>{ c[g[0]]=(c[g[0]]||0)+g[2].length; }); const k=key(c); if(!FORM_LIB[k]) FORM_LIB[k]=M.name; } }
+  const lib=FORM_LIB[key(cnt)]; if(lib) return lib;
+  const el=Object.keys(cnt).map(Number), sy=Z=>SYM[Z-1], hasC=el.includes(6); el.sort((a,b)=>{ const r=Z=>hasC&&Z===6?0:hasC&&Z===1?1:2; return r(a)-r(b)||(sy(a)<sy(b)?-1:1); });
+  return el.map(Z=>sy(Z)+(cnt[Z]>1?"<sub>"+cnt[Z]+"</sub>":"")).join(""); }
 /* a tile explains itself: a click, Enter or Space opens one row under the top bar with a plain sentence and the tile's own tooltip */
 const TILE_HELP={"Electrons":"the negatively charged particles that make up the cloud drawn here.","Ionisation energy":"the energy needed to pull one electron off.","Radius":"how far from the nucleus the outermost electrons are most likely to be found.",
   "Nucleus":"the small, heavy core of protons and neutrons at the centre of the atom; this is its size.","Atoms and electrons":"how many atoms the molecule has, and how many electrons they hold between them.",
@@ -2564,7 +2620,7 @@ function sceneUI(){
   const moved=kind==="crystal"&&S.recipe.kind==="xtal"&&SIM.mode==="pair"&&!!SIM.X0&&!!SIM.X&&SIM.X0.length===SIM.X.length&&SIM.atoms.length===nAtoms&&S.wall!=="wrap";   // a crystal that cannot bond: the fourth tile measures melting
   TILE_L[kind].forEach((t,i)=>{ if(i===3&&moved) t="Moved from lattice"; setText($("tL"+(i+1)),t); });
   const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null, bx=bioOf(), same=M&&M.g.every((x,i)=>S.groups[i]&&S.groups[i].Z===x[0])&&Math.abs(S.spacing-1)<1e-6;
-  const formula=S.groups.map(x=>SYM[x.Z-1]+(x.sites.length>1?"<sub>"+x.sites.length+"</sub>":"")).join(""), isFormula=t=>t.length<=7&&!/[a-z]{3}/.test(t);
+  const formula=formulaHTML(), isFormula=t=>t.length<=7&&!/[a-z]{3}/.test(t);
   let sym="", name=lab[0]||"", z="", detail=lab.slice(1).join(" · "), detailTip="";
   if(S.recipe.kind==="row"||(S.recipe.kind==="custom"&&S.recipe.from)){ name=label; detail=""; }       // a row's name is a list of atoms, not "name · detail"
   if(kind==="atom"){
@@ -2582,15 +2638,17 @@ function sceneUI(){
   else if(kind==="molecule"){
     const shown=molShown(), r=MOL.res; let ne=0; S.groups.forEach(x=>ne+=x.sp.Ne*x.sites.length);
     sym=M&&same&&!M.imp?M.name:bx?bx.sym:plain(formula).length<=7?formula:""; if(!(M&&same)&&!bx){ name="Custom molecule"; detail=sym?"":formula; } else if(bx){ name=bx.name; }
-    if(S.recipe.opt&&!bx){ const O=S.recipe.opt; sym=O.sym||sym; name=(O.name||"Molecule")+", optimised"; detail="computed geometry · "+O.label+" · not measured"; detailTip="The atoms were moved downhill on the "+O.label+" energy surface in "+fmtCountOf(O.steps,"step","steps")+": the equilibrium shape for this method and basis set, not the measured one."; }
+    if(S.recipe.opt&&!bx){ const O=S.recipe.opt, J=JOB.opt&&!JOB.on&&!JOB.play&&JOB.opt.key===molKeyNow()?JOB.opt:null, geo=J&&J.changes?J.changes.slice(0,2).map(c=>c.replace(/[\d.]+°? → /,"")).join(", "):""; sym=O.sym||sym; name=(O.name||"Molecule")+", optimised"; detail=(geo?geo+" · ":"")+"computed geometry ("+O.label.replace(/ \/ /,"/")+") · not measured"; detailTip="The atoms were moved downhill on the "+O.label+" energy surface in "+fmtCountOf(O.steps,"step","steps")+": the equilibrium shape for this method and basis set, not the measured one."; }
+    const Mm=same?M:null;      // measured values are shown beside the solved ones only at the measured shape
     if(shown){ const ed=moEdge(r), homo=ed.homo.e*HA, lumo=ed.lumo?ed.lumo.e*HA:null, lab=molLabel(r), un=moUn(r), dft=/^(lda|pbe|b3lyp)$/.test(r.method||""), unp=un?r.nalpha-r.nbeta:0, ion=!!r.charge;
       detail=(detail?detail+" · ":"")+(un?r.nalpha+" ↑ and "+r.nbeta+" ↓ filled orbitals":fmtCountOf(r.nocc,"filled orbital","filled orbitals"))+(r.label?" · "+lab:""); detailTip=(detailTip?detailTip+" ":"")+plain(detail)+" · solved in "+fmtCountOf(r.iters,"cycle","cycles")+(r.label?"":" · "+lab);
       tile(0,`${cnt(nAtoms)}<small> ${nAtoms===1?"atom":"atoms"}</small> ${cnt(r.Ne)}<small> e⁻</small>`,(ion?"charge "+fmtChargeNum(r.charge)+" · ":"")+(unp?unp+" unpaired":"all paired"),"Total energy "+fmtEnergy(r.Etot*HA)+" eV, solved ("+lab+")"+(r.method==="mp2"?": Hartree–Fock "+fmtEnergy(r.Escf*HA)+" eV plus the MP2 correlation estimate "+fmtEnergy(r.Emp2*HA)+" eV":"")+(un?". Unrestricted: the two spins have their own orbitals; ⟨S²⟩ = "+fmtNum(r.S2,3)+" (a pure state with "+unp+" unpaired has "+fmtNum(unp/2*(unp/2+1),3)+")":""));
-      tile(1,fmtEnergy(-homo)+eV,same&&M.ie&&!altered()&&!ion&&M.ie!=null?"measured "+fmtEnergy(M.ie)+" eV":dft?"top orbital":"solved","Minus the energy of the highest filled orbital, solved ("+lab+")"+(dft?". With a density functional this lies well below the true ionisation energy; it is shown as the orbital energy it is":". With Hartree–Fock this approximates the energy to remove that electron (Koopmans' theorem)"));
-      tile(2,fmtNum(r.dipole*A0/0.529177,2)+" <small>D</small>",ion?"depends on origin":same&&!altered()&&M.dip!=null?"measured "+(M.dip?fmtNum(M.dip,2):"0")+" D":"solved","Dipole moment in debye, solved ("+lab+")"+(ion?"; for an ion the value depends on where the origin is put, here the centre of the atoms":same&&!altered()&&M.dip===0?"; the measured value is zero by symmetry":""));
+      tile(1,fmtEnergy(-homo)+eV,Mm&&Mm.ie&&!altered()&&!ion&&Mm.ie!=null?"measured "+fmtEnergy(Mm.ie)+" eV":dft?"top orbital":"solved","Minus the energy of the highest filled orbital, solved ("+lab+")"+(dft?". With a density functional this lies well below the true ionisation energy; it is shown as the orbital energy it is":". With Hartree–Fock this approximates the energy to remove that electron (Koopmans' theorem)"));
+      tile(2,fmtNum(r.dipole*A0/0.529177,2)+" <small>D</small>",ion?"depends on origin":Mm&&!altered()&&Mm.dip!=null?"measured "+(Mm.dip?fmtNum(Mm.dip,2):"0")+" D":"solved","Dipole moment in debye, solved ("+lab+")"+(ion?"; for an ion the value depends on where the origin is put, here the centre of the atoms":Mm&&!altered()&&Mm.dip===0?"; the measured value is zero by symmetry":""));
       tile(3,lumo==null?NA:fmtEnergy(lumo-homo)+eV,lumo==null?"":lumo<homo?"not the lowest state":dft?"orbital energies":"overstated",(lumo!=null&&lumo<homo?"An empty orbital lies below a filled one, so this spin state is not the lowest one for this molecule. ":"")+"Gap between the highest filled orbital (HOMO) and the lowest empty one (LUMO), solved ("+lab+")"+(dft?"; a difference of two orbital energies of the density functional, to be read as a trend and not as an excitation energy":"; Hartree–Fock overstates it, more so in a small basis")); }
-    else{ detail=(detail?detail+" · ":"")+"solving the molecule…"; ne-=molSetup().charge;
-      tile(0,`${cnt(nAtoms)}<small> ${nAtoms===1?"atom":"atoms"}</small> ${cnt(ne)}<small> e⁻</small>`,"solving…",""); tile(1,NA,"",""); tile(2,NA,"",""); tile(3,NA,"",""); }
+    else{ const failed=!!MOL.err&&!MOL.pending;      // a solve that failed is said so: the heading must not go on reading "solving…"
+      detail=(detail?detail+" · ":"")+(failed?"not solved as a whole":"solving the molecule…"); if(failed) detailTip=(detailTip?detailTip+" ":"")+"Not solved as a whole: "+MOL.err+". Separate atoms are shown."; ne-=molSetup().charge;
+      tile(0,`${cnt(nAtoms)}<small> ${nAtoms===1?"atom":"atoms"}</small> ${cnt(ne)}<small> e⁻</small>`,failed?"not solved":"solving…",failed?"This arrangement could not be solved as a whole ("+MOL.err+"), so separate atoms are shown":""); tile(1,NA,"",""); tile(2,NA,"",""); tile(3,NA,"",""); }
   }
   else if(kind==="life"){
     const what=bx.label.split(" · ").slice(1).join(" · "), edited=bioEdited(bx);
@@ -2759,7 +2817,8 @@ function yAxis(B,ymax,step,Y,k){ k=k||1; const {W,m}=B; ctx.strokeStyle=THEME.gr
   for(let v=0;v<=ymax+1e-9;v+=step){ const y=Math.round(Y(v))+.5; ctx.beginPath(); ctx.moveTo(m.l,y); ctx.lineTo(W-m.r,y); ctx.stroke(); ctx.fillText(trim(v*k),m.l-6,y); } }
 const CHART_TABS={atom:["radial","trend"],molecule:["radial","energy","ir"],crystal:["energy","comp"],sandbox:["energy","comp"],life:["radial","trend"]};
 function chartTab(){ const a=CHART_TABS[sceneKind()]; return a.includes(S.tab)?S.tab:a[0]; }
-function drawChart(){ const t=chartTab(); if(t==="ir") drawIR(); else if(t==="trend") drawTrend(); else if(t==="energy") drawEnergy(); else if(t==="comp") drawComp(); else if(molShown()) drawLevels(); else drawRadial(); }
+function drawChart(){ const t=chartTab(); if(t==="ir") drawIR(); else if(t==="trend") drawTrend(); else if(t==="energy") drawEnergy(); else if(t==="comp") drawComp(); else if(molShown()) drawLevels(); else if(molSolving()) drawSolving(); else drawRadial(); }
+function drawSolving(){ const B=chartBase(), {m,pw,ph}=B; $("chartLegend").innerHTML=chartTitle("Energy levels",sceneTitle); ctx.fillStyle=THEME.dim; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("solving the molecule… the energy levels are drawn when it is solved",m.l+pw/2,m.t+ph/2); CH={kind:"wait",B}; }
 function drawComp(){
   const B=chartBase(), {W,H,m,pw,ph}=B, T=SIM.comp; CH={kind:"comp",B};
   ctx.textAlign="left"; ctx.textBaseline="top"; ctx.fillStyle=THEME.faint; ctx.fillText("time  ·  how many of each atom or bonded group exist",m.l,H-15);
@@ -3034,7 +3093,7 @@ function capUI(){
   if(!on){ if(inCap) view.focus({preventScroll:true}); return; }      // the caption closed under the keyboard focus: the focus goes to the view
   if(L){ lessonCap(); if(inCap&&af.hidden) $("capStop").focus({preventScroll:true}); return; }      // a Classroom lesson uses the same bar for its instructions (src/classroom.js); a tour played during a lesson takes the bar and gives it back
   setText($("capName"),x?x.name+" · "+Math.max(1,RUN.i)+" of "+x.steps.length+(RUN.paused?" · paused":""):d.name+" · finished");
-  $("capPrev").hidden=$("capPause").hidden=$("capFwd").hidden=!x; $("capAgain").hidden=$("capNextTour").hidden=!!x;
+  $("capPrev").hidden=$("capPause").hidden=$("capFwd").hidden=!x; $("capAgain").hidden=$("capNextTour").hidden=!!x; $("capSheet").hidden=$("capNotes").hidden=true;
   if(x){ setText($("capPause"),RUN.paused?"Resume":"Pause"); $("capPause").title=RUN.paused?"Resume · the atoms and the captions carry on (Space)":"Pause · hold the atoms and the captions together (Space)"; }
   else{ const nx=SCN[(SCN.indexOf(d)+1)%SCN.length]; setText($("capNextTour"),"Next: "+nx.name); $("capNextTour").title="Next tour · "+nx.blurb; $("capBar").style.width="100%"; }
   setText($("capStop"),x?"End tour":"Close"); $("capStop").title=x?"End tour · the scene stays loaded and keeps running (Esc)":"Close · put this caption away (Esc)";
@@ -3085,15 +3144,17 @@ function scnTick(now){
 
 /* ---------- setup codes: the current setup as a string that can be pasted back in ---------- */
 function setupCode(){ if(SIM.on) SIM.atoms.forEach((a,i)=>{ if(SIM.X){ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; } });
-  const d=snapshot(); d.rules=Object.assign({},GOD); if(nAtoms<=1500&&(SIM.on||S.recipe.kind==="custom")){ d.recipe={kind:"custom"}; d.groups=S.groups.map(g=>({Z:g.Z,q:g.q,solo:null,soloM:null,sites:g.pos.map(p=>p.map(v=>+v.toFixed(3)))})); d.label=label; }
+  const d=snapshot(); d.rules=Object.assign({},GOD); if(nAtoms<=1500&&(SIM.on||S.recipe.kind==="custom")){ d.recipe=S.recipe.kind==="custom"&&S.recipe.opt&&!SIM.on&&!SIM.resume&&!(SIM.time>0)?{kind:"custom",opt:S.recipe.opt}:{kind:"custom"};      /* an optimised molecule keeps its name and the method that shaped it, as long as it has not moved since */ d.groups=S.groups.map(g=>({Z:g.Z,q:g.q,solo:null,soloM:null,sites:g.pos.map(p=>p.map(v=>+v.toFixed(3)))})); d.label=label; }
   impAttach(d);
   return "AT1."+btoa(unescape(encodeURIComponent(JSON.stringify(d)))); }
 $("codeCopy").onclick=()=>{ const c=setupCode(), el=$("codeIn"); el.value=c; el.select();
-  const done=()=>say("Setup code copied. Paste it into the same box on any copy of this page and press Load."); const old=()=>{ let ok=false; try{ el.focus(); el.select(); ok=document.execCommand("copy"); }catch(e){} if(ok) done(); else say("The setup code is in the box, selected: copy it from there."); };   // the older way to copy, for pages opened from a file
+  let lost=""; try{ const d=JSON.parse(decodeURIComponent(escape(atob(c.slice(4))))); if(d.impLost) lost=String(d.impLost).slice(0,60); }catch(e){}
+  const done=()=>say(lost?"Setup code copied, without the imported structure “"+lost+"”: it is too large to travel inside a code (more than "+fmtCount(IMP_KEEP)+" atoms). To use the code elsewhere, import the same file there first. The scene file under Export (JSON) carries the atoms themselves at any size.":"Setup code copied. Paste it into the same box on any copy of this page and press Load.",lost?{bad:true}:undefined); const old=()=>{ let ok=false; try{ el.focus(); el.select(); ok=document.execCommand("copy"); }catch(e){} if(ok) done(); else say("The setup code is in the box, selected: copy it from there."); };   // the older way to copy, for pages opened from a file
   try{ navigator.clipboard.writeText(c).then(done,old); }catch(e){ old(); } };
 function loadCode(text,done){ // a pasted code, an opened file and a saved slot all come through here
   const v=String(text||"").trim(); let d=null; try{ if(v.startsWith("AT1.")) d=JSON.parse(decodeURIComponent(escape(atob(v.slice(4))))); }catch(e){}
   if(!d){ say("That is not a setup code from this page. Setup codes start with AT1.",{bad:true}); return false; }
+  if(!setupValid(d)){ say("That setup code is damaged and could not be read. The scene was left as it is.",{bad:true}); return false; }      // checked in full before anything on screen is touched
   if(d.impLost&&!impKnown(d.recipe)){ say("This setup used the imported structure “"+String(d.impLost).slice(0,60)+"”, which was too large to keep inside a setup. Import the file again.",{bad:true}); return false; }
   undoPush("loaded a setup"); scnStop(true); simStop(false); for(const k in GOD) delete GOD[k]; Object.assign(GOD,d.rules||{}); if(!d.consts){ C0.lep="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; applyConstants(); }
   let ok=false; try{ ok=restore(d); }catch(e){} if(!ok){ undoRun(); UNDO.length=Math.min(UNDO.length,8); say("That setup code could not be read.",{bad:true}); return false; }
@@ -3126,6 +3187,7 @@ slotsUI();
 /*__QMUI__*/
 window.__AT={FF,WK,ffPlan,MEGA,JOB,VIB,molSetup,SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
 /*__IOUI__*/
+/*__CLSDOCS__*/
 /*__CLASSROOM__*/
 
 /* ---------- type-in editing: any underlined value can be clicked and replaced ---------- */
@@ -3186,8 +3248,16 @@ function applySettings(d){ // every setting a snapshot carries; restore() and un
   if(!["sm","sub","dens","elem","part"].includes(S.color)) S.color="sm";
   if(!S.accU||typeof S.accU!=="object") S.accU={}; if(!(S.penZ>=1&&S.penZ<=118)) S.penZ=null;
 }
+/* is this a setup this page could have written? Every atom kind and every stored position is checked before a setup is applied. */
+function setupValid(d){
+  if(!d||typeof d!=="object"||!d.recipe||typeof d.recipe!=="object"||!Array.isArray(d.groups)||!d.groups.length||d.groups.length>400) return false;
+  if(["row","mol","xtal","box","bio","custom"].indexOf(d.recipe.kind)<0) return false;
+  for(const g of d.groups){ if(!g||typeof g!=="object"||!Number.isInteger(g.Z)||g.Z<1||g.Z>118||!(g.q===undefined||(Number.isInteger(g.q)&&Math.abs(g.q)<=g.Z+2))) return false;
+    if(g.sites!=null){ if(!Array.isArray(g.sites)) return false; for(const p of g.sites) if(!Array.isArray(p)||p.length<3||!(typeof p[0]==="number"&&typeof p[1]==="number"&&typeof p[2]==="number"&&isFinite(p[0]+p[1]+p[2]))) return false; } }
+  if(d.recipe.kind==="custom"&&!d.groups.some(g=>g.sites&&g.sites.length)) return false;
+  return true; }
 function restore(d){
-  if(!d||!d.recipe||!d.groups||!d.groups.length) return false;
+  if(!setupValid(d)) return false;
   if(d.imp){ const id=impUnpack(d.imp); if(!id) return false; d.recipe=Object.assign({},d.recipe,{id}); delete d.imp; }      // an imported structure travels inside the setup
   else if(/^imp\d+$/.test(d.recipe.id||"")&&!impKnown(d.recipe)) return false;
   applySettings(d); if(d.mode===undefined) S.mode=KIND_OF[d.recipe.kind]||"tours";

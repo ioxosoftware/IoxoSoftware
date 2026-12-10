@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
     const w=want[id], n=ids.indexOf(id)+1;
     ok(s.mode===w[0]&&s.kind===w[0],id+': mode and kind '+s.mode+'/'+s.kind); ok(s.name===w[1],id+': scene '+s.name); ok(s.tab===w[2],id+': chart tab '+s.tab);
     ok(/show/.test(s.cap)&&/lesson/.test(s.cap),id+': caption bar shown as a lesson'); ok(new RegExp('^Lesson '+n+' · .* · step 1 of \\d+$','i').test(s.head),id+': heading '+s.head);
-    ok(s.text.length>60,id+': first instruction shown'); ok(s.btn==='Next|End lesson',id+': buttons '+s.btn); ok(s.on===id,id+': its button is lit'); ok(/^Lesson \d+ loaded/.test(s.msg),id+': message '+s.msg);
+    ok(s.text.length>60,id+': first instruction shown'); ok(s.btn==='Next|Worksheet|Teacher notes|End lesson',id+': buttons '+s.btn); ok(s.on===id,id+': its button is lit'); ok(/^Lesson \d+ loaded/.test(s.msg),id+': message '+s.msg);
     let k=1; while(await p.evaluate(()=>!document.getElementById('capFwd').hidden)&&k<20){ await ck('#capFwd'); k++; }
     ok(k>=5&&(await txt('capName')).toLowerCase().endsWith('step '+k+' of '+k),id+': Next reaches the last step ('+k+')'); await ck('#capPrev'); ok((await txt('capName')).toLowerCase().includes('step '+(k-1)+' of'),id+': Back steps back');
   }
@@ -38,8 +38,12 @@ const { chromium } = require('playwright');
   await ck('#capStop'); await p.waitForTimeout(200); ok(!(await p.evaluate(()=>document.getElementById('cap').classList.contains('show')))&&!(await p.evaluate(()=>!!document.querySelector('[data-lesson].on'))),'End lesson puts the instructions away');
   // every worksheet named by a lesson exists beside the page
   const fs=require('fs'), path=require('path'), root=path.join(__dirname,'..','docs','classroom');
-  const files=await p.evaluate(()=>{ const out=[]; document.querySelectorAll('[data-lesson]').forEach(x=>{ x.dispatchEvent(new MouseEvent('mouseover',{bubbles:true})); out.push((document.getElementById('clsDesc').textContent.match(/docs\/classroom\/(\S+\.md)/)||[])[1]); }); return out; });
-  ok(files.every(f=>f&&fs.existsSync(path.join(root,f))&&fs.existsSync(path.join(root,'worksheets',f))&&fs.existsSync(path.join(root,'print',f.replace(/\.md$/,'.html')))),'lesson, worksheet and printable page exist for every lesson: '+files.join(' '));
+  const files=await p.evaluate(()=>window.__AT.cls.lessons.map(L=>L.file+'.md'));
+  ok(files.length===10&&files.every(f=>f&&fs.existsSync(path.join(root,f))&&fs.existsSync(path.join(root,'worksheets',f))&&fs.existsSync(path.join(root,'print',f.replace(/\.md$/,'.html')))),'lesson, worksheet and printable page exist for every lesson: '+files.join(' '));
+  // and the page carries the same documents inside itself, so index.html alone is enough
+  const inPage=await p.evaluate(()=>({ws:window.__AT.cls.docs.ws,notes:Object.keys(window.__AT.cls.docs.notes).map(k=>[k,window.__AT.cls.docs.notes[k].length]),guide:window.__AT.cls.docs.guide.length}));
+  ok(files.every(f=>inPage.ws[f.replace(/\.md$/,'')]===fs.readFileSync(path.join(root,'print',f.replace(/\.md$/,'.html')),'utf8')),'the page carries every printable worksheet, byte for byte as in docs/classroom/print');
+  ok(inPage.notes.length===10&&inPage.notes.every(x=>x[1]>3000)&&inPage.guide>8000,'the page carries the teacher notes of every lesson and the teacher guide');
   // nitrogen has one vibration and it is not infrared-active: the chart must draw and say so (this used to hang the page)
   await ck('[data-modetab="molecule"]'); await ck('[data-mol="n2"]'); await p.waitForTimeout(2500); await ck('#jobVib');
   let done=false; for(let i=0;i<60&&!done;i++){ await p.waitForTimeout(500); done=await Promise.race([p.evaluate(()=>!document.getElementById('vibBox').hidden&&document.getElementById('jobBusy').hidden),new Promise(r=>setTimeout(()=>r(false),4000))]); }

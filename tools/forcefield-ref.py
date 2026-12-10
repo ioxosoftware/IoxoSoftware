@@ -68,6 +68,35 @@ def read_mw():
     return d, m.group(0).strip()
 
 
+TERSOFF_FILES = {'SiC_1989': 'SiC_1989.tersoff', 'Si_1988': 'Si.tersoff', 'Ge_1989': 'SiCGe.tersoff'}
+# What ff.js cites for each set must be what the shipped file itself cites in the CITATION field of its first line.
+# (LAMMPS also ships potentials/Ge.tersoff: that file is NOT Tersoff's germanium but a 2017 re-fit for germanene by
+#  Mahdizadeh and Akhlamadi. Tersoff's own 1989 germanium is the "Ge Ge Ge" entry of SiCGe.tersoff, which is read here.)
+TERSOFF_CITES = {'SiC_1989': ['Tersoff', '39', '5566', '1989'], 'Si_1988': ['Tersoff', '37', '6991', '1988'], 'Ge_1989': ['Tersoff', '39', '5566', '1989']}
+
+
+def file_citation(fname):
+    """The CITATION field of a LAMMPS potential file header (first line)."""
+    head = open(os.path.join(POT, fname)).readline()
+    m = re.search(r'CITATION:\s*(.*)$', head)
+    return m.group(1).strip() if m else ''
+
+
+def check_citations():
+    """Fail if a shipped file's own CITATION does not name the paper ff.js gives for the set read from it."""
+    out = {}
+    for key, fname in TERSOFF_FILES.items():
+        c = file_citation(fname); out[key] = {'file': fname, 'citation': c}
+        missing = [w for w in TERSOFF_CITES[key] if w not in c]
+        assert not missing, 'citation check failed for %s: file %s cites "%s", expected to find %s' % (key, fname, c, TERSOFF_CITES[key])
+    for fname, words in [('Si.sw', ['Stillinger', 'Weber', '5262']), ('Fe_mm.eam.fs', ['Mendelev'])]:
+        txt = ''.join(open(os.path.join(POT, fname)).readlines()[:4])
+        missing = [w for w in words if w not in txt]
+        assert not missing, 'citation check failed: the header of %s does not contain %s' % (fname, missing)
+        out[fname] = {'file': fname, 'citation': re.sub(r'\s+', ' ', txt.strip())[:300]}
+    return out
+
+
 def read_tersoff(fname, elems):
     toks = []
     for line in open(os.path.join(POT, fname)):
@@ -123,7 +152,8 @@ def collect_params():
         'ion': {k: [v['eps_kcal'], v['sigma'], v['q']] for k, v in opls.items() if v['q'] != 0},
         'opls_types': {k: v['type'] for k, v in opls.items()},
         'sw': {'Si': read_sw(os.path.join(POT, 'Si.sw'), 'Si'), 'mW': mw},
-        'tersoff': {'SiC_1989': read_tersoff('SiC_1989.tersoff', ['C', 'Si']), 'Si_1988': read_tersoff('Si.tersoff', ['Si']), 'Ge_1989': read_tersoff('Ge.tersoff', ['Ge'])},
+        'tersoff': {'SiC_1989': read_tersoff(TERSOFF_FILES['SiC_1989'], ['C', 'Si']), 'Si_1988': read_tersoff(TERSOFF_FILES['Si_1988'], ['Si']), 'Ge_1989': read_tersoff(TERSOFF_FILES['Ge_1989'], ['Ge'])},
+        'file_citations': check_citations(),
         'eam': {}, 'eamfs': {},
         'mass': {},
     }
@@ -228,7 +258,7 @@ def setup_pot(L, pot, elems, P):
             import tempfile; fn = os.path.join(tempfile.gettempdir(), 'forcefield_mw.sw'); open(fn, 'w').write(P['mwline'] + '\n')
             L.command('pair_style sw'); L.command('pair_coeff * * %s mW' % fn)
     elif pot['kind'] == 'tersoff':
-        fn = {'SiC_1989': 'SiC_1989.tersoff', 'Si_1988': 'Si.tersoff', 'Ge_1989': 'Ge.tersoff'}[pot['set']]
+        fn = TERSOFF_FILES[pot['set']]
         L.command('pair_style tersoff'); L.command('pair_coeff * * %s %s' % (os.path.join(POT, fn), ' '.join(elems)))
     elif pot['kind'] == 'eam':
         L.command('pair_style eam')
@@ -390,6 +420,21 @@ def main():
         e = 2 * crystal_energy({'kind': 'couldsf', 'alpha': al, 'rc': rc}, 'rocksalt', 5.64, ['Na', 'Cl'], P, charges=q)
         ref['coulomb'].append({'method': 'dsf', 'alpha': al, 'rc': rc, 'E_pair': e, 'rel_error': e / e_ew - 1})
         print('  DSF a=%.2f rc=%4.1f  E=%.6f eV  relative error %+.2e' % (al, rc, e, e / e_ew - 1))
+    # The same comparison for FORCES, on a crystal whose atoms are off their sites (a perfect crystal has no net force to compare).
+    # 1,000 ions of rock salt (5 x 5 x 5 cells, a = 5.64 A), every coordinate displaced by a normal deviate of 0.1 A; Coulomb forces only.
+    rng2 = np.random.default_rng(20261211)          # its own stream, so the configurations above do not change
+    pos, sp, box = lattice('rocksalt', 5.64, (5, 5, 5)); pos = pos + rng2.normal(0, 0.1, pos.shape)
+    for d in range(3): pos[:, d] = np.mod(pos[:, d], box[d])
+    el = [['Na', 'Cl'][s_] for s_ in sp]
+    e_d, f_d = lammps_eval({'kind': 'couldsf', 'alpha': 0.2, 'rc': 12.0}, el, pos, box, (1, 1, 1), P, charges=q)
+    e_e, f_e = lammps_eval({'kind': 'coulewald', 'rc': 12.0}, el, pos, box, (1, 1, 1), P, charges=q)
+    e_t, f_t = lammps_eval(ion, el, pos, box, (1, 1, 1), P)
+    rms = lambda v: float(np.sqrt((np.asarray(v) ** 2).mean()))
+    ref['coulomb_force'] = {'n': len(pos), 'a': 5.64, 'displacement_A': 0.1, 'alpha': 0.2, 'rc': 12.0, 'ewald_accuracy': 1e-10,
+                            'E_dsf': e_d, 'E_ewald': e_e, 'rel_error_E': e_d / e_e - 1,
+                            'rms_dF': rms(f_d - f_e), 'max_dF': float(np.abs(f_d - f_e).max()), 'rms_F_ewald': rms(f_e), 'rms_F_model': rms(f_t)}
+    print('Coulomb forces, 1,000 displaced ions: DSF minus Ewald rms %.4f, largest %.4f eV/A per component; rms Coulomb force (Ewald) %.4f; rms force of the whole ion model %.4f; energy relative error %+.2e'
+          % (ref['coulomb_force']['rms_dF'], ref['coulomb_force']['max_dF'], ref['coulomb_force']['rms_F_ewald'], ref['coulomb_force']['rms_F_model'], ref['coulomb_force']['rel_error_E']))
     ref['erfc'] = [[x, math.erfc(x)] for x in [0.0, 0.05, 0.3, 0.9, 1.5, 1.99, 2.0, 2.01, 2.4, 3.0, 4.5, 6.0]]
     out = os.path.join(ROOT, 'tests', 'forcefield-ref.json')
     json.dump(ref, open(out, 'w'), separators=(',', ':'))

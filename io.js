@@ -55,7 +55,8 @@ function ioLib(){
     out.cell=cellFromVectors(v.map((u,d)=>u.map(x=>x*N[d]))); for(const k of ["spaceGroup","spaceGroupNumber","origin","pbc","expanded"]) if(s.cell[k]!==undefined) out.cell[k]=s.cell[k]; if(N[0]*N[1]*N[2]>1) out.cell.expanded=true; return out; }
 
   /* ---------- XYZ and extended XYZ ---------- */
-  function extInfo(comment){ const info={}, re=/([A-Za-z_][\w.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}|(\[\[.*?\]\]|\[[^\]]*\])|(\S+))/g; let m;
+  function extInfo(comment){ if(comment.indexOf("=")<0) return {}; if(comment.length>4000) comment=comment.substring(0,4000);      // key=value pairs live at the start of the line; a longer line is a free comment, and the pattern is slow on one unbroken token
+    const info={}, re=/([A-Za-z_][\w.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}|(\[\[.*?\]\]|\[[^\]]*\])|(\S+))/g; let m;
     while((m=re.exec(comment))) info[m[1].toLowerCase()]=m[2]!==undefined?m[2]:m[3]!==undefined?m[3]:m[4]!==undefined?m[4]:m[5]!==undefined?m[5]:m[6]; return info; }
   function xyzAtom(line,cols){ const t=line.trim().split(/[\s,;]+/); if(t.length<cols.pos+3) return null;
     const x=num(t[cols.pos]), y=num(t[cols.pos+1]), z=num(t[cols.pos+2]); if(!isFinite(x+y+z)) return null;
@@ -435,12 +436,28 @@ function ioLib(){
     if(opts.name) for(const s of out){ s.meta.name=opts.name; if(!s.title) s.title=String(opts.name).replace(/^.*[\\/]/,"").replace(/\.[A-Za-z0-9]+$/,""); }
     return out; }
   /* one structure: opts.index (0-based) picks the frame, model or record; default the first */
+  /* what no real structure has: a cell that encloses no volume, an atom absurdly far away, atoms on top of one another.
+     The first two are refused; coincident atoms are refused where the format has no way to mean them (a crystal or protein file can list
+     alternative positions of one atom), and reported otherwise. */
+  const FAR=1e5;      // angstrom: ten micrometres from the origin
+  function sane(s){ if(!s||s.error||!s.atoms||!s.atoms.length) return s;
+    if(s.cell){ const c=s.cell, okN=v=>isFinite(v)&&v>0, V=c.volume;
+      if(!(okN(c.a)&&okN(c.b)&&okN(c.c)&&okN(c.alpha)&&okN(c.beta)&&okN(c.gamma)&&c.alpha<180&&c.beta<180&&c.gamma<180&&isFinite(V)&&V>1e-6*c.a*c.b*c.c&&c.vectors.every(v=>v.every(isFinite)))){
+        s.error="The unit cell in this file is not possible: lengths "+[c.a,c.b,c.c].map(v=>+(+v).toFixed(3)).join(", ")+" Å with angles "+[c.alpha,c.beta,c.gamma].map(v=>+(+v).toFixed(2)).join(", ")+"° enclose no volume."; return s; } }
+    let far=-1; for(let i=0;i<s.atoms.length;i++){ const a=s.atoms[i]; if(!(Math.abs(a.x)<FAR&&Math.abs(a.y)<FAR&&Math.abs(a.z)<FAR)){ far=i; break; } }
+    if(far>=0){ s.error="Atom "+(far+1)+" of this file lies more than 100,000 Å from the origin, which no structure this page can show does. The coordinates look damaged, or are not in ångströms."; return s; }
+    const n=s.atoms.length, idx=new Int32Array(n); for(let i=0;i<n;i++) idx[i]=i; const A=s.atoms; idx.sort((p,q)=>A[p].x-A[q].x); let hits=0, first=null;
+    for(let u=0;u<n&&hits<1000;u++){ const a=A[idx[u]]; for(let w=u+1;w<n&&A[idx[w]].x-a.x<0.1;w++){ const b=A[idx[w]], d2=(a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2; if(d2<0.01){ hits++; if(!first) first=[Math.min(idx[u],idx[w])+1,Math.max(idx[u],idx[w])+1,Math.sqrt(d2)]; } } }
+    if(hits){ const t="atoms "+first[0]+" and "+first[1]+" are "+first[2].toFixed(3)+" Å apart"+(hits>1?", and "+(hits>=1000?"at least 999":hits-1)+" more pair"+(hits===2?" is":"s are")+" as close":"");
+      if(/^(xyz|mol|sdf|lammps|cube)$/.test(s.format)){ s.error="Atoms in this file lie on top of one another ("+t+"), which no real structure does. The file looks damaged."; return s; }
+      s.warnings.push("Some atoms lie on top of one another ("+t+"). The file may list alternative positions of the same atom; all of them are drawn."); s.meta.coincident=hits; }
+    return s; }
   function parse(text,opts){ opts=opts||{}; const fmt=opts.format||detectFormat(text,opts.name), k=opts.index||0, o=Object.assign({},opts,{format:fmt});
-    if(fmt==="pdb"||fmt==="mmcif"){ if(o.model==null) o.model=k+1; return parseAll(text,o)[0]; }
+    if(fmt==="pdb"||fmt==="mmcif"){ if(o.model==null) o.model=k+1; return sane(parseAll(text,o)[0]); }
     if(fmt==="cif"&&o.block==null&&k) o.block=k;
     if(fmt==="xyz"||fmt==="mol"||fmt==="sdf"){ o.only=k; let s=parseAll(text,o)[0]; const n=s.meta.count||1;
-      if(k>=n&&k>0){ o.only=n-1; s=parseAll(text,o)[0]; if(!s.error) s.warnings.push("Entry "+(k+1)+" was asked for but the file holds "+n+"; the last one is shown."); } return s; }
-    return parseAll(text,o)[0]; }
+      if(k>=n&&k>0){ o.only=n-1; s=parseAll(text,o)[0]; if(!s.error) s.warnings.push("Entry "+(k+1)+" was asked for but the file holds "+n+"; the last one is shown."); } return sane(s); }
+    return sane(parseAll(text,o)[0]); }
 
   /* ---------- writers ---------- */
   function writeXYZ(s,opts){ opts=opts||{}; const d=opts.precision||6, ext=opts.extended!==undefined?opts.extended:!!s.cell, out=[String(s.atoms.length)]; let c=(opts.comment!==undefined?opts.comment:s.title||"").replace(/[\r\n]+/g," ");
@@ -453,14 +470,19 @@ function ioLib(){
     if(ttl) for(let k=0,p=0;p<ttl.length&&k<20;k++,p+=70) out.push(k?"TITLE   "+padL(k+1,2)+" "+ttl.substring(p,p+69):"TITLE     "+ttl.substring(p,p+70));
     for(const r of opts.remarks||[]) out.push("REMARK   1 "+String(r).replace(/[\r\n]+/g," ").substring(0,68));
     if(s.cell){ const c=s.cell; out.push("CRYST1"+fx(c.a,9,3)+fx(c.b,9,3)+fx(c.c,9,3)+fx(c.alpha,7,2)+fx(c.beta,7,2)+fx(c.gamma,7,2)+" "+padR(c.spaceGroup&&(s.format==="pdb"||s.format==="mmcif")&&!c.expanded&&!(s.meta&&s.meta.assembly)?c.spaceGroup:"P 1",11)); }
-    const cnt={}; let big=false;
-    s.atoms.forEach((a,i)=>{ const el=sym(a.Z).toUpperCase(), bio=a.res!==undefined&&a.res!==""; let nm=a.name; if(!nm){ const key=(a.chain||"")+"|"+(a.resSeq||0)+"|"+el; cnt[key]=(cnt[key]||0)+1; nm=el+cnt[key]; if(nm.length>4) nm=el; }
+    /* Atoms that bring no name of their own are named element + counter (C1, C2 ...). A name has four characters and readers tell the atoms of a
+       residue apart by name, so when a counter would no longer fit (after C999 or CU99) a new residue number is started and the counters begin again;
+       after residue 9999 the next chain letter is used. Every atom then keeps a name of its own, however large the structure. */
+    const CH="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz", auto={seq:1,ch:0,cnt:{}}, cnt={}; let big=false, split=false;
+    s.atoms.forEach((a,i)=>{ const el=sym(a.Z).toUpperCase(), bio=a.res!==undefined&&a.res!==""; let nm=a.name, aSeq=null, aCh=null;
+      if(!nm&&!bio&&a.resSeq===undefined){ let c=(auto.cnt[el]||0)+1; if((el+c).length>4){ auto.seq++; auto.cnt={}; c=1; split=true; if(auto.seq>9999){ auto.seq=1; auto.ch=(auto.ch+1)%CH.length; } } auto.cnt[el]=c; nm=el+c; aSeq=auto.seq; aCh=a.chain?null:CH[auto.ch]; }
+      else if(!nm){ const key=(a.chain||"")+"|"+(a.resSeq||0)+"|"+el, c=cnt[key]=(cnt[key]||0)+1; nm=(el+c).length>4?el:el+c; }
       const name4=nm.length>=4?nm.substring(0,4):(el.length===1||nm.substring(0,2).toUpperCase()!==el?" "+padR(nm,3):padR(nm,4));
       if(Math.abs(a.x)>=1e4||Math.abs(a.y)>=1e4||Math.abs(a.z)>=1e4) big=true; const q=Math.round(a.charge||0);
-      out.push((a.hetero||!bio?"HETATM":"ATOM  ")+padL((i+1)%100000,5)+" "+name4+" "+padL((bio?a.res:"UNL").substring(0,3),3)+" "+((a.chain||"A").charAt(0))+padL(String(a.resSeq!==undefined?a.resSeq:1).slice(-4),4)+(a.iCode||" ")+"   "+fx(a.x,8,3)+fx(a.y,8,3)+fx(a.z,8,3)+"  1.00"+fx(a.b||0,6,2)+"          "+padL(el,2)+(q?Math.abs(q)+(q<0?"-":"+"):"  ")); });
+      out.push((a.hetero||!bio?"HETATM":"ATOM  ")+padL((i+1)%100000,5)+" "+name4+" "+padL((bio?a.res:"UNL").substring(0,3),3)+" "+((aCh||a.chain||"A").charAt(0))+padL(String(aSeq!==null?aSeq:a.resSeq!==undefined?a.resSeq:1).slice(-4),4)+(a.iCode||" ")+"   "+fx(a.x,8,3)+fx(a.y,8,3)+fx(a.z,8,3)+"  1.00"+fx(a.b||0,6,2)+"          "+padL(el,2)+(q?Math.abs(q)+(q<0?"-":"+"):"  ")); });
     if(s.bonds&&n<100000&&opts.conect!==false){ const nb=s.atoms.map(()=>[]); for(const b of s.bonds){ nb[b.i].push(b.j); nb[b.j].push(b.i); }
       nb.forEach((l,i)=>{ for(let k=0;k<l.length;k+=4) out.push("CONECT"+padL(i+1,5)+l.slice(k,k+4).map(j=>padL(j+1,5)).join("")); }); }
-    out.push("END"); const text=out.join("\n")+"\n"; return opts.report?{text,warnings:[].concat(n>99999?["More than 99,999 atoms: PDB serial numbers wrap round; use mmCIF-aware tools with care or export XYZ instead."]:[],big?["Some coordinates do not fit the PDB columns (beyond 9999.999 angstroms)."]:[])}:text; }
+    out.push("END"); const text=out.join("\n")+"\n"; return opts.report?{text,warnings:[].concat(n>99999?["More than 99,999 atoms: PDB serial numbers wrap round; use mmCIF-aware tools with care or export XYZ instead."]:[],big?["Some coordinates do not fit the PDB columns (beyond 9999.999 angstroms)."]:[],split?["The atoms carry no residue names, so they are written as residues named UNL, with a new residue number whenever the atom names of one element run out."]:[])}:text; }
   function molHeader(s,opts){ return [(opts.title!==undefined?opts.title:s.title||"").replace(/[\r\n]+/g," ").substring(0,80),"  AtomTerm          3D",(opts.comment||"").replace(/[\r\n]+/g," ").substring(0,80)]; }
   function writeMOL(s,opts){ opts=opts||{}; const at=s.atoms, bonds=s.bonds||[], out=molHeader(s,opts), bo=o=>o===1.5?4:(o>=1&&o<=3?Math.round(o):1);
     const msym=a=>a.Z===1&&a.isotope===2&&opts.deuterium?"D":sym(a.Z);

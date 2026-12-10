@@ -80,6 +80,10 @@ same = len(g0) == len(g1) and all(x[:7] == y[:7] and max(abs(x[k] - y[k]) for k 
 row("PDB (peptide: names, residues, chains, HETATM, charges, cell)", "gemmi", same and abs(s1.cell.beta - s0.cell.beta) < 1e-6 and abs(s1.cell.a - s0.cell.a) < 1e-6, "%d atoms, every field equal" % len(g1))
 b = list(PDBParser(QUIET=True).get_structure("x", P("peptide.pdb")).get_atoms())
 row("PDB (peptide)", "Biopython", len(b) == len(g0) and sorted(x.element.capitalize() for x in b) == sorted(gemmi.Element(x[0]).name for x in g0), "%d atoms, elements equal" % len(b))
+# large structures without atom names: a reader that tells the atoms of a residue apart by name must still see every one of them
+for f, n, nm in (("hemoglobin_builtin.pdb", 4558, "PDB (built-in haemoglobin, 4,558 atoms without names)"), ("cu_block.pdb", 6912, "PDB (copper block, 6,912 atoms without names)")):
+    bb = list(PDBParser(QUIET=True).get_structure("x", P(f)).get_atoms()); aa = ase.io.read(P(f)); gg = gem(P(f))[1]
+    row(nm, "Biopython, ASE, gemmi", len(bb) == n and len(aa) == n and len(gg) == n, "%d, %d and %d atoms read" % (len(bb), len(aa), len(gg)))
 m = rd(P("aspirin.pdb"), pdb=True); i = rdinfo(m, orders=False)
 row("PDB (aspirin with CONECT)", "RDKit", i[0] == asp0[0] and close(i[1], asp0[1], 6e-4) and [x[:2] for x in i[3]] == [x[:2] for x in asp0[3]], "%d atoms, %d bonds" % (len(i[0]), len(i[3])))
 for f, ref, nm in (("zwit_v2000.mol", zw0, "MOL V2000 (zwitterion: charges, bond orders)"), ("zwit_v3000.mol", zw0, "MOL V3000 (same)"), ("big_v3000.mol", big0, "MOL V3000 (1022 atoms, chosen automatically)")):

@@ -1,0 +1,119 @@
+// Page-level regression checks for the defects found in the final review of the nine-gap work.
+//   1. the page loads nothing from the network, and its typefaces are inside it
+//   2. leaving a molecule while Optimise geometry or Vibrations runs (another molecule, Undo, a lesson, an import) leaves a working page
+//   3. a damaged scene file or setup code leaves the scene on screen as it was, with a plain message
+//   4. a long job asks first under its button, and the question waits
+//   5. a lesson sets Method back to what its answer key was recorded with; worksheet, teacher notes and teacher guide open from the page
+//   6. the CsCl and CaF2 blocks are neutral; salt on the page's own forces stays bound
+//   7. PDB export keeps every atom name unique within its residue (haemoglobin, a copper block)
+//   8. Atom mode fits a 1366 x 768 screen: the whole periodic table and the Quantum numbers sliders are above the fold
+//   9. degenerate inputs are refused in plain words
+// Needs Playwright with Chromium. Run with: node tests/page-fixes.js (after python3 build.py)
+const { chromium } = require('playwright'), path=require('path');
+const IO=require(path.join(__dirname,'..','io.js'))();
+(async()=>{
+  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+  let pass=0, fail=0; const chk=(what,c,info)=>{ if(c) pass++; else fail++; console.log((c?'ok    ':'FAIL  ')+what+(info!==undefined?'   ['+String(info).slice(0,300)+']':'')); };
+  const open=async(vp)=>{ const ctx=await b.newContext({viewport:vp||{width:1366,height:768},acceptDownloads:true}), pg=await ctx.newPage(), errs=[], reqs=[];
+    pg.on('pageerror',e=>errs.push(e.message)); pg.on('console',m=>{ if(m.type()==='error') errs.push('console: '+m.text().slice(0,160)); }); pg.on('request',r=>{ if(!/^(file|data|blob|about):/.test(r.url())) reqs.push(r.url()); });
+    await pg.goto('file://'+path.join(__dirname,'..','index.html')); await pg.waitForFunction(()=>window.__AT&&window.__AT.groups().length>0); await pg.waitForTimeout(800);
+    const ck=sel=>pg.evaluate(s=>document.querySelector(s).click(),sel), st=()=>pg.evaluate(()=>({name:document.getElementById('qName').innerText.trim(),hud:document.getElementById('hudN').innerText,msg:document.getElementById('msg').innerText,n:window.__AT.groups().reduce((t,g)=>t+(g.pos?g.pos.length:0),0),
+      ok:window.__AT.groups().every(g=>g.pos&&g.sp),job:window.__AT.JOB.on||window.__AT.JOB.play,pending:window.__AT.MOL.pending}));
+    const settle=async(ms)=>{ const t0=Date.now(); while(Date.now()-t0<(ms||60000)){ const s=await st(); if(!s.pending&&!s.job) return s; await pg.waitForTimeout(250); } return st(); };
+    return {ctx,pg,errs,reqs,ck,st,settle}; };
+
+  /* 1 */
+  { const h=await open(), f=await h.pg.evaluate(()=>document.fonts.ready.then(()=>({mono:document.fonts.check('12px "IBM Plex Mono"'),sans:document.fonts.check('500 12px "IBM Plex Sans Condensed"'),n:[...document.fonts].filter(x=>x.status==='loaded').length,links:document.querySelectorAll('link[href^="http"],script[src^="http"]').length})));
+    await h.ck('[data-modetab="molecule"]'); await h.ck('[data-mol="h2o"]'); await h.settle(); await h.ck('[data-modetab="crystal"]'); await h.ck('[data-xtal="nacl"]'); await h.pg.waitForTimeout(800);
+    chk('the page asks the network for nothing while it loads and is used',h.reqs.length===0,h.reqs.join(' ')); chk('both typefaces are inside the page and loaded',f.mono&&f.sans&&f.n>=2&&f.links===0,JSON.stringify(f)); chk('no page error on a plain load',h.errs.length===0,h.errs.join(' | ')); await h.ctx.close(); }
+
+  /* 2 */
+  for(const [name,act] of [['loading another molecule',h=>h.ck('[data-mol="nh3"]')],['Undo',h=>h.ck('#undoBtn')],['starting a lesson',async h=>{ await h.ck('[data-modetab="tours"]'); await h.ck('[data-lesson="shape"]'); }],
+      ['importing a file',h=>h.pg.evaluate(()=>window.__AT.io.importText("3\nwater\nO 0 0 0.1173\nH 0 0.7572 -0.4692\nH 0 -0.7572 -0.4692\n",{name:"water.xyz"}))]]){
+    const h=await open(); await h.ck('[data-modetab="molecule"]'); await h.ck('[data-mol="ch3oh"]'); await h.settle(); await h.ck('#jobOpt'); await h.pg.waitForTimeout(300);
+    if(await h.pg.evaluate(()=>!document.getElementById('jobAsk').hidden)) await h.ck('#jobAskGo');
+    let played=false; for(let k=0;k<120&&!played;k++){ await h.pg.waitForTimeout(250); played=await h.pg.evaluate(()=>window.__AT.JOB.play||window.__AT.JOB.nPlayed>0); }      // act while the steps are being shown: the case that broke
+    await act(h); await h.pg.waitForTimeout(1500); const s=await h.settle(40000);
+    chk('Optimise geometry interrupted by '+name+': no page error, every atom has a position, nothing left running',played&&h.errs.length===0&&s.ok&&!s.job&&!s.pending&&!/solving/.test(s.hud),JSON.stringify({played,errs:h.errs,s}));
+    await h.ctx.close(); }
+
+  /* 3 */
+  { const h=await open(); await h.ck('[data-modetab="molecule"]'); await h.ck('[data-mol="h2o"]'); await h.settle(); const before=await h.st();
+    const bad=['{"format":"atom-terminal-scene","structure":{"n":3,"atoms":"nope"}}','{"format":"atom-terminal-scene"}','{"format":"atom-terminal-scene","structure":{"n":1,"Z":[999],"xyz":[0,0,0]}}','{"format":"atom-terminal-scene","structure":{"n":1,"Z":[8],"xyz":["a",0,0]}}',
+      '{"format":"atom-terminal-scene","scene":{"setup":"AT1.'+Buffer.from(JSON.stringify({recipe:{kind:"custom"},groups:[{Z:999,q:0,sites:"x"}]})).toString('base64')+'"}}'];
+    let allKept=true, plain=true; const msgs=[];
+    for(const t of bad){ await h.pg.evaluate(t=>window.__AT.io.importText(t,{name:'scene.json'}),t); await h.pg.waitForTimeout(500); const s=await h.st(); msgs.push(s.msg); if(s.name!==before.name||s.n!==before.n||!s.ok) allKept=false; if(!/damaged/.test(s.msg)||/undefined|Cannot read|TypeError|reading '/.test(s.msg)) plain=false; }
+    chk('five damaged scene files: the scene on screen is kept each time',allKept,JSON.stringify(await h.st())); chk('each is refused in plain words, with no exception text',plain,msgs.join(' || '));
+    await h.pg.evaluate(()=>{ document.getElementById('codeIn').value='AT1.'+btoa(JSON.stringify({recipe:{kind:"mol",id:"h2o"},groups:[{Z:8,q:0,sites:[["x",0,0]]}]})); document.getElementById('codeLoad').click(); }); await h.pg.waitForTimeout(400); const s2=await h.st();
+    chk('a damaged setup code is refused before anything is touched',s2.name===before.name&&s2.ok&&/damaged/.test(s2.msg),s2.msg);
+    await h.ck('#undoBtn'); await h.pg.waitForTimeout(600); await h.ck('[data-mol="nh3"]'); const s3=await h.settle();
+    chk('the page works normally afterwards (Undo, then another molecule)',h.errs.length===0&&s3.ok&&s3.name==='Ammonia',JSON.stringify({errs:h.errs,name:s3.name}));
+    // a good scene file still round-trips
+    const good=await h.pg.evaluate(()=>{ const pv=window.__AT.io.prov(); return window.__AT.IO.writeScene({structure:window.__AT.io.struct(),provenance:{method:pv.line,sources:[pv.source]},scene:{title:pv.scene,setup:document.getElementById('codeIn').value||''}},{indent:0}); });
+    await h.ck('[data-mol="h2o"]'); await h.settle(); await h.pg.evaluate(t=>window.__AT.io.importText(t,{name:'good.json'}),good); const s4=await h.settle();
+    chk('a whole scene file is still read',s4.ok&&s4.n===4,JSON.stringify(s4)); await h.ctx.close(); }
+
+  /* 4 */
+  { const h=await open(); await h.ck('[data-modetab="molecule"]'); await h.ck('[data-mol="co2"]'); await h.settle(); await h.ck('[data-mmeth="b3lyp"]'); await h.ck('[data-mbasis="6-31g*"]'); await h.settle(120000);
+    await h.ck('#jobVib'); await h.pg.waitForTimeout(400); const a=await h.pg.evaluate(()=>({ask:!document.getElementById('jobAsk').hidden,txt:document.getElementById('jobAskTxt').innerText,go:document.getElementById('jobAskGo').innerText,on:window.__AT.JOB.on}));
+    await h.pg.waitForTimeout(12500); const c=await h.pg.evaluate(()=>({ask:!document.getElementById('jobAsk').hidden,on:window.__AT.JOB.on}));
+    chk('a long Vibrations job asks first, under its button, and has not started',a.ask&&!a.on&&/Not started yet/.test(a.txt)&&/^Start/.test(a.go),JSON.stringify(a)); chk('the question is still there 12 s later',c.ask&&!c.on,JSON.stringify(c));
+    await h.ck('#jobAskNo'); await h.pg.waitForTimeout(200); chk('Not now puts it away',await h.pg.evaluate(()=>document.getElementById('jobAsk').hidden));
+    await h.ck('#jobVib'); await h.pg.waitForTimeout(300); await h.ck('#jobAskGo'); await h.pg.waitForTimeout(1500); const d=await h.pg.evaluate(()=>({ask:!document.getElementById('jobAsk').hidden,on:window.__AT.JOB.on,busy:!document.getElementById('jobBusy').hidden}));
+    chk('Start begins the job, with the progress row and Cancel',!d.ask&&d.on&&d.busy,JSON.stringify(d)); await h.ck('#jobCancel');
+    // Run greyed out: the reason names the method, and one press fixes it
+    await h.pg.waitForTimeout(500); const r=await h.pg.evaluate(()=>({dis:document.getElementById('simRun').disabled,note:document.getElementById('simNote').innerText,fix:!document.getElementById('simFix').hidden}));
+    chk('Run is refused with the method named as the reason, not the size of the molecule',r.dis&&/B3LYP/.test(r.note)&&/too slow/.test(r.note)&&!/too large/.test(r.note)&&r.fix,JSON.stringify(r));
+    await h.ck('#simFix'); const s=await h.settle(); const r2=await h.pg.evaluate(()=>({dis:document.getElementById('simRun').disabled,m:window.__AT.S.mmeth+'/'+window.__AT.S.mbasis}));
+    chk('the remedy button switches to Hartree-Fock / STO-3G and Run is offered',!r2.dis&&r2.m==='hf/sto-3g'&&h.errs.length===0,JSON.stringify(r2)+h.errs.join()); await h.ctx.close(); }
+
+  /* 5 */
+  { const h=await open(); await h.ck('[data-modetab="molecule"]'); await h.ck('[data-mol="h2o"]'); await h.settle(); await h.ck('[data-mmeth="b3lyp"]'); await h.ck('[data-mbasis="6-31g"]'); await h.settle(60000);
+    await h.ck('[data-modetab="tours"]'); await h.ck('[data-lesson="vib"]'); const s=await h.settle(); const m=await h.pg.evaluate(()=>({m:window.__AT.S.mmeth+'/'+window.__AT.S.mbasis,apol:window.__AT.S.apol,arel:window.__AT.S.arel,msg:document.getElementById('msg').innerText,
+      btn:[...document.querySelectorAll('#cap button')].filter(x=>!x.hidden).map(x=>x.innerText).join('|')}));
+    chk('a lesson sets Method back to Hartree-Fock / STO-3G and says so',m.m==='hf/sto-3g'&&m.apol&&m.arel&&/Method set back/.test(m.msg),JSON.stringify(m)); chk('the lesson bar offers Worksheet and Teacher notes',/Worksheet\|Teacher notes/.test(m.btn),m.btn);
+    await h.ck('#undoBtn'); await h.settle(); const u=await h.pg.evaluate(()=>window.__AT.S.mmeth+'/'+window.__AT.S.mbasis); chk('Undo brings back the method chosen before the lesson',u==='b3lyp/6-31g',u);
+    await h.ck('[data-modetab="tours"]'); await h.ck('[data-lesson="atoms"]'); await h.pg.waitForTimeout(600);
+    const docs=[]; for(const sel of ['#capSheet','#capNotes','#clsGuide']){ const [pop]=await Promise.all([h.ctx.waitForEvent('page',{timeout:8000}).catch(()=>null),h.ck(sel)]); if(pop){ await pop.waitForLoadState('domcontentloaded').catch(()=>{}); docs.push(await pop.evaluate(()=>({t:document.title,h1:(document.querySelector('h1')||{}).innerText||'',len:document.body.innerText.length,print:!!document.querySelector('.noprint button'),tables:document.querySelectorAll('table').length}))); await pop.close(); } else docs.push(null); }
+    chk('Worksheet opens the lesson\'s printable sheet in a new tab',!!docs[0]&&/Worksheet 1/.test(docs[0].h1)&&docs[0].tables>=2&&docs[0].print,JSON.stringify(docs[0]));
+    chk('Teacher notes open the lesson with its answer key',!!docs[1]&&/Lesson 1/.test(docs[1].h1)&&docs[1].len>4000&&docs[1].print,JSON.stringify(docs[1]));
+    chk('Teacher guide opens from the Classroom list',!!docs[2]&&docs[2].len>6000&&docs[2].print,JSON.stringify(docs[2]));
+    await h.ck('#capFwd'); await h.pg.waitForTimeout(700); const look=await h.pg.evaluate(()=>{ const e=document.querySelector('#sideR [data-acc="orb"]'), r=e.getBoundingClientRect(); return {open:e.classList.contains('open'),inView:r.top>=0&&r.top<innerHeight-60,lit:e.classList.contains('les-look')}; });
+    chk('a step that names Orbital book brings that section into view and outlines it',look.open&&look.inView&&look.lit,JSON.stringify(look)); chk('no page error in the classroom checks',h.errs.length===0,h.errs.join(' | ')); await h.ctx.close(); }
+
+  /* 6 */
+  { const h=await open(); await h.ck('[data-modetab="crystal"]'); const out={};
+    for(const id of ['nacl','cscl','caf2']){ await h.ck('[data-xtal="'+id+'"]'); await h.pg.waitForTimeout(1500); out[id]=await h.pg.evaluate(()=>({q:window.__AT.groups().reduce((t,g)=>t+g.q*g.pos.length,0),n:window.__AT.groups().map(g=>g.pos.length).join('+'),note:document.getElementById('ffNote').textContent}));
+      await h.ck('#simRun'); await h.pg.waitForTimeout(6000); const e=await h.pg.evaluate(()=>{ const A=window.__AT, e=A.energy(); return {T:Math.round(e.T),ep:Math.round(e.ep)}; }); out[id].T=e.T; out[id].ep=e.ep; await h.ck('#simRun'); }
+    chk('NaCl block: one unit of net charge at most',Math.abs(out.nacl.q)<=1,JSON.stringify(out.nacl.n)); chk('CsCl block is neutral',out.cscl.q===0,out.cscl.n); chk('CaF2 block is neutral',out.caf2.q===0,out.caf2.n);
+    chk('the three salts are bound on the page\'s own forces (negative interaction energy while running)',out.nacl.ep<0&&out.cscl.ep<0&&out.caf2.ep<0,JSON.stringify({nacl:out.nacl.ep,cscl:out.cscl.ep,caf2:out.caf2.ep}));
+    chk('the Forces from note states the limits for ions and does not call the model right',/approximate/.test(out.nacl.note)&&/1% wider/.test(out.nacl.note)&&!/Right for/.test(out.nacl.note)&&/whole unit cells/.test(out.caf2.note),out.caf2.note.slice(0,200)); await h.ctx.close(); }
+
+  /* 7 */
+  { const h=await open(); const grab=async()=>{ const [d]=await Promise.all([h.pg.waitForEvent('download',{timeout:30000}),h.ck('[data-expfmt="pdb"]')]); const fs=require('fs'); return fs.readFileSync(await d.path(),'utf8'); };
+    const uniq=t=>{ const seen=new Set(); let n=0, dup=0; for(const l of t.split('\n')) if(/^(ATOM  |HETATM)/.test(l)){ n++; const k=l.substring(12,27); if(seen.has(k)) dup++; seen.add(k); } return {n,dup}; };
+    await h.ck('[data-modetab="life"]'); await h.ck('[data-bio="hemoglobin"]'); await h.pg.waitForTimeout(2500); const a=uniq(await grab());
+    chk('haemoglobin as PDB: every atom has a name of its own within its residue',a.n===4558&&a.dup===0,JSON.stringify(a));
+    await h.ck('[data-modetab="crystal"]'); await h.ck('[data-xtal="cubig"]'); await h.pg.waitForTimeout(4000); const t=await grab(), c=uniq(t), back=IO.parse(t,{name:'cu.pdb'});
+    chk('copper block as PDB: unique names, and io.js reads every atom back',c.n>15000&&c.dup===0&&back.atoms.length===c.n,JSON.stringify(c)); await h.ctx.close(); }
+
+  /* 8 */
+  { const h=await open({width:1366,height:768}); await h.ck('[data-modetab="atom"]'); await h.pg.waitForTimeout(900);
+    const f=await h.pg.evaluate(()=>{ let ptb=0; document.querySelectorAll('#pt button').forEach(e=>{ ptb=Math.max(ptb,e.getBoundingClientRect().bottom); }); const sc=document.getElementById('book').closest('.scroll'); return {pt:Math.round(ptb),qn:Math.round(document.getElementById('qnNote').getBoundingClientRect().top),sw:sc.scrollWidth,cw:sc.clientWidth,meth:document.getElementById('sumMeth').innerText}; });
+    chk('Atom mode at 1366 x 768: the whole periodic table is on screen',f.pt>0&&f.pt<=768,f.pt); chk('the Quantum numbers sliders start above the fold',f.qn>0&&f.qn<740,f.qn); chk('the orbital table is not wider than its column',f.sw<=f.cw+1,f.sw+' / '+f.cw);
+    chk('the Method header names the treatment while the section is closed',/spin-polarised/.test(f.meth)&&/relativistic/.test(f.meth),f.meth);
+    await h.ck('#methPanel .acc-h'); await h.pg.evaluate(()=>[...document.querySelectorAll('#pt button')].find(b=>b.textContent.trim()==='Au').click()); await h.pg.waitForTimeout(2500); await h.ck('[data-arel="0"]'); await h.pg.waitForTimeout(2500);
+    const line=await h.pg.evaluate(()=>document.getElementById('methAtomLine').innerText); chk('a switch says what it changed: before and after for the selected atom',/Relativity switched off: ionisation energy [\d.]+ → [\d.]+ eV, outer orbital peak [\d.]+ Å → [\d.]+ Å/.test(line),line.slice(0,160));
+    await h.ck('[data-modetab="tours"]'); await h.pg.waitForTimeout(400); const j=await h.pg.evaluate(()=>{ const e=document.getElementById('clsJump'), r=e.getBoundingClientRect(); return {vis:!!e.offsetParent&&r.top>0&&r.bottom<innerHeight,t:e.innerText}; });
+    chk('Tours at 1366 x 768: Classroom is named at the top of the list',j.vis&&/Classroom/i.test(j.t),JSON.stringify(j)); await h.ck('#clsJump'); await h.pg.waitForTimeout(900);
+    chk('and one press brings the lesson list on screen',await h.pg.evaluate(()=>{ const r=document.getElementById('clsBtns').getBoundingClientRect(); return r.top>0&&r.top<innerHeight-40; })); chk('no page error in the layout checks',h.errs.length===0,h.errs.join(' | ')); await h.ctx.close(); }
+
+  /* 9 */
+  { const h=await open(); await h.ck('[data-modetab="molecule"]'); await h.ck('[data-mol="h2o"]'); await h.settle(); const cases=[
+      ['a CIF cell with impossible angles',"data_x\n_cell_length_a 5\n_cell_length_b 5\n_cell_length_c 5\n_cell_angle_alpha 180\n_cell_angle_beta 90\n_cell_angle_gamma 0\nloop_\n_atom_site_label\n_atom_site_type_symbol\n_atom_site_fract_x\n_atom_site_fract_y\n_atom_site_fract_z\nNa1 Na 0 0 0\n",'bad.cif',/not possible|no volume/],
+      ['atoms 1e12 angstrom apart',"2\nfar\nH 0 0 0\nH 1e12 0 0\n",'far.xyz',/100,000 Å/],['three atoms at one point',"3\nsame\nH 0 0 0\nH 0 0 0\nH 0 0 0\n",'same.xyz',/on top of one another/]];
+    for(const [name,text,file,re] of cases){ await h.pg.evaluate(([t,f])=>window.__AT.io.importText(t,{name:f}),[text,file]); await h.pg.waitForTimeout(500); const s=await h.st(); chk(name+': refused in plain words, scene kept',re.test(s.msg)&&s.name==='Water'&&s.ok,s.msg); }
+    const t0=Date.now(); const r=IO.parse("2\n"+"x".repeat(2000000)+"\nH 0 0 0\nH 0 0 0.74\n",{name:'long.xyz'}); chk('an XYZ file with a 2 MB comment line is read at once',!r.error&&r.atoms.length===2&&Date.now()-t0<2000,(Date.now()-t0)+' ms'); await h.ctx.close(); }
+
+  console.log('\n'+pass+' of '+(pass+fail)+' checks pass'); console.log('errors: '+JSON.stringify(fail?['see FAIL rows above']:[])); await b.close(); process.exit(fail?1:0);
+})();

@@ -54,8 +54,8 @@
     "python": "3.13.18",
     "node": "v22.23.5"
    },
-   "bytes": 133641,
-   "sha256": "01aaff38fb4a1784d811cecfdd47c014dffc83883d06e74ed95532fbbbf5f398"
+   "bytes": 360027,
+   "sha256": "2873a83e6a870c5024df8b54017b4783a0a4f49925f94c7f450d92965c141186"
   },
   {
    "file": "tests/molchem-baseline.json",
@@ -115,8 +115,8 @@
     "python": "3.13.18",
     "node": "v22.23.5"
    },
-   "bytes": 971850,
-   "sha256": "7e2d5fa4999eeb11de3763f2d7854587609c5e3a37df8ba95cc935b50de5191d"
+   "bytes": 972184,
+   "sha256": "f001783f1047592de9e1f9755a191e2000129c838da60fc407973b4dabad2626"
   },
   {
    "file": "tests/io-fixtures/reference.json",
@@ -151,8 +151,8 @@
     "python": "3.13.18",
     "node": "v22.23.5"
    },
-   "bytes": 6111,
-   "sha256": "0860e2507dfa71a83ec86aceaaf49a348f0ba7ba0c39e17495680f947fbe8a67"
+   "bytes": 6581,
+   "sha256": "02173bb80b042b4ec90715687efebadff101aaf2ca87c28575ebee8ac8406c6b"
   },
   {
    "file": "tests/validation/ref/gordon-kim.json",
@@ -182,8 +182,8 @@
     "python": "3.13.18",
     "node": "v22.23.5"
    },
-   "bytes": 837340,
-   "sha256": "6c1ec87a894c0c28adf57a464ed0482a42e6d2e7cfbae0dedfd6c68825395d3e"
+   "bytes": 837485,
+   "sha256": "0e1bcefde486261f74df753938e48bb83421fd2267a7a3f1f3a97c48b82e0beb"
   }
  ]
 }

@@ -1,6 +1,9 @@
-/* Pair interaction of two frozen atoms from their computed electron densities (Gordon-Kim electron-gas model):
-   electrostatics of the overlapping charge clouds plus the change in Thomas-Fermi kinetic, exchange and
-   correlation energy. Atomic units. Right for closed shells and ions; it has no covalent or metallic bonding. */
+/* Pair interaction of two frozen atoms from their computed electron densities (Gordon-Kim electron-gas model,
+   R. G. Gordon and Y. S. Kim, J. Chem. Phys. 56, 3122 (1972)): electrostatics of the overlapping charge clouds plus the
+   change in Thomas-Fermi kinetic, exchange and correlation energy. Atomic units. It has no covalent or metallic bonding.
+   Electrostatics: the potential of each atom is split into a short-range part (zero outside its cloud) and the point-charge
+   part q/r. Only the short-range part is integrated numerically; the point-charge terms are added in closed form
+   (q_B times the potential of A at B's nucleus), so an ion pair meets q1 q2 / R exactly once the clouds no longer overlap. */
 function pairEngine(){
   const PI=Math.PI, CF=0.3*Math.pow(3*PI*PI,2/3);
   function gl(n){ const x=[],w=[]; for(let i=0;i<n;i++){ let z=Math.cos(PI*(i+0.75)/(n+0.5)), pp=1;
@@ -13,23 +16,29 @@ function pairEngine(){
     return CF*Math.pow(n,5/3)+n*(ex+ec); }
   /* sp: {Z,N,h,r0,r,tot} with tot = sum occ P^2 per bohr */
   function prep(sp){ if(sp.gk) return sp.gk; const N=sp.N,r=sp.r,h=sp.h, dens=new Float64Array(N), phi=new Float64Array(N), Q=new Float64Array(N);
-    let q=0; for(let i=0;i<N;i++){ dens[i]=sp.tot[i]/(4*PI*r[i]*r[i]); if(i) q+=0.5*h*(sp.tot[i-1]*r[i-1]+sp.tot[i]*r[i]); else q=sp.tot[0]*r[0]/2; Q[i]=q; }
+    let qa=0; for(let i=0;i<N;i++){ dens[i]=sp.tot[i]/(4*PI*r[i]*r[i]); if(i) qa+=0.5*h*(sp.tot[i-1]*r[i-1]+sp.tot[i]*r[i]); else qa=sp.tot[0]*r[0]/2; Q[i]=qa; }
     let t=0; for(let i=N-1;i>=0;i--){ if(i<N-1) t+=0.5*h*(sp.tot[i]+sp.tot[i+1]); phi[i]=(sp.Z-Q[i])/r[i]-t; }
-    return sp.gk={dens,phi,q:sp.Z-Q[N-1],lr0:Math.log(sp.r0)}; }
+    const q=sp.Z-Q[N-1], phs=new Float64Array(N); for(let i=0;i<N;i++) phs[i]=phi[i]-q/r[i];      // short-range part of the potential: what is left when the point charge q/r is taken out
+    return sp.gk={dens,phi,phs,q,lr0:Math.log(sp.r0)}; }
   function at(sp,arr,rr,tail){ const x=(Math.log(rr)-sp.gk.lr0)/sp.h; if(x<=0) return arr[0]; if(x>=sp.N-1) return tail?sp.gk.q/rr:0; const i=x|0, f=x-i; return arr[i]+(arr[i+1]-arr[i])*f; }
   function energy(A,B,R){ const a=R/2, s0=3/R; let sum=0;
     for(let i=0;i<GX.x.length;i++){ const t=GX.x[i], s=s0*(1+t)/(1-t), xi=1+s, jac=2*s0/((1-t)*(1-t))*GX.w[i];
       for(let j=0;j<GE.x.length;j++){ const eta=GE.x[j], rA=a*(xi+eta), rB=a*(xi-eta); if(rA>60&&rB>60) continue;
         const nA=at(A,A.gk.dens,rA), nB=at(B,B.gk.dens,rB);
-        const f=egas(nA+nB)-egas(nA)-egas(nB)-nA*at(B,B.gk.phi,rB,true);
+        const f=egas(nA+nB)-egas(nA)-egas(nB)-nA*at(B,B.gk.phs,rB);
         sum+=f*(xi*xi-eta*eta)*jac*GE.w[j]; } }
-    return 2*PI*a*a*a*sum+A.Z*at(B,B.gk.phi,R,true); }
-  const NT=56, RMIN=0.7, RMAX=18, DL=Math.log(RMAX/RMIN)/(NT-1);
+    return 2*PI*a*a*a*sum+A.Z*at(B,B.gk.phs,R)+B.gk.q*at(A,A.gk.phi,R,true); }
+  const NT=56, RMIN=0.7, RMAX=18, RFADE=15, DL=Math.log(RMAX/RMIN)/(NT-1);
   function table(A,B){ prep(A); prep(B); const E=new Float64Array(NT), F=new Float64Array(NT);
-    for(let k=0;k<NT;k++) E[k]=energy(A,B,RMIN*Math.exp(k*DL));
-    for(let k=0;k<NT;k++){ const k0=Math.max(0,k-1), k1=Math.min(NT-1,k+1); F[k]=-(E[k1]-E[k0])/(RMIN*Math.exp(k1*DL)-RMIN*Math.exp(k0*DL)); }
-    return {E,F,qq:A.gk.q*B.gk.q}; }
-  /* energy and radial force at distance R */
+    const qq=A.gk.q*B.gk.q;
+    /* Beyond RMAX the callers use the point-charge law q1 q2 / R. What is left of the cloud overlap there is small but not zero
+       (two diffuse negative ions: Cl- Cl- is 3.4e-5 hartree below q1 q2 / R at 18 bohr), and a step would break energy conservation.
+       So between RFADE and RMAX the difference from q1 q2 / R is faded to zero with a smooth switch (value and slope continuous). */
+    for(let k=0;k<NT;k++){ const R=RMIN*Math.exp(k*DL); let e=energy(A,B,R); if(R>RFADE){ const u=Math.min(1,(R-RFADE)/(RMAX-RFADE)), w=1-u*u*u*(10-15*u+6*u*u); e=qq/R+(e-qq/R)*w; } E[k]=e; }
+    const eLo=energy(A,B,RMIN*Math.exp(-DL)), eHi=qq/(RMIN*Math.exp(NT*DL)), e=k=>k<0?eLo:k>=NT?eHi:E[k];      // one extra distance beyond each end, so the slope at the first and last table point is centred like the others
+    for(let k=0;k<NT;k++) F[k]=-(e(k+1)-e(k-1))/(RMIN*Math.exp((k+1)*DL)-RMIN*Math.exp((k-1)*DL));
+    E[NT-1]=qq/RMAX; F[NT-1]=qq/(RMAX*RMAX);      // the table ends exactly on the point-charge law
+    return {E,F,qq}; }
   /* energy and radial force at distance R: one cubic per table interval, so the force is exactly the slope of the energy */
   function evalPair(T,R,out){ if(R>=RMAX){ out[0]=T.qq/R; out[1]=T.qq/(R*R); return; }
     const x=Math.max(0,Math.log(R/RMIN)/DL), i=Math.min(NT-2,x|0), r0=RMIN*Math.exp(i*DL), d=r0*(Math.exp(DL)-1), t=Math.min(1,Math.max(0,(R-r0)/d)), t2=t*t, t3=t2*t;
@@ -40,6 +49,6 @@ function pairEngine(){
   function summary(T){ let k0=0; for(let k=0;k<NT;k++) if(T.E[k]<T.E[k0]) k0=k;
     if(T.E[k0]<-1e-6&&k0>0) return {e:T.E[k0],r:RMIN*Math.exp(k0*DL)};
     const o=[0,0]; evalPair(T,6,o); return {e:o[0],r:6}; }
-  return {table,evalPair,prep,summary,RMIN,RMAX};
+  return {table,evalPair,prep,summary,RMIN,RMAX,RFADE};
 }
 if(typeof module!=="undefined") module.exports=pairEngine;

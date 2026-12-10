@@ -23,7 +23,7 @@ Every number on the page carries one of these labels, under the tiles and in too
 
 | Label | Meaning | Examples on the page |
 |---|---|---|
-| **Solved** (or "solved here") | Calculated by the page itself, on the student's device, from a stated physical model. The model is approximate and the page says how. | An atom's orbitals, ionisation energy and outer-orbital radius; a molecule's orbitals, dipole, optimised shape and vibrations; the force between two ions |
+| **Solved** (or "solved here") | Calculated by the page itself, on the student's device, from a stated physical model. The model is approximate and the page says how. | An atom's orbitals, ionisation energy and outer-orbital radius; a molecule's orbitals, dipole, optimised shape and vibrations; the force between two ions (from the published electron-gas model of Gordon and Kim, with the limits listed below) |
 | **Measured** | A laboratory value from the literature, shown beside the solved one so they can be compared | Measured ionisation energies, atomic radii and electronegativities; bond lengths and angles under a molecule's name; lattice constants; melting points on the Temperature slider; atom positions in **Life** |
 | **Published model** | A formula with parameters that other scientists fitted and published. Not measured, and not solved from the electrons here. Each one is named with its citation under **Forces from** | The Lennard-Jones forces for argon, the embedded-atom forces for copper, the thermochemistry model under Vibrations |
 | **Estimated** | The page's own rule of thumb, flagged as such | The bond rules that let atoms react in the Sandbox; nuclear radii with no direct measurement; the stability verdicts under changed constants |
@@ -50,7 +50,7 @@ Why it matters in class:
 
 ## Offline use
 
-Copy `index.html` to each machine or to a shared drive and open it from there. It is one file of about 1.3 MB with nothing to download at run time. The only features that use a network are **Import › By identifier** (fetching a Protein Data Bank or PubChem entry), which no lesson needs. The lessons' instructions are inside the page; these documents are plain text files and the printable worksheets are single self-contained pages.
+Copy `index.html` to each machine or to a shared drive and open it from there. It is one file of about 1.6 MB with nothing to download at run time: its typefaces, the worksheets, the teacher notes and this guide are all inside it. The only feature that uses a network is **Import › By identifier** (fetching a Protein Data Bank or PubChem entry), which no lesson needs. The same documents are plain text files in `docs/classroom`, and the printable worksheets there are single self-contained pages.
 
 ## Using the Classroom list
 
@@ -59,7 +59,7 @@ Under **Tours**, below the simulations, **Classroom** lists the ten lessons. Pre
 - loads the lesson's starting scene (the same scene a student would get from the ordinary lists),
 - shows the first instruction in the caption bar under the view, with **Back**, **Next** and **End lesson**.
 
-The instructions stay open while students load other scenes. If a tour is played during a lesson (lessons 7 and 9 suggest it), the tour takes over the bar and the lesson returns when the tour's caption is closed. **Undo** (under the table In the scene, or Ctrl + Z) takes back the last scene change. The page's instructions are the short form; the worksheets carry the tables to fill in.
+The instructions stay open while students load other scenes. If a tour is played during a lesson (lessons 7 and 9 suggest it), the tour takes over the bar and the lesson returns when the tour's caption is closed. **Undo** (under the table In the scene, or Ctrl + Z) takes back the last scene change. The page's instructions are the short form; the worksheets carry the tables to fill in. The lesson bar has **Worksheet** and **Teacher notes** buttons that open the lesson's printable worksheet and its teacher page with the answer key in a new tab, and **Teacher guide** under the lesson list opens this guide: everything is carried inside the page, so a single copy of `index.html` is enough. When a step names a section of the right-hand column (Orbital book, Method, World and physics), the page opens that section and outlines it for a moment.
 
 ## Known limits to tell students about
 
@@ -70,10 +70,12 @@ These are stated in the page under **How the model works › Known gaps**; the o
 3. **Restricted Hartree–Fock cannot pull a bond apart correctly.** Stretching H₂ far beyond its bond length gives an energy that rises above that of two separate atoms. Lesson 4 keeps to the range where the curve is meaningful and says why.
 4. **Partial charges are Mulliken charges**, one of several ways of sharing electrons out between atoms. In the small basis set they are sometimes misleading (lithium hydride shows almost no charge separation although its dipole is large). Lesson 5 uses molecules where they behave.
 5. **Crystals are small blocks with free surfaces** (172 copper atoms, 343 salt ions) simulated for picoseconds. Surfaces disorder below the bulk melting point and nothing can be held long enough to find a melting point. The slider's tick gives the measured melting point for comparison.
-6. **Reactions use estimated bond rules**, are slow at this scale, and happen at 1,500 K and above. Treat composition counts as illustrations.
-7. **Temperature moves in steps of 50 K**, including when a number is typed. Argon's interesting range (0 to 100 K) therefore has three settings.
-8. **Life structures have no hydrogen atoms** (X-rays do not see them), so masses are "without hydrogen" and forces are not offered there.
-9. **Changed constants** rescale atoms exactly for the non-relativistic model; nuclear masses and the stability verdicts are labelled estimated.
+6. **Forces between ions are approximate.** They are solved from the ions' electron clouds with the published model of Gordon and Kim (1972), which was made for closed-shell atoms and ions but is not exact: a block of rock salt left to settle comes out about 1% wider than the measured crystal, and it warms a little as it settles. Up to 2,500 ions every pair is summed; above that, and with wrap-around walls, the forces between ions are faded out between 12 and 16 Å. The CsCl and CaF₂ blocks are cut to whole unit cells to stay neutral, so their opposite faces differ, and they do not keep their lattice when run (their ions move more than 1 Å on average within a picosecond): use them for the still picture of the lattice. The note under **World and physics › Forces from** says all of this in the page.
+7. **Orbital energies of atoms include a tail correction.** Far from the atom the page replaces the potential by −(q+1)/r (Latter 1955). This lowers every orbital energy in the Orbital book by about 1 to 5 eV compared with the plain functional. The **Ionisation energy** tile is worked out differently, from total energies without the correction, so it is not simply minus the top orbital energy. Method › "What this includes" says so.
+8. **Reactions use estimated bond rules**, are slow at this scale, and happen at 1,500 K and above. Treat composition counts as illustrations.
+9. **Temperature moves in steps of 50 K**, including when a number is typed. Argon's interesting range (0 to 100 K) therefore has three settings.
+10. **Life structures have no hydrogen atoms** (X-rays do not see them), so masses are "without hydrogen" and forces are not offered there.
+11. **Changed constants** rescale atoms exactly for the non-relativistic model; nuclear masses and the stability verdicts are labelled estimated.
 
 Two more things students notice:
 
@@ -86,7 +88,9 @@ Two more things students notice:
 |---|---|
 | The view is black or says WebGL could not start | Update the browser or try another one; on managed machines hardware acceleration may be switched off. Tables and charts still work. |
 | Everything is slow or the fan is loud | Lower **Look › Points**, switch **Spin** off, close other tabs. For Sandbox scenes lower **Atoms** under Sandboxes. |
-| The numbers differ from the worksheet | Check **Method** (Atom: Spin-polarised and Scalar-relativistic lit; Molecule: Hartree–Fock and STO-3G lit) and that **Standard Model** says "our universe". **Save and share › Reset every setting** restores all starting values. |
+| The numbers differ from the worksheet | Press the lesson again under Tours › Classroom: starting a lesson sets **Method** back to what the answer keys were recorded with (Atom: Spin-polarised and Scalar-relativistic; Molecule: Hartree–Fock and STO-3G) and says so. In Atom mode the Method section is one line until it is clicked open; its header names the treatment in use. Check also that **Standard Model** says "our universe". **Save and share › Reset every setting** restores all starting values. |
+| A long calculation did not start | For a job estimated at more than 20 seconds the page asks first, under the **Optimise geometry** and **Vibrations** buttons: "Not started yet", with **Start** and **Not now**. The question stays there until it is answered. |
+| **Run** is greyed for a small molecule | The method chosen under **Method** is too slow to solve the molecule again at every step. The line under Run says so and the button **Use Hartree–Fock / STO-3G** beside it switches to the quickest method. |
 | A student changed something and cannot get back | **Undo** (Ctrl + Z) takes back the last eight changes. The name **Atom Terminal** at the top left returns to the start. |
 | The lesson's instructions vanished | A tour is playing or its caption is still open: press **End tour** or **Close**. If **End lesson** was pressed, press the lesson again under Tours › Classroom (it reloads the starting scene). |
 | A column is missing | Press **Library** or **Settings** in the top bar, or leave **Focus view**. |

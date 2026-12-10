@@ -139,7 +139,8 @@ function mdEngine(FF){
         bonds, val, cool  optional: Int32Array of (i,j,order) triples and Uint8Array of per-atom valences to start from (as returned by
                     pot.bonds() / pot.valences() or the worker's "state" message) instead of the automatic first assignment; reactions: count so far
      As on the page: a pair that is bonded feels the bond instead of the pair table, repulsion between atoms that can bond is
-     scaled by 0.4, forces fade smoothly over the last quarter of the cutoff, and 300 atoms or fewer without wrap-around use no cutoff. */
+     scaled by 0.4, forces fade smoothly over the last quarter of the cutoff, and 300 atoms or fewer without wrap-around use no cutoff
+     (2,500 or fewer when the scene holds ions, whose Coulomb sum must not be cut: the page passes rc = 30 for those). */
   function gk(o){
     const ns=o.ns, RMIN=o.RMIN||0.7, RMAX=o.RMAX||18, chem=o.chem||null, NB=12, po=[0,0];
     const NTG=o.tabs[0].E.length, DL=Math.log(RMAX/RMIN)/(NTG-1);
@@ -160,7 +161,7 @@ function mdEngine(FF){
       for(let i=0;i<NT;i++){ const ra=RMIN+i*h, rb=Math.min(RMAX*(1-1e-15),ra+h); evalPair(o.tabs[k],ra,a); evalPair(o.tabs[k],rb,b); const e0=a[0]*m, m0=-a[1]*m*h, e1=b[0]*m, m1=-b[1]*m*h; T[i*4]=e0; T[i*4+1]=m0; T[i*4+2]=-3*e0-2*m0+3*e1-m1; T[i*4+3]=2*e0+m0-2*e1+m1; }
       tabs[k]=tabs[q*ns+p]=T; soft[k]=soft[q*ns+p]=chem&&pcOf(k)?1:0; qqm[k]=qqm[q*ns+p]=o.tabs[k].qq*m; }
     const pot={kind:"gk",units:"au",ns,rc,full:false,mass:null,charge:null,chem:!!chem,noSort:!!chem};      // bonds are kept by atom number, so a scene with reactions is not reordered
-    pot.prepare=S=>{ let r=o.rc||16; if(S.wrap) r=Math.min(r,Math.min(S.box.L[0],S.box.L[1],S.flat?Infinity:S.box.L[2])/2*(1-1e-9)); else if(S.n<=300) r=Infinity; rc=pot.rc=r; };
+    pot.prepare=S=>{ let r=o.rc||16; if(S.wrap) r=Math.min(r,Math.min(S.box.L[0],S.box.L[1],S.flat?Infinity:S.box.L[2])/2*(1-1e-9)); else if(S.n<=((o.rc||16)>16?2500:300)) r=Infinity; rc=pot.rc=r; };      // ions (the long cutoff): every pair is summed up to 2,500 atoms, as the page does
     /* ---- bond state (as SIM.bN, bJ, bO, val, used, cool on the page) ---- */
     let n=0, X, V, M, type, box, bN, bJ, bO, val, used, cool, cand=new Int32Array(8000), nc=0, stepN=0, react=o.reactions||0, started=false, epAcc=0, sim=null;
     const slotOf=(i,j)=>{ const b=i*NB; for(let s=0;s<bN[i];s++) if(bJ[b+s]===j) return s; return -1; };

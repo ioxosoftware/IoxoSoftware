@@ -5,7 +5,10 @@
    The learner does the work with the page's ordinary controls, so loading other scenes during a lesson keeps the lesson open;
    a tour started meanwhile takes the bar and hands it back when it is closed.
    The text here is the short form. The full lessons (objectives, answer keys, misconceptions, extensions, printable worksheets,
-   curriculum mapping) are the Markdown files in docs/classroom, numbered as below.
+   curriculum mapping) are the Markdown files in docs/classroom, numbered as below. build.py carries the worksheets, each lesson's
+   teacher notes and the teacher guide inside the page as CLS_DOCS, so they open and print from the page with no folder beside it.
+   The answer keys were recorded with the methods the page opens with (atoms: spin-polarised, scalar-relativistic; molecules:
+   Hartree-Fock with STO-3G), so starting a lesson sets Method back to them (LES_METHOD).
    No number is stored here that the page does not show: every step sends the reader to a tile, table or chart for its values. */
 var LES={on:null,i:0};
 const clsChart=tab=>{ S.tab=tab; if(chartHidden()&&!phone()) S.chartOff=false; };      // a lesson that reads the chart opens it, as a tour does
@@ -100,21 +103,46 @@ function lessonCap(){ // the caption bar while a lesson is open: its name and st
   const L=LES.on, n=L.steps.length, i=LES.i;
   setText($("capName"),"Lesson "+L.n+" · "+L.name+" · step "+(i+1)+" of "+n);
   $("capPause").hidden=$("capAgain").hidden=$("capNextTour").hidden=true; $("capPrev").hidden=i===0; $("capFwd").hidden=i===n-1;
-  setText($("capStop"),"End lesson"); $("capStop").title="End lesson · the scene stays as it is";
+  setText($("capStop"),"End lesson"); $("capStop").title="End lesson · the scene stays as it is"; $("capSheet").hidden=$("capNotes").hidden=false;
   setText($("capText"),L.steps[i]); $("capBar").style.width=(100*(i+1)/n)+"%";
   document.querySelectorAll("[data-lesson]").forEach(b=>{ const on=b.dataset.lesson===L.id; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
 }
-function lessonGo(i){ const L=LES.on; if(!L) return; LES.i=Math.max(0,Math.min(L.steps.length-1,i)); capUI(); }
-function lessonEnd(){ LES.on=null; document.querySelectorAll("[data-lesson]").forEach(b=>{ b.classList.remove("on"); b.setAttribute("aria-pressed","false"); }); capUI(); }
+function lessonGo(i){ const L=LES.on; if(!L) return; LES.i=Math.max(0,Math.min(L.steps.length-1,i)); capUI(); lessonLook(); }
+/* bring the section a step names into view and outline it for a moment, so the reader is not left hunting for it */
+const LES_LOOK=[[/Quantum numbers/,"qn"],[/Orbital book|Molecular orbitals/,"orb"],[/Interaction rules/,"rules"],[/Under Method|under Method|Method choose/,"meth"],[/World and physics/,"world"],[/In Look|in Look/,"look"],[/Standard Model/,"sm"]];
+function lessonLook(){ const L=lessonShown(); if(!L||phone()) return; const t=L.steps[LES.i], hit=LES_LOOK.find(x=>x[0].test(t)); document.body.classList.toggle("les-qn",L.id==="atoms"&&LES.i===2); if(!hit) return;
+  const sec=hit[1]==="qn"?"orb":hit[1], box=document.querySelector('#sideR [data-acc="'+sec+'"]'); if(!box) return;
+  try{ openSection(sec); }catch(e){}
+  const el=hit[1]==="qn"?($("qnNote").closest(".ph")||box):box; if(!el.offsetParent) return; try{ el.scrollIntoView({block:hit[1]==="qn"?"center":"nearest",behavior:reduce?"auto":"smooth"}); }catch(e){}
+  el.classList.remove("les-look"); void el.offsetWidth; el.classList.add("les-look"); setTimeout(()=>el.classList.remove("les-look"),2600); }
+function lessonEnd(){ LES.on=null; document.body.classList.remove("les-qn"); document.querySelectorAll("[data-lesson]").forEach(b=>{ b.classList.remove("on"); b.setAttribute("aria-pressed","false"); }); capUI(); }
+const LES_METHOD={apol:true,arel:true,mmeth:"hf",mbasis:"sto-3g"};      // what every answer key was recorded with: the methods the page opens with
+/* a worksheet, a lesson's teacher notes or the teacher guide, opened in a new tab as a page of its own that prints on paper */
+const CLS_CSS="@page{margin:14mm}*{box-sizing:border-box}html{font:11pt/1.5 Georgia,'Times New Roman',serif;color:#000;background:#fff}body{max-width:180mm;margin:0 auto;padding:8mm 5mm}h1,h2,h3,h4{font-family:Helvetica,Arial,sans-serif;line-height:1.25;margin:5mm 0 2mm}h1{font-size:17pt;border-bottom:1.5pt solid #000;padding-bottom:1.5mm;margin-top:0}h2{font-size:13pt}h3,h4{font-size:11pt}p,ul,ol{margin:0 0 3mm}li{margin:0 0 1mm}table{border-collapse:collapse;width:100%;margin:0 0 4mm}th,td{border:.6pt solid #000;padding:1mm 1.6mm;text-align:left;vertical-align:top;font-size:9.6pt}th{font:600 9pt Helvetica,Arial,sans-serif;background:#eee}code{font-size:9.5pt}";
+const CLS_BAR="<div class=\"noprint\" style=\"font:10pt Helvetica,Arial,sans-serif;background:#eef2f6;border:.6pt solid #99a;padding:2mm 3mm;margin:0 0 5mm;display:flex;gap:3mm;align-items:center\"><button onclick=\"window.print()\" style=\"font:inherit;padding:1mm 3mm\">Print</button><span>Atom Terminal classroom material, carried inside the page. This bar is not printed.</span></div><style>@media print{.noprint{display:none!important}}</style>";
+function clsOpen(kind,file){
+  const L=LESSONS.find(x=>x.file===file), what=kind==="ws"?"Worksheet "+(L?L.n:""):kind==="notes"?"Teacher notes for lesson "+(L?L.n:""):"Teacher guide"; let html=kind==="guide"?CLS_DOCS.guide:(CLS_DOCS[kind]||{})[file]; if(!html) return;
+  if(kind==="ws") html=html.replace("<body>","<body>"+CLS_BAR);
+  else html="<!DOCTYPE html>\n<html lang=\"en-GB\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+esc(what+" · Atom Terminal")+"</title><style>"+CLS_CSS+"</style></head><body>"+CLS_BAR+html+"</body></html>";
+  let w=null; try{ w=window.open(URL.createObjectURL(new Blob([html],{type:"text/html"})),"_blank"); }catch(e){}
+  if(w) say(what.trim()+" opened in a new tab. Print it from there.");
+  else deliver({name:(kind==="guide"?"teacher-guide":(kind==="ws"?"worksheet-":"teacher-notes-")+file)+".html",what:what.trim(),text:html,mime:"text/html",note:"This browser did not open a new tab, so the page was saved instead: open the saved file and print it."});
+}
 function lessonStart(id){
   const L=LESSONS.find(x=>x.id===id); if(!L) return; LES.on=null; setWide(false); S.hideL=false;
-  L.start(); LES.on=L; LES.i=0; refreshUI(); capUI();      // start() goes through loadScene, so Undo brings back what was on screen
-  say("Lesson "+L.n+" loaded. Follow the steps under the view; its worksheet and teacher notes are in the docs/classroom folder.");
+  const was={}, n0=UNDO.length; let moved=false; for(const k in LES_METHOD){ was[k]=S[k]; if(S[k]!==LES_METHOD[k]) moved=true; }
+  Object.assign(S,LES_METHOD); if(tileOpen>=0) tileNote(-1);      // the answer key assumes the opening methods; a note left open from another scene would sit over the lesson
+  L.start(); if(moved&&UNDO.length>n0) Object.assign(UNDO[UNDO.length-1].d,was);      // start() goes through loadScene, so Undo brings back what was on screen, and the method that was chosen
+  LES.on=L; LES.i=0; refreshUI(); capUI(); lessonLook();
+  say("Lesson "+L.n+" loaded"+(moved?", and Method set back to what its answer key was recorded with ("+(sceneKind()==="atom"?"spin-polarised, scalar-relativistic":"Hartree–Fock / STO-3G")+")":"")+". Follow the steps under the view; Worksheet and Teacher notes are on the lesson bar.");
 }
+$("capSheet").onclick=()=>{ const L=lessonShown(); if(L) clsOpen("ws",L.file); }; $("capNotes").onclick=()=>{ const L=lessonShown(); if(L) clsOpen("notes",L.file); };
+$("clsGuide").onclick=()=>clsOpen("guide"); $("clsJump").onclick=()=>{ try{ $("clsPanel").scrollIntoView({block:"start",behavior:reduce?"auto":"smooth"}); }catch(e){} const b=$("clsBtns").querySelector("button"); if(b) try{ b.focus({preventScroll:true}); }catch(e){} };
 $("clsBtns").innerHTML=LESSONS.map(L=>`<button class="btn" data-lesson="${L.id}" aria-pressed="false" title="Lesson ${L.n} · ${L.name} · about ${L.mins} minutes · ages ${L.ages}">${L.n} · ${L.name}</button>`).join("");
 const clsDesc=id=>{ const L=LESSONS.find(x=>x.id===id)||lessonShown();
-  $("clsDesc").textContent=L?L.blurb+" About "+L.mins+" minutes, ages "+L.ages+". Worksheet: docs/classroom/"+L.file+".md":"A lesson loads its starting scene and shows its instructions under the view, one step at a time. The teacher guide, answer keys and printable worksheets are in the docs/classroom folder that comes with this page."; };
+  $("clsDesc").textContent=L?L.blurb+" About "+L.mins+" minutes, ages "+L.ages+". Its worksheet and teacher notes open from the lesson bar.":"A lesson loads its starting scene and shows its instructions under the view, one step at a time. Each lesson's printable worksheet and its teacher notes with the answer key open from the lesson bar under the view; they are carried inside this page."; };
 $("clsBtns").addEventListener("mouseover",e=>{ const b=e.target.closest("[data-lesson]"); if(b) clsDesc(b.dataset.lesson); }); $("clsBtns").addEventListener("mouseleave",()=>clsDesc());
 $("clsBtns").addEventListener("focusin",e=>{ const b=e.target.closest("[data-lesson]"); if(b) clsDesc(b.dataset.lesson); }); $("clsBtns").addEventListener("focusout",()=>clsDesc());
 $("clsBtns").addEventListener("click",e=>{ const b=e.target.closest("[data-lesson]"); if(b){ lessonStart(b.dataset.lesson); clsDesc(); } });
 clsDesc();
+Object.assign(window.__AT,{cls:{lessons:LESSONS.map(L=>({id:L.id,file:L.file,n:L.n})),docs:CLS_DOCS,open:clsOpen}});      // for the tests: which documents the page carries

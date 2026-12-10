@@ -100,9 +100,9 @@ Recorded values, group 1 and period 3 (Radius tile, Å: solved outer-orbital pea
 ## Extension tasks
 
 - **The d block.** Press **Ionisation** and look at the chart from Sc to Zn. Why is the curve nearly flat? (Electrons are being added to an inner 3d subshell while the outer electrons stay 4s.)
-- **What spin does.** Select N, then O, and read the line under the switches in **Method**: it reports the ionisation energy with both switches off as well (N 13.7 eV, O 16.6 eV). Without spin the model puts oxygen above nitrogen, the wrong way round; with spin on (N 15.0, O 13.9 eV) the measured order (14.5, 13.6 eV) is reproduced. Why would treating up and down electrons separately matter for the half-filled 2p³?
+- **What spin does.** Select N, then O, open **Method** at the top of the right column and read the line under the switches: it reports the ionisation energy with both switches off as well (N 13.7 eV, O 16.6 eV). Without spin the model puts oxygen above nitrogen, the wrong way round; with spin on (N 15.0, O 13.9 eV) the measured order (14.5, 13.6 eV) is reproduced. Why would treating up and down electrons separately matter for the half-filled 2p³?
 - **Export the data.** **Export › Chart as CSV** saves the whole chart as a table; plot solved against measured in a spreadsheet and fit a line.
-- **Period 3 dips.** Repeat questions 2 and 3 for Mg to Al and P to S using the recorded values above.
+- **Period 3 dips.** Repeat questions 2 and 3 for Mg to Al and P to S. Use the *measured* values (the line under the large number on the Ionisation energy tile): the measured ionisation energy falls from phosphorus to sulfur, but the solved values of the two come out equal (10.5 eV each), so this model does not show the P to S dip. Ask why a model that takes each subshell as round, with one approximate functional, might miss a dip that comes from pairing electrons in one p orbital.
 
 ## Limits to mention
 

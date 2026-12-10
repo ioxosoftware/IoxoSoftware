@@ -29,7 +29,7 @@ const chk=(name,ok,detail)=>{ n++; out.push((ok?"pass  ":"FAIL  ")+name+(detail!
   /* ---- 2. pasted text in the Import section ---- */
   { await pg.click("#impBtn"); await pg.fill("#impText",fix("caffeine_v2000.mol")); await pg.click("#impRead"); await pg.waitForTimeout(500); const m0=(await st()).msg; await settle(); const s=await st();      // the message is read at once: solving 24 atoms as a whole takes several seconds
     chk("pasted MOL text: caffeine, 24 atoms, is solved as a whole and the message names the method",s.n===24&&s.kind==="molecule"&&/shown as a molecule, solved as a whole \(restricted Hartree–Fock \/ STO-3G\)/.test(m0)&&/solved/.test(s.hud),m0+" | "+s.hud);
-    chk("summary shows format, formula and the not-verified sentence",/MOL/.test(s.info)&&/C8 H10 N4 O2/.test(s.info)&&/Imported, not verified/.test(s.info)); }
+    chk("summary shows format, formula and the not-verified sentence",/MOL/.test(s.info)&&/C8 ?H10 ?N4 ?O2|C₈H₁₀N₄O₂/.test(s.info)&&/Imported, not verified/.test(s.info),s.info.slice(0,200)); }
   /* ---- 3. drop on the view: a CIF becomes a crystal with its cell ---- */
   { await pg.evaluate(([t,name])=>{ const dt=new DataTransfer(); dt.items.add(new File([t],name,{type:"text/plain"})); const v=document.getElementById("view"), ev=k=>v.dispatchEvent(new DragEvent(k,{bubbles:true,cancelable:true,dataTransfer:dt})); ev("dragenter"); window.__hint=document.getElementById("dropHint").classList.contains("show"); ev("dragover"); ev("drop"); },[fix("x_halite.cif"),"x_halite.cif"]);
     await settle(); const s=await st();
@@ -104,7 +104,8 @@ const chk=(name,ok,detail)=>{ n++; out.push((ok?"pass  ":"FAIL  ")+name+(detail!
       const p=path.join(os.tmpdir(),"at-io-"+Date.now()+".webm"); await d.saveAs(p); const size=fs.statSync(p).size, head=fs.readFileSync(p).slice(0,4).toString("hex"); fs.unlinkSync(p);
       chk("video: a WebM file comes out",/\.webm$/.test(d.suggestedFilename())&&size>2000&&head==="1a45dfa3",d.suggestedFilename()+" "+size+" bytes");
       const v=await pg.evaluate(()=>new Promise(res=>{ const v=document.createElement("video"); v.muted=true; v.onloadedmetadata=()=>res({w:v.videoWidth,h:v.videoHeight}); v.onerror=()=>res({w:0}); v.src=URL.createObjectURL(window.__AT.io.EXP.out.blob); setTimeout(()=>res({w:-1}),8000); }));
-      chk("video: it plays back at the canvas size",v.w===cvs.w&&v.h===cvs.h,JSON.stringify(v)); } }
+      const strip=await pg.evaluate(()=>{ const E=window.__AT.io.EXP, c=document.getElementById("gl")||document.querySelector(".view canvas"), k=c.width/c.getBoundingClientRect().width, fs=Math.max(10,Math.round(12*k)); return E.cap?Math.round(10*k)*2+Math.round(fs*1.45)*3:0; });
+      chk("video: it plays back at the canvas size, plus the caption strip under it when Caption strip is on",v.w===cvs.w&&Math.abs(v.h-(cvs.h+strip))<=2&&strip>0,JSON.stringify(v)+" canvas "+JSON.stringify(cvs)+" strip "+strip); } }
   { const can=await pg.evaluate(()=>typeof MediaRecorder!=="undefined"); if(can){ await pg.evaluate(()=>{ window.__AT.io.EXP.rec=2; }); const t0=Date.now(), [d]=await Promise.all([pg.waitForEvent("download",{timeout:20000}),pg.click("#expRec")]); chk("video: the time limit ends the recording by itself",Date.now()-t0<9000&&/\.webm$/.test(d.suggestedFilename()),(Date.now()-t0)+" ms for a 2 s limit"); await d.cancel().catch(()=>{}); await pg.click('[data-rec="30"]'); } }
   /* ---- 13. solved molecule: structure files, cube, Molden ---- */
   const scene=await pg.evaluate(()=>{ const A=window.__AT, r=A.MOL.res; return {Etot:r.Etot,nocc:r.nocc,n:r.n,eps:Array.from(r.eps)}; });

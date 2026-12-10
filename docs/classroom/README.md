@@ -21,6 +21,8 @@ Everything here was written while driving the page itself, so the control names 
 | [worksheets/](worksheets/) | The ten student worksheets as text (Markdown) |
 | [print/](print/) | The same worksheets as self-contained pages to print: open one in a browser and print it, one sheet of A4 or Letter each |
 
+**All of this is also inside the page.** A teacher who has only `index.html` needs no folder: while a lesson is open, the lesson bar under the view has **Worksheet** (the one-page student sheet) and **Teacher notes** (the lesson's teacher page with its answer key), and **Teacher guide** is under the lesson list in Tours › Classroom. Each opens in a new browser tab with a Print button. `build.py` copies these files into the page, so the page and this folder always say the same.
+
 ## The lessons
 
 | No. | Lesson | Ages | Minutes | Starts in | Teacher page | Worksheet |
@@ -42,5 +44,5 @@ The lessons stand alone and can be taught in any order. A natural sequence for a
 
 - **Bold** words are controls or labels exactly as they appear on the page.
 - "Solved", "measured", "published model" and "estimated" are used as the page uses them; the teacher guide explains each.
-- "Recorded value" in an answer key means the number the authors read from the page. If your students read something different by more than the last digit, check that Method (top of the right column) still shows its starting choices, or press **Reset every setting** under **Save and share**.
+- "Recorded value" in an answer key means the number the authors read from the page. Every answer key was recorded with the methods the page opens with (atoms: spin-polarised and scalar-relativistic; molecules: Hartree–Fock with STO-3G). Pressing a lesson under Tours › Classroom sets **Method** back to these and says so, whatever was chosen before. If your students read something different by more than the last digit later in a lesson, check that Method still shows these choices (a lesson's last step may ask them to change it), or press the lesson again.
 - The printable worksheets are made from the Markdown ones by `tools/classroom-print.py`.

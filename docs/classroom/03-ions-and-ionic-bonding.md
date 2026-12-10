@@ -35,7 +35,7 @@ Electron configurations (lesson 1); metals lose electrons and non-metals gain th
 
 **Step 3 · The crystal (8 min).** Press **Crystal** in the mode row and then **NaCl**. The name line reads "rock-salt lattice · a = 5.64 Å"; the **Atoms** tile reads 343 (Na⁺ 172 · Cl⁻ 171) for the starting 3 × 3 × 3 cells. Drag to rotate until you look straight down a row of ions: the two colours alternate in every direction. Each ion's nearest neighbours are six ions of the other kind.
 
-**Step 4 · The forces (8 min).** Press **Run**. The ions shiver about their places. In **Interaction rules** (right column) a 2 × 2 matrix appears; the legend above it says which colour is attraction (−) and which repulsion (+), with the well depth in eV. Click each cell and read the line under the matrix. For Na⁺ with Cl⁻ it reads "solved well −4.92 eV at 2.45 Å": the pair is most stable 2.45 Å apart and it would cost 4.92 eV to separate it. The like pairs read about +4.5 and +4.2 (repulsion).
+**Step 4 · The forces (8 min).** Press **Run**. The ions shiver about their places. In **Interaction rules** (right column) a 2 × 2 matrix appears; the legend above it says which colour is attraction (−) and which repulsion (+), with the well depth in eV. Click each cell and read the line under the matrix. For Na⁺ with Cl⁻ it reads "solved well −4.93 eV at 2.45 Å": the pair is most stable 2.45 Å apart and it would cost 4.93 eV to separate it. The like pairs read about +4.5 and +4.2 (repulsion).
 
 **Step 5 · Heat it (10 min).** With the crystal running, raise **Temperature** to 500 K, 1,000 K, 1,500 K, 2,000 K, waiting a little each time. Watch the **Moved from lattice** tile and the **Energy trace** chart. A tick on the slider marks "melts 1,074 K · measured". At high settings the ions at the corners and edges wander first.
 
@@ -70,7 +70,7 @@ Recorded values:
 5. Opposite charges attract and like charges repel (Coulomb's law). At short range the electron clouds also overlap and push back, which is why the attraction has a floor at 2.45 Å instead of pulling the ions into each other.
 6. No ion belongs to one partner: each is held equally by six neighbours, and the lattice continues in all directions. The formula gives the ratio 1 : 1.
 7. The forces between ions in salt are much stronger than the forces between water molecules in ice.
-8. Answers vary with the device and the waiting time. In the authors' runs of 1 to 2 ps the mean distance moved was 0.9 Å at 300 K, 1.0 Å at 1,000 K, 1.3 Å at 2,000 K and 1.5 Å at 3,000 K, the outer ions leaving first. Reasons it need not match 1,074 K: the block is tiny (343 ions) and more than half of its ions are at a surface, where they are less tightly held; the run lasts picoseconds, far too short for a crystal to melt at its melting point; the forces are a model.
+8. Answers vary with the device and the waiting time. In the authors' runs of about 1.5 ps the mean distance moved was 0.3 Å at 300 K, 0.6 Å at 1,000 K, 1.1 Å at 2,000 K and 1.5 Å at 3,000 K, the outer ions leaving first. (Even at 300 K the figure is not zero: besides shivering, the block settles to this model's own spacing, about 1% wider than the measured crystal.) Reasons it need not match 1,074 K: the block is tiny (343 ions) and more than half of its ions are at a surface, where they are less tightly held; the run lasts picoseconds, far too short for a crystal to melt at its melting point; the forces are a model.
 
 ## Common misconceptions
 
@@ -82,7 +82,7 @@ Recorded values:
 
 ## Extension tasks
 
-- **Another lattice.** Load **CsCl** (each ion has eight neighbours) and **CaF₂** (in the endless crystal, two fluorides for each calcium). The Atoms tile counts the ions in the block on screen: 64 Cs⁺ and 27 Cl⁻; 216 F⁻ and 172 Ca²⁺. Why does a small block not show the exact ratio of the formula, and why does the ratio get closer as **Cells per side** grows?
+- **Another lattice.** Load **CsCl** (each ion has eight neighbours) and **CaF₂** (in the endless crystal, two fluorides for each calcium). The Atoms tile counts the ions in the block on screen: 27 Cs⁺ and 27 Cl⁻; 108 Ca²⁺ and 216 F⁻. These two blocks are cut to whole unit cells so that they carry no net charge, which means their opposite faces end in different ions. Use them to look at the two lattices, not to run them: on the page's forces they do not keep their lattice (press Run and watch **Moved from lattice** climb past 1 Å within a picosecond), and the note under **Forces from** says so. The NaCl block is cut with all six faces alike, so it has one ion more of one kind (172 and 171). Why can a cube of rock salt have six equal faces and be almost neutral, while a cube of fluorite cannot?
 - **Ions in a gas.** Under Tours play **Salt crystallises**: a hot vapour of ions cools and finds the alternating pattern by itself.
 - **A published model for comparison.** With NaCl loaded, open **World and physics › Forces from** and choose "Published model · Ions: Lennard-Jones + Coulomb (OPLS-AA)". Read the note under it: what was this model fitted for, and why is it not the default?
 - **Other families.** Atoms side by side › **Halide ions** and **Fe · Fe²⁺ · Fe³⁺**: compare sizes along each row.

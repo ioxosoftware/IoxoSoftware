@@ -22,7 +22,7 @@ Molecular shape and polarity (lesson 5); a bond behaves like a spring (lesson 4)
 
 | On the page | Label |
 |---|---|
-| Wavenumbers, infrared strengths, periods | solved here: harmonic vibrations from second derivatives of the energy, for the method and basis set named in the table header and the chart legend. The page adds that it checked this calculation against the reference program PySCF for the same method (0.5 cm⁻¹, 0.3 km/mol). |
+| Wavenumbers, infrared strengths, periods | solved here: harmonic vibrations from second derivatives of the energy, for the method and basis set named in the table header and the chart legend. The page adds that it checked this calculation against PySCF, an independent quantum-chemistry program, for the same method, basis set and geometry (0.5 cm⁻¹, 0.3 km/mol). For a density functional such as B3LYP that holds on the same integration grid; the grid the page uses is coarser than a converged one, which moves those frequencies by up to about 3 cm⁻¹. |
 | The curve on the chart | each computed line drawn 20 cm⁻¹ wide, "a display choice" |
 | The swinging motion | the computed mode, exaggerated by the factor under **Swing shown** |
 | Zero-point energy, entropy and the rest under the table | published model (ideal gas, rigid rotor, harmonic oscillator; McQuarrie 1976) fed with the solved frequencies |

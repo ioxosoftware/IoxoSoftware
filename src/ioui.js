@@ -39,7 +39,7 @@ function impRegister(s0,o){
   let sum=0; s.atoms.forEach((a,i)=>{ sum=(sum+Math.round(a.x*1000)*(i%97+1)+Math.round(a.y*1000)*3+Math.round(a.z*1000)*7+a.Z*13)%2147483647; });
   const sig=[mode,file,s.atoms.length,sum,s.cell?ioNum(s.cell.volume,2):""].join("|"), old=IMP.items.find(x=>x.sig===sig); if(old){ old.hidden=false; return old; }
   const id="imp"+(++IMP.seq), base=file.replace(/\.(gz|txt)$/i,"").replace(/\.[A-Za-z0-9]{1,7}$/,"")||file, title=ioClean(o.title||(/^(lammps|cube)$/.test(s0.format)&&o.file?base:s0.title))||base, short=title.length>24?title.slice(0,23)+"…":title, pdbId=s0.meta&&s0.meta.id?ioClean(s0.meta.id).slice(0,12):"";
-  const prov="Imported from "+file+" ("+fmt+" file"+(o.via?", "+o.via:"")+(pdbId&&/^(pdb|mmcif)$/.test(s0.format)?"; PDB entry "+pdbId+" as stated in the file":"")+"). Atom positions are as given in the file; Atom Terminal has not checked where they come from.";
+  const prov="Imported from "+file+" ("+fmt+" file"+(o.via?", "+o.via:"")+(pdbId&&/^(pdb|mmcif)$/.test(s0.format)?"; PDB entry "+pdbId+" as stated in the file":"")+"). Atom positions are as given in the file"+(mode==="crystal"?"":", moved as a whole so that their centre is the origin")+"; Atom Terminal has not checked where they come from.";
   const it={id,mode,s,s0,d,file,format:fmt,title,short,prov,sig,notes,noH:!!d.likelyMissingH,hidden:false,via:o.via||""}, tail=" · imported · not verified · ";
   if(mode==="crystal"){ const sp=[], seen={}; s.atoms.forEach(a=>{ const q=Math.round(a.charge||0), k=a.Z+"_"+q; if(!seen[k]){ seen[k]=1; sp.push([a.Z,q]); } });
     XTAL[id]={name:short,label:title+tail+cellText(s.cell)+" · "+file,sp,imp:it}; it.kind="xtal"; }
@@ -90,7 +90,8 @@ function impParse(){
   if(!text.trim()){ impBusy(""); impFail("There is no text to read. Paste the text of a structure file, or choose a file."); return; }
   if(/^AT1\.[A-Za-z0-9+/=\s]+$/.test(text.trim())){ impBusy(""); loadCode(text); return; }      // a setup code pasted here is loaded as a setup
   const opts={name:raw.name,index:op.index}; if(op.assembly) opts.assembly=true; if(op.typeMap) opts.typeMap=op.typeMap;
-  const done=s=>{ IMP.job=null; impBusy(""); try{ impGot(s); }catch(e){ impFail("That structure could not be shown ("+String(e&&e.message||e).slice(0,120)+")."); } };
+  const done=s=>{ IMP.job=null; impBusy(""); const n0=UNDO.length;
+    try{ impGot(s); }catch(e){ try{ if(UNDO.length>n0) undoRun(); }catch(_){} impFail("That structure could not be shown, so the scene was put back as it was. The file may be damaged."); } };
   if(IMP.job){ try{ IMP.job.terminate(); }catch(e){} IMP.job=null; }
   if(text.length>IMP_WORKER&&window.Worker){
     try{ const w=new Worker(URL.createObjectURL(new Blob(["const IO=("+ioLib.toString()+")();onmessage=e=>{postMessage(IO.parse(e.data.text,e.data.opts));};"],{type:"text/javascript"})));
@@ -103,8 +104,11 @@ function impParse(){
 $("impCancel").onclick=()=>{ if(IMP.job){ try{ IMP.job.terminate(); }catch(e){} IMP.job=null; } if(IMP.fetch){ try{ IMP.fetch.abort(); }catch(e){} } impBusy(""); say("Import cancelled."); };
 function impGot(s){
   const raw=IMP.raw, op=IMP.opt, fmt=IO.FORMAT_NAMES[s.format]||"structure";
-  if(s.format==="scene"&&!s.error){ let ps=null; try{ ps=IO.parseScene(raw.text); }catch(e){}      // a scene saved by this page: its setup brings the settings back too
-    if(ps&&ps.scene&&typeof ps.scene.setup==="string"&&/^AT1\./.test(ps.scene.setup)&&loadCode(ps.scene.setup,"Scene file loaded with its settings.")){ IMP.last=null; impInfoUI(); return; } }
+  if(s.format==="scene"){ let ps=null; try{ ps=IO.parseScene(raw.text); }catch(e){}      // a scene saved by this page: its setup brings the settings back too
+    const hasSetup=!!(ps&&ps.scene&&typeof ps.scene.setup==="string"&&/^AT1\./.test(ps.scene.setup)), atomsOK=!s.error&&Array.isArray(s.atoms)&&s.atoms.length>0;
+    if(atomsOK&&hasSetup&&loadCode(ps.scene.setup,"Scene file loaded with its settings.")){ IMP.last=null; impInfoUI(); return; }
+    if(!atomsOK){ impFail("This scene file is damaged: "+(s.error?String(s.error).replace(/\.$/,"")+". ":"it holds no readable list of atoms. ")+"The scene on screen was left as it is."); openImp(); return; }      // nothing on screen is touched unless the file's atoms are whole
+    if(hasSetup) s.warnings=(s.warnings||[]).concat(["The settings saved in this scene file could not be read, so only its atoms were imported."]); }
   if(s.error){ IMP.last={s,error:s.error,types:s.meta&&s.meta.unmappedTypes}; say(s.error,{bad:true}); impInfoUI(); openImp(); return; }
   const n=s.atoms.length;
   if(n>IMP_MAX){ impFail("That file holds "+fmtCount(n)+" atoms, more than this page can show (limit "+fmtCount(IMP_MAX)+")."); return; }
@@ -131,7 +135,7 @@ function impInfoUI(){
     setHTML(el,h); return; }
   const {s,d,it,sug}=L, op=IMP.opt, m=s.meta||{}, kv=[], row=(a,b)=>kv.push(`<span>${a}</span><span>${b}</span>`), unit=IMP_UNIT[s.format];
   row("Source",esc(it.file)+(it.via?" · "+esc(it.via):"")); row("Format",esc(it.format)); row("Name",esc(it.title));
-  row("Atoms",fmtCount(d.nAtoms)+(d.formula&&d.formula.length<=40?" · "+esc(d.formula):"")); row("Size",d.size.map(v=>ioNum(v,1)).join(" × ")+" Å");
+  row("Atoms",fmtCount(d.nAtoms)+(d.formula&&d.formula.length<=40?" · "+(impItem()===it&&it.kind==="mol"?formulaHTML():esc(d.formula).split(" ").map(t=>t.replace(/\d+$/,m=>"<sub>"+m+"</sub>")).join("")):"")); row("Size",d.size.map(v=>ioNum(v,1)).join(" × ")+" Å");
   if(d.isBio) row("Chains",fmtCountOf(d.polymerResidues,"residue","residues")+" in "+fmtCountOf(d.polymerChains||1,"chain","chains"));
   if(s.cell) row("Unit cell",esc(cellText(s.cell).replace(/^cell /,"")));
   if(m.symops) row("Symmetry",fmtCountOf(m.sites||0,"atom site","atom sites")+" × "+fmtCountOf(m.symops,"operator","operators")+" listed in the file");
@@ -139,7 +143,10 @@ function impInfoUI(){
   if(unit&&m.count>1) h+=`<div class="row"><span class="label">${unit}</span><span class="seg"><button class="btn" data-impdo="prev" title="The ${unit.toLowerCase()} before" ${op.index<=0?"disabled":""}>Back</button><button class="btn" data-impdo="next" title="The next ${unit.toLowerCase()}" ${op.index>=m.count-1?"disabled":""}>Next</button></span><span class="help grow">${op.index+1} of ${fmtCount(m.count)} in the file</span></div>`;
   if(m.assemblies&&m.assemblies.length&&/^(pdb|mmcif)$/.test(s.format)) h+=`<div class="row"><span class="label">Assembly</span><button class="btn btn-toggle ${op.assembly?"on":""}" data-impdo="asm" aria-pressed="${!!op.assembly}" title="Biological assembly · build the complete assembly from the copies the file describes">Biological assembly</button><span class="help grow">${op.assembly?"built from the file's symmetry copies":fmtCountOf(m.assemblies[0].copies||1,"copy","copies")+" described in the file"}</span></div>`;
   h+=`<div class="row"><span class="label">Show as</span><span class="seg">${["molecule","crystal","life"].map(k=>`<button class="btn ${it.mode===k?"on":""}" data-impas="${k}" aria-pressed="${it.mode===k}" ${k==="crystal"&&!s.cell?'disabled title="Crystal · the file gives no repeating cell"':`title="${IMP_AS[k]}${k===sug?" · suggested for this file":""}"`}>${IMP_AS[k]}</button>`).join("")}</span></div>`;
-  h+=`<p class="prose">${esc(d.suggest.why.replace("shown as a measured structure","shown as a fixed structure").replace("in the sandbox","under Molecule"))}</p>`;
+  { let why=d.suggest.why.replace("shown as a measured structure","shown as a fixed structure").replace("in the sandbox","under Molecule");
+    if(it.kind==="mol"){ const here=impItem()===it, mw=here?molWhyNot():"";      // what the page itself decided, from the method and basis set chosen now: the same source as the message
+      why=!here?"Shown under Molecule.":mw?"Shown as separate atoms under Molecule, because "+mw+".":"Solved as a whole under Molecule ("+molSetup().label+")."; }
+    h+=`<p class="prose">${esc(why)}</p>`; }
   const warn=(s.warnings||[]).concat(it.notes||[]); if(s.meta&&s.meta.volume) warn.push("The grid of values in the cube file is not drawn; only its atoms are shown.");
   if(it.noH) warn.push("The file lists no hydrogen atoms, so the structure is incomplete: it is not solved as a whole and forces are not offered.");
   if(warn.length) h+=`<ul class="prose iolist">${warn.slice(0,8).map(w=>"<li>"+esc(w)+"</li>").join("")}${warn.length>8?"<li>and "+(warn.length-8)+" more notes of the same kind</li>":""}</ul>`;
@@ -223,7 +230,9 @@ function provNow(){
 function sceneStruct(){
   if(SIM.on&&SIM.X) SIM.atoms.forEach((a,i)=>{ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; });
   const it=impItem(), pv=provNow(), pristine=it&&!geomState().length;
-  if(pristine){ const k=it.kind==="xtal"?impCells(it,S.cells):1, s=it.kind==="xtal"?(k>1?IO.supercell(it.s,[k,k,k]):it.s):IO.centre(it.s0); return Object.assign({},s,{title:pv.scene}); }
+  if(pristine){ const k=it.kind==="xtal"?impCells(it,S.cells):1, s=it.kind==="xtal"?(k>1?IO.supercell(it.s,[k,k,k]):it.s):IO.centre(it.s0), o=Object.assign({},s,{title:pv.scene});
+    if(it.kind!=="xtal"&&o.cell){ delete o.cell; }      // shown as a molecule or fixed structure, the atoms were moved to the centre: the file's cell would no longer hold them where it says
+    return o; }
   const s={title:pv.scene,format:"scene",atoms:[],warnings:[],meta:{}};
   S.groups.forEach(g=>g.pos.forEach(p=>{ const a={Z:g.Z,x:p[0]*A0,y:p[1]*A0,z:p[2]*A0}; if(g.q) a.charge=g.q; s.atoms.push(a); }));
   return s; }
@@ -269,42 +278,52 @@ function shot(W){
     if(ok){ draw(); c.width=w; c.height=h; c.getContext("2d").drawImage(canvas,0,0); } }catch(e){ ok=false; }
   if(k!==1){ canvas.width=cw; canvas.height=ch; gl.viewport(0,0,cw,ch); dpr=d0; PXK=1; } draw(); dirty=true;
   return ok?{c,w,h,k:w/vw}:null; }
+/* the atom labels of a small scene, drawn as the view shows them; k = picture pixels for each CSS pixel of the view */
+function tagsDraw(x,k,light){ const fs=Math.max(9,Math.round(11*k)), fam=getComputedStyle(document.body).fontFamily||"monospace"; x.font=fs+"px "+fam; x.textAlign="center"; x.textBaseline="middle";
+  for(const e of tagEls){ if(e.t.style.display==="none") continue; const t=e.t.textContent, px=parseFloat(e.t.style.left)*k, py=parseFloat(e.t.style.top)*k; if(!isFinite(px+py)) continue; const tw=x.measureText(t).width+Math.round(8*k), th=Math.round(fs*1.5);
+    x.fillStyle=light?"rgba(255,255,255,.85)":"rgba(16,24,35,.88)"; x.fillRect(px-tw/2,py-th,tw,th); x.strokeStyle=light?"#7b8798":"#2a3a50"; x.lineWidth=Math.max(1,Math.round(k)); x.strokeRect(px-tw/2,py-th,tw,th); x.fillStyle=light?"#11151c":"#d6dee9"; x.fillText(t,px,py-th/2); }
+  x.textAlign="left"; }
+/* the caption strip under a picture or a video frame: scene, method, source and the scale bar. It is drawn below y = h and is capStripH(k) tall. */
+const capStripH=k=>{ const fs=Math.max(10,Math.round(12*k)); return Math.round(10*k)*2+Math.round(fs*1.45)*3; };
+function capStripDraw(y,w,h,k,light,pv){ const fs=Math.max(10,Math.round(12*k)), pad=Math.round(10*k), lh=Math.round(fs*1.45), H=pad*2+lh*3;
+  y.fillStyle=light?"#ffffff":"#0b1017"; y.fillRect(0,h,w,H); y.fillStyle=light?"#c9d1dc":"#1b2636"; y.fillRect(0,h,w,Math.max(1,Math.round(k)));
+  const ink=light?"#11151c":"#d6dee9", dim=light?"#4a5668":"#8c9bae", fam=getComputedStyle(document.body).fontFamily||"monospace"; y.textBaseline="top"; y.textAlign="left";
+  const bar=parseFloat($("scaleBar").style.width)||0, barTxt=$("scaleTxt").textContent, rightW=Math.max(bar*k,0)+pad;
+  const fit=(t,max)=>{ if(y.measureText(t).width<=max) return t; let a=t; while(a.length>4&&y.measureText(a+"…").width>max) a=a.slice(0,-1); return a+"…"; };
+  y.font="500 "+fs+"px "+fam; y.fillStyle=ink; y.fillText(fit(pv.scene+(pv.detail?" · "+pv.detail:""),w-2*pad-rightW-pad),pad,h+pad);
+  y.font=fs+"px "+fam; y.fillStyle=dim; y.fillText(fit("Method: "+pv.line,w-2*pad),pad,h+pad+lh); y.fillText(fit("Source: "+pv.short+(pv.note?" · "+pv.note:"")+" · Atom Terminal",w-2*pad),pad,h+pad+2*lh);
+  if(bar>0){ y.fillStyle=ink; y.fillRect(w-pad-bar*k,h+pad+Math.round(fs*0.9),bar*k,Math.max(2,Math.round(2*k))); y.textAlign="right"; y.fillStyle=dim; y.fillText(barTxt,w-pad,h+pad-Math.round(fs*0.25)); y.textAlign="left"; } }
 function expPicture(){
   if(!gl){ say("This browser could not start WebGL, so there is no picture of the view to save.",{bad:true}); return; }
   let sh=shot(EXP.px), small=false; if(!sh&&EXP.px){ sh=shot(0); small=true; } if(!sh){ say("The view could not be read back as a picture in this browser.",{bad:true}); return; }
   const {c,w,h,k}=sh, x=c.getContext("2d"), pv=provNow(), light=EXP.light;
   if(light){ const im=x.getImageData(0,0,w,h), p=im.data; for(let i=0;i<p.length;i+=4){ const r=Math.max(0,p[i]-5), g=Math.max(0,p[i+1]-8), b=Math.max(0,p[i+2]-13), add=255-Math.max(r,g,b)-Math.min(r,g,b); p[i]=r+add; p[i+1]=g+add; p[i+2]=b+add; } x.putImageData(im,0,0); }   // lightness inverted, hue kept
-  { const fs=Math.max(9,Math.round(11*k)), fam=getComputedStyle(document.body).fontFamily||"monospace"; x.font=fs+"px "+fam; x.textAlign="center"; x.textBaseline="middle";      // the atom labels of a small scene, as the view shows them
-    for(const e of tagEls){ if(e.t.style.display==="none") continue; const t=e.t.textContent, px=parseFloat(e.t.style.left)*k, py=parseFloat(e.t.style.top)*k; if(!isFinite(px+py)) continue; const tw=x.measureText(t).width+Math.round(8*k), th=Math.round(fs*1.5);
-      x.fillStyle=light?"rgba(255,255,255,.85)":"rgba(16,24,35,.88)"; x.fillRect(px-tw/2,py-th,tw,th); x.strokeStyle=light?"#7b8798":"#2a3a50"; x.lineWidth=Math.max(1,Math.round(k)); x.strokeRect(px-tw/2,py-th,tw,th); x.fillStyle=light?"#11151c":"#d6dee9"; x.fillText(t,px,py-th/2); }
-    x.textAlign="left"; }
+  tagsDraw(x,k,light);
   let out=c;
-  if(EXP.cap){ const fs=Math.max(10,Math.round(12*k)), pad=Math.round(10*k), lh=Math.round(fs*1.45), H=pad*2+lh*3; out=document.createElement("canvas"); out.width=w; out.height=h+H; const y=out.getContext("2d");
-    y.fillStyle=light?"#ffffff":"#0b1017"; y.fillRect(0,0,w,h+H); y.drawImage(c,0,0); y.fillStyle=light?"#c9d1dc":"#1b2636"; y.fillRect(0,h,w,Math.max(1,Math.round(k)));
-    const ink=light?"#11151c":"#d6dee9", dim=light?"#4a5668":"#8c9bae", fam=getComputedStyle(document.body).fontFamily||"monospace"; y.textBaseline="top";
-    const bar=parseFloat($("scaleBar").style.width)||0, barTxt=$("scaleTxt").textContent, rightW=Math.max(bar*k,0)+pad;
-    const fit=(t,max)=>{ if(y.measureText(t).width<=max) return t; let a=t; while(a.length>4&&y.measureText(a+"…").width>max) a=a.slice(0,-1); return a+"…"; };
-    y.font="500 "+fs+"px "+fam; y.fillStyle=ink; y.fillText(fit(pv.scene+(pv.detail?" · "+pv.detail:""),w-2*pad-rightW-pad),pad,h+pad);
-    y.font=fs+"px "+fam; y.fillStyle=dim; y.fillText(fit("Method: "+pv.line,w-2*pad),pad,h+pad+lh); y.fillText(fit("Source: "+pv.short+(pv.note?" · "+pv.note:"")+" · Atom Terminal",w-2*pad),pad,h+pad+2*lh);
-    if(bar>0){ y.fillStyle=ink; y.fillRect(w-pad-bar*k,h+pad+Math.round(fs*0.9),bar*k,Math.max(2,Math.round(2*k))); y.textAlign="right"; y.fillStyle=dim; y.fillText(barTxt,w-pad,h+pad-Math.round(fs*0.25)); y.textAlign="left"; } }
+  if(EXP.cap){ const H=capStripH(k); out=document.createElement("canvas"); out.width=w; out.height=h+H; const y=out.getContext("2d");
+    y.fillStyle=light?"#ffffff":"#0b1017"; y.fillRect(0,0,w,h+H); y.drawImage(c,0,0); capStripDraw(y,w,h,k,light,pv); }
   const note=(small?"This browser could not draw the view at "+EXP.px+" pixels, so the picture is at screen size. ":"")+out.width+" × "+out.height+" pixels"+(light?", light background: lightness is inverted and hues are kept, so bright cores print dark.":".");
   try{ out.toBlob(b=>{ if(!b){ say("This browser could not make a PNG of the view.",{bad:true}); return; } deliver({name:expName(light?"figure":"",EXP.px?"png":"png"),what:"Picture",blob:b,note}); },"image/png"); }catch(e){ say("This browser could not make a PNG of the view.",{bad:true}); }
 }
 $("expPng").onclick=expPicture;
 document.querySelectorAll("[data-px]").forEach(b=>b.onclick=()=>{ EXP.px=+b.dataset.px; ioUI(); });
 $("expCap").onclick=()=>{ EXP.cap=!EXP.cap; ioUI(); }; $("expLight").onclick=()=>{ EXP.light=!EXP.light; ioUI(); };
-/* ---- video: the browser's own recorder on the canvas stream; nothing is drawn differently, frames are only requested steadily while it runs ---- */
+/* ---- video: the browser's own recorder. Each frame is the view as it is drawn, copied to a second canvas with the atom labels and (Caption strip on)
+        the same strip of scene, method, source and scale bar as a picture, so a clip says what it shows. Where that canvas cannot be recorded, the view alone is. ---- */
 const REC_TYPE=(()=>{ if(!canvas.captureStream||typeof MediaRecorder==="undefined") return null; const ok=t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } };
   for(const t of ["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"]) if(ok(t)) return {mime:t,ext:"webm",name:"WebM"}; if(ok("video/mp4")) return {mime:"video/mp4",ext:"mp4",name:"MP4"}; return null; })();
 function recStop(){ const R=EXP.recOn; if(!R) return; clearInterval(R.tick); try{ if(R.rec.state!=="inactive") R.rec.stop(); }catch(e){ recEnd(); } }
 function recEnd(){ const R=EXP.recOn; if(!R) return; EXP.recOn=null; clearInterval(R.tick); try{ R.stream.getTracks().forEach(t=>t.stop()); }catch(e){} $("recBadge").classList.remove("show"); ioUI();
   const blob=new Blob(R.chunks,{type:REC_TYPE.mime.split(";")[0]}); if(!blob.size){ say("The recording came out empty: this browser did not deliver any video from the view.",{bad:true}); return; }
-  deliver({name:expName("",REC_TYPE.ext),what:"Video",blob,note:ioNum((performance.now()-R.t0)/1000,1)+" s of the view as it was drawn, "+canvas.width+" × "+canvas.height+" pixels, "+REC_TYPE.name+"."}); }
+  deliver({name:expName("",REC_TYPE.ext),what:"Video",blob,note:ioNum((performance.now()-R.t0)/1000,1)+" s of the view as it was drawn"+(R.plain?"":", with its atom labels"+(R.cap?" and the caption strip":""))+", "+R.w+" × "+R.h+" pixels, "+REC_TYPE.name+"."}); }
 function recStart(){
   if(!REC_TYPE||!gl){ say("This browser cannot record the view: it offers no video recorder for a canvas. Use a screen recorder instead.",{bad:true}); return; }
-  try{ const stream=canvas.captureStream(30), rec=new MediaRecorder(stream,{mimeType:REC_TYPE.mime,videoBitsPerSecond:8e6}), R={stream,rec,chunks:[],t0:performance.now(),limit:EXP.rec};
+  try{ const cap=EXP.cap, k=canvas.width/Math.max(1,vw), comp=document.createElement("canvas"); let cx=null, plain=false; comp.width=canvas.width; comp.height=canvas.height+(cap?capStripH(k):0);
+    try{ cx=comp.getContext("2d"); if(!comp.captureStream) cx=null; }catch(e){ cx=null; } if(!cx) plain=true;
+    const frame=()=>{ if(plain) return; try{ draw(); cx.drawImage(canvas,0,0); tagsDraw(cx,k,false); if(cap) capStripDraw(cx,comp.width,canvas.height,k,false,provNow()); }catch(e){} };      // drawn and copied in one breath, as for a picture: the view's buffer is not kept between frames
+    frame(); const stream=(plain?canvas:comp).captureStream(30), rec=new MediaRecorder(stream,{mimeType:REC_TYPE.mime,videoBitsPerSecond:8e6}), R={stream,rec,chunks:[],t0:performance.now(),limit:EXP.rec,plain,cap:cap&&!plain,w:plain?canvas.width:comp.width,h:plain?canvas.height:comp.height};
     rec.ondataavailable=e=>{ if(e.data&&e.data.size) R.chunks.push(e.data); }; rec.onstop=recEnd; rec.onerror=()=>{ say("The recording stopped: the browser's recorder reported an error.",{bad:true}); recStop(); };
-    R.tick=setInterval(()=>{ dirty=true; const t=(performance.now()-R.t0)/1000; setText($("recTime"),"Recording · "+Math.floor(t)+" s of "+R.limit+" s"); if(t>=R.limit) recStop(); },33);
+    R.tick=setInterval(()=>{ dirty=true; frame(); const t=(performance.now()-R.t0)/1000; setText($("recTime"),"Recording · "+Math.floor(t)+" s of "+R.limit+" s"); if(t>=R.limit) recStop(); },33);
     EXP.recOn=R; rec.start(500); setText($("recTime"),"Recording · 0 s of "+R.limit+" s"); $("recBadge").classList.add("show"); ioUI();
     say("Recording the view for up to "+R.limit+" s. Stop is at the bottom of the view and under Export.");
   }catch(e){ EXP.recOn=null; say("This browser would not start recording the view. Use a screen recorder instead.",{bad:true}); }
@@ -319,7 +338,7 @@ function expChart(){
     for(let i=c.i0;i<=c.i0+c.n;i++) rows.push([+(sp.r[i]*A0).toPrecision(6),+(sp.tot[i]/A0).toPrecision(6)].concat(c.subs.map(s=>+(c.val(s,i)/A0).toPrecision(6))));
     meta.push("Electrons per ångström of radius, against distance from the nucleus; solved (Kohn–Sham, "+atomMethod(sp.mode,true)+")"); }
   else if(c.kind==="levels"){ const r=c.r, un=moUn(r); what="Orbital energies"; suffix="levels"; columns=["orbital"].concat(un?["spin"]:[],["energy (eV)","electrons","label","made of"]);
-    for(const b of (un?[false,true]:[false])) for(let i=0;i<r.n;i++) rows.push([i+1].concat(un?[b?"down":"up"]:[],[+(moEps(r,b)[i]*HA).toFixed(4),i<moNocc(r,b)?(un?1:2):0,moTag(r,i,b),plain(moComp(r,i,b))])); meta.push("Orbital energies of the solved molecule ("+molLabel(r)+")"); }
+    for(const b of (un?[false,true]:[false])) for(let i=0;i<r.n;i++) rows.push([i+1].concat(un?[b?"down":"up"]:[],[+(moEps(r,b)[i]*HA).toFixed(4),i<moNocc(r,b)?(un?1:2):0,moTag(r,i,b),plain(moComp(r,i,b))])); meta.push(r.method==="mp2"?"Hartree-Fock orbital energies of the solved molecule: the reference for the MP2 energy ("+molLabel(r)+"; MP2 corrects the total energy only)":"Orbital energies of the solved molecule ("+molLabel(r)+")"); }
   else if(c.kind==="ir"){ const V=c.V; if(!V){ say("There is no spectrum yet: press Vibrations under Method first, then export it.",{bad:true}); return; } const f=V.f; what="Vibrations and infrared strengths"; suffix="vibrations"; columns=["mode","wavenumber (cm-1)","infrared strength (km/mol)","period (fs)","reduced mass (u)"];
     f.freqs.forEach((v,k)=>rows.push([k+1,+(+v).toFixed(2),f.ir?+(+f.ir[k]).toFixed(3):null,v?+fsOf(v).toFixed(3):null,+(+f.modes[k].reducedMass).toFixed(4)]));
     meta.push("Harmonic vibrations of "+V.label+", computed by Atom Terminal from second derivatives of the energy; unscaled; a negative wavenumber is an imaginary frequency (a saddle point). Infrared strengths: double-harmonic approximation"); }
@@ -349,7 +368,7 @@ $("expScene").onclick=expScene;
 /* ---- structure files ---- */
 function expFmtWhy(k){ const r=S.recipe, it=impItem(), xt=r.kind==="xtal";
   if(k==="cif") return (it&&it.kind==="xtal"&&!geomState().length)||builtinCell()?"":xt?"a CIF describes a repeating cell, and this crystal has been edited, moved or is not a simple lattice":"a CIF describes a repeating cell, and this scene is not a crystal";
-  if(k==="mol") return xt?"a MOL file describes one molecule, not a crystal":nAtoms>20000?"there are too many atoms for a MOL file":"";
+  if(k==="mol"||k==="sdf") return xt?"a "+k.toUpperCase()+" file describes one molecule, not a crystal":nAtoms>20000?"there are too many atoms for a "+k.toUpperCase()+" file":"";
   return ""; }
 function expStruct(k){
   const why=expFmtWhy(k); if(why){ say("Not offered here: "+why+".",{bad:true}); return; }
@@ -360,7 +379,11 @@ function expStruct(k){
     else if(k==="pdb"){ const r=IO.writePDB(s,{title:ioAscii(pv.scene),remarks:ioWrap(lines,66),report:true}); text=r.text; what="PDB file"; note=(r.warnings&&r.warnings.length?r.warnings.join(" ")+" ":"")+"Method and source are in its REMARK lines."; }
     else if(k==="mol"){ let guessed=false; if(!s.bonds){ s=Object.assign({},s,{bonds:IO.guessBonds(s)}); guessed=true; } text=IO.writeMOL(s,{title:ioAscii(pv.scene),comment:ioAscii((guessed?"Bonds guessed by distance: a drawing rule. ":"")+"Positions "+pv.short).slice(0,80)}); what="MOL file";
       note=guessed?IO.PROVENANCE.bonds+" All are written as single bonds.":"Bonds are those the imported file listed."; }
-    else{ const it=impItem(), c=it&&it.kind==="xtal"?s:builtinCell(); text=IO.writeCIF(c,{dataName:ioAscii(pv.scene),comment:lines.join("\n")}); what="CIF file"; note=it?"The cells on screen, written as one cell with no symmetry (P 1).":"One conventional cell of the built-in lattice, written with no symmetry (P 1)."; s=c; }
+    else if(k==="sdf"){ let guessed=false; if(!s.bonds){ s=Object.assign({},s,{bonds:IO.guessBonds(s)}); guessed=true; } text=IO.writeSDF(s,{title:ioAscii(pv.scene),comment:ioAscii((guessed?"Bonds guessed by distance: a drawing rule. ":"")+"Positions "+pv.short).slice(0,80),props:{"Method":lines[1].replace(/^Method: /,""),"Source":lines[2].replace(/^Source: /,""),"Written by":"Atom Terminal "+expStamp()}}); what="SDF file";
+      note=(guessed?IO.PROVENANCE.bonds+" All are written as single bonds.":"Bonds are those the imported file listed.")+" Method and source are in its data fields."; }
+    else if(k==="lammps"){ text=IO.writeLAMMPS(s,{title:ioAscii(one).replace(/#/g," ").slice(0,200)}); what="LAMMPS data file";
+      note="Atom style "+(s.atoms.some(a=>a.charge)?"charge":"atomic")+", lengths in ångströms; each element is one atom type, named in the Masses section. "+(s.cell?"The box is the cell of the structure.":"The box is the extent of the atoms plus 10 Å on each side: it is not a periodic cell, so set the boundaries to suit before running."); }
+    else{ const it=impItem(), c=it&&it.kind==="xtal"?Object.assign({},it.s,{title:pv.scene}):builtinCell(); text=IO.writeCIF(c,{dataName:ioAscii(pv.scene),comment:lines.join("\n")}); what="CIF file"; note=it?"The unit cell of the imported file with every atom in it, at the positions the file gives, written with no symmetry (P 1).":"One conventional cell of the built-in lattice, written with no symmetry (P 1)."; s=c; }
   }catch(e){ say("That file could not be written ("+String(e&&e.message||e).slice(0,120)+").",{bad:true}); return; }
   deliver({name:expName("",IO.FILE_EXT[k]),what,text,mime:IO.MIME[k],note:fmtCountOf(s.atoms.length,"atom","atoms")+". "+note});
 }
@@ -393,8 +416,9 @@ function expMol(what){
   const r=MOL.res, pv=provNow(), atoms=molAtoms().map(a=>({Z:a.Z,x:a.x,y:a.y,z:a.z})), orb=expOrbital(), tag=moTag(r,orb), id=++EXP.id, gen={};
   ["basis","method","charge","mult","unrestricted","mix","grid"].forEach(k=>{ if(molMsg&&molMsg[k]!==undefined) gen[k]=molMsg[k]; });
   const label=what==="density"?"Electron density":what==="orbital"?"Orbital "+(orb+1)+(tag&&tag!=="empty"?" ("+tag+")":tag==="empty"?" (empty)":""):"Basis and orbitals";
-  const d={type:"export",id,what,orbital:orb,atoms,gen,step:0.2,margin:4,maxPoints:1e6,title:(pv.scene+" · "+label+" · Atom Terminal").replace(/[^\x20-\x7e]+/g," "),
-    comment:(what==="density"?"Electron density, electrons per cubic bohr":"Orbital amplitude, bohr^-3/2")+"; "+(pv.line+"; grid and atoms in bohr; "+pv.source).replace(/[^\x20-\x7e]+/g,"-")};
+  const mp2=r.method==="mp2", hfNote=mp2?"Hartree-Fock orbitals and density (the reference for the MP2 energy; MP2 corrects the energy only); ":"";
+  const d={type:"export",id,what,orbital:orb,atoms,gen,step:0.2,margin:4,maxPoints:1e6,title:(pv.scene+" · "+label+(mp2?" · Hartree-Fock orbitals (reference for MP2)":"")+" · Atom Terminal").replace(/[^\x20-\x7e]+/g," "),
+    comment:(what==="density"?"Electron density, electrons per cubic bohr":"Orbital amplitude, bohr^-3/2")+"; "+(hfNote+pv.line+"; grid and atoms in bohr; "+pv.source).replace(/[^\x20-\x7e]+/g,"-")};
   EXP.busy={id,what,label,pv,orb}; $("expBusy").hidden=false; setText($("expBusyTxt"),"Making the "+(what==="molden"?"Molden":"cube")+" file…"); $("expBar").style.width="0";
   if(MOL.worker) MOL.worker.postMessage(d); else expJob(MOL.inline||molEngine(),IO,d,expResult,()=>!!EXP.busy&&EXP.busy.id===id);
 }
@@ -404,9 +428,9 @@ function expResult(m){
   EXP.busy=null; $("expBusy").hidden=true;
   if(m.error){ say("That file could not be made: "+m.error+".",{bad:true}); return; }
   const method=B.pv.line;
-  if(B.what==="molden") deliver({name:expName("","molden"),what:"Molden file",text:m.text,mime:IO.MIME.molden,note:"Atoms, basis set and every orbital with its energy ("+method+"). Lengths in bohr, energies in hartree."});
+  if(B.what==="molden") deliver({name:expName("","molden"),what:"Molden file",text:m.text,mime:IO.MIME.molden,note:"Atoms, basis set and every orbital with its energy ("+method+")."+(MOL.res&&MOL.res.method==="mp2"?" These are the Hartree–Fock orbitals: MP2 corrects the energy only.":"")+" Lengths in bohr, energies in hartree."});
   else deliver({name:expName(B.what==="density"?"density":"orbital-"+(B.orb+1),"cube"),what:B.label+" (cube file)",text:m.text,mime:IO.MIME.cube,
-    note:"Grid "+m.n.join(" × ")+" points, "+ioNum(m.step,3)+" bohr apart, 4 bohr around the atoms ("+method+"). "+(B.what==="density"?"Values are electrons per cubic bohr.":"Values are the orbital's amplitude, with its sign.")});
+    note:"Grid "+m.n.join(" × ")+" points, "+ioNum(m.step,3)+" bohr apart, 4 bohr around the atoms ("+method+"). "+(B.what==="density"?"Values are electrons per cubic bohr.":"Values are the orbital's amplitude, with its sign.")+(MOL.res&&MOL.res.method==="mp2"?" This is the Hartree–Fock "+(B.what==="density"?"density":"orbital")+": MP2 corrects the energy only.":"")});
 }
 $("expCubeD").onclick=()=>expMol("density"); $("expCubeO").onclick=()=>expMol("orbital"); $("expMolden").onclick=()=>expMol("molden");
 $("expCancel").onclick=()=>{ if(!EXP.busy) return; if(MOL.worker) MOL.worker.postMessage({type:"exportStop"}); EXP.busy=null; $("expBusy").hidden=true; say("Cancelled: no file was made."); };
@@ -417,9 +441,9 @@ function ioUI(){
   press("[data-px]","px",EXP.px); press("[data-rec]","rec",EXP.rec);
   [["expCap",EXP.cap],["expLight",EXP.light]].forEach(([id,on])=>{ const b=$(id); if(b.classList.contains("on")!==on) b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
   const recB=$("expRec"); setText(recB,EXP.recOn?"Stop":"Record"); recB.classList.toggle("on",!!EXP.recOn); recB.setAttribute("aria-disabled",!REC_TYPE); recB.title=!REC_TYPE?"Record · this browser offers no video recorder for the view":EXP.recOn?"Stop · end the recording and keep the video":"Record · start recording the view";
-  setText($("expRecNote"),REC_TYPE?"Records the view as it is drawn, without the caption strip, until Stop or the time limit. The file is "+REC_TYPE.name+(REC_TYPE.ext==="mp4"?", the only kind this browser records.":"."):"This browser cannot record the view: it offers no video recorder for a canvas. A screen recorder will do the same job.");
+  setText($("expRecNote"),REC_TYPE?"Records the view as it is drawn, with its atom labels and (Caption strip on) the same strip of scene, method, source and scale bar as a picture, until Stop or the time limit. The file is "+REC_TYPE.name+(REC_TYPE.ext==="mp4"?", the only kind this browser records.":"."):"This browser cannot record the view: it offers no video recorder for a canvas. A screen recorder will do the same job.");
   const tab=chartTab(), tn=tab==="radial"?(molShown()?"orbital energies":"radial density"):tab==="trend"?"periodic trend":tab==="energy"?"energy trace":tab==="ir"?"vibrations and infrared strengths":"tally over time"; $("expCsv").title="Chart as CSV · the "+tn+" shown in the chart, as a table";
-  document.querySelectorAll("[data-expfmt]").forEach(b=>{ const k=b.dataset.expfmt, why=expFmtWhy(k), t=({xyz:"XYZ · element and position of every atom, in ångströms",pdb:"PDB · the atoms in Protein Data Bank layout",mol:"MOL · one molecule with its bonds",cif:"CIF · a crystal's cell and the atoms in it"})[k]+(why?" · not offered here: "+why:""); if(b.title!==t) b.title=t; b.setAttribute("aria-disabled",!!why); });
+  document.querySelectorAll("[data-expfmt]").forEach(b=>{ const k=b.dataset.expfmt, why=expFmtWhy(k), t=({xyz:"XYZ · element and position of every atom, in ångströms",pdb:"PDB · the atoms in Protein Data Bank layout",mol:"MOL · one molecule with its bonds",sdf:"SDF · one molecule with its bonds, with method and source as data fields",cif:"CIF · a crystal's cell and the atoms in it",lammps:"LAMMPS data · atoms, types and box for the LAMMPS simulation program"})[k]+(why?" · not offered here: "+why:""); if(b.title!==t) b.title=t; b.setAttribute("aria-disabled",!!why); });
   const mw=expMolWhy(); ["expCubeD","expCubeO","expMolden"].forEach(id=>$(id).setAttribute("aria-disabled",!!mw));
   if(!mw){ const r=MOL.res, o=expOrbital(), tag=moTag(r,o); setText($("expCubeO"),"Orbital "+(o+1)+" cube"); $("expCubeO").title="Orbital cube · orbital "+(o+1)+(tag?" ("+tag+")":"")+" on a grid, with its sign";
     setText($("expMolNote"),"From the solved molecule ("+(r.label||"restricted Hartree–Fock, STO-3G basis")+"): the electron density or one orbital on a grid of points 0.2 bohr apart, as a Gaussian cube file, or the basis set and every orbital as a Molden file. Other programs read both. The orbital is the one picked under Molecular orbitals, or the highest filled one."); }

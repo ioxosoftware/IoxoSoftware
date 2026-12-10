@@ -67,6 +67,27 @@ exports.run=function(A,opts){
       t.worst(L.SYM[a.Z-1],'levels 1s to '+a.levels[a.levels.length-1].n+'spdf'[a.levels[a.levels.length-1].l]+', absolute',P,1e-7+1e-8*Math.max(...P.map(x=>Math.abs(x[1]))));
       t.diff('','largest |difference| / (1e-7 Ha + 1e-8 |E|)',w,0,w,1); } }
 
+  /* 13: the orbital energies the page shows come from potentials with the Latter tail correction, which PySCF and GPAW do not have */
+  if(SC.tail){ const t=A.table('13. Levels in the tail-corrected potentials of the treatment the page opens with (spin-polarised, scalar-relativistic, Latter tail; hartree)',{reference:'the same independent SciPy DOP853 solution, '+L.versions(SC,['scipy'])+'; spin-up and spin-down potentials stored in the file'});
+    const seen={};
+    for(const a of SC.tail){ const V=Float64Array.from(a.V), P=[]; let w=0;
+      if(!seen[a.Z]) seen[a.Z]=S.solve(a.Z,cf(a.Z,0),[],{spin:true,rel:true,keepV:true}); const now=seen[a.Z].V[a.spin==='down'?1:0]; let dv=0; for(let i=0;i<V.length;i++) dv=Math.max(dv,Math.abs(V[i]-now[i])/(1+Math.abs(V[i])));
+      t.diff(L.SYM[a.Z-1]+', spin-'+a.spin,'the stored potential is the one the solver gives now: largest relative difference',dv,0,dv,1e-9);
+      for(const lv of a.levels){ const e=S.levelIn(a.Z,V,lv.n,lv.l,{rel:true,c:SC.c}); P.push([e,lv.E]); w=Math.max(w,Math.abs(e-lv.E)/(1e-7+1e-8*Math.abs(lv.E))); }
+      t.worst('','occupied levels 1s to '+a.levels[a.levels.length-1].n+'spdf'[a.levels[a.levels.length-1].l]+', absolute',P,1e-7+1e-8*Math.max(...P.map(x=>Math.abs(x[1]))));
+      t.diff('','largest |difference| / (1e-7 Ha + 1e-8 |E|)',w,0,w,1); }
+    for(const Z of Object.keys(seen).map(Number)){ const off=S.solve(Z,cf(Z,0),[],{spin:true,rel:true,latter:false}), top=r=>Math.max(...r.orbs.filter(o=>!o.virtual&&o.occ>0).map(o=>o.E));
+      t.info(L.SYM[Z-1],'what the tail correction does: highest occupied level with it against without it (eV)',top(seen[Z])*HA,top(off)*HA,Math.abs(top(seen[Z])-top(off))*HA,{dp:2}); }
+    t.note('The tail correction (R. Latter, Phys. Rev. 99, 510 (1955)) replaces the potential far from the atom by -(q+1)/r. Every atom on the page is solved with it; the reference comparisons of tables 4, 5, 7 and 8 are made with it switched off (the plain functional), because PySCF and GPAW have no such correction. This table checks the levels the page shows in the same tail-corrected potentials; it does not check the self-consistency of those potentials against another code.');
+    t.note('The ionisation energy on the page\'s tile is not an orbital energy: it is a difference of two total energies with the plain functional (table 12).'); }
+
+  /* 14: with both treatment switches off the page runs the original integrator; how far is it from the newer one? */
+  { const t=A.table('14. The original integrator (both treatment switches off) against the newer one, same model with the tail correction (hartree)',{reference:'solver.js with accurate:true, the integrator that tables 4 and 5 validate against PySCF and GPAW'});
+    for(const Z of opts.quick?[10,18]:[10,18,36,54]){ const a=S.solve(Z,cf(Z,0),[]), b=S.solve(Z,cf(Z,0),[],{accurate:true}); let w=0; for(const o of a.orbs){ if(o.virtual) continue; const m=b.orbs.find(x=>!x.virtual&&x.n===o.n&&x.l===o.l); if(m) w=Math.max(w,Math.abs(o.E-m.E)); }
+      t.diff(L.SYM[Z-1],'total energy: original integrator against newer one',a.Etot,b.Etot,Math.abs(a.Etot-b.Etot),5e-6*Math.abs(b.Etot));
+      t.diff('','largest difference in an occupied orbital energy',w,0,w,1.5e-3); }
+    t.note('Table 3 shows that the paired, non-relativistic treatment still returns the numbers of the original solver bit for bit. That is a regression check, not a validation: the original integrator is coarser than the one compared with PySCF and GPAW. This table gives its numerical error: up to 0.02 hartree in the total energy of xenon (3 parts in a million) and up to 0.001 hartree (0.02 eV) in an orbital energy.'); }
+
   /* 7 */
   { const t=A.table('7. What "scalar-relativistic" leaves out: shifts against the four-component equation (hartree)',{reference:'PySCF four-component Dirac-Kohn-Sham in an uncontracted cc-pVTZ basis, '+L.versions(PY,['pyscf'])});
     for(const [sym,d] of Object.entries(PY.dirac)){ if(!d.converged){ t.info(sym,'reference did not converge','-',null,null); continue; } const Z=d.Z, a=S.solve(Z,cf(Z,0),[],Object.assign({accurate:true},PURE)), b=S.solve(Z,cf(Z,0),[],Object.assign({rel:true},PURE));

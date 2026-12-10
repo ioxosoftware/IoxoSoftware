@@ -49,7 +49,9 @@ exports.run=function(A,opts){
     t.note('These are properties of each published model as truncated in this app, compared with the same model in LAMMPS. They are not compared with measured lattice constants here: how close a model comes to the real material is a property of the model, stated by its authors.');
     for(const el of ['Ne','Ar','Kr','Xe']){ const g=k=>REF.crystals.find(c=>c.name===k+'-'+el+'-fcc'); if(g('ljplain')&&g('lj')) t.info(el+' (LAMMPS only)','what the default cutoff costs: lattice constant with the taper at 2.5 sigma against a plain cutoff at 6 sigma',g('lj').a,g('ljplain').a,Math.abs(g('lj').a-g('ljplain').a),{dp:4}); }
     for(const c of REF.crystals.filter(c=>/^ion-/.test(c.name))){ const e=REF.crystals.find(d=>d.name===c.name.replace('ion-','ionewald-')); if(e) t.info(c.name.slice(4)+' (LAMMPS only)','lattice constant with the damped shifted Coulomb sum used here against an Ewald sum',c.a,e.a,Math.abs(c.a-e.a),{dp:4}); }
-    for(const c of REF.coulomb) if(c.method==='dsf'&&c.alpha===0.2&&c.rc===12) t.info('rock salt (LAMMPS only)','Coulomb energy per ion pair: damped shifted force (alpha 0.2/A, cutoff 12 A) against Ewald (eV)',c.E_pair,REF.coulomb[0].E_pair,Math.abs(c.E_pair-REF.coulomb[0].E_pair),{dp:6}); }
+    for(const c of REF.coulomb) if(c.method==='dsf'&&c.alpha===0.2&&c.rc===12) t.info('rock salt (LAMMPS only)','Coulomb energy per ion pair: damped shifted force (alpha 0.2/A, cutoff 12 A) against Ewald (eV)',c.E_pair,REF.coulomb[0].E_pair,Math.abs(c.E_pair-REF.coulomb[0].E_pair),{dp:6});
+    if(REF.coulomb_force){ const f=REF.coulomb_force; t.info('rock salt, '+f.n+' ions displaced by '+f.displacement_A+' A (LAMMPS only)','Coulomb FORCES: root-mean-square difference between damped shifted force and Ewald, beside the root-mean-square Ewald force (eV/A)',f.rms_dF,f.rms_F_ewald,f.rms_dF,{dp:4});
+      t.info('','the same: largest difference in one force component, beside the root-mean-square force of the whole ion model (eV/A)',f.max_dF,f.rms_F_model,f.max_dF,{dp:4}); } }
 
   /* 4, 5 */
   { const t=A.table('4. Complementary error function of the Coulomb sum',{reference:'Python math.erfc'}); t.worst('erfc(x), 12 values of x from 0 to 6','relative error',REF.erfc.map(([x,v])=>[FF.erfc(x)/v,1]),1e-12,{dp:14}); }
@@ -96,7 +98,7 @@ exports.run=function(A,opts){
     { const s=C('zincblende',4.321,[3,3,3]); nve('tersoff-sic SiC',FF.create('tersoff-sic',{species:['Si','C']}),s,1000,0.25,4000); }
     { const s=C('graphene',1.4605,[4,6,1],30); nve('tersoff-sic graphene',FF.create('tersoff-sic',{species:['C']}),s,600,0.25,4000); }
     { const s=C('diamond',5.431,[3,3,3]); nve('tersoff-si-1988',FF.create('tersoff-si-1988'),s,800,1,2000); }
-    { const s=C('diamond',5.553,[3,3,3]); nve('tersoff-ge',FF.create('tersoff-ge'),s,600,1,2000); }
+    { const s=C('diamond',5.657,[3,3,3]); nve('tersoff-ge',FF.create('tersoff-ge'),s,600,1,2000); }
     { const s=C('fcc',3.615,[4,4,4]); nve('eam-fbd Cu',FF.create('eam-fbd',{species:['Cu']}),s,600,2,1500); }
     { const s=C('fcc',3.9,[4,4,4]); nve('eam-fbd six-metal alloy',FF.create('eam-fbd'),s,600,2,1500,{type:s.type.map((_,i)=>(i*7)%6)}); }
     { const s=C('fcc',3.9876,[4,4,4]); nve('eam-al',FF.create('eam-al'),s,500,2,1500); }

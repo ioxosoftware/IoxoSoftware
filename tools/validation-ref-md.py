@@ -32,7 +32,7 @@ CASES = [
     ('tersoff-sic diamond', 'tersoff-sic', t89, 'diamond', 3.566, (4, 4, 4), ['C'], 1000, 0.5, 200),
     ('tersoff-sic SiC', 'tersoff-sic', t89, 'zincblende', 4.321, (3, 3, 3), ['Si', 'C'], 1000, 0.25, 200),
     ('tersoff-si-1988', 'tersoff-si-1988', {'kind': 'tersoff', 'set': 'Si_1988'}, 'diamond', 5.431, (3, 3, 3), ['Si'], 800, 1.0, 200),
-    ('tersoff-ge', 'tersoff-ge', {'kind': 'tersoff', 'set': 'Ge_1989'}, 'diamond', 5.553, (3, 3, 3), ['Ge'], 600, 1.0, 200),
+    ('tersoff-ge', 'tersoff-ge', {'kind': 'tersoff', 'set': 'Ge_1989'}, 'diamond', 5.657, (3, 3, 3), ['Ge'], 600, 1.0, 200),
     ('eam-fbd Cu', 'eam-fbd', {'kind': 'eam'}, 'fcc', 3.615, (4, 4, 4), ['Cu'], 600, 2.0, 200),
     ('eam-fbd Cu+Ag+Au+Ni+Pd+Pt', 'eam-fbd', {'kind': 'eam'}, 'fcc', 3.9, (4, 4, 4), ['Cu', 'Ag', 'Au', 'Ni', 'Pd', 'Pt'], 600, 2.0, 200),
     ('eam-al', 'eam-al', {'kind': 'eam'}, 'fcc', 3.9876, (4, 4, 4), ['Al'], 500, 2.0, 200),
