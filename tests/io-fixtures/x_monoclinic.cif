@@ -1,0 +1,32 @@
+data_monoclinic
+_chemical_name_mineral 'monoclinic'
+_publ_section_title
+;
+ A test structure; not reference data
+;
+_cell_length_a 7.1000(3)
+_cell_length_b 9.3000(3)
+_cell_length_c 11.2000(3)
+_cell_angle_alpha 90.0000(3)
+_cell_angle_beta 104.5000(3)
+_cell_angle_gamma 90.0000(3)
+_symmetry_space_group_name_H-M 'P 1 21/c 1'
+_symmetry_Int_Tables_number 14
+loop_
+_symmetry_equiv_pos_site_id
+_symmetry_equiv_pos_as_xyz
+1 'x, y, z'
+2 '-x, y+1/2, -z+1/2'
+3 '-x, -y, -z'
+4 'x, -y+1/2, z+1/2'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_occupancy
+C1 C 0.1234(2) 0.2345(2) 0.3456(2) 1
+O1 O 0.4321(2) 0.0123(2) 0.7788(2) 1
+N1 N 0.0500(2) 0.6100(2) 0.1200(2) 1
+H1A H 0.2200(2) 0.3300(2) 0.4400(2) 1

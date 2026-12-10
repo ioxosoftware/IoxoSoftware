@@ -90,7 +90,7 @@ b,strong{font-weight:600}
 .tile .v{font-size:var(--fs-5);font-weight:500;white-space:nowrap;line-height:1.35}
 .tile .v small,.tile .sub{font-size:var(--fs-2);color:var(--dim);font-weight:400}
 .tile .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;min-height:1.3em}
-.paneltog{display:grid;grid-template-columns:repeat(3,auto);gap:var(--sp-2);align-content:center;padding:var(--sp-2);background:var(--panel);border:1px solid var(--line)}
+.paneltog{display:grid;grid-template-columns:repeat(4,auto);gap:var(--sp-2);align-content:center;padding:var(--sp-2);background:var(--panel);border:1px solid var(--line)}
 .paneltog #wideBtn{grid-column:span 2} .paneltog .btn{padding:0 var(--sp-3)}
 
 /* ---- panels: one header for the left, centre and right columns; accordion headers are the same component ---- */
@@ -297,7 +297,23 @@ tr.static{cursor:default} tr.static:hover{background:none}
 #censusRow{max-width:100%;flex-wrap:nowrap;overflow:hidden;pointer-events:none;margin:0 0 var(--sp-2)}   /* sits on top of the key, however many lines the key takes */
 #census{flex-wrap:nowrap;margin:0;gap:var(--sp-2)}
 .msg{color:var(--text);font-size:var(--fs-2);min-height:0;padding:0 var(--pad-x)}
-.msg.bad{color:var(--down)}                      /* red only for refusals and failures */
+.msg.bad{color:var(--down)}
+/* ---- import and export ---- */
+textarea.field{display:block;width:100%;height:76px;padding:var(--sp-3) var(--sp-4);margin-top:var(--sp-4);resize:vertical;white-space:pre;overflow:auto;font-family:var(--mono);font-size:var(--fs-2);line-height:1.35}
+.drop{position:absolute;inset:var(--sp-4);z-index:6;display:none;align-items:center;justify-content:center;padding:var(--sp-6);text-align:center;font-family:var(--sans);font-size:var(--fs-5);color:var(--accent);background:var(--overlay);border:1.5px dashed var(--accent);pointer-events:none}
+.drop.show{display:flex}
+.rec{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:var(--sp-4);padding:var(--sp-2) var(--sp-4);font-size:var(--fs-2);color:var(--text)}
+.rec.show{display:flex}
+.rec i{width:8px;height:8px;border-radius:50%;background:var(--down)}
+.iolist{margin:var(--sp-3) 0 0;padding-left:16px}
+#impInfo,#expOut{margin-top:var(--sp-4);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+#impInfo .kv{margin-top:0;grid-template-columns:auto minmax(0,1fr)} #impInfo .kv span:nth-child(even){overflow-wrap:anywhere}
+#expImg,#expVid{display:block;max-width:100%;margin-top:var(--sp-4);border:1px solid var(--line-2)}
+#impList{flex:1 1 100%} #impList:empty{display:none}
+#impList .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start}
+[data-acc=exp] .prose+.row,[data-acc=imp] .prose+.row,#impInfo .kv+.row,#impInfo .row+.prose,[data-acc=exp] .row+.prose{margin-top:var(--sp-4)}
+@media (min-width:1151px){ #startCard,#modeNote{order:-3} .app[data-mode=molecule] #impPanel,.app[data-mode=crystal] #impPanel,.app[data-mode=sandbox] #impPanel,.app[data-mode=life] #impPanel{order:-2} }   /* where a mode lists scenes, your own come first */
+.bar{display:block;height:3px;margin-top:var(--sp-3);background:var(--row-on)} .bar i{display:block;height:3px;width:0;background:var(--accent)}                      /* red only for refusals and failures */
 .msg .btn{margin-left:var(--sp-4);color:var(--text);vertical-align:baseline}
 .msg:not(:empty){position:absolute;left:96px;top:calc(var(--ctl-h-sm) + 16px);max-width:calc(100% - 110px);z-index:4;padding:var(--sp-2) var(--pad-x)}
 .app:not([data-tool=rotate]) .msg:not(:empty){left:272px;max-width:calc(100% - 286px)}   /* clear of the pen box */
@@ -424,7 +440,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
       <div class="tile"><span class="label" id="tL3">Radius</span><span class="v" id="tR"></span><span class="sub" id="tR2"></span></div>
       <div class="tile"><span class="label" id="tL4">Nucleus</span><span class="v" id="tN"></span><span class="sub" id="tN2"></span></div>
     </div>
-    <div class="paneltog"><button class="btn btn-toggle" id="togL" title="Show or hide the left column">Library</button><button class="btn btn-toggle" id="togR" title="Show or hide the settings column">Settings</button><button class="btn" id="saveBtn" title="Save · keep this setup on this device, in a file or as a code">Save</button><button class="btn btn-toggle" id="wideBtn" title="Focus view · hide both columns so the view fills the window (F)">Focus view</button><button class="btn" id="helpBtn" title="Help · what this page is and how to drive it">Help</button></div>
+    <div class="paneltog"><button class="btn btn-toggle" id="togL" title="Show or hide the left column">Library</button><button class="btn btn-toggle" id="togR" title="Show or hide the settings column">Settings</button><button class="btn" id="saveBtn" title="Save · keep this setup on this device, in a file or as a code">Save</button><button class="btn" id="helpBtn" title="Help · what this page is and how to drive it">Help</button><button class="btn" id="impBtn" title="Import · show your own structure from a file, pasted text or an identifier">Import</button><button class="btn" id="expBtn" title="Export · save a picture, a video, the chart data or the structure">Export</button><button class="btn btn-toggle" id="wideBtn" title="Focus view · hide both columns so the view fills the window (F)">Focus view</button></div>
   </div>
   <div class="startstrip" id="tileNote" role="note" hidden><span class="prose" id="tileNoteText"></span><button class="btn btn-sm" id="tileNoteX" title="Close this note">Close</button></div>
 
@@ -475,6 +491,10 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
               <label class="label" for="boxA">Spacing</label><input type="range" id="boxA" min="3" max="12" step="0.5" value="6"><output id="boxAOut"></output>
             </div></div>
         </section>
+        <section class="panel grp" id="impPanel">
+          <header class="ph"><span class="label">Your structures</span><span class="help ph-meta">imported · not verified</span></header>
+          <div class="body"><div class="row"><button class="btn" id="impOpen" title="Import a file · XYZ, PDB, mmCIF, CIF, MOL, SDF, LAMMPS data, Gaussian cube or an Atom Terminal scene">Import a file</button><button class="btn" id="impMore" title="More ways to import · paste the text of a file, or fetch by identifier">Paste or fetch</button><span class="help grow">or drop a file on the view</span><span id="impList" class="row"></span></div></div>
+        </section>
         <section class="panel acc" data-acc="pt" id="ptPanel">
           <button class="ph acc-h"><span class="label">Element picker</span><span class="help ph-meta" id="sumPt"></span></button>
           <div class="acc-b">
@@ -511,6 +531,8 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
               <label for="penStr">Strength <b id="penStrOut"></b></label><input type="range" id="penStr" min="0.2" max="6" step="0.1" value="1">
               <small class="help" id="toolNote"></small><span class="penline"></span></div></div>
           <div class="brush" id="brush"><span id="brushTag"></span></div>
+          <div class="drop" id="dropHint">Drop a structure file here to import it</div>
+          <div class="rec overlay" id="recBadge" role="status"><i></i><span id="recTime"></span><button class="btn btn-sm" id="recStop" title="Stop · end the recording and keep the video">Stop</button></div>
           <div class="nogl" id="nogl">This browser could not start WebGL, so the electron cloud cannot be drawn. The tables and charts still work.</div>
         </div>
         <div class="cap" id="cap"><div class="caphead"><small id="capName"></small><span class="capbtns"><button class="btn btn-sm" id="capPrev" title="Back · the step before (←)">Back</button><button class="btn btn-sm" id="capPause" title="Pause · hold the atoms and the captions together (Space)">Pause</button><button class="btn btn-sm" id="capFwd" title="Next · skip to the next step (→)">Next</button><button class="btn btn-sm" id="capAgain" title="Play again · this tour from its first step" hidden>Play again</button><button class="btn btn-sm" id="capNextTour" hidden></button><button class="btn btn-sm" id="capStop" title="End tour · the scene stays loaded and keeps running (Esc)">End tour</button></span></div><p id="capText" aria-live="polite"></p><u title="Progress · click to jump to the step at that point"><i id="capBar"></i></u></div>
@@ -638,6 +660,43 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
         </div>
       </section>
 
+      <section class="panel acc" data-acc="imp">
+        <button class="ph acc-h"><span class="label">Import</span><span class="help ph-meta" id="sumImp"></span></button>
+        <div class="acc-b"><div class="body">
+          <div class="row"><span class="label wide">From this device</span><button class="btn" id="impFileBtn" title="Choose a file · open a structure file from this device">Choose a file</button><input type="file" id="impFile" hidden aria-label="Structure file"><span class="help grow">or drop a file anywhere on the page</span></div>
+          <div class="row"><span class="label wide">As text</span></div>
+          <textarea class="field" id="impText" placeholder="paste the text of a structure file here" aria-label="Text of a structure file" spellcheck="false" autocomplete="off"></textarea>
+          <div class="row"><button class="btn" id="impRead" title="Read pasted text · show the structure the text describes">Read pasted text</button><span class="help grow">the format is recognised from the text</span></div>
+          <div class="row"><span class="label wide">By identifier · needs a network connection</span><span class="seg"><button class="btn" data-impsrc="pdb" title="Protein Data Bank · measured structures of biological molecules, by four-character entry ID">Protein Data Bank</button><button class="btn" data-impsrc="pubchem" title="PubChem · small molecules, by compound number (CID)">PubChem</button></span></div>
+          <div class="row"><input class="field grow" id="impId" aria-label="Identifier" autocomplete="off" spellcheck="false" maxlength="12"><button class="btn" id="impFetch" title="Fetch · download that entry and show it">Fetch</button></div>
+          <div id="impBusy" hidden><div class="row"><span class="help grow" id="impBusyTxt"></span><button class="btn btn-sm" id="impCancel">Cancel</button></div></div>
+          <div id="impInfo" hidden></div>
+          <p class="prose">Reads XYZ and extended XYZ, PDB, mmCIF, crystal CIF, MOL and SDF, LAMMPS data, Gaussian cube and Atom Terminal scene files; a file may be gzipped. An imported structure is shown exactly as the file gives it and is labelled <b>imported, not verified</b>: this page cannot know where its atom positions come from. Fetching by identifier is a convenience that needs a network connection; everything else works offline.</p>
+        </div></div>
+      </section>
+
+      <section class="panel acc" data-acc="exp">
+        <button class="ph acc-h"><span class="label">Export</span><span class="help ph-meta" id="sumExp"></span></button>
+        <div class="acc-b"><div class="body">
+          <div class="row"><span class="label wide">Picture of the view · PNG</span><span class="seg"><button class="btn" data-px="0" title="Screen size · the view as it is on screen now">Screen size</button><button class="btn" data-px="1920" title="1920 pixels wide">1920 px</button><button class="btn" data-px="3840" title="4K · 3840 pixels wide, drawn again at that size">4K</button></span></div>
+          <div class="row"><button class="btn btn-toggle" id="expCap" title="Caption strip · a line under the picture giving the scene, the method and the source">Caption strip</button><button class="btn btn-toggle" id="expLight" title="Light background · for a printed figure: lightness is inverted, colours keep their hue">Light background</button><button class="btn" id="expPng" title="Save picture · the view as a PNG file">Save picture</button></div>
+          <div class="row"><span class="label wide">Video of the view · WebM</span><span class="seg"><button class="btn" data-rec="10" title="Stop by itself after 10 seconds">10 s</button><button class="btn" data-rec="30" title="Stop by itself after 30 seconds">30 s</button><button class="btn" data-rec="60" title="Stop by itself after 60 seconds">60 s</button></span><button class="btn" id="expRec">Record</button></div>
+          <p class="prose" id="expRecNote"></p>
+          <div class="row"><span class="label wide">Data</span><button class="btn" id="expCsv">Chart as CSV</button><button class="btn" id="expScene" title="Scene as JSON · the atoms, the settings and the results, with where each comes from">Scene as JSON</button></div>
+          <div class="row"><span class="label wide">Structure file</span><span class="seg"><button class="btn" data-expfmt="xyz">XYZ</button><button class="btn" data-expfmt="pdb">PDB</button><button class="btn" data-expfmt="mol">MOL</button><button class="btn" data-expfmt="cif">CIF</button></span></div>
+          <div class="row"><span class="label wide">Solved molecule</span><button class="btn" id="expCubeD">Density cube</button><button class="btn" id="expCubeO">Orbital cube</button><button class="btn" id="expMolden">Molden file</button></div>
+          <p class="prose" id="expMolNote"></p>
+          <div id="expBusy" hidden><div class="row"><span class="help grow" id="expBusyTxt"></span><button class="btn btn-sm" id="expCancel">Cancel</button></div><span class="bar"><i id="expBar"></i></span></div>
+          <div id="expOut" hidden>
+            <p class="prose" id="expOutMsg" role="status"></p>
+            <div class="row"><button class="btn" id="expCopy">Copy</button><button class="btn" id="expAgain" title="Download again · send the same file to your downloads once more">Download again</button><button class="btn" id="expShow">Show the text</button><button class="btn" id="expOutX" title="Close this note">Close</button></div>
+            <textarea class="field" id="expText" readonly hidden aria-label="The exported text" spellcheck="false"></textarea>
+            <img id="expImg" alt="The exported picture" hidden><video id="expVid" controls hidden></video>
+          </div>
+          <p class="prose">Every file says inside itself what the scene is, which method produced it and where the atom positions come from. If this page runs inside another page that blocks downloads, use Copy or the text shown here instead.</p>
+        </div></div>
+      </section>
+
       <section class="panel acc" data-acc="share">
         <button class="ph acc-h"><span class="label">Save and share</span><span class="help ph-meta"></span></button>
         <div class="acc-b"><div class="body">
@@ -663,7 +722,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Sandbox</b> fills a box with up to 6,000 atoms that move and react.</li>
             <li><b>Life</b> draws measured structures from biology, up to a complete virus.</li>
           </ul>
-          <p class="prose">Three words say where a number comes from: solved, measured or estimated. They appear under the top tiles and in tooltips, and are explained below.</p>
+          <p class="prose">Three words say where a number comes from: solved, measured or estimated. They appear under the top tiles and in tooltips, and are explained below. A structure you bring in yourself carries a fourth label: imported, not verified.</p>
           <h4>Solved</h4>
           <ul class="prose">
             <li><b>Single atoms and ions</b>, all 118 elements: a self-consistent Kohn–Sham calculation (local density approximation) on a 1,300-point radial grid. Orbitals, energies, radii and ionisation energies come from it. One-electron atoms are exact.</li>
@@ -684,6 +743,23 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Nuclear radii</b> with no direct measurement: a fit to measured radii, good to about 1 percent.</li>
             <li><b>Proton and neutron masses</b>, and the stability verdicts, under changed constants.</li>
           </ul>
+          <h4>Imported, not verified</h4>
+          <ul class="prose">
+            <li><b>Your own structures</b>: Import (top bar, the Library, a file dropped on the page, or pasted text) reads XYZ and extended XYZ, PDB, mmCIF, crystal CIF, MOL and SDF, LAMMPS data, Gaussian cube and this page's own scene files. The atoms are shown exactly where the file puts them. The page cannot know whether those positions were measured, computed or drawn by hand, so the scene says imported, not verified, with the file name, wherever a built-in scene would say measured.</li>
+            <li><b>What happens to it</b>: a molecule of up to 14 hydrogen-to-neon atoms with paired electrons is solved as a whole like the built-in ones. A file with a repeating cell becomes a crystal: its cell is outlined and repeated with Cells per side. Proteins, nucleic acids and anything above 6,000 atoms are shown as a fixed structure. Everything else is drawn as separate atoms.</li>
+            <li><b>Forces</b> are offered where they are for built-in scenes, and refused with the reason otherwise: above 6,000 atoms, or when a carbon-based structure lists no hydrogen atoms and is therefore incomplete.</li>
+            <li><b>What is changed on the way in</b>, always with a note under Import: formal charges that add up to zero are dropped for a molecule; partial charges are rounded to whole charges; ions outside −1 to +4 make every atom neutral; only the first of several alternative positions is shown; a CIF that names a space group but lists no symmetry operators is not expanded. Bonds listed in a file are kept for export but are not drawn.</li>
+            <li><b>By identifier</b>: Fetch asks the Protein Data Bank or PubChem for one entry over the network. It is a convenience only. A PubChem 3D shape is computed by PubChem, not measured.</li>
+          </ul>
+          <h4>Export</h4>
+          <ul class="prose">
+            <li><b>Picture</b>: the view as a PNG at screen size, 1920 or 3840 pixels wide. For the larger sizes the scene is drawn again at that size, not stretched. The caption strip states the scene, the method and the source. Light background inverts lightness and keeps hues, so the brightest parts of a cloud print darkest. Bond lines stay one pixel wide at every size.</li>
+            <li><b>Video</b>: the browser's own recorder on the view, as WebM, until Stop or the time limit. It records what is drawn, at the size of the view, without labels or caption.</li>
+            <li><b>Data</b>: the chart on screen as CSV, and the scene as JSON with the atoms, the results, where each comes from and a setup code.</li>
+            <li><b>Structure files</b>: XYZ, PDB and MOL for the atoms on screen, CIF for an imported crystal or one cell of a built-in cubic lattice. A MOL file needs bonds; when the scene has none from a file they are guessed by distance (closer than the sum of covalent radii, Cordero et al. 2008, plus 0.45 Å) and written as single bonds. That is a drawing rule, not chemistry.</li>
+            <li><b>Solved molecules</b>: the electron density or one orbital on a grid as a Gaussian cube file, and the basis set with every orbital as a Molden file. Both are made in the background and can be cancelled.</li>
+            <li><b>Where downloads are blocked</b>, as inside some viewers, the page cannot tell. It keeps the file at hand under Export: Copy puts it on the clipboard and the text or picture can be shown and taken from there.</li>
+          </ul>
           <h4>How it is drawn</h4>
           <ul class="prose">
             <li><b>Points and clouds.</b> Each point is one sample of the solved electron density (checked against exact hydrogen values to 0.1 percent). A cloud is one atom's or one molecule's set of points. Points stay where they were sampled.</li>
@@ -698,6 +774,8 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li>Quantum forces are limited to molecules of about the size of CO₂. Larger scenes run with pair forces.</li>
             <li>Electric forces between ions fade out beyond 16 Å in large boxes.</li>
             <li>Reactions are slow at this scale: each step needs a well-aimed collision.</li>
+            <li>Import reads text files only: no binary formats, and no symmetry expansion from a space-group name alone. A setup carries an imported structure only up to 20,000 atoms; above that, import the file again.</li>
+            <li>Pictures and video show the view only. Video cannot be made where the browser has no recorder, and the page then says so.</li>
           </ul>
           <h4>Keys</h4>
           <ul class="prose" id="keysList"></ul>
@@ -719,6 +797,8 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Undo</b>, under the scene table, or Ctrl + Z takes back the last change: a loaded scene, a tour, an element change, a pen stroke, a rebuilt box or a Reset. The last eight changes are kept.</li>
             <li><b>Start again</b>: the name Atom Terminal at the top left goes back to the start, one iron atom. Undo brings back what was there.</li>
             <li><b>Save and share</b> keeps the scene and every setting: under a name in this browser (saved setups), with Save to file and Open file, or as a setup code to paste anywhere. Save in the top bar opens it.</li>
+            <li><b>Import</b> in the top bar, or Import a file under Your structures in the left column, shows your own structure; you can also drop a file anywhere on the page, or paste the text of one while no text box has the focus. Imported structures stay listed under Your structures until the page is closed, and travel inside a setup.</li>
+            <li><b>Export</b> in the top bar saves a picture or a video of the view, the chart as a table, the scene as JSON, or the structure as a standard file.</li>
             <li><b>Help</b> in the top bar, or the ? key, brings back the first note and opens this guide at the keys.</li>
           </ul>
         </div></div>
@@ -916,6 +996,8 @@ const MOLS={
 };
 /*__GEOM__*/
 const GEO=geomLib(); Object.assign(MOLS,GEO.MOLS,GEO.BIG);
+/*__IO__*/
+const IO=ioLib();
 /*__BIO__*/
 const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm3=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; };
 const bioOf=()=>S.recipe.kind==="bio"?BIO[S.recipe.id]:null;
@@ -945,6 +1027,7 @@ const XTAL={
   hea:{name:"CrMnFeCoNi",label:"CrMnFeCoNi alloy · five metals at random on one lattice",a:3.59,sp:[[24,0],[25,0],[26,0],[27,0],[28,0]],basis:[FCC],alloy:true}
 };
 function xtalSites(x,n){
+  if(x.imp){ const k=impCells(x.imp,n), sc=IO.supercell(x.imp.s,[k,k,k]), c=[0,0,0]; sc.atoms.forEach(a=>{ c[0]+=a.x; c[1]+=a.y; c[2]+=a.z; }); x.imp.cen=c.map(v=>v/sc.atoms.length); return x.sp.map(sp=>sc.atoms.filter(a=>a.Z===sp[0]&&Math.round(a.charge||0)===sp[1]).map(a=>[a.x,a.y,a.z])); }      // an imported unit cell, repeated
   if(x.tube) return [GEO.nanotube(6,4+2*n)];
   if(x.sheet){ const d=1.42,a=Math.sqrt(3)*d,out=[],nx=2*n,ny=n+1;
     for(let i=0;i<nx;i++) for(let j=0;j<ny;j++) for(const b of [[0,0],[0,d],[a/2,1.5*d],[a/2,2.5*d]]) out.push([(i+b[0]/a)*a,j*3*d+b[1],0]);
@@ -966,8 +1049,8 @@ const mkGroup=(Z,q,sitesA)=>({Z,q,occ:null,solo:null,soloM:null,sites:(sitesA||[
 function loadRecipe(rec,keepView){
   let groups, lab="", shape="sph";
   if(rec.kind==="row"){ const R=ROWS[rec.id]||{atoms:[[26,0]],name:""}; groups=R.atoms.map(a=>mkGroup(a[0],a[1])); lab=R.name; shape=groups.length===1?"orb":"sph"; }
-  else if(rec.kind==="mol"){ const M=MOLS[rec.id]; groups=M.g.map(g=>mkGroup(g[0],g[1],g[2])); lab=M.label; }
-  else if(rec.kind==="xtal"){ const X=XTAL[rec.id], sites=xtalSites(X,S.cells); groups=X.sp.map((s,i)=>mkGroup(s[0],s[1],sites[i]));
+  else if(rec.kind==="mol"){ const M=MOLS[rec.id]; if(!M) return; groups=M.g.map(g=>mkGroup(g[0],g[1],g[2])); lab=M.label; }
+  else if(rec.kind==="xtal"){ const X=XTAL[rec.id]; if(!X) return; const sites=xtalSites(X,S.cells); groups=X.sp.map((s,i)=>mkGroup(s[0],s[1],sites[i]));
     lab=X.label+(X.a?" · a = "+fmtLen(X.a):""); }
   else if(rec.kind==="box"){ const a=S.boxA*ANG, flat=S.dim===2, byZ={}, order=[];
     const put=(Z,q,p)=>{ const k=Z+"_"+q; if(!byZ[k]){ byZ[k]={Z,q,solo:null,soloM:null,sites:[]}; order.push(byZ[k]); } byZ[k].sites.push(p); };
@@ -1154,6 +1237,7 @@ function layoutScene(){
   S.groups.forEach(g=>{ const ext=shownExtent(g); g.pos=g.sites.map(s=>{ const p=[(s[0]-cx)*S.spacing,(s[1]-cy)*S.spacing,(s[2]-cz)*S.spacing];
     sceneR=Math.max(sceneR,Math.hypot(p[0],p[1],p[2])+ext); return p; }); });
   atomsR=sceneR; sceneR=Math.max(sceneR,boxR());          // a sandbox at rest is framed by its box, as it is while forces run
+  cellLines();
 }
 
 /* ---------- sampling one species into a shuffled point buffer: x y z  r g b  t  axis.xyz omega ---------- */
@@ -1288,7 +1372,8 @@ function ensureNucleus(Zin){
 const MOL={id:0,pending:false,res:null,key:"",want:"",vbo:null,K:0,solo:null,timer:0,worker:null,inline:null,err:"",progress:0,rank:null};
 function molWhyNot(){
   if(S.recipe.kind!=="mol"&&S.recipe.kind!=="custom"&&S.recipe.kind!=="bio") return "it needs a molecule";
-  if(bioOf()&&bioOf().noH) return "hydrogen atoms are not in the measured structure";
+  if(bioOf()&&bioOf().noH) return bioOf().imp?"the file lists no hydrogen atoms":"hydrogen atoms are not in the measured structure";
+  if(impNoH()) return "the file lists no hydrogen atoms, so the molecule is incomplete";
   if(nAtoms<2||nAtoms>14) return nAtoms<2?"it needs two or more atoms":"there are too many atoms (limit 14)";
   let ne=0, nb=0; for(const g of S.groups){ if(g.Z>10) return "only hydrogen to neon atoms can be solved as a whole"; if(g.q!==0) return "the atoms must be neutral"; ne+=g.Z*g.sites.length; nb+=(g.Z>2?5:1)*g.sites.length; }
   if(ne%2) return "it needs an even number of electrons"; if(nb>40) return "the molecule is too large";
@@ -1301,9 +1386,9 @@ const molShown=()=>molActive()&&MOL.res&&MOL.key===MOL.want&&!!MOL.res.pos;
 function molWorker(){
   if(MOL.worker||MOL.inline) return;
   try{ const src="const eng=("+molEngine.toString()+")();let live=0;function tick(id){if(live!==id)return;try{const f=eng.mdTick();if(!f)return;postMessage(f);}catch(err){postMessage({id,md:true,error:String(err&&err.message||err)});return;}setTimeout(()=>tick(id),0);}"+
-      "onmessage=e=>{const d=e.data;try{if(d.type==='md'){eng.mdStart(d);live=d.id;tick(d.id);}else if(d.type==='mdSet'){eng.mdSet(d);}else if(d.type==='mdStop'){live=0;eng.mdStop();}else{const r=eng.run(d,f=>postMessage({id:d.id,progress:f}));postMessage(r);}}catch(err){postMessage({id:d.id,md:d.type==='md',error:String(err&&err.message||err)});}};";
+      EXPW_SRC+"onmessage=e=>{const d=e.data;try{if(d.type==='export'){expRun(d);}else if(d.type==='exportStop'){expLive=0;}else if(d.type==='md'){eng.mdStart(d);live=d.id;tick(d.id);}else if(d.type==='mdSet'){eng.mdSet(d);}else if(d.type==='mdStop'){live=0;eng.mdStop();}else{const r=eng.run(d,f=>postMessage({id:d.id,progress:f}));postMessage(r);}}catch(err){postMessage({id:d.id,md:d.type==='md',error:String(err&&err.message||err)});}};";
     MOL.worker=new Worker(URL.createObjectURL(new Blob([src],{type:"text/javascript"})));
-    MOL.worker.onmessage=e=>molResult(e.data); MOL.worker.onerror=()=>{ MOL.worker=null; MOL.inline=molEngine(); if(MOL.pending) molSend(); };
+    MOL.worker.onmessage=e=>{ if(e.data&&e.data.exp) expResult(e.data); else molResult(e.data); }; MOL.worker.onerror=()=>{ MOL.worker=null; MOL.inline=molEngine(); if(MOL.pending) molSend(); };
   }catch(e){ MOL.inline=molEngine(); }
 }
 let molMsg=null;
@@ -1391,7 +1476,8 @@ const PAIR=pairEngine(), KB=3.166811e-6;
 const SIM={comp:[],compKeys:[],on:false,mode:"",id:0,time:0,temp:0,epot:0,trace:[],atoms:[],X:null,V:null,F:null,M:null,si:null,tabs:null,ns:0,hold:null,lastUI:0,warn:""};
 function atomMass(Z){ const A=Math.max(massNumber(Z),Z); return (Z*PART.p.mass+(A-Z)*PART.n.mass)/DER.ml; }
 function simWhy(){
-  const bx=bioOf(); if(bx&&bx.noH) return "X-rays do not see hydrogen atoms, so this measured structure has none and forces on it would be wrong";
+  const bx=bioOf(); if(bx&&bx.noH) return bx.imp?"the imported file lists no hydrogen atoms, so forces on it would be wrong":"X-rays do not see hydrogen atoms, so this measured structure has none and forces on it would be wrong";
+  if(impNoH()) return "the imported file lists no hydrogen atoms, so forces on it would be wrong";
   if(nAtoms<2) return "forces need two or more atoms";
   if(molActive()){ let nb=0; S.groups.forEach(g=>nb+=(g.Z>2?5:1)*g.sites.length); if(nb<=16&&MOL.worker) return ""; if(nb>16&&S.bond) return "this molecule is too large to solve at every step; set Molecule to Separate atoms (World and physics) to run with pair forces"; }
   if(nAtoms>6000) return "there are too many atoms to run (limit 6,000)";
@@ -1886,7 +1972,7 @@ function simUI(){
   sandboxUI();
   const why=simWhy(); $("simRun").disabled=!!why&&!SIM.on; $("simRun").textContent=SIM.on?"Pause":"Run"; $("simRun").classList.toggle("on",SIM.on); $("simKick").setAttribute("aria-disabled",!SIM.on);
   if(srRun!==SIM.on){ if(srRun!==null) setText($("srNote"),SIM.on?"Running":"Paused"); srRun=SIM.on; }      // said once per change; the status line changes every frame and stays silent
-  { const X=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null, Zx=X&&X.sp.length===1?X.sp[0][0]:0, melt=X?(X.melt||(Zx&&Zx!==6?ELD[Zx-1][6]:0)):0, tk=$("tempTick"), on=melt>0&&melt<3000;      // measured melting points; carbon's forms do not melt at these pressures
+  { const X0=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null, X=X0&&X0.imp?null:X0, Zx=X&&X.sp.length===1?X.sp[0][0]:0, melt=X?(X.melt||(Zx&&Zx!==6?ELD[Zx-1][6]:0)):0, tk=$("tempTick"), on=melt>0&&melt<3000;      // measured melting points; carbon's forms do not melt at these pressures
     tk.hidden=!on; if(on){ tk.style.left=(melt/3000*100)+"%"; tk.title="melts at "+fmtTemp(melt)+", measured"; tk.classList.toggle("flip",melt>1860); tk.classList.toggle("mid",melt>=1200&&melt<=1860); setHTML(tk,"<span>melts "+fmtTemp(melt)+" · measured</span>"); } }
   $("temp").value=S.temp; if(!(EDIT&&EDIT.el===$("tempOut"))) $("tempOut").textContent=fmtTemp(S.temp); $("tempOut").title=S.temp===0?"0 K: the atoms settle to rest":"The temperature the Thermostat holds. Click to type a value";
   $("chemBtn").classList.toggle("on",S.chem); const noSpark=!(SIM.on&&SIM.mode==="pair"&&SIM.chem); $("simSpark").setAttribute("aria-disabled",noSpark);
@@ -2005,7 +2091,7 @@ let gl=null, U={}, aP,aC,aT,aS,aK=[], maxPt=32; const ST2=20; const clouds={};
   if(!gl){ $("nogl").style.display="flex"; return; }
   const vs=`attribute vec3 aPos;attribute vec3 aCol;attribute float aT;attribute vec4 aSpin;attribute vec3 aK1;attribute vec3 aK2;attribute vec3 aK3;
 uniform float uTravel,uLerp,uFog;uniform vec4 uQ;
-uniform vec4 uRot;uniform float uDist,uF,uAspect,uSize,uNuc,uMode,uTime,uWorld,uMaxPt,uWob;uniform vec3 uClip,uOff,uTint;varying vec3 vCol;
+uniform vec4 uRot;uniform float uDist,uF,uAspect,uSize,uNuc,uMode,uTime,uWorld,uMaxPt,uWob,uCap;uniform vec3 uClip,uOff,uTint;varying vec3 vCol;
 vec3 ramp(float t){vec3 a=vec3(.10,.04,.24),b=vec3(.45,.09,.47),c=vec3(.80,.22,.36),d=vec3(.98,.56,.10),e=vec3(1.,.98,.72);
 if(t<.3)return mix(a,b,t/.3);if(t<.55)return mix(b,c,(t-.3)/.25);if(t<.78)return mix(c,d,(t-.55)/.23);return mix(d,e,(t-.78)/.22);}
 void main(){vec3 q=aPos;
@@ -2023,12 +2109,12 @@ float y2=uRot.z*p.y-uRot.w*z1;float z2=uRot.w*p.y+uRot.z*z1;float w=uDist-z2;
 if(p.x>uClip.x||p.y>uClip.y||p.z>uClip.z||w<uDist*0.02){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
 vCol*=mix(1.18,.42,clamp((w-uDist)/max(uFog,1e-9)*.5+.5,0.,1.));
 gl_Position=vec4(uF/uAspect*x1,uF*y2,0.,w);
-gl_PointSize=uWorld>0.?clamp(aT*uWorld/w,1.5,uMaxPt):(uNuc>0.?uNuc:clamp(uSize*uDist/w,1.,11.));}`;
+gl_PointSize=uWorld>0.?clamp(aT*uWorld/w,1.5,uMaxPt):(uNuc>0.?uNuc:clamp(uSize*uDist/w,1.,uCap));}`;
   const fs=`precision mediump float;varying vec3 vCol;uniform float uAlpha;
 void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.1,d);gl_FragColor=vec4(vCol*uAlpha*a,1.);}`;
   const mk=(t,src)=>{ const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s); return s; };
   const pr=gl.createProgram(); gl.attachShader(pr,mk(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); gl.useProgram(pr);
-  ["uRot","uDist","uF","uAspect","uSize","uClip","uAlpha","uOff","uTint","uNuc","uMode","uTime","uWorld","uMaxPt","uWob","uTravel","uLerp","uFog","uQ"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+  ["uRot","uDist","uF","uAspect","uSize","uClip","uAlpha","uOff","uTint","uNuc","uMode","uTime","uWorld","uMaxPt","uWob","uTravel","uLerp","uFog","uQ","uCap"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
   aP=gl.getAttribLocation(pr,"aPos"); aC=gl.getAttribLocation(pr,"aCol"); aT=gl.getAttribLocation(pr,"aT"); aS=gl.getAttribLocation(pr,"aSpin"); aK=[gl.getAttribLocation(pr,"aK1"),gl.getAttribLocation(pr,"aK2"),gl.getAttribLocation(pr,"aK3")];
   gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aC); gl.enableVertexAttribArray(aT); gl.enableVertexAttribArray(aS);
   const pr2=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE); maxPt=Math.min(96,pr2&&pr2[1]||32);
@@ -2142,6 +2228,7 @@ function dragAtom(t,g,gi,p){
     if(SIM.on){ SIM.hold=null; if(SIM.mode==="quantum") MOL.worker.postMessage({type:"mdSet",hold:null}); } else structural(false); };
   t.addEventListener("pointerup",up); t.addEventListener("pointercancel",up);
 }
+let PXK=1;       // 1 on screen; larger while a picture is drawn at more pixels than the screen has
 const DBG={noCloud:false,noNuc:false,noLines:false};       // switches used by the rendering tests
 function draw(){
   const C=cam.center, g0=S.groups[S.active], ext0=shownExtent(g0), N=ensureNucleus();
@@ -2149,7 +2236,7 @@ function draw(){
   if(gl){
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform4f(U.uRot,Math.cos(cam.yaw),Math.sin(cam.yaw),Math.cos(cam.pitch),Math.sin(cam.pitch));
-    gl.uniform1f(U.uDist,cam.dist); gl.uniform1f(U.uF,cam.F); gl.uniform1f(U.uAspect,vw/vh); gl.uniform1f(U.uTime,clock); gl.uniform1f(U.uMaxPt,maxPt); gl.uniform1f(U.uWorld,0); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uTravel,0); gl.uniform1f(U.uFog,Math.max(sceneR,cam.dist*0.02)); gl.uniform4f(U.uQ,0,0,0,1);
+    gl.uniform1f(U.uDist,cam.dist); gl.uniform1f(U.uF,cam.F); gl.uniform1f(U.uAspect,vw/vh); gl.uniform1f(U.uTime,clock); gl.uniform1f(U.uMaxPt,maxPt); gl.uniform1f(U.uWorld,0); gl.uniform1f(U.uWob,0); gl.uniform1f(U.uCap,11*PXK); gl.uniform1f(U.uTravel,0); gl.uniform1f(U.uFog,Math.max(sceneR,cam.dist*0.02)); gl.uniform4f(U.uQ,0,0,0,1);
     const px=pxA0*dpr;
     gl.uniform1f(U.uSize,Math.max(1.5*dpr,Math.min(5*dpr,px*Math.min(sceneR*0.012,0.16))));
     const alpha=(DBG.noCloud?0:DBG.dim||1)*0.17*S.inten*Math.sqrt(200000/Math.max(perAtom*nAtoms,1))*Math.min(1.6,Math.max(0.55,cam.dist/(sceneR*3.2)));
@@ -2167,8 +2254,9 @@ function draw(){
     gl.uniform4f(U.uQ,0,0,0,1);
     if(SIM.lineN&&SIM.lineBuf&&!mShown&&!DBG.noLines){ bindBuf(SIM.lineBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.8); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.lineN); }
     if(SIM.borderN&&((SIM.on&&SIM.mode==="pair")||(!SIM.on&&S.recipe.kind==="box"))&&!DBG.noLines){ bindBuf(SIM.borderBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.7); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,SIM.borderN); }
+    if(IMPV.cellN&&IMPV.cellBuf&&!DBG.noLines){ bindBuf(IMPV.cellBuf); gl.uniform1f(U.uMode,0); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uAlpha,0.7); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]); gl.drawArrays(gl.LINES,0,IMPV.cellN); }      // the outline of an imported crystal's cells
     // nuclei as markers until the camera is close enough to resolve one
-    if(S.nuc&&!detail&&!DBG.noNuc&&!MEGA.on){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,Math.max(2.5,Math.min(6,px*0.3))); gl.uniform1f(U.uAlpha,0.9); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]);
+    if(S.nuc&&!detail&&!DBG.noNuc&&!MEGA.on){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,PXK*Math.max(2.5,Math.min(6,px/PXK*0.3))); gl.uniform1f(U.uAlpha,0.9); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]);
       S.groups.forEach((g,gi)=>{ if(!g.nucBuf) return; bindBuf(g.nucBuf); const c=S.color==="sm"?smColor("p"):rgb(groupHex(gi)).map(v=>v*.6+.4); gl.uniform3f(U.uTint,c[0],c[1],c[2]); gl.drawArrays(gl.POINTS,0,g.pos.length); }); }
     // close in, each nucleus is drawn from its measured charge density
     if(detail&&!DBG.noNuc){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uWorld,cam.F*vh*dpr); gl.uniform1f(U.uAlpha,0.085*Math.min(1.5,S.inten)); let drawn=0;
@@ -2277,12 +2365,12 @@ function refreshUI(){
   on("[data-color]","color",S.color); on("[data-sm]","sm",S.sm); on("[data-shape]","shape",S.shape); on("[data-tab]","tab",chartTab());
   on("[data-bio]","bio",S.recipe.kind==="bio"?S.recipe.id:""); on("[data-row]","row",S.recipe.kind==="row"?S.recipe.id:""); on("[data-mol]","mol",S.recipe.kind==="mol"?S.recipe.id:""); on("[data-xtal]","xtal",S.recipe.kind==="xtal"?S.recipe.id:"");
   $("spin").classList.toggle("on",S.spin); $("nuc").classList.toggle("on",S.nuc); $("motion").classList.toggle("on",S.motion); markLevel(); ledger();
-  $("cells").value=S.cells; $("cells").disabled=S.recipe.kind!=="xtal"; $("cellsOut").textContent=S.cells+" × "+S.cells+" × "+S.cells; $("cellsOut").title=fmtCountOf(S.cells**3,"unit cell","unit cells");
+  $("cells").value=S.cells; $("cells").disabled=S.recipe.kind!=="xtal"; { const X=S.recipe.kind==="xtal"?XTAL[S.recipe.id]:null, k=X&&X.imp?impCells(X.imp,S.cells):S.cells; $("cellsOut").textContent=k+" × "+k+" × "+k; $("cellsOut").title=fmtCountOf(k**3,"unit cell","unit cells")+(k<S.cells?" · held at "+k+" per side, the most this imported cell can be repeated here":""); }
   $("spacing").value=S.spacing; $("spacingOut").textContent=fmtMult(S.spacing);
   $("inten").value=S.inten; $("intenOut").textContent=fmtMult(S.inten);
   $("count").value=S.count; countUI();
   ["cx","cy","cz"].forEach((id,i)=>{ $(id).value=S.clip[i]; $(id+"Out").textContent=S.clip[i]>=1?"off":fmtPct(S.clip[i]); });
-  molUI(); qnUI(); simUI(); hud(); drawChart(); markEdits();
+  molUI(); qnUI(); simUI(); hud(); drawChart(); markEdits(); ioUI();
 }
 function molUI(){
   const why=molWhyNot(), shown=molShown(), r=MOL.res;
@@ -2364,7 +2452,7 @@ function sceneUI(){
   }
   else if(kind==="molecule"){
     const shown=molShown(), r=MOL.res; let ne=0; S.groups.forEach(x=>ne+=x.sp.Ne*x.sites.length);
-    sym=M&&same?M.name:bx?bx.sym:plain(formula).length<=7?formula:""; if(!(M&&same)&&!bx){ name="Custom molecule"; detail=sym?"":formula; } else if(bx){ name=bx.name; }
+    sym=M&&same&&!M.imp?M.name:bx?bx.sym:plain(formula).length<=7?formula:""; if(!(M&&same)&&!bx){ name="Custom molecule"; detail=sym?"":formula; } else if(bx){ name=bx.name; }
     if(shown){ const homo=r.eps[r.nocc-1]*HA, lumo=r.eps[r.nocc]!==undefined?r.eps[r.nocc]*HA:null;
       detail=(detail?detail+" · ":"")+fmtCountOf(r.nocc,"filled orbital","filled orbitals"); detailTip=detail+" · solved in "+fmtCountOf(r.iters,"cycle","cycles");
       tile(0,`${cnt(nAtoms)}<small> ${nAtoms===1?"atom":"atoms"}</small> ${cnt(r.Ne)}<small> e⁻</small>`,"all paired","Total energy "+fmtEnergy(r.Etot*HA)+" eV, solved");
@@ -2377,16 +2465,17 @@ function sceneUI(){
   else if(kind==="life"){
     const what=bx.label.split(" · ").slice(1).join(" · "), edited=bioEdited(bx);
     sym=bx.sym; name=bx.name; z=edited?"edited":"";
-    detail=edited?"no longer the measured structure":what.split(/[,:;] /)[0]+(bx.src?" · "+bx.src.split(",")[0]:"");   // the short form; the tooltip carries the rest
-    detailTip=edited?"The scene was edited, so it is no longer the measured structure ("+bx.src+")":what+(bx.noH?" · hydrogen atoms are not in the measured structure":"")+(bx.src?" · "+bx.src:"");
+    const hw=bx.imp?"the imported structure":"the measured structure";
+    detail=edited?"no longer "+hw:what.split(/[,:;] /)[0]+(bx.src?" · "+bx.src.split(",")[0]:"");   // the short form; the tooltip carries the rest
+    detailTip=edited?"The scene was edited, so it is no longer "+hw+" ("+(bx.imp?bx.imp.file:bx.src)+")":what+(bx.noH?" · hydrogen atoms are not in "+(bx.imp?"the file":"the measured structure"):"")+(bx.src?" · "+bx.src:"");
     const key=S.spacing+"|"+S.groups.map(x=>x.Z+"_"+x.q+"_"+x.sites.length).join(","); let c=S.groups.__sum;
     if(!c||c.key!==key){ c=S.groups.__sum={key,ne:0,mass:0,ext:0}; S.groups.forEach(x=>{ c.ne+=x.sp.Ne*x.sites.length; c.mass+=ELD[x.Z-1][0]*x.sites.length; x.pos.forEach(p=>{ const r=Math.hypot(p[0],p[1],p[2]); if(r>c.ext) c.ext=r; }); }); }
     const size=2*c.ext*0.529177, by={}; S.groups.forEach(x=>{ by[x.Z]=(by[x.Z]||0)+x.sites.length; });
     const parts=Object.keys(by).map(Z=>[SYM[Z-1],by[Z]]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+" "+cnt(x[1]));
     tile(0,cnt(nAtoms),fitList(parts,17),parts.join(" · "));
     tile(1,cnt(c.ne),"across "+fmtCountOf(parts.length,"element","elements"),"All the electrons of all the atoms");
-    tile(2,unitHTML(fmtLen(size)),bx.src&&!edited?"measured":"estimated","Widest extent of the atom positions"+(edited?"; the scene was edited, so it is no longer the measured structure":bx.src?"; the positions are from the measured structure":""));
-    tile(3,unitHTML(fmtMass(c.mass)),bx.noH&&!edited?"without hydrogen":"sum of atoms",bx.noH&&!edited?"Sum of the masses of the atoms shown; hydrogen atoms are not in the measured structure, so the real mass is higher":"Sum of the masses of the atoms shown");
+    tile(2,unitHTML(fmtLen(size)),bx.imp&&!edited?"from the file":bx.src&&!edited?"measured":"estimated","Widest extent of the atom positions"+(edited?"; the scene was edited, so it is no longer "+hw:bx.imp?"; the positions are as the imported file gives them, not verified":bx.src?"; the positions are from the measured structure":""));
+    tile(3,unitHTML(fmtMass(c.mass)),bx.noH&&!edited?"without hydrogen":"sum of atoms",bx.noH&&!edited?"Sum of the masses of the atoms shown; hydrogen atoms are not in "+(bx.imp?"the file":"the measured structure")+", so the real mass is higher":"Sum of the masses of the atoms shown");
   }
   else{ // crystal or sandbox: the whole scene, never one selected atom
     if(S.recipe.kind==="xtal"){ const X=XTAL[S.recipe.id]; if(X&&isFormula(X.name)) sym=X.name; }
@@ -2404,6 +2493,7 @@ function sceneUI(){
     else tile(3,NA,!S.chem?"reactions off":simWhy()?"forces not offered":"press Run","Bonds are counted while forces run with Reactions on");
   }
   sceneTitle=name||plain(sym);
+  { const it=impItem(); if(it) detailTip=plain(detailTip||detail)+" · "+it.prov; }      // an imported scene always carries where it came from
   setHTML($("qSym"),sym); setHTML($("qName"),name); setHTML($("qZ"),z); setHTML($("qCfg"),detail.split(" · ").map(t=>plain(t).length<=22?`<span class="nb">${t}</span>`:t).join(" · "));   /* short items stay whole when the line wraps */ $("qCfg").title=plain(detailTip||detail); $("qName").parentNode.title=plain(name+(z?" · "+z:""));
   levelUI(); noteUI();
   { const t=(sceneTitle||"The scene")+". "+$("hudN").textContent+". Arrow keys turn the view, plus and minus zoom, 0 straightens it."; if(view.getAttribute("aria-label")!==t) view.setAttribute("aria-label",t); }      // the view's text alternative
@@ -2856,6 +2946,7 @@ function scnTick(now){
 /* ---------- setup codes: the current setup as a string that can be pasted back in ---------- */
 function setupCode(){ if(SIM.on) SIM.atoms.forEach((a,i)=>{ if(SIM.X){ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; } });
   const d=snapshot(); d.rules=Object.assign({},GOD); if(nAtoms<=1500&&(SIM.on||S.recipe.kind==="custom")){ d.recipe={kind:"custom"}; d.groups=S.groups.map(g=>({Z:g.Z,q:g.q,solo:null,soloM:null,sites:g.pos.map(p=>p.map(v=>+v.toFixed(3)))})); d.label=label; }
+  impAttach(d);
   return "AT1."+btoa(unescape(encodeURIComponent(JSON.stringify(d)))); }
 $("codeCopy").onclick=()=>{ const c=setupCode(), el=$("codeIn"); el.value=c; el.select();
   const done=()=>say("Setup code copied. Paste it into the same box on any copy of this page and press Load."); const old=()=>{ let ok=false; try{ el.focus(); el.select(); ok=document.execCommand("copy"); }catch(e){} if(ok) done(); else say("The setup code is in the box, selected: copy it from there."); };   // the older way to copy, for pages opened from a file
@@ -2863,6 +2954,7 @@ $("codeCopy").onclick=()=>{ const c=setupCode(), el=$("codeIn"); el.value=c; el.
 function loadCode(text,done){ // a pasted code, an opened file and a saved slot all come through here
   const v=String(text||"").trim(); let d=null; try{ if(v.startsWith("AT1.")) d=JSON.parse(decodeURIComponent(escape(atob(v.slice(4))))); }catch(e){}
   if(!d){ say("That is not a setup code from this page. Setup codes start with AT1.",{bad:true}); return false; }
+  if(d.impLost&&!impKnown(d.recipe)){ say("This setup used the imported structure “"+String(d.impLost).slice(0,60)+"”, which was too large to keep inside a setup. Import the file again.",{bad:true}); return false; }
   undoPush("loaded a setup"); scnStop(true); simStop(false); for(const k in GOD) delete GOD[k]; Object.assign(GOD,d.rules||{}); if(!d.consts){ C0.lep="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; applyConstants(); }
   let ok=false; try{ ok=restore(d); }catch(e){} if(!ok){ undoRun(); UNDO.length=Math.min(UNDO.length,8); say("That setup code could not be read.",{bad:true}); return false; }
   cam.level="scene"; structural(); faceView(); say(done||"Setup code loaded."); return true; }
@@ -2891,6 +2983,8 @@ $("slots").addEventListener("click",e=>{ const a=slotRead(); if(!a) return; cons
 slotsUI();
 
 window.__AT={SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
+
+/*__IOUI__*/
 
 /* ---------- type-in editing: any underlined value can be clicked and replaced ---------- */
 let EDIT=null;
@@ -2952,6 +3046,8 @@ function applySettings(d){ // every setting a snapshot carries; restore() and un
 }
 function restore(d){
   if(!d||!d.recipe||!d.groups||!d.groups.length) return false;
+  if(d.imp){ const id=impUnpack(d.imp); if(!id) return false; d.recipe=Object.assign({},d.recipe,{id}); delete d.imp; }      // an imported structure travels inside the setup
+  else if(/^imp\d+$/.test(d.recipe.id||"")&&!impKnown(d.recipe)) return false;
   applySettings(d); if(d.mode===undefined) S.mode=KIND_OF[d.recipe.kind]||"tours";
   if(d.recipe.kind==="custom"){ S.recipe={kind:"custom"}; S.groups=d.groups.filter(g=>g.sites).map(g=>({Z:g.Z,q:g.q,occ:g.occ||null,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM,sites:g.sites})); if(!S.groups.length) return false; }
   else if(d.recipe.kind==="row"&&!ROWS[d.recipe.id]){ S.recipe={kind:"row",id:"edited"}; S.groups=d.groups.map(g=>Object.assign(mkGroup(g.Z,g.q),{occ:g.occ||null,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM})); }

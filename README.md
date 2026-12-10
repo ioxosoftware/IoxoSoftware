@@ -23,8 +23,8 @@ The mode row at the top of the page chooses what the left column lists. Loading 
 
 | Area | What it holds |
 |---|---|
-| Top bar | The name Atom Terminal (click it to Start again: back to one iron atom), the mode row, the scene name with one line of detail, four tiles, and the Library, Settings, Save, Focus view and Help buttons. A dot marks the mode the scene on screen belongs to. The tiles follow a fixed set per kind of scene, and the line under a number says where it comes from: solved, measured or estimated. Click or tap a tile, or press Enter on it, to open a note under the bar that says in plain words what the number means. |
-| Left column | The scene list of the current mode, the Element picker (a periodic table with heat maps and a box to find an element by name or symbol), and a table of the atoms in the scene with counts and charges, with Undo beside it |
+| Top bar | The name Atom Terminal (click it to Start again: back to one iron atom), the mode row, the scene name with one line of detail, four tiles, and the Library, Settings, Save, Help, Import, Export and Focus view buttons. A dot marks the mode the scene on screen belongs to. The tiles follow a fixed set per kind of scene, and the line under a number says where it comes from: solved, measured or estimated. Click or tap a tile, or press Enter on it, to open a note under the bar that says in plain words what the number means. |
+| Left column | The scene list of the current mode, Your structures (Import a file, and the structures imported so far), the Element picker (a periodic table with heat maps and a box to find an element by name or symbol), and a table of the atoms in the scene with counts and charges, with Undo beside it |
 | View (centre) | The electron cloud, the Spin switch and the zoom levels (Scene, Atom, Nucleus), pens to add, erase, collect, push, heat and cool (a row across the top of the view on a phone), and one line at the bottom that says what the dots are and how they are coloured |
 | Playback bar (under the view) | Run, Reset, Kick, Spark, temperature and the Thermostat, with a status line on its own row. A tick on the temperature slider marks the measured melting point of the loaded crystal where there is one. The bar is hidden where forces cannot run: a single atom and Life structures. The tally of what exists sits at the bottom of the view. |
 | Charts (under the view) | Radial distribution or molecular energy levels, periodic trends against measured data, energy trace, composition over time. Only the charts that apply to the scene are offered. |
@@ -44,7 +44,46 @@ Undo (the button under the scene table, or Ctrl + Z) takes back the last change:
 
 The Element picker does one of three things. In Atom mode over a larger scene it shows the clicked element as one atom. With the Add pen selected it only chooses what the pen drops. Otherwise it changes the selected row of the scene table to that element.
 
-Save and share keeps a setup (the scene, every setting, edited rules and changed constants) in three ways: under a name in the browser, where it survives a reload (up to eight); as a file, atom-terminal-setup.txt; or as a setup code to paste anywhere.
+Save and share keeps a setup (the scene, every setting, edited rules and changed constants) in three ways: under a name in the browser, where it survives a reload (up to eight); as a file, atom-terminal-setup.txt; or as a setup code to paste anywhere. A setup carries an imported structure along when it has 20,000 atoms or fewer.
+
+### Import: your own structure
+
+Import (top bar), Import a file (left column, Your structures), a file dropped anywhere on the page, or the text of a file pasted while no text box has the focus, all do the same thing. The Import section in the settings column also takes pasted text and shows what was read.
+
+| Format | What is read |
+|---|---|
+| XYZ, extended XYZ | atoms, trajectory frames (Back and Next step through them), cell, per-atom charges |
+| PDB, mmCIF | atoms with residues and chains, models, the cell, the biological assembly on request |
+| CIF (crystals) | the cell, with the listed symmetry operators applied to fill it |
+| MOL, SDF | V2000 and V3000, charges, bonds, several records |
+| LAMMPS data | atomic, charge, molecular and full styles; if the file does not say which element a type is, the page asks |
+| Gaussian cube | the atoms (the grid of values is not drawn) |
+| Atom Terminal scene (JSON) | the scene with every setting, as Export wrote it |
+
+A file may be gzipped. Reading is done by `io.js`; files above about 2 MB are read in a background worker. The limit is 500,000 atoms.
+
+- **Where it goes.** A molecule of up to 14 hydrogen-to-neon atoms with paired electrons is solved as a whole, like the built-in ones. A file with a repeating cell becomes a crystal: the cell is outlined and repeated with Cells per side (up to 60,000 atoms). Proteins, nucleic acids and anything above 6,000 atoms are shown as a fixed structure with the large-structure renderer. Everything else is drawn as separate atoms. Show as, under Import, overrides the choice.
+- **The label.** An imported scene says "imported · not verified" with the file name wherever a built-in scene says measured, and its tooltip adds: "Atom positions are as given in the file; Atom Terminal has not checked where they come from."
+- **Forces** are offered as for built-in scenes and refused with the reason otherwise: above 6,000 atoms, or when a carbon-based structure lists no hydrogen atoms.
+- **What is changed on the way in**, each with a note under Import: formal charges that add up to zero are dropped for a molecule; partial charges are rounded to whole charges; ions outside −1 to +4 make every atom neutral; the first of several alternative positions is used; a CIF that names a space group without listing operators is not expanded.
+- **By identifier.** Fetch downloads one entry from the Protein Data Bank (mmCIF) or PubChem (SDF with a 3D shape that PubChem computes). This is the only part of the page that uses the network. Without a connection, or where the page is not allowed to use one, it says so and points to Choose a file.
+
+### Export
+
+Export (top bar) opens one section with everything that can be saved.
+
+| What | Details |
+|---|---|
+| Picture | PNG of the view at screen size, 1920 px or 3840 px (4K) wide. Larger sizes are drawn again at that size. Optional caption strip (scene, method, source, scale bar) and optional light background for print: lightness inverted, hues kept. Atom labels are included where the view shows them. |
+| Video | WebM from the browser's recorder (`MediaRecorder` on the canvas), with Record and Stop and a limit of 10, 30 or 60 s. The view only, at its on-screen size. Where the browser has no recorder the button says so. |
+| Chart as CSV | The chart on screen: radial density, orbital energies, periodic trend, energy trace or tally. Lines starting with `#` give scene, method and source. |
+| Scene as JSON | Atoms in ångströms, results on screen, a provenance block and a setup code. Importing the file restores the scene with its settings. |
+| Structure file | XYZ (extended XYZ with the cell for an imported crystal), PDB, MOL, and CIF for an imported crystal or one cell of a built-in cubic lattice. Method and source are written into each file. An untouched imported structure keeps its residues, chains and bonds. |
+| Solved molecule | Electron density or one orbital on a 0.2 bohr grid as a Gaussian cube file; atoms, basis set and all orbitals as a Molden file. Made in the molecule worker, with progress and Cancel. |
+
+A MOL file needs bonds. When the scene has none from a file, they are guessed by distance (closer than the sum of covalent radii, Cordero et al., Dalton Trans. 2008, 2832, plus 0.45 Å) and written as single bonds: a drawing rule, and the file and the page both say so.
+
+Downloads can be blocked without the page being told, for example inside a sandboxed viewer. Every export therefore stays at hand under Export: Copy puts the text or picture on the clipboard, and the text, picture or video can be shown in the page and taken from there. When the page runs inside another page it shows the result straight away and says why.
 
 Any underlined number can be typed over: slider readouts, atom counts, charges, electron counts, orbital fillings (including excited states), neutron counts, particle masses and the fine-structure constant. Click or tap it, or Tab to it and press Enter; Enter again keeps the new value and Esc leaves the old one.
 
@@ -123,7 +162,25 @@ The pixel figures grow with the view, because a taller view draws the same scene
 
 A still molecule is drawn directly from its sampled points.
 
+`tests/page-io.js` drives Import and Export through the page's own controls in Chromium (60 checks): every way in, the crystal cell and supercell, refusals with reasons, setup codes in a fresh page, pictures at screen size and 4K, a recorded video that plays back, each CSV, the JSON round trip, structure files read back with `io.js`, and the blocked-download fallback inside a sandboxed frame. `tools/io-check-page.py` then checks the files the page itself downloaded against PySCF 2.15.1:
+
+| Check | Result |
+|---|---|
+| Hartree-Fock energy rebuilt by PySCF from the page's Molden file for water, against the energy on screen | equal to nine decimal places (hartree) |
+| Independent PySCF RHF/STO-3G at the same geometry | within 4e-7 hartree |
+| Density cube against the PySCF density at each of 82,135 grid points | within 5e-6 relative (the file keeps six figures) |
+| Radial density CSV of an oxygen atom, integrated | 7.99 of 8 electrons |
+
+The readers and writers themselves are checked by `tests/io-test.js` (126 checks against ASE, gemmi, Biopython, RDKit and PySCF reference answers) and `tools/io-check-writers.py`.
+
+Not measured here: this machine has no GPU, so the 4K picture was drawn by a software renderer and no frame rate was taken while recording. Fetch by identifier was tested against a stub server and with the network cut, not against the real Protein Data Bank or PubChem, which cannot be reached from the build machine.
+
 ## Known gaps
+
+- Import reads text formats only (no BinaryCIF, MMTF or trajectory binaries) and does not expand a CIF from its space-group name alone. Bonds in a file are kept for export but not drawn.
+- A setup code carries an imported structure only up to 20,000 atoms.
+- Pictures and video show the view, not the charts or tiles. Bond lines stay one pixel wide in a 4K picture. Video has no caption strip.
+- Cube and Molden files are written for restricted solutions in Cartesian basis functions.
 
 - No relativity, so heavy atoms such as gold come out too large, and no spin polarisation.
 - The molecular basis is minimal: shapes are right, but ionisation energies can be off by a few eV.
@@ -138,6 +195,8 @@ A still molecule is drawn directly from its sampled points.
 - `solver.js` solves one atom or ion.
 - `mol.js` solves small molecules and runs their quantum dynamics.
 - `gk.js` computes pair forces between atoms from their electron clouds.
+- `io.js` reads and writes structure files (XYZ, PDB, mmCIF, CIF, MOL/SDF, LAMMPS data, cube, Molden, CSV, scene JSON).
+- `src/ioui.js` is the page side of Import and Export; `build.py` inlines it into the page script.
 - `geom.js` builds the extra molecules from measured bond lengths, angles and symmetry, and holds their measured dipoles.
 - `src/data.js` holds per-element reference data and precomputed values.
 - `src/bio.js` holds the Life structures.
