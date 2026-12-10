@@ -215,7 +215,8 @@ function provNow(){
   else method="each atom drawn with its own electron cloud ("+lda+"); the structure is not solved as a whole";
   if(SIM.on||SIM.trace.length>1) forces=SIM.mode==="quantum"?(MOL.res&&MOL.res.label?"quantum forces: derivatives of the "+molLabel(MOL.res)+" energy":"quantum forces from Hartree–Fock energy differences"):(SIM.plan&&SIM.plan.id?"forces from a published model, run by Atom Terminal: "+SIM.plan.entry.provenance.replace(/^Published model: /,"").replace(/\.$/,""):"pair forces from the overlap of the atoms' electron clouds (Gordon–Kim model)"+(SIM.chem&&canBond()?" plus an estimated bond model":""));
   if(it){ source=it.prov; short="imported from "+it.file+", not verified"; }
-  else if(r.kind==="mol"&&MOLS[r.id]&&MOLS[r.id].calc){ source="built-in geometry computed with "+MOLS[r.id].calc+" (Curtiss et al., J. Chem. Phys. 106, 1063 (1997), as shipped in ASE); not measured"; short="computed geometry ("+MOLS[r.id].calc+"), not measured"; }
+  else if(r.kind==="mol"&&MOLS[r.id]&&MOLS[r.id].calc){ const M=MOLS[r.id]; source="built-in geometry computed with "+M.calc+" ("+(M.src||M.calc)+"); not measured"; short="computed geometry ("+M.calc+"), not measured"; }
+  else if(r.kind==="mol"&&MOLS[r.id]&&MOLS[r.id].prov){ source="built-in geometry: "+MOLS[r.id].prov; short=MOLS[r.id].prov; }      // C60: built from its two measured bond lengths
   else if(r.kind==="mol"){ source="built-in geometry at measured bond lengths and angles"; short="measured bond lengths and angles"; }
   else if(r.kind==="custom"&&r.opt){ source="geometry optimised by Atom Terminal on the "+r.opt.label+" energy surface; computed, not measured"; short="geometry optimised here ("+r.opt.label+"), not measured"; }
   else if(r.kind==="xtal"){ source="built-in lattice at its measured lattice constant"; short="measured lattice constant"; }

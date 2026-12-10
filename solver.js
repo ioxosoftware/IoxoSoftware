@@ -123,15 +123,28 @@ function atomSolver(){
   const LET2="spdf";
   const MADELUNG2=[[1,0],[2,0],[2,1],[3,0],[3,1],[4,0],[3,2],[4,1],[5,0],[4,2],[5,1],[6,0],[4,3],[5,2],[6,1],[7,0],[5,3],[6,2],[7,1]];
   const EXC2={24:{"3d":5,"4s":1},29:{"3d":10,"4s":1},41:{"4d":4,"5s":1},42:{"4d":5,"5s":1},44:{"4d":7,"5s":1},45:{"4d":8,"5s":1},46:{"4d":10,"5s":0},47:{"4d":10,"5s":1},57:{"4f":0,"5d":1},58:{"4f":1,"5d":1},64:{"4f":7,"5d":1},78:{"5d":9,"6s":1},79:{"5d":10,"6s":1},89:{"5f":0,"6d":1},90:{"5f":0,"6d":2},91:{"5f":2,"6d":1},92:{"5f":3,"6d":1},93:{"5f":4,"6d":1},96:{"5f":7,"6d":1},103:{"6d":0,"7p":1}};
+  const NOBLE2=[86,54,36,18,10,2];   // noble-gas cores, largest first
   function groundConfig(Z,q){
     q=q||0; const fill=Ne=>{ const c={}; let left=Ne; for(const [n,l] of MADELUNG2){ if(left<=0) break; const k=Math.min(left,2*(2*l+1)); c[n+LET2[l]]=k; left-=k; } if(EXC2[Ne]) Object.assign(c,EXC2[Ne]); return c; };
     let c;
     if(q<=0) c=fill(Z-q);
-    else{ c=fill(Z);   // a positive ion loses electrons from the highest n, then the highest l
-      for(let i=0;i<q;i++){ let best=null; for(const k in c){ if(c[k]<=0) continue; const n=+k[0], l=LET2.indexOf(k[1]); if(!best||n>best.n||(n===best.n&&l>best.l)) best={k,n,l}; } if(best) c[best.k]--; } }
+    else{ c=fill(Z);   // a positive ion loses its valence electrons first (highest n, then highest l: ns, (n-1)d, (n-2)f), and only then the noble-gas core
+      const core=fill(NOBLE2.find(g=>g<Z)||0);
+      for(let i=0;i<q;i++){ let best=null; for(const k in c){ if(c[k]<=0) continue; const n=+k[0], l=LET2.indexOf(k[1]), v=c[k]>(core[k]||0)?1:0; if(!best||v>best.v||(v===best.v&&(n>best.n||(n===best.n&&l>best.l)))) best={k,n,l,v}; } if(best) c[best.k]--; } }
     const out=[]; for(const k in c) if(c[k]>0) out.push({n:+k[0],l:LET2.indexOf(k[1]),occ:c[k]});
     return out.sort((a,b)=>a.n-b.n||a.l-b.l);
   }
+  /* the +1 ions to try when looking for the lowest one: the groundConfig cation, one electron taken from each occupied valence
+     subshell of the atom (outside its noble-gas core), and the groundConfig cation with one electron moved between the outer s
+     shell and the d shell below it. The page shows the one of lowest total energy in the treatment in use (tools/atom-modes-table.js). */
+  function cationCandidates(Z){
+    const kk=x=>x.n+LET2[x.l], n0=groundConfig(Z,0), c0=groundConfig(Z,1), core={}, ng=NOBLE2.find(g=>g<Z); if(ng) groundConfig(ng,0).forEach(x=>core[kk(x)]=x.occ);
+    const out=[], seen={}, add=c=>{ c=c.filter(x=>x.occ>0).sort((a,b)=>a.n-b.n||a.l-b.l); const key=c.map(x=>kk(x)+x.occ).join(" "); if(!seen[key]){ seen[key]=1; out.push(c); } };
+    add(c0.map(x=>({...x})));
+    for(const v of n0) if(v.occ>(core[kk(v)]||0)){ const c=n0.map(x=>({...x})); c.find(x=>x.n===v.n&&x.l===v.l).occ--; add(c); }
+    if(Z>20){ const nmax=Math.max(...n0.map(x=>x.n)), get=(c,n,l)=>{ let x=c.find(y=>y.n===n&&y.l===l); if(!x){ x={n,l,occ:0}; c.push(x); } return x; };
+      for(const dir of [1,-1]){ const c=c0.map(x=>({...x})), s=get(c,nmax,0), d=get(c,nmax-1,2); if(dir>0&&s.occ>0&&d.occ<10){ s.occ--; d.occ++; add(c); } if(dir<0&&d.occ>0&&s.occ<2){ d.occ--; s.occ++; add(c); } } }
+    return out; }   // out[0] is the groundConfig cation
   /* Hund's first rule within each subshell: as many parallel spins as the subshell allows */
   function hund(subs){ return subs.map(s=>{ const cap=2*s.l+1; let up=s.up, dn=s.dn;
     if(up===undefined||dn===undefined){ up=Math.min(s.occ,cap); dn=s.occ-up; } return {n:s.n,l:s.l,occ:up+dn,up,dn}; }); }
@@ -332,6 +345,6 @@ function atomSolver(){
     const e=eigenPQ(g,V,n,l,undefined,new Float64Array(N),new Float64Array(N),rel?1/(c*c):0); return g.pin?NaN:e; }
   /* point values of the functionals, for tests: {vUp, vDown, exc} in hartree for spin densities in electrons per bohr^3 */
   function xcPoint(nu,nd,xc){ const o=[0,0,0]; xcSpin(nu,nd,o,xc==="pw92"); return {vUp:o[0],vDown:o[1],exc:o[2]}; }
-  return {solve,N,RMAX,groundConfig,xcPoint,levelIn,C:CLIGHT};
+  return {solve,N,RMAX,groundConfig,cationCandidates,xcPoint,levelIn,C:CLIGHT};
 }
 if(typeof module!=="undefined") module.exports=atomSolver;

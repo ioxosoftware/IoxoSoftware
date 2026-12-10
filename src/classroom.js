@@ -29,7 +29,7 @@ const LESSONS=[
     "Click Li, Be, B, C, N, O, F and Ne in the Element picker. Record the Ionisation energy tile each time: the large number is solved here, the line under it is measured.",
     "Across that row the ionisation energy drops twice instead of rising. Find both places and use the configuration under each element's name to explain them.",
     "Above the periodic table press Radius. The table and the chart now show the radius of the outermost orbital. Record it for Li, Na, K, Rb and Cs, then for Na across to Ar.",
-    "The Radius tile carries two numbers with different meanings: where the outermost orbital peaks (solved) and the measured atomic radius. Click the tile to read the difference. Do the two show the same trends?",
+    "The Radius tile carries two numbers with different meanings: where the outermost orbital peaks (solved) and the covalent radius (Cordero 2008), half a measured bond length. Click the tile to read the difference. Do the two show the same trends?",
     "Press Electronegativity: these are measured values on the Pauling scale. Which corner of the table holds the highest, and which the lowest?",
     "Under Atoms side by side press Alkali metals, then Noble gases, to see each family drawn at one scale."]},
   {id:"ions",file:"03-ions-and-ionic-bonding",name:"Ions and the salt crystal",ages:"14 to 19",mins:45,blurb:"What losing or gaining an electron does to an atom, and how sodium and chloride ions hold together as rock salt.",

@@ -173,7 +173,8 @@ function molEngine(){
     for(let i=0;i<n;i++){ const by={}; for(let m=0;m<n;m++){ const f=B.funcs[m], pop=C[m*n+i]*SC[m*n+i], k=f.atom+"|"+f.lab; by[k]=(by[k]||0)+pop; if(i<nocc) charges[f.atom]-=2*pop; } comp.push(by); }
     const dv=[0,0,0]; atoms.forEach(a=>{ dv[0]+=a.Z*a.x; dv[1]+=a.Z*a.y; dv[2]+=a.Z*a.z; });
     for(let d=0;d<3;d++) for(let i=0;i<n*n;i++) dv[d]-=D[i]*DP[d][i];
-    return {B,n,nocc,Ne,C,D,eps,Etot,Enuc,conv,iters,charges,comp,dipole:Math.hypot(dv[0],dv[1],dv[2])*2.541746};
+    const mq=[0,0,0]; atoms.forEach((a,i)=>{ mq[0]+=charges[i]*a.x; mq[1]+=charges[i]*a.y; mq[2]+=charges[i]*a.z; });      // the dipole of the Mulliken charges as point charges, to test whether their signs give the polarity
+    return {B,n,nocc,Ne,C,D,eps,Etot,Enuc,conv,iters,charges,comp,dipole:Math.hypot(dv[0],dv[1],dv[2])*2.541746,dipoleVec:dv.map(v=>v*2.541746),dipoleQ:mq.map(v=>v*2.541746)};
   }
   /* basis functions at a point */
   function evalBasis(B,x,y,z,chi){
@@ -212,7 +213,7 @@ function molEngine(){
     const atoms=msg.atoms, key=atoms.map(a=>a.Z+":"+a.x.toFixed(5)+","+a.y.toFixed(5)+","+a.z.toFixed(5)).join(";");
     let R=cache[key]; if(!R){ R=cache[key]=scf(atoms,progress); const ks=Object.keys(cache); if(ks.length>6) delete cache[ks[0]]; }
     const S=sample(R,atoms,msg.K,msg.solo);
-    return {id:msg.id,n:R.n,nocc:R.nocc,Ne:R.Ne,eps:Array.from(R.eps),Etot:R.Etot,Enuc:R.Enuc,conv:R.conv,iters:R.iters,charges:R.charges,comp:R.comp,dipole:R.dipole,solo:msg.solo,
+    return {id:msg.id,n:R.n,nocc:R.nocc,Ne:R.Ne,eps:Array.from(R.eps),Etot:R.Etot,Enuc:R.Enuc,conv:R.conv,iters:R.iters,charges:R.charges,comp:R.comp,dipole:R.dipole,dipoleVec:R.dipoleVec,dipoleQ:R.dipoleQ,solo:msg.solo,
       pos:S.pos,mo:S.mo,sgn:S.sgn,rho:S.rho,near:S.near,wid:S.wid};
   }
   /* ---- dynamics: nuclei move on the Hartree-Fock energy surface (forces by central differences) ---- */
@@ -244,8 +245,8 @@ function molEngine(){
     const R=scf(st.atoms,null,{D0:st.D}); st.D=R.D;
     if(!st.wpos||st.wmo.some(v=>v>=R.nocc)){ const S=sample(R,st.atoms,st.K,null); st.wpos=S.pos; st.wmo=S.mo; }
     const W=walk(R,st.atoms,st);
-    return {id:st.id,md:true,atoms:st.atoms.map(a=>[a.x,a.y,a.z]),time:st.time,ekin:st.ekin||0,temp:st.temp||0,
-      n:R.n,nocc:R.nocc,Ne:R.Ne,eps:Array.from(R.eps),Etot:R.Etot,Enuc:R.Enuc,conv:R.conv,iters:R.iters,charges:R.charges,comp:R.comp,dipole:R.dipole,solo:null,
+    return {id:st.id,md:true,atoms:st.atoms.map(a=>[a.x,a.y,a.z]),time:st.time,ekin:st.ekin||0,temp:st.temp||0,start:st.start||null,
+      n:R.n,nocc:R.nocc,Ne:R.Ne,eps:Array.from(R.eps),Etot:R.Etot,Enuc:R.Enuc,conv:R.conv,iters:R.iters,charges:R.charges,comp:R.comp,dipole:R.dipole,dipoleVec:R.dipoleVec,dipoleQ:R.dipoleQ,solo:null,
       pos:st.wpos.slice(),mo:st.wmo,rho:W.rho,near:W.near};
   }
   /* advance every sample point by two Metropolis steps in the current density, so the cloud follows the nuclei */
@@ -259,9 +260,28 @@ function molEngine(){
       let bi=0, bd=1e9; for(let q=0;q<atoms.length;q++){ const t=(x-atoms[q].x)**2+(y-atoms[q].y)**2+(z-atoms[q].z)**2; if(t<bd){ bd=t; bi=q; } } near[w]=bi; }
     return {rho,near};
   }
+  /* msg.relax: first move the atoms to the resting shape of the method that will move them (the optimiser below, to convergence),
+     then start them with Maxwell-Boltzmann velocities for the set temperature and no net momentum. A measured shape is not the
+     method's own resting shape, so starting from it at rest would pour the difference in energy into the motion. */
+  function mdRelax(st,msg){
+    if(!msg.relax) return; let last=null;
+    for(const f of optGen(st.atoms.map(a=>({Z:a.Z,x:a.x,y:a.y,z:a.z})),Object.assign({},st.gen?st.opts:{method:"hf",basis:"sto-3g"}))) if(f&&f.done) last=f;
+    if(last&&last.atoms) last.atoms.forEach((p,i)=>{ st.atoms[i].x=p[0]; st.atoms[i].y=p[1]; st.atoms[i].z=p[2]; });
+    st.start={atoms:st.atoms.map(a=>[a.x,a.y,a.z]),converged:!!(last&&last.converged),steps:last?last.steps:0,label:last?last.label:""};
+    const n=st.atoms.length, com=[0,0,0]; let mt=0;
+    for(let i=0;i<n;i++){ for(let d=0;d<3;d++){ const v=Math.sqrt(KB*st.T/st.m[i])*gauss1(); st.v[i*3+d]=v; com[d]+=st.m[i]*v; } mt+=st.m[i]; }
+    for(let i=0;i<n;i++) for(let d=0;d<3;d++) st.v[i*3+d]-=com[d]/mt;
+  }
   function mdStart(msg){ if(isGen(msg)) return mdStartG(msg); md={id:msg.id,atoms:msg.atoms.map(a=>({Z:a.Z,x:a.x,y:a.y,z:a.z})),m:msg.atoms.map(a=>a.m),v:new Float64Array(msg.atoms.length*3),
-    dt:msg.dt,T:msg.T,gamma:msg.gamma,K:msg.K,time:0,D:null,F:null,hold:null}; const R=scf(md.atoms,null,{}); md.D=R.D; return md; }
-  function mdTick(){ if(!md) return null; mdStep(md); return mdFrame(md); }
+    dt:msg.dt,T:msg.T,gamma:msg.gamma,K:msg.K,time:0,D:null,F:null,hold:null}; mdRelax(md,msg); const R=scf(md.atoms,null,{}); md.D=R.D; return md; }
+  /* the energy must change by the work the forces did (trapezoid rule over one step); a larger mismatch means the self-consistent
+     field jumped to another solution between two steps, and the motion would no longer follow one energy surface */
+  function mdJump(st,E){ const n=st.atoms.length, x=new Float64Array(n*3), F=st.F; st.atoms.forEach((a,i)=>{ x[i*3]=a.x; x[i*3+1]=a.y; x[i*3+2]=a.z; });
+    let bad=0; if(st.jx&&F&&st.jF&&isFinite(E)&&isFinite(st.jE)){ let w=0; for(let i=0;i<n*3;i++) w+=0.5*(F[i]+st.jF[i])*(x[i]-st.jx[i]); bad=Math.abs((E-st.jE)+w); }
+    st.jx=x; st.jF=F?Float64Array.from(F):null; st.jE=E; return bad>0.05/27.2114?bad*27.2114:0; }
+  function mdTick(){ if(!md) return null; mdStep(md); const f=mdFrame(md), j=mdJump(md,f.Etot);
+    if(j) f.error="the self-consistent field jumped to another solution between two steps (the energy changed "+j.toFixed(2)+" eV more than the forces account for). This method has competing solutions for this molecule here, so its motion cannot be followed on one energy surface";
+    return f; }
   function mdSet(msg){ if(!md) return; if(msg.T!==undefined) md.T=msg.T; if(msg.gamma!==undefined) md.gamma=msg.gamma; if(msg.K!==undefined) md.K=msg.K;
     if(msg.kick){ for(let i=0;i<md.atoms.length;i++) for(let d=0;d<3;d++) md.v[i*3+d]+=Math.sqrt(KB*msg.kick/md.m[i])*gauss1(); }
     if(msg.hold!==undefined) md.hold=msg.hold;
@@ -537,14 +557,18 @@ function molEngine(){
       for(let i=0;i<n*n;i++){ const f=H[i]+jk.J[i]; Fa[i]=f-(cx?cx*Ka[i]:0)+(Va?Va[i]:0); if(unres) Fb[i]=f-(cx?cx*Kb[i]:0)+(Vb?Vb[i]:0); }
       E1=dot(Dt,H); EJ=0.5*dot(Dt,jk.J); EK=cx?-0.5*cx*(dot(Da,Ka)+dot(Db,Kb)):0; Etot=E1+EJ+EK+Exc+Enuc; };
     const errOf=(F,D)=>{ const FDS=mm(mm(F,D,n,n,n),S,n,n,n), e=new Float64Array(n*n); for(let i=0;i<n;i++) for(let j=0;j<n;j++) e[i*n+j]=FDS[i*n+j]-FDS[j*n+i]; return mm(mm(Xt,e,m,n,n),X,m,n,m); };
-    for(let it=0;it<maxit;it++){ iters=it+1; fock(); if(progress) progress(pInt+(1-pInt)*(it+1)/(it+4));
+    /* shift: raise the empty orbitals by this much (hartree) before each diagonalisation, F + shift (S - S D S), and do not
+       extrapolate: the rescue for a field that has not settled (level shifting, Saunders and Hillier, Int. J. Quantum Chem. 7, 699 (1973)) */
+    const shifted=(F,Ds,b)=>{ const SDS=mm(mm(S,Ds,n,n,n),S,n,n,n), o=new Float64Array(n*n); for(let i=0;i<n*n;i++) o[i]=F[i]+b*(S[i]-SDS[i]); return o; };
+    const iterate=(maxit,shift)=>{
+    for(let it=0;it<maxit;it++){ iters++; fock(); if(progress) progress(pInt+(1-pInt)*(it+1)/(it+4));
       const ea=errOf(Fa,Da), eb=unres?errOf(Fb,Db):null; let emax=0; for(let i=0;i<m*m;i++){ emax=Math.max(emax,Math.abs(ea[i])); if(eb) emax=Math.max(emax,Math.abs(eb[i])); }
       if(opts.trace) opts.trace(it,Etot,emax);
       /* converged when energy and orbital gradient are both steady; with a grid a spatially degenerate open shell keeps a small residual, so a steady energy over three steps is accepted too */
       const dE=Math.abs(Etot-Eold); still=dE<etol?still+1:0;
       if(!first&&dE<etol&&(emax<dtol||(still>=3&&emax<30*dtol))){ conv=true; break; } Eold=Etot;
       let Ga=Fa, Gb=Fb;
-      if(!first){ hist.push({Fa,Fb,ea,eb}); if(hist.length>8) hist.shift();
+      if(!first&&!shift){ hist.push({Fa,Fb,ea,eb}); if(hist.length>8) hist.shift();
         for(;;){ const k=hist.length; if(k<2) break; const M=[], rhs=[]; let sc=0;
           for(let i=0;i<k;i++){ M.push([]); for(let j=0;j<k;j++) M[i].push(dot(hist[i].ea,hist[j].ea)+(eb?dot(hist[i].eb,hist[j].eb):0)); sc=Math.max(sc,M[i][i]); }
           for(let i=0;i<k;i++){ for(let j=0;j<k;j++) M[i][j]/=sc; M[i].push(-1); rhs.push(0); }
@@ -552,13 +576,19 @@ function molEngine(){
           if(!c||c.slice(0,k).some(v=>!(Math.abs(v)<50))){ hist.shift(); continue; }       // ill-conditioned: forget the oldest step and try again
           Ga=new Float64Array(n*n); Gb=unres?new Float64Array(n*n):Ga; for(let i=0;i<k;i++){ const h=hist[i], ci=c[i]; for(let q=0;q<n*n;q++){ Ga[q]+=ci*h.Fa[q]; if(unres) Gb[q]+=ci*h.Fb[q]; } }
           break; } }
+      if(shift){ Ga=shifted(Ga,Da,shift); Gb=unres?shifted(Gb,Db,shift):Ga; }
       let r=diagF(Ga,X,n,m); Ca=r.C; epsA=r.eps;
       if(unres){ r=diagF(Gb,X,n,m); Cb=r.C; epsB=r.eps;
         if(first&&opts.mix&&na===nb&&na<m){ const h=na-1, l=na, c=Math.SQRT1_2;       // break the spin symmetry: mix the highest filled and lowest empty orbital, opposite ways for the two spins
           Ca=Float64Array.from(Ca); Cb=Float64Array.from(Cb);
           for(let a=0;a<n;a++){ const x=Ca[a*m+h], y=Ca[a*m+l]; Ca[a*m+h]=c*(x+y); Ca[a*m+l]=c*(y-x); const u=Cb[a*m+h], w=Cb[a*m+l]; Cb[a*m+h]=c*(u-w); Cb[a*m+l]=c*(w+u); } } }
       else{ Cb=Ca; epsB=epsA; }
-      Da=densOf(Ca,n,m,occA); Db=unres?densOf(Cb,n,m,occB):Da; first=false; }
+      Da=densOf(Ca,n,m,occA); Db=unres?densOf(Cb,n,m,occB):Da; first=false; } };
+    iterate(maxit,0);
+    if(!conv&&!opts.noRescue){ hist.length=0; still=0; iterate(400,0.5);      // not settled: start again from where it got to, with the empty orbitals shifted up
+      if(conv){ const off=(F,Ds,occ)=>{ const d=densOf(diagF(F,X,n,m).C,n,m,occ); let e=0; for(let i=0;i<n*n;i++) e=Math.max(e,Math.abs(d[i]-Ds[i])); return e; };      // a shifted field can settle with an empty level below a filled one:
+        if(off(Fa,Da,occA)>1e-4||(unres&&off(Fb,Db,occB)>1e-4)) conv=false; } }      // then the density is not the lowest filling of its own field, and the solution does not count
+
     const t2=Date.now();
     if(opts.light&&!pm.mp2) return {Etot,conv,n,D0:{Da,Db},Da,Db,B,S};
     /* orbitals and energies of the final, unextrapolated Fock matrix */
@@ -582,6 +612,7 @@ function molEngine(){
     const dv=[0,0,0]; atoms.forEach(a=>{ dv[0]+=a.Z*a.x; dv[1]+=a.Z*a.y; dv[2]+=a.Z*a.z; });
     for(let d=0;d<3;d++) dv[d]-=dot(D,DP[d]);
     R.dipoleVec=dv.map(v=>v*2.541746); R.dipole=Math.hypot(dv[0],dv[1],dv[2])*2.541746;
+    const mq=[0,0,0]; atoms.forEach((a,i)=>{ mq[0]+=charges[i]*a.x; mq[1]+=charges[i]*a.y; mq[2]+=charges[i]*a.z; }); R.dipoleQ=mq.map(v=>v*2.541746);      // the Mulliken charges as point charges
     const sz=(na-nb)/2; let s2=sz*(sz+1)+nb;
     if(R.unrestricted){ const SCb=mm(S,Cb,n,n,m); for(let i=0;i<na;i++) for(let j=0;j<nb;j++){ let o=0; for(let a=0;a<n;a++) o+=C[a*m+i]*SCb[a*m+j]; s2-=o*o; } } else s2=0;
     R.S2=s2;
@@ -804,7 +835,7 @@ function molEngine(){
   }
   const pack=R=>({n:R.n,nocc:R.nocc,nalpha:R.nalpha,nbeta:R.nbeta,Ne:R.Ne,charge:R.charge,mult:R.mult,unrestricted:R.unrestricted,method:R.method,basis:R.basis,label:R.label,general:true,
     eps:Array.from(R.eps),epsB:R.unrestricted?Array.from(R.epsB):null,Etot:R.Etot,Escf:R.Escf,Emp2:R.Emp2,Enuc:R.Enuc,Exc:R.Exc,conv:R.conv,iters:R.iters,charges:R.charges,spins:R.spins,comp:R.comp,compB:R.compB||null,
-    dipole:R.dipole,dipoleVec:R.dipoleVec,S2:R.S2,gridPoints:R.gridPoints||0,gridElectrons:R.gridElectrons,tInt:R.tInt,tScf:R.tScf,tMp2:R.tMp2||0});
+    dipole:R.dipole,dipoleVec:R.dipoleVec,dipoleQ:R.dipoleQ,S2:R.S2,gridPoints:R.gridPoints||0,gridElectrons:R.gridElectrons,tInt:R.tInt,tScf:R.tScf,tMp2:R.tMp2||0});
   const cacheG={};
   function runG(msg,progress){
     const atoms=msg.atoms, o=genOpts(msg), key=JSON.stringify(o)+atoms.map(a=>a.Z+":"+a.x.toFixed(5)+","+a.y.toFixed(5)+","+a.z.toFixed(5)).join(";");
@@ -830,10 +861,10 @@ function molEngine(){
     const R=st.R&&st.Rkey===st.atoms.map(a=>a.x+","+a.y+","+a.z).join(";")?st.R:solveG(st.atoms,Object.assign({},st.opts,{D0:st.D})); st.D=R.D0;
     if(!st.wpos||st.wmo.some((v,k)=>v>=(st.wspin[k]<0?R.nbeta:R.nalpha))){ const S=sampleG(R,st.atoms,st.K,null); st.wpos=S.pos; st.wmo=S.mo; st.wspin=S.spin; }
     const W=walkG(R,st.atoms,st), out=pack(R);
-    return Object.assign(out,{id:st.id,md:true,atoms:st.atoms.map(a=>[a.x,a.y,a.z]),time:st.time,ekin:st.ekin||0,temp:st.temp||0,solo:null,pos:st.wpos.slice(),mo:st.wmo,spin:st.wspin,rho:W.rho,near:W.near});
+    return Object.assign(out,{id:st.id,md:true,start:st.start||null,atoms:st.atoms.map(a=>[a.x,a.y,a.z]),time:st.time,ekin:st.ekin||0,temp:st.temp||0,solo:null,pos:st.wpos.slice(),mo:st.wmo,spin:st.wspin,rho:W.rho,near:W.near});
   }
   function mdStartG(msg){ md={id:msg.id,gen:true,opts:genOpts(msg),atoms:msg.atoms.map(a=>({Z:a.Z,x:a.x,y:a.y,z:a.z})),m:msg.atoms.map(a=>a.m),v:new Float64Array(msg.atoms.length*3),
-    dt:msg.dt,T:msg.T,gamma:msg.gamma,K:msg.K,time:0,D:null,F:null,hold:null}; const R=solveG(md.atoms,Object.assign({},md.opts,{light:true})); md.D=R.D0; return md; }
+    dt:msg.dt,T:msg.T,gamma:msg.gamma,K:msg.K,time:0,D:null,F:null,hold:null}; mdRelax(md,msg); const R=solveG(md.atoms,Object.assign({},md.opts,{light:true})); md.D=R.D0; return md; }
   /* what the page can ask before it runs anything. Citations as listed by the Basis Set Exchange for each set
      (Pritchard, Altarawy, Didier, Gibson and Windus, J. Chem. Inf. Model. 59, 4814 (2019)); exponents and coefficients are unchanged. */
   const BASIS_CITE={

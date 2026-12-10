@@ -35,7 +35,7 @@ Why it matters in class:
 - **A simulation is not an experiment.** When the solved ionisation energy of sodium is 5.38 eV and the measured one is 5.14 eV, the measured one is the fact and the solved one is a model's answer. Students should say which they are quoting.
 - **Disagreement is information.** The solved values usually follow the measured trend with an offset. Asking "does the model get the trend right? the number right? why not exactly?" is the scientific skill.
 - **Different labels deserve different trust.** A reaction in the Sandbox runs on estimated bond rules. It shows the kind of thing that happens (radicals, chains, heat). It is not a source for a reaction rate. The page says this itself, and lesson 8 makes students find where.
-- **The same word can mean different quantities.** The **Radius** tile shows where the outermost orbital's density peaks (solved) and, under it, the measured atomic radius, "a different definition of size" in the page's words. They are not expected to be equal.
+- **The same word can mean different quantities.** The **Radius** tile shows where the outermost orbital's density peaks (solved) and, under it, the covalent radius (Cordero 2008), half a measured bond length, "a different definition of size" in the page's words. They are not expected to be equal.
 
 ## Devices, browsers and projectors
 

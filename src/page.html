@@ -294,6 +294,7 @@ tr.static{cursor:default} tr.static:hover{background:none}
 #brushTag:empty{display:none}
 .chips .help.wide{flex:1 1 100%}
 .app.wide .viewp{--fs-1:12px;--fs-2:14px;--fs-3:15px;--fs-4:17px;font-size:var(--fs-3)}      /* Focus view is read from the back of the room */
+.ring{position:absolute;transform:translate(-50%,-50%);border:1px dashed var(--text);border-radius:50%;opacity:.75;pointer-events:none}
 .tag{position:absolute;transform:translate(-50%,-100%);padding:0 var(--sp-2);font-size:var(--fs-2);cursor:pointer;color:var(--text);white-space:nowrap;touch-action:none}
 .tag.on{border-color:var(--accent);color:var(--accent)}
 .brush{position:absolute;border:1.5px solid var(--bc,var(--accent));border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--bg) 60%,transparent)}
@@ -478,7 +479,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
         <section class="panel grp" data-grp="atom">
           <header class="ph"><span class="label">One atom</span><span class="help ph-meta">any of the 118 elements</span></header>
           <div class="body"><div class="row"><button class="btn" id="oneAtom"></button><span class="help grow">choose the element in the picker below</span></div></div>
-          <header class="ph sub"><span class="label">Atoms side by side</span><span class="help ph-meta">compare radii</span></header>
+          <header class="ph sub"><span class="label">Atoms side by side</span><span class="help ph-meta">compare radii · ring = outer-orbital peak (the Radius tile)</span></header>
           <div class="body"><div class="row" id="rowBtns"></div></div>
         </section>
         <section class="panel grp" data-grp="molecule">
@@ -486,7 +487,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <div class="body"><div class="row" id="molBtns"></div>
             <div class="row"><span class="label wide">Heavier atoms and radicals · computed geometries</span><span id="qmBtns" class="row"></span></div>
             <div class="row"><span class="label wide">Larger or heavier · solved where they fit, else separate atoms</span><span id="bigBtns" class="row"></span></div>
-            <p class="prose">The first and last lists use measured bond lengths and angles. The middle list holds second-row molecules and radicals whose shapes were computed, not measured (MP2/6-31G(d), from the G2/97 test set), and says so. Method, in the settings, chooses how a molecule is solved. <span id="listHelp">Point at a button, or reach it with Tab, to read its bond length above.</span></p></div>
+            <p class="prose">Measured or computed geometries; each molecule's label says which: a computed one reads "computed geometry" with its method. The middle list holds second-row molecules and radicals, all at computed shapes (MP2/6-31G(d) from the G2/97 test set, or recomputed for this page with CCSD(T) or PBE0); hydrogen peroxide and naphthalene in the other lists are computed too. Method, in the settings, chooses how a molecule is solved. <span id="listHelp">Point at a button, or reach it with Tab, to read its bond length above.</span></p></div>
         </section>
         <section class="panel grp" data-grp="crystal">
           <header class="ph"><span class="label">Crystals</span><span class="help ph-meta">measured lattices</span></header>
@@ -800,10 +801,10 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           </ul>
           <h4>Measured</h4>
           <ul class="prose">
-            <li><b>Element data</b>: the measured ionisation energy, atomic radius and electronegativity shown beside the solved values.</li>
-            <li><b>Molecules and crystals</b>: measured bond lengths, angles and lattice constants set where the atoms start. The exception is the list of second-row molecules and radicals, whose starting shapes are computed (MP2/6-31G(d) geometries of the G2/97 test set, Curtiss and others 1997) and say so; their ionisation energies shown as measured are measured.</li>
+            <li><b>Element data</b>: the measured first ionisation energy (to lawrencium), the covalent radius (Cordero and others 2008, from measured bond lengths; none for the noble gases), the ionic radius of ions in crystals (Shannon 1976) and the Pauling electronegativity, shown beside the solved values; the mass number of the most abundant isotope (the longest-lived where none occurs in nature) and its measured nuclear charge radius where one exists. Configurations, categories and states from rutherfordium on are predictions and say so.</li>
+            <li><b>Molecules and crystals</b>: measured bond lengths, angles and lattice constants set where the atoms start, wherever a measured geometry is embedded; buckminsterfullerene is built from its two measured bond lengths. The rest start from computed shapes and say so with the method: the second-row molecules and radicals (MP2/6-31G(d) geometries of the G2/97 test set, Curtiss and others 1997; O₂, Cl₂, NaCl and NO from CCSD(T), SO₂ from PBE0, computed for this page), hydrogen peroxide (CCSD(T)/cc-pVTZ) and naphthalene (B3LYP/def2-SVP). Ionisation energies and dipole moments shown as measured are measured (NIST CCCBDB); a measured ionisation energy is the adiabatic one.</li>
             <li><b>Life structures</b>: atom positions measured by X-ray crystallography, from the Protein Data Bank. Each atom is drawn with its own solved cloud. The structure is not solved as a whole and forces are not offered.</li>
-            <li><b>The nucleus</b>: drawn from its measured charge density. An exponential for the proton, a Gaussian for the lightest nuclei, and a flat core with a soft skin for the rest.</li>
+            <li><b>The nucleus</b>: a model of its charge density, sized by the measured charge radius where one exists (Angeli and Marinova 2013 for the default isotope of most elements; CODATA 2018 for the proton) and by a fit to measured radii, labelled estimated, for the rest. An exponential for the proton, a Gaussian for the lightest nuclei, and for the rest a Fermi model, a flat core with a soft skin of a typical measured thickness.</li>
           </ul>
           <h4>Published models</h4>
           <ul class="prose">
@@ -817,7 +818,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <h4>Estimated</h4>
           <ul class="prose">
             <li><b>Bonds while forces run</b> (Forces from: Electron clouds + bond rules): how many bonds an atom makes, how strong and how long they are, from measured radii, electronegativities and melting points. Bonds form, break and swap partners; energy is tracked through every change. These are this page's own rules, not a published reactive force field: they show which bonds can form and roughly how much energy that releases, while rates and products are not quantitative.</li>
-            <li><b>Lines under a published model</b>: Tersoff and Stillinger–Weber have no bond list, so atoms closer than 1.18 times the sum of their measured covalent radii are drawn joined and counted in the tally, for the eye only.</li>
+            <li><b>Lines under a published model</b>: Tersoff and Stillinger–Weber have no bond list, so atoms closer than 1.18 times the sum of their covalent radii (Cordero 2008, from measured bond lengths) are drawn joined and counted in the tally, for the eye only.</li>
             <li><b>Nuclear radii</b> with no direct measurement: a fit to measured radii, good to about 1 percent.</li>
             <li><b>Proton and neutron masses</b>, and the stability verdicts, under changed constants.</li>
           </ul>
@@ -847,7 +848,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           </ul>
           <h4>Known gaps</h4>
           <ul class="prose">
-            <li>Atoms: the functional is approximate (first ionisation energies miss the measured values by about a third of an electronvolt on average with both switches on). No spin–orbit splitting, no term splittings, a point nucleus. Negative ions that this model does not bind are refused. Relativity is set aside while Electromagnetism is changed.</li>
+            <li>Atoms: the functional is approximate (first ionisation energies miss the measured values by 0.31 eV on average with both switches on, 0.58 eV with spin only, 0.59 eV with relativity only and 0.71 eV with neither; the next ionisation energy of an ion by 2.8 % on average with both switches on). No spin–orbit splitting, no term splittings, a point nucleus. Negative ions that are unbound in reality or in this model (N⁻, Ar⁻, for example) are refused. Relativity is set aside while Electromagnetism is changed.</li>
             <li>Molecules: no relativity, no f functions, no excited states. Every method and basis set here is approximate; harmonic frequencies usually lie above measured bands. MP2 corrects the energy only, and its forces are slow. Orbital files (cube, Molden) are not written for unrestricted solutions or for basis sets with spherical d functions (def2-SVP, and STO-3G beyond calcium).</li>
             <li>The optimiser finds the nearest resting shape downhill, not the lowest of all; there is no search for transition states. Floppy molecules converge slowly and their lowest frequencies are rough.</li>
             <li>Quantum forces at every step are limited to small molecules (about 30 basis functions with Hartree–Fock). Larger scenes run with pair forces.</li>
@@ -881,7 +882,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <ul class="prose">
             <li><b>The mode row</b> chooses what the left column lists. Click an entry to load a scene, or in Tours to play a simulation. The scene table below it lists the atoms; the Element picker changes the selected one, shows one atom alone in Atom mode, and with the Add pen chooses what the pen drops.</li>
             <li><b>The top bar</b> names the scene and shows four tiles. The tiles change with the kind of scene. Click or tap a tile, or press Enter on it, to open a note under the bar that says in plain words what the number means and where it comes from.</li>
-            <li><b>Run</b> under the view lets the atoms move; Space does the same. Pause holds them exactly where they are, and Run carries on with the clock, the energy trace and the heat kept (a molecule on quantum forces starts again from rest). Temperature and the Thermostat sit beside it. The bar is hidden where forces cannot run: a single atom and Life structures.</li>
+            <li><b>Run</b> under the view lets the atoms move; Space does the same. Pause holds them exactly where they are, and Run carries on with the clock, the energy trace and the heat kept (a molecule on quantum forces starts again from rest). A library molecule at its library shape is first moved to the resting shape of the method that moves it, and starts with random velocities for the set temperature: a measured shape is not the method's own resting shape, and starting from it would turn the difference in energy into heat. The status line gives both bond lengths. If the method's solution jumps between two states from one step to the next, the run stops and says so. Temperature and the Thermostat sit beside it. The bar is hidden where forces cannot run: a single atom and Life structures.</li>
             <li><b>In the view</b>: drag to rotate, scroll or pinch to zoom, Shift + drag or right-drag to pan, double-click or double-tap to re-centre and straighten. Click or tap an atom to select and name it. From the keyboard, Tab to the view and use the arrow keys, + and −, 0 and 1, 2, 3. Spin, at the top right, turns the slow rotation on or off; it is held while a pen is selected, for a flat sheet, for a row of atoms and while a molecule moves.</li>
             <li><b>Pens</b> on the left edge of the view (a row across its top on a phone) add, erase, collect, push, heat and cool. One click or tap acts once; hold or drag for more. With a pen selected, right-drag or Alt + drag still rotates. Shift + scroll, [ ] or the Pen size slider resizes the pen and Esc puts it down.</li>
             <li><b>Scene, Atom and Nucleus</b> at the top right of the view zoom to each level; pressing the lit one again straightens the view.</li>
@@ -942,13 +943,17 @@ function neutralConfig(Ne){
   if(EXC[Ne]) Object.assign(c,EXC[Ne]);
   return c;
 }
-function configFor(Z,q){
+function configFor(Z,q,mk){
   let c;
-  if(q<=0) c=neutralConfig(Z-q);
-  else{ c=neutralConfig(Z);
+  if(mk===undefined) mk=modeKey(atomMode());
+  if(q===1&&ION1[mk]&&ION1[mk][Z]){ c=neutralConfig(Z);      // the lowest +1 ion in this treatment, where it is not the one the removal rule gives (tools/atom-modes-table.js): Ni⁺ 3d⁹, Lu⁺ 4f¹⁴ 6s²
+    for(const t of ION1[mk][Z].split(" ")){ const m=t.match(/^(\d[spdf])([+-]\d+)$/); c[m[1]]=(c[m[1]]||0)+(+m[2]); } }
+  else if(q<=0) c=neutralConfig(Z-q);
+  else{ c=neutralConfig(Z);   // valence electrons go first (highest n, then highest l: ns, (n-1)d, (n-2)f), the noble-gas core only after them; same rule as groundConfig() in solver.js
+    const core=neutralConfig((NOBLE.find(g=>g[0]<Z)||[0])[0]);
     for(let i=0;i<q;i++){ let best=null;
-      for(const k in c){ if(c[k]<=0)continue; const n=+k[0], l=LET.indexOf(k[1]);
-        if(!best||n>best.n||(n===best.n&&l>best.l)) best={k,n,l}; }
+      for(const k in c){ if(c[k]<=0)continue; const n=+k[0], l=LET.indexOf(k[1]), v=c[k]>(core[k]||0)?1:0;
+        if(!best||v>best.v||(v===best.v&&(n>best.n||(n===best.n&&l>best.l)))) best={k,n,l,v}; }
       if(best) c[best.k]--; }
   }
   const out=[];
@@ -1008,9 +1013,13 @@ const modeOpt=(m,o)=>{ o=o||{}; if(m.spin) o.spin=true; if(m.rel) o.rel=true; re
 const MODE_SHORT={"":"spins paired · non-relativistic",s:"spin-polarised · non-relativistic",r:"spins paired · scalar-relativistic",sr:"spin-polarised · scalar-relativistic"};
 const atomMethod=(m,short)=>{ m=m||atomMode(); return short?(m.spin?"local spin density approximation":"local density approximation")+(m.rel?", scalar-relativistic":""):
   "Kohn–Sham equations for a spherical atom, "+(m.spin?"local spin density approximation with Hund's-rule occupations":"local density approximation")+" (Vosko–Wilk–Nusair 1980)"+(m.rel?", scalar-relativistic radial equation of Koelling and Harmon (1977)":", non-relativistic")+", with the tail correction of Latter (1955) to the potential far from the atom"; };
+/* a negative ion is refused when it is unbound in reality (measured electron affinity zero, negative or not measured: ELX.noAnion,
+   from mendeleev) or in this model (its highest filled level is not below -0.01 eV) */
+const anionWhy=Z=>ELX.noAnion[Z]==="ea<=0"?"its measured electron affinity is negative":ELX.noAnion[Z]?"no measured electron affinity shows that it binds an extra electron":"";
 function species(Z,q,cfg){
   const md=atomMode(), mk=modeKey(md), k0=Z+"_"+q+(cfg?"_"+cfgKey(cfg):""), k=k0+"|"+mk; if(k in SP) return SP[k];
-  const subs=cfg?cfg.map(x=>({n:x.n,l:x.l,occ:x.occ})):configFor(Z,q), have={}; subs.forEach(s=>have[key(s.n,s.l)]=1);
+  if(q<0&&ELX.noAnion[Z]) return SP[k]=null;
+  const subs=cfg?cfg.map(x=>({n:x.n,l:x.l,occ:x.occ})):configFor(Z,q,mk), have={}; subs.forEach(s=>have[key(s.n,s.l)]=1);
   const nmax=Math.max(...subs.map(s=>s.n)), virt=[];
   for(let n=1;n<=Math.min(7,nmax+2);n++) for(let l=0;l<Math.min(n,4);l++) if(!have[key(n,l)]) virt.push({n,l});
   virt.sort((a,b)=>(a.n+a.l)-(b.n+b.l)||a.n-b.n);
@@ -1028,6 +1037,7 @@ function species(Z,q,cfg){
   sp.extent=extentOf(cdfOf(sp.tot));
   sp.out=sp.subs.reduce((b,s)=>(s.n>b.n||(s.n===b.n&&s.l>b.l))?s:b,sp.subs[0]);
   sp.homo=sp.subs.reduce((b,s)=>s.E>b.E?s:b,sp.subs[0]);
+  if(q<0){ const top=Math.max(...sp.subs.map(o=>sp.pol?Math.max(o.up>0?o.Eup:-Infinity,o.dn>0?o.Edn:-Infinity):o.E)); if(!(top*27.2114<-0.01)) return SP[k]=null; }   // the extra electron is not bound in this model
   sp.cfg=configText(subs,sp.Ne);
   sp.unpaired=sp.subs.reduce((u,s)=>u+(s.occ<=s.cap/2?s.occ:s.cap-s.occ),0);
   return SP[k]=sp;
@@ -1046,11 +1056,16 @@ const etotOpt=m=>modeKey(m)?modeOpt(m,{latter:false,lda:true,accurate:true}):{la
 function etot(Z,q){
   const m=atomMode(), k=Z+"_"+q+"|"+modeKey(m); if(k in ETOT) return ETOT[k];
   if(Z-q===0) return ETOT[k]=0;
-  let v=NaN; try{ const r=SOLVER.solve(Z,configFor(Z,q),[],etotOpt(m)); if(r.ok&&r.converged) v=r.Etot*27.2114; }catch(e){}
+  let v=NaN; try{ const r=SOLVER.solve(Z,configFor(Z,q,modeKey(m)),[],etotOpt(m)); if(r.ok&&r.converged) v=r.Etot*27.2114; }catch(e){}
   return ETOT[k]=v;
 }
 /* the solved first ionisation energy and outer-orbital radius of a neutral atom in the treatment now chosen: columns 8 and 9 of ELD
    for the original solver, the generated table ELM (tools/atom-modes-table.js) for the others */
+/* mean error of the solved ionisation energies in each treatment, for the tooltip (computed against mendeleev 1.4.0):
+   atom  mean |solved - measured| first ionisation energy in eV, the 103 elements with a measured value (Z 1 to 103)
+   ion   mean |solved - measured| / measured in %, the energy to remove the next electron from the 92 ions (+1 to +3, Z 2 to 103)
+         whose configuration pymatgen tabulates and which the page reproduces */
+const IE_ERR={"":{atom:"0.71",ion:"8.6"},s:{atom:"0.58",ion:"7.5"},r:{atom:"0.59",ion:"4.1"},sr:{atom:"0.31",ion:"2.8"}};
 const modelIE=(Z,mk)=>mk?ELM[mk].ie[Z-1]:ELD[Z-1][8], modelRp=(Z,mk)=>mk?ELM[mk].rp[Z-1]:ELD[Z-1][9];
 function ionization(sp){
   if(sp.ie!==undefined) return sp.ie;
@@ -1091,9 +1106,12 @@ const ROWS={
 };
 const T=1/Math.sqrt(3);
 function ringSites(R,n,phase){ const o=[]; for(let i=0;i<n;i++){ const a=phase+i*2*Math.PI/n; o.push([R*Math.cos(a),R*Math.sin(a),0]); } return o; }
-function c60(){ const p=(1+Math.sqrt(5))/2, base=[[0,1,3*p],[1,2+p,2*p],[p,2,2*p+1]], out=[], seen={};
-  for(const b of base) for(let c=0;c<3;c++) for(let s=0;s<8;s++){ const v=[b[c%3],b[(c+1)%3],b[(c+2)%3]].map((x,i)=>x*((s>>i)&1?-1:1));
-    const k=v.map(x=>x.toFixed(4)).join(); if(!seen[k]){ seen[k]=1; out.push(v.map(x=>x*0.7125)); } }
+/* C60 from its two measured bond lengths (1.45 A, the 60 bonds round the pentagons; 1.40 A, the 30 between two hexagons: the
+   experimental values quoted in ASE's ase/data/extra_molecules.py). An icosahedron of edge E = 1.40 + 2 x 1.45 = 4.30 A is cut at
+   each corner: one atom on every edge, 1.45 A from each end. */
+function c60(){ const p=(1+Math.sqrt(5))/2, L5=1.45, L6=1.40, E=L6+2*L5, V=[], out=[];
+  for(let c=0;c<3;c++) for(const a of [1,-1]) for(const b of [p,-p]){ const v=[0,a,b]; V.push([v[(3-c)%3],v[(4-c)%3],v[(5-c)%3]].map(x=>x*E/2)); }      // cyclic permutations of (0, ±1, ±φ)
+  for(const A of V) for(const B of V){ const d=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]); if(Math.abs(d-E)<1e-6) out.push(A.map((x,i)=>x+L5/E*(B[i]-x))); }
   return out; }
 const MOLS={
   h2:{name:"H₂",ie:15.43,dip:0,label:"Hydrogen · H–H 0.741 Å",g:[[1,0,[[0.3707,0,0],[-0.3707,0,0]]]]},
@@ -1106,7 +1124,7 @@ const MOLS={
   co2:{name:"CO₂",ie:13.78,dip:0,label:"Carbon dioxide · C=O 1.160 Å",g:[[6,0,[[0,0,0]]],[8,0,[[1.16,0,0],[-1.16,0,0]]]]},
   c2h4:{name:"C₂H₄",ie:10.51,dip:0,label:"Ethylene · C=C 1.339 Å",g:[[6,0,[[0.6695,0,0],[-0.6695,0,0]]],[1,0,[[1.2342,0.9288,0],[1.2342,-0.9288,0],[-1.2342,0.9288,0],[-1.2342,-0.9288,0]]]]},
   c6h6:{name:"C₆H₆",ie:9.24,dip:0,label:"Benzene · C–C 1.397 Å",g:[[6,0,ringSites(1.397,6,0)],[1,0,ringSites(2.484,6,0)]]},
-  c60:{name:"C₆₀",label:"Buckminsterfullerene · 60 carbon atoms in a cage",g:[[6,0,c60()]]}
+  c60:{name:"C₆₀",dip:0,label:"Buckminsterfullerene · 60 carbon atoms in a cage · C–C 1.40 and 1.45 Å",prov:"measured bond lengths (two kinds)",g:[[6,0,c60()]]}
 };
 /*__GEOM__*/
 const GEO=geomLib(); Object.assign(MOLS,GEO.MOLS,GEO.BIG,GEO.QM);      // GEO.QM: second-row molecules and radicals at computed geometries (tools/qm-library.py), labelled as such
@@ -1211,7 +1229,7 @@ function cellPos(Z){
 }
 function block(Z){ const [r,c]=cellPos(Z); if(r>=9) return 3; if(Z===2||c<=2) return 0; return c<=12?2:1; }
 const PROP={
-  radius:{name:"Outer orbital radius",unit:"Å",model:Z=>modelRp(Z,modeKey(atomMode()))*A0/0.529177,meas:Z=>ELD[Z-1][2]?ELD[Z-1][2]/100:null,measName:"measured atomic radius",f:v=>fmtNum(v,2)},
+  radius:{name:"Outer orbital radius",unit:"Å",model:Z=>modelRp(Z,modeKey(atomMode()))*A0/0.529177,meas:Z=>ELD[Z-1][2]?ELD[Z-1][2]/100:null,measName:"covalent radius (Cordero 2008)",f:v=>fmtNum(v,2)},
   ie:{name:"First ionisation energy",unit:"eV",model:Z=>modelIE(Z,modeKey(atomMode()))*HA/27.2114,meas:Z=>ELD[Z-1][3],measName:"measured",f:v=>fmtEnergy(v)},
   en:{name:"Electronegativity (Pauling)",unit:"",model:null,meas:Z=>ELD[Z-1][1],measName:"measured",f:v=>fmtNum(v,2)}
 };
@@ -1232,7 +1250,7 @@ function paintTable(){
   if(val) for(let Z=1;Z<=118;Z++){ const v=val(Z); if(v!=null){ lo=Math.min(lo,v); hi=Math.max(hi,v); } }
   for(let Z=1;Z<=118;Z++){ const b=ptBtn[Z], d=ELD[Z-1];
     b.className=(Z===onZ?"on":S.groups.some(x=>x.Z===Z)?"in":"")+(ptQ?(ptHit(Z)?" hit":" miss"):""); b.tabIndex=Z===onZ?0:-1; b.setAttribute("aria-pressed",Z===onZ);      // one tab stop: the selected cell
-    let tip=Z+" "+NAME[Z-1]+" · "+d[4]+" · "+fmtMass(d[0],"atom");
+    let tip=Z+" "+NAME[Z-1]+" · "+d[4]+(Z>=104?" (predicted)":"")+" · "+atomWeight(Z);
     if(val){ const v=val(Z);
       if(v==null){ b.style.setProperty("--cell",THEME.panel); b.style.setProperty("--ink",THEME.faint); b.style.setProperty("--blk",THEME.panel); }
       else{ const t=(v-lo)/(hi-lo), h0=THEME.rgb(THEME.heat0), h1=THEME.rgb(THEME.heat1), m=i=>Math.round(h0[i]+(h1[i]-h0[i])*t);
@@ -1322,11 +1340,11 @@ function setElement(Z){
 function setCharge(i,dq){
   const g=S.groups[i], want=g.q+dq, q=clampQ(g.Z,want), lim=q!==want?SYM[g.Z-1]+" can carry a charge from "+fmtChargeNum(clampQ(g.Z,-9))+" to "+fmtChargeNum(clampQ(g.Z,9))+" here":"";
   if(q===g.q){ if(lim) say(lim+", so it stays at "+fmtChargeNum(q)+".",{bad:true}); return; }
-  if(!species(g.Z,q)){ say(symQ(g.Z,q)+" (charge "+fmtChargeNum(q)+") does not hold together in this model, so the charge was left unchanged.",{bad:true}); return; }
+  if(!species(g.Z,q)){ say(symQ(g.Z,q)+" (charge "+fmtChargeNum(q)+") does not hold together in this model, so the charge was left unchanged"+(q<0&&anionWhy(g.Z)?": "+anionWhy(g.Z)+".":"."),{bad:true}); return; }
   startDrop(); g.q=q; g.occ=null; g.solo=null; g.soloM=null; S.active=i; say(lim?lim+", so it was set to "+fmtChargeNum(q)+".":""); structural(S.recipe.kind==="row");
 }
 function setElectrons(i,n){ const g=S.groups[i]; n=Math.round(n); if(!(n>=1)) return; const q=g.Z-n; if(q===g.q&&!g.occ) return;
-  if(q<-1||!species(g.Z,q)){ say(SYM[g.Z-1]+" cannot hold "+n+" electrons in this model; the most it binds is "+(g.Z+1)+".",{bad:true}); return; }
+  if(q<-1||!species(g.Z,q)){ const most=species(g.Z,-1)?g.Z+1:g.Z; say(SYM[g.Z-1]+" cannot hold "+n+" electrons in this model; the most it binds is "+most+(most===g.Z&&anionWhy(g.Z)?" ("+anionWhy(g.Z)+")":"")+".",{bad:true}); return; }
   startDrop(); g.q=q; g.occ=null; g.solo=null; g.soloM=null; S.active=i; say(""); structural(S.recipe.kind==="row"); }
 /* type a different filling into the orbital book: any occupation the atom can hold, ground state or not */
 function setOcc(id,n){
@@ -1354,7 +1372,9 @@ function shownOrbs(g){ const sp=g.sp; if(!g.solo) return sp.subs; const o=sp.orb
 function shownExtent(g){ return g.solo?Math.max(...shownOrbs(g).map(o=>o.extent)):g.sp.extent; }
 function layoutScene(){
   S.groups.forEach(g=>{ g.sp=(g.occ&&species(g.Z,g.q,g.occ))||(g.occ=null,species(g.Z,g.q))||species(g.Z,g.q=0); if(g.solo&&!g.sp.orbs.some(o=>o.id===g.solo)){ g.solo=null; g.soloM=null; } });
-  if(S.recipe.kind==="row"){ let x=0; S.groups.forEach((g,i)=>{ if(i) x+=(S.groups[i-1].sp.extent+g.sp.extent)*0.95; g.sites=[[x,0,0]]; }); }
+  if(S.recipe.kind==="row"){ let x=0; const G=S.groups, rp=g=>g.sp.out.rpeak; let k=2;      // spacing in proportion to the outer-orbital peaks (the Radius tile), widened as a whole until no two clouds overlap
+    for(let i=1;i<G.length;i++) k=Math.max(k,0.95*(G[i-1].sp.extent+G[i].sp.extent)/(rp(G[i-1])+rp(G[i])));
+    G.forEach((g,i)=>{ if(i) x+=k*(rp(G[i-1])+rp(g)); g.sites=[[x,0,0]]; }); }
   let n=0,cx=0,cy=0,cz=0; S.groups.forEach(g=>g.sites.forEach(s=>{ n++; cx+=s[0]; cy+=s[1]; cz+=s[2]; })); cx/=n; cy/=n; cz/=n; nAtoms=n;
   sceneR=0;
   S.groups.forEach(g=>{ const ext=shownExtent(g); g.pos=g.sites.map(s=>{ const p=[(s[0]-cx)*S.spacing,(s[1]-cy)*S.spacing,(s[2]-cz)*S.spacing];
@@ -1473,19 +1493,20 @@ function smColor(k){
   return rgb(SM_TYPE[k]);
 }
 const cssRgb=c=>"rgb("+c.map(v=>Math.round(v*255)).join(",")+")";
-/* the nucleus: points sampled from its measured charge density (electron scattering) */
-const RMS_FM={"1-1":0.841,"1-2":2.128,"1-3":1.759,"2-3":1.966,"2-4":1.676,"3-6":2.59,"3-7":2.44,"4-9":2.52,"5-10":2.43,"5-11":2.41};   // measured rms charge radii, fm
+/* the nucleus: points sampled from a model charge density (exponential, Gaussian or Fermi), sized by the measured rms charge radius where one exists */
+const RMS_FM={"1-1":0.841,"1-2":2.128,"1-3":1.759,"2-3":1.966,"3-6":2.59,"5-10":2.43};   // measured rms charge radii, fm: the proton and deuteron as CODATA 2018 gives them (0.8414, 2.12799), and light isotopes other than the default
+const rmsMeasured=(Z,A)=>RMS_FM[Z+"-"+A]||(A===ELX.A[Z-1]&&ELX.R[Z])||0;   // the default isotope of each element: Angeli and Marinova, At. Data Nucl. Data Tables 99, 69 (2013), via tools/element-data.py
 const NK=16000, NUCS={};
 function ensureNucleus(Zin){
   const Z=Zin||S.groups[S.active].Z, A=Math.max(massNumber(Z),Z), key=Z+"-"+A;
   if(NUCS.fm!==FM){ for(const k in NUCS){ if(NUCS[k]&&NUCS[k].buf&&gl) gl.deleteBuffer(NUCS[k].buf); delete NUCS[k]; } NUCS.fm=FM; }
   if(NUCS[key]) return NUCS[key];
-  const t=Math.cbrt(A), meas=RMS_FM[key], rms=meas||(0.9071+1.105/(t*t)-0.548/(t*t*t*t))*t, data=new Float32Array(NK*ST); let R, shape;
+  const t=Math.cbrt(A), meas=rmsMeasured(Z,A), rms=meas||(0.9071+1.105/(t*t)-0.548/(t*t*t*t))*t, data=new Float32Array(NK*ST); let R, shape;
   const unit=()=>{ const z=2*Math.random()-1, q=Math.sqrt(1-z*z), a=Math.random()*6.2832; return [q*Math.cos(a),z,q*Math.sin(a)]; };
   let draw;
   if(A===1){ const b=rms/Math.sqrt(12); draw=()=>-b*Math.log(Math.random()*Math.random()*Math.random()); R=2.6*rms; shape="exponential"; }     // the proton's charge density falls off exponentially
   else if(A<12){ const sg=rms/Math.sqrt(3), gs=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random()); draw=()=>Math.hypot(gs(),gs(),gs())*sg; R=2.2*rms; shape="Gaussian"; }
-  else{ const a=0.52, c=Math.sqrt(Math.max(1,5/3*(rms*rms-1.4*9.8696*a*a))), rm=c+8*a; let fmax=0; for(let r=0;r<rm;r+=0.02) fmax=Math.max(fmax,r*r/(1+Math.exp((r-c)/a)));    // Fermi shape: flat core, skin 2.3 fm thick
+  else{ const a=0.52, c=Math.sqrt(Math.max(1,5/3*(rms*rms-1.4*9.8696*a*a))), rm=c+8*a; let fmax=0; for(let r=0;r<rm;r+=0.02) fmax=Math.max(fmax,r*r/(1+Math.exp((r-c)/a)));    // Fermi model: flat core, one typical skin (a = 0.52 fm, 2.3 fm from 90 % to 10 %) for every nucleus
     draw=()=>{ for(;;){ const r=Math.random()*rm; if(Math.random()*fmax<r*r/(1+Math.exp((r-c)/a))) return r; } }; R=c+2.2*a; shape="Fermi"; }
   for(let i=0;i<NK;i++){ const r=draw()*FM, u=unit(), o=i*ST; data[o]=u[0]*r; data[o+1]=u[1]*r; data[o+2]=u[2]*r; data[o+3]=data[o+4]=data[o+5]=1; data[o+6]=R*FM*0.028; }
   return NUCS[key]={Z,A,R,rms,meas:!!meas,shape,data,buf:null};
@@ -1571,6 +1592,16 @@ function bakeMol(){
     for(let k=1;k<4;k++){ const j=a+((i-a+k)%(b-a)); d[o+8+k*3]=r.pos[j*3]; d[o+9+k*3]=r.pos[j*3+1]; d[o+10+k*3]=r.pos[j*3+2]; } }
   MOL.n=n; if(gl){ if(!MOL.vbo) MOL.vbo=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,MOL.vbo); gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW); }
 }
+/* the bond the label names (F–F 1.412 Å), as it is in the shape a quantum run started from: {text:"F–F 1.32 Å (measured 1.41 Å)"} */
+function molStartBond(M,st){ const m=(M.label||"").match(/([A-Z][a-z]?)([–=≡])([A-Z][a-z]?) ([\d.]+) Å/); if(!m||!st.atoms) return null;
+  const za=SYM.indexOf(m[1])+1, zb=SYM.indexOf(m[3])+1, P=st.atoms, Zs=SIM.atoms.map(a=>a.g.Z); let best=Infinity;
+  for(let i=0;i<P.length;i++) for(let j=0;j<P.length;j++){ if(i===j||!((Zs[i]===za&&Zs[j]===zb)||(Zs[i]===zb&&Zs[j]===za))) continue; best=Math.min(best,Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1],P[i][2]-P[j][2])); }
+  if(!isFinite(best)) return null; const was=+m[4], prov=M.calc?"computed":"measured";
+  return {text:m[1]+m[2]+m[3]+" "+fmtNum(best*A0,2)+" Å ("+prov+" "+fmtNum(was,2)+" Å)",r:best*A0,was}; }
+/* may the Mulliken shares be coloured as positive and negative? Not when they are all tiny, nor when, taken as point charges, they
+   would give a dipole pointing against the solved one (a minimal basis does that for LiH, H2S and HCl) */
+function mullikenSense(r){ const q=r.charges||[]; if(!q.some(x=>Math.abs(x)>=0.05)) return "small"; if(r.charge) return "ok";
+  const a=r.dipoleVec, b=r.dipoleQ; if(!a||!b||Math.hypot(a[0],a[1],a[2])<0.05) return "ok"; return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]>0?"ok":"against"; }
 function moComp(r,i,b){ const by={}, cm=(b?r.compB:r.comp)[i]; for(const k in cm){ const [a,lab]=k.split("|"), key=SYM[molMsgAtomsZ(r,+a)-1]+" "+(r.general?lab.replace(/^\d+/,""):lab); by[key]=(by[key]||0)+cm[k]; }      // larger basis sets have several functions of one shape on an atom: their shares are added, by shape
   return Object.keys(by).map(k=>[k,by[k]]).filter(x=>x[1]>0.06).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]+" "+fmtPct(x[1])).join(" · "); }
 function molMsgAtomsZ(r,a){ return S.groups[r.groups[a]].Z; }
@@ -1590,7 +1621,7 @@ const SM_LEGEND={type:"Colour shows the kind of particle: quarks violet, the ele
   spin:`<span><i class="dot" style="--c:#4fb8ff"></i> spin ½ matter particles</span><span><i class="dot" style="--c:#ffb347"></i> spin 1 force carriers</span>`};
 function keyText(){
   const g=S.groups[S.active]; if(!g||!g.sp) return ""; const dot=c=>`<i class="dot" style="--c:${c}"></i>`, bx=bioOf();
-  if(cam.level==="nucleus") return dot(cssRgb(S.color==="sm"?smColor("p"):rgb(groupHex(S.active)).map(v=>v*.6+.4)))+"nucleus · each dot samples its charge density · "+(()=>{ const N=ensureNucleus(); return C0.strong!==1?"radius scaled for the changed strong force":N.meas?"measured":"measured shape, estimated radius"; })();
+  if(cam.level==="nucleus") return dot(cssRgb(S.color==="sm"?smColor("p"):rgb(groupHex(S.active)).map(v=>v*.6+.4)))+"nucleus · each dot samples its charge density · "+(()=>{ const N=ensureNucleus(); return C0.strong!==1?"radius scaled for the changed strong force":N.meas?"model shape, measured radius":"model shape, estimated radius"; })();
   if(S.color==="sm"){ if(S.sm!=="type") return SM_LEGEND[S.sm];
     const lep=PART[C0.lep].name.toLowerCase(); let ne=0; S.groups.forEach(x=>ne+=x.sp.Ne*x.sites.length);
     return dot(cssRgb(smColor(C0.lep)))+lep+" · each dot is one place "+(C0.lep==="e"?"an ":"a ")+lep+" could be found: "+fmtCountOf(drawnPoints(),"dot","dots")+" for "+fmtCountOf(ne,lep,lep+"s"); }
@@ -1661,7 +1692,9 @@ function simStart(){
   const n=SIM.atoms.length; SIM.qNext=null; SIM.on=true; SIM.time=0; SIM.trace=[]; SIM.comp=[]; SIM.compKeys=[]; SIM.hold=null; SIM.id=++MOL.id; SIM.warn="";
   let nb=0; S.groups.forEach(g=>nb+=(g.Z>2?5:1)*g.sites.length);
   if(molActive()&&molLive()&&MOL.worker){ SIM.mode="quantum"; clearTimeout(MOL.timer); MOL.pending=false; const gen=molSetup().gen; if(gen) nb=Math.max(nb,molSetup().nbf);
-    MOL.worker.postMessage(Object.assign({type:"md",id:SIM.id,atoms:SIM.atoms.map(a=>({Z:a.g.Z,x:a.p[0],y:a.p[1],z:a.p[2],m:atomMass(a.g.Z)})),dt:nb<=2?12:16,T:S.temp,gamma:S.thermo?0.003:0,K:Math.min(S.count*1000,nb<=2?140000:nb<=7?70000:gen?30000:45000)},gen||{})); MOL.prev=null; MOL.tFrame=0; MOL.run=false; }
+    const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null, lib=!!M&&Math.abs(S.spacing-1)<1e-6&&M.g.every((x,i)=>S.groups[i]&&S.groups[i].Z===x[0]&&S.groups[i].sites.length===x[2].length)&&S.groups.length===M.g.length;
+    SIM.qStart=null; SIM.qRelax=lib;      // a library molecule starts from its method's own resting shape (relaxed in the worker), with velocities for the set temperature
+    MOL.worker.postMessage(Object.assign({type:"md",id:SIM.id,relax:lib,atoms:SIM.atoms.map(a=>({Z:a.g.Z,x:a.p[0],y:a.p[1],z:a.p[2],m:atomMass(a.g.Z)})),dt:nb<=2?12:16,T:S.temp,gamma:S.thermo?0.003:0,K:Math.min(S.count*1000,nb<=2?140000:nb<=7?70000:gen?30000:45000)},gen||{})); MOL.prev=null; MOL.tFrame=0; MOL.run=false; }
   else{ SIM.mode="pair"; const P=SIM.plan=ffPlan(); SIM.rate=0; SIM.rateT=0; SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n);
     const sps=ensureTables(); SIM.react=0; SIM.debt=0;
     SIM.atoms.forEach((a,i)=>{ SIM.si[i]=sps.indexOf(a.g.sp); SIM.M[i]=atomMass(a.g.Z); SIM.X[i*3]=a.p[0]; SIM.X[i*3+1]=a.p[1]; SIM.X[i*3+2]=a.p[2]; });
@@ -1783,14 +1816,18 @@ function bondForces(L){
   SIM.nc=0;
 }
 function census(){ // connected groups of bonded atoms, named by formula
-  const n=SIM.atoms.length, seen=new Uint8Array(n), tally={}, stack=[];
+  const n=SIM.atoms.length, seen=new Uint8Array(n), tally={}, stack=[], own=libFormula();
   for(let i=0;i<n;i++){ if(seen[i]) continue; const cnt={}; let size=0; stack.push(i); seen[i]=1;
     while(stack.length){ const a=stack.pop(), sym=SYM[SIM.atoms[a].g.Z-1]; cnt[sym]=(cnt[sym]||0)+1; size++; for(let s=0;s<SIM.bN[a];s++){ const b=SIM.bJ[a*NBMAX+s]; if(!seen[b]){ seen[b]=1; stack.push(b); } } }
     const keys=Object.keys(cnt).sort((p,q)=>p==="C"?-1:q==="C"?1:(p==="H"&&cnt.C)?-1:(q==="H"&&cnt.C)?1:p<q?-1:1);
-    const name=size>24?"cluster of "+(size>=100?Math.round(size/50)*50+"+":size>=50?"50+":"25+"):keys.map(k=>k+(cnt[k]>1?String(cnt[k]).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]):"")).join("")+(size===1?fmtCharge(SIM.atoms[i].g.q)+(SIM.val[i]?"•":""):"");
+    const name=own&&own.key===Object.keys(cnt).sort().map(k=>k+cnt[k]).join("")?own.name:size>24?"cluster of "+(size>=100?Math.round(size/50)*50+"+":size>=50?"50+":"25+"):keys.map(k=>k+(cnt[k]>1?String(cnt[k]).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]):"")).join("")+(size===1?fmtCharge(SIM.atoms[i].g.q)+(SIM.val[i]?"•":""):"");
     tally[name]=(tally[name]||0)+1; }
   return Object.keys(tally).map(k=>[k,tally[k]]).sort((a,b)=>b[1]-a[1]);
 }
+/* the loaded library molecule, by composition and by the formula it is written with (SF₆, Fe(C₅H₅)₂), so a group that is still that molecule keeps its own name */
+function libFormula(){ const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null; if(!M) return null; const c={}; M.g.forEach(g=>{ const k=SYM[g[0]-1]; c[k]=(c[k]||0)+g[2].length; });
+  const first=(M.label||"").split(" · ")[0].split(" "), f=/[a-z]{3}/.test(M.name)?first.slice(1).join(" ")||M.name:M.name;
+  return {key:Object.keys(c).sort().map(k=>k+c[k]).join(""),name:f}; }
 /* the outline of the box: the one the atoms feel while forces run, otherwise the one a sandbox will run in, so box settings show at once */
 const boxR=()=>S.recipe.kind==="box"&&S.wall!=="none"&&S.recipe.L?Math.max(S.recipe.L*S.bsize*0.87,8):0;
 function boxShown(){ // after Box size, Box shape or Walls change: the scene radius follows the box and the Scene level refits
@@ -1906,11 +1943,13 @@ function quantumGlide(force){ // called every drawn frame while a molecule runs
   if(!SIM.qNext) return; const u=force||Math.min(1,(performance.now()-MOL.tFrame)/Math.max(30,MOL.dtFrame));
   SIM.atoms.forEach((a,i)=>{ if(SIM.hold===i) return; const p=SIM.qPrev[i], q=SIM.qNext[i]; a.p[0]=p[0]+(q[0]-p[0])*u; a.p[1]=p[1]+(q[1]-p[1])*u; a.p[2]=p[2]+(q[2]-p[2])*u; }); simAfterMove();
 }
+function qStartNote(){ if(!SIM.qRelax) return ""; const M=MOLS[S.recipe.id], b=M&&SIM.qStart?molStartBond(M,SIM.qStart):null;
+  return SIM.qStart?" · started at this method's resting shape"+(b?", "+b.text:"")+(S.recipe.id==="so2"&&molSetup().basis==="sto-3g"?" · STO-3G has no d functions and bends it to about 106°":""):" · finding this method's resting shape"; }
 function simFrame(r){
   if(!SIM.on||SIM.mode!=="quantum"||r.id!==SIM.id) return;
   if(r.error){ simStop(); say("Quantum forces stopped: "+r.error,{bad:true}); refreshUI(); return; }
   SIM.qPrev=SIM.atoms.map(a=>a.p.slice()); SIM.qNext=r.atoms; if(!MOL.tFrame) quantumGlide(1);
-  r.groups=SIM.atoms.map(a=>a.gi); MOL.res=r; MOL.key=MOL.want="md"; molAdopt(r,true); bakeRun();
+  r.groups=SIM.atoms.map(a=>a.gi); MOL.res=r; MOL.key=MOL.want="md"; molAdopt(r,true); bakeRun(); if(r.start) SIM.qStart=r.start;
   SIM.time=r.time; SIM.temp=r.temp; SIM.epot=r.Etot; simTrace(r.Etot*HA); simAfterMove();
 }
 function boxLoad(rec){ say(""); loadRecipe(rec); if(rec.T!==undefined) S.temp=rec.T; structural(); simStart(); }
@@ -1927,10 +1966,14 @@ function loadScene(rec,o){ o=o||{};
     if(rec.kind==="box"){ if(big){ if(S.boxNWas==null) S.boxNWas=S.boxN; S.boxN=big; } else if(S.boxNWas!=null){ S.boxN=S.boxNWas; S.boxNWas=null; } } }
   if(o.set) Object.assign(S,o.set); S.mode=o.mode||KIND_OF[rec.kind]; if(rec.kind!=="box") S.temp=300;
   loadRecipe(rec); if(o.groups){ S.groups=o.groups; label=""; } if(rec.kind==="box"&&rec.T!==undefined) S.temp=rec.T;
+  { const M=rec.kind==="mol"?MOLS[rec.id]:null, was=S.mbasisBy;      // a molecule that opens with its own basis set; the basis set it replaced comes back with the next scene, unless it was changed meanwhile
+    if(was&&S.mbasis===was.b) S.mbasis=was.was; S.mbasisBy=null;
+    if(M&&M.basis&&S.mbasis==="sto-3g"&&!(o.set&&o.set.mbasis)){ S.mbasisBy={b:M.basis,was:S.mbasis}; S.mbasis=M.basis; o.basisNote=M.name+" opens with the "+QBAS[M.basis].name+" basis set: in the minimal STO-3G basis its partial charges come out with the wrong sign"+(rec.id==="so2"?" and the molecule bends to about 106°":"")+". STO-3G stays under Method."; } }
   if(!S.colorU) S.color=rec.kind!=="row"&&new Set(S.groups.map(g=>g.Z)).size>1?"elem":"sm";       // two or more elements: tell them apart; an explicit choice always wins
   structural(); faceView(); if(rec.kind==="box") simStart();
   if((rec.kind==="box"||rec.kind==="xtal")&&!ffPlan().id&&S.groups.some((a,i)=>S.groups.some((b,j)=>j>=i&&GOD[godKey(a.sp,b.sp)]!==undefined)))
     say("Your edited rules are still in force.",{act:"Reset rules",run:()=>{ for(const k in GOD) delete GOD[k]; $("godReset").click(); refreshUI(); }});
+  if(o.basisNote) say(o.basisNote);
   if(!o.stay) toView();
 }
 $("boxBtns").addEventListener("click",e=>{ const b=e.target.closest("[data-box]"); if(!b) return; const B=BOXES[b.dataset.box]; loadScene({kind:"box",id:b.dataset.box,name:B.name,mols:B.mols,species:B.species||[],T:B.T},{set:{boxA:B.a}}); });
@@ -2148,7 +2191,7 @@ function simUI(){
   if(cen&&SIM.on){ const rec={t:SIM.time*DER.fsPerAu,c:{}}; cen.forEach(c=>{ rec.c[c[0]]=c[1]; if(!SIM.compKeys.includes(c[0])) SIM.compKeys.push(c[0]); }); SIM.comp.push(rec); if(SIM.comp.length>400) SIM.comp.splice(0,SIM.comp.length-400); }
   $("thermoBtn").classList.toggle("on",S.thermo); SIM.cenTop=cen?cen.find(c=>!/^[A-Z][a-z]?[¹²³⁴-⁹]*[⁺⁻]?•?$/.test(c[0]))||null:null; layoutUI();
   SIM.cen=cen; if(cen) setHTML($("census"),cen.slice(0,9).map(c=>`<span class="pill">${c[0]} <b>×${fmtCount(c[1])}</b></span>`).join("")+(cen.length>9?`<span class="help">+${cen.length-9} more</span>`:""));
-  $("simNote").textContent=SIM.on?fmtTime(SIM.time*DER.fsPerAu)+" · "+fmtTemp(SIM.temp)+" · "+(SIM.mode==="quantum"?"quantum forces":SIM.plan.label)+(SIM.warn?" · "+SIM.warn:""):why||(SIM.resume?"paused at "+fmtTime(SIM.resume.time*DER.fsPerAu)+" · press Run to continue":SIM.pausedQ?"press Run to start again from rest":molActive()&&molLive()?"press Run to let the atoms move":"press Run · "+FP.label);
+  $("simNote").textContent=SIM.on?fmtTime(SIM.time*DER.fsPerAu)+" · "+fmtTemp(SIM.temp)+" · "+(SIM.mode==="quantum"?"quantum forces ("+molSetup().label.replace(/^restricted |^unrestricted /,"").replace(" / ","/")+")"+qStartNote():SIM.plan.label)+(SIM.warn?" · "+SIM.warn:""):why||(SIM.resume?"paused at "+fmtTime(SIM.resume.time*DER.fsPerAu)+" · press Run to continue":SIM.pausedQ?"press Run to start again from rest":molActive()&&molLive()?"press Run to let the atoms move":"press Run · "+FP.label);
   $("simNote").title=$("simNote").textContent+(SIM.on&&SIM.mode==="pair"?" · "+fmtCountOf(nAtoms,"atom","atoms")+(rateText()?" at "+rateText():"")+(SIM.eng==="wk"?(WK.local?", on the page thread (this browser gave no background worker)":", in a background worker"):"")+" · Forces from, under World and physics, says where these forces come from":"");
   { const fx=$("simFix"), show=!SIM.on&&!!why&&molActive()&&S.bond&&!!MOL.worker&&!molLive()&&simLiveQuick(); if(fx.hidden===show) fx.hidden=!show; }
   capLive(); sceneUI();
@@ -2340,10 +2383,11 @@ function project(p){
   if(w<cam.dist*0.02) return null;
   return [(cam.F/(vw/vh)*x1/w*0.5+0.5)*vw,(0.5-cam.F*y2/w*0.5)*vh];
 }
-const tagsEl=$("tags"); let tagEls=[];
+const tagsEl=$("tags"); let tagEls=[], ringEls=[];
 function buildTags(){
-  tagsEl.innerHTML=""; tagEls=[];
+  tagsEl.innerHTML=""; tagEls=[]; ringEls=[];
   if(nAtoms>14) return;
+  if(S.recipe.kind==="row"&&nAtoms>1) S.groups.forEach(g=>g.pos.forEach(p=>{ const r=document.createElement("i"); r.className="ring"; r.title="Outer-orbital peak of "+symQ(g.Z,g.q)+", "+fmtLen(g.sp.out.rpeak*A0)+": the number on the Radius tile"; tagsEl.appendChild(r); ringEls.push({r,g,p}); }));   // a row compares sizes: a ring at each atom's outer-orbital peak
   S.groups.forEach((g,gi)=>g.pos.forEach(p=>{ const t=document.createElement("button"); t.className="tag"+(gi===S.active?" on":"");
     t.innerHTML=SYM[g.Z-1]+fmtCharge(g.q); t.title=NAME[g.Z-1]+" · click to select, drag to move"; tagsEl.appendChild(t); tagEls.push({t,g,p}); dragAtom(t,g,gi,p); }));
 }
@@ -2431,7 +2475,7 @@ function draw(){
     // nuclei as markers until the camera is close enough to resolve one
     if(S.nuc&&!detail&&!DBG.noNuc&&!MEGA.on){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,PXK*Math.max(2.5,Math.min(6,px/PXK*0.3))); gl.uniform1f(U.uAlpha,0.9); gl.uniform3f(U.uOff,-C[0],-C[1],-C[2]);
       S.groups.forEach((g,gi)=>{ if(!g.nucBuf) return; bindBuf(g.nucBuf); const c=S.color==="sm"?smColor("p"):rgb(groupHex(gi)).map(v=>v*.6+.4); gl.uniform3f(U.uTint,c[0],c[1],c[2]); gl.drawArrays(gl.POINTS,0,g.pos.length); }); }
-    // close in, each nucleus is drawn from its measured charge density
+    // close in, each nucleus is drawn from its model charge density
     if(detail&&!DBG.noNuc){ gl.uniform1f(U.uMode,2); gl.uniform1f(U.uNuc,0); gl.uniform1f(U.uWorld,cam.F*vh*dpr); gl.uniform1f(U.uAlpha,0.085*Math.min(1.5,S.inten)); let drawn=0;
       S.groups.forEach((g,gi)=>{ if(MEGA.on&&g!==g0) return; const Ng=ensureNucleus(g.Z), c=S.color==="sm"?smColor("p"):rgb(groupHex(gi)).map(v=>v*.6+.4); gl.uniform3f(U.uTint,c[0],c[1],c[2]); let ready=false;
         for(const p of (MEGA.on?[g.pos[0]]:g.pos)){ const q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]]; if(drawn>80) break;
@@ -2439,6 +2483,8 @@ function draw(){
           if(!ready){ if(!Ng.buf){ Ng.buf=gl.createBuffer(); bindBuf(Ng.buf); gl.bufferData(gl.ARRAY_BUFFER,Ng.data,gl.STATIC_DRAW); } else bindBuf(Ng.buf); ready=true; }
           gl.uniform3f(U.uOff,q[0],q[1],q[2]); gl.drawArrays(gl.POINTS,0,NK); drawn++; } }); gl.uniform1f(U.uWorld,0); }
   }
+  for(const e of ringEls){ const q=[e.p[0]-C[0],e.p[1]-C[1],e.p[2]-C[2]], rr=e.g.sp.out.rpeak, s=project(q), s2=project([q[0]+rr*Math.cos(cam.yaw),q[1],q[2]+rr*Math.sin(cam.yaw)]); if(!s||!s2||detail){ e.r.style.display="none"; continue; }
+    const px=Math.hypot(s2[0]-s[0],s2[1]-s[1]); e.r.style.display=""; e.r.style.left=s[0]+"px"; e.r.style.top=s[1]+"px"; e.r.style.width=e.r.style.height=(2*px)+"px"; }
   for(const e of tagEls){ const s=project([e.p[0]-C[0],e.p[1]-C[1]+shownExtent(e.g)*0.55,e.p[2]-C[2]]); if(!s||detail){ e.t.style.display="none"; continue; }
     e.t.style.display=""; e.t.style.left=s[0]+"px"; e.t.style.top=s[1]+"px"; }
   // scale bar in the unit that fits: angstrom, picometre or femtometre
@@ -2508,7 +2554,8 @@ document.querySelectorAll("[data-lv]").forEach(b=>{ b.onpointerdown=e=>e.stopPro
 
 /* ---------- UI ---------- */
 const ISO={};                     // neutron counts the user typed, per element
-function massNumber(Z){ return ISO[Z]||Math.round(ELD[Z-1][0]); }
+function massNumber(Z){ return ISO[Z]||ELX.A[Z-1]; }   // the most abundant natural isotope, or the longest-lived where there is none (mendeleev, tools/element-data.py)
+const atomWeight=Z=>ELX.nat[Z-1]?fmtMass(ELD[Z-1][0],"atom"):"["+ELX.A[Z-1]+"]";   // no natural isotope: the mass number of the longest-lived one, in brackets, not a measured atomic weight
 function refreshUI(){
   if(EDIT) return;                // a value is being typed; redraw when it is committed
   const g=S.groups[S.active], sp=g.sp, d=ELD[g.Z-1], sym=SYM[g.Z-1];
@@ -2518,9 +2565,10 @@ function refreshUI(){
   /* every list that is redrawn while forces run goes through setHTML, so an unchanged list is left alone and a click or the focus is never lost to a rebuild.
      A solved molecule shows each atom's share of the charge in place of the steppers; that is part of the same string, never written afterwards. */
   const shownM=molShown(), pq=S.groups.map(()=>[0,0]); if(shownM) MOL.res.groups.forEach((gi,a)=>{ if(pq[gi]){ pq[gi][0]+=MOL.res.charges[a]; pq[gi][1]++; } });
+  const qc=shownM?mullikenSense(MOL.res):"", qTip=qc==="ok"?"Share of the charge on each atom, solved (Mulliken)":"Share of the charge on each atom, solved (Mulliken). Not coloured: "+(qc==="small"?"every share is under 0.05, too small":"as point charges these shares would point the dipole the wrong way, so they are no guide")+" to the sign of the polarity in this basis set; the Dipole tile gives the direction";
   setHTML($("sceneRows"),S.groups.map((x,i)=>{ const v=pq[i][1]?pq[i][0]/pq[i][1]:0;
     return `<tr data-i="${i}" tabindex="0" class="${i===S.active?"on":""}"${i===S.active?' aria-current="true"':""}><td><i class="dot" style="--c:${groupHex(i)}"></i><b>${symQ(x.Z,x.q)}</b> <span class="dim">${NAME[x.Z-1]}</span></td><td><span data-edit="count:${i}">${fmtCount(x.sites.length)}</span></td>
-<td>${shownM?`<span class="q ${v>0.005?"pos":v<-0.005?"neg":""}" title="Share of the charge on each atom, solved (Mulliken)">${fmtChargeNum(v,2)}</span>`:`<span class="stepper"><button class="mini" data-dq="-1" tabindex="-1" aria-label="Add an electron" title="Add an electron" ${clampQ(x.Z,x.q-1)===x.q?"disabled":""}>−</button><span class="q ${x.q>0?"pos":x.q<0?"neg":""}" data-edit="q:${i}" title="Net charge · click to type a value">${fmtChargeNum(x.q)}</span><button class="mini" data-dq="1" tabindex="-1" aria-label="Remove an electron" title="Remove an electron" ${clampQ(x.Z,x.q+1)===x.q?"disabled":""}>+</button></span>`}</td>
+<td>${shownM?`<span class="q ${qc!=="ok"?"":v>0.005?"pos":v<-0.005?"neg":""}" title="${qTip}">${fmtChargeNum(v,2)}</span>`:`<span class="stepper"><button class="mini" data-dq="-1" tabindex="-1" aria-label="Add an electron" title="Add an electron" ${clampQ(x.Z,x.q-1)===x.q?"disabled":""}>−</button><span class="q ${x.q>0?"pos":x.q<0?"neg":""}" data-edit="q:${i}" title="Net charge · click to type a value">${fmtChargeNum(x.q)}</span><button class="mini" data-dq="1" tabindex="-1" aria-label="Remove an electron" title="Remove an electron" ${clampQ(x.Z,x.q+1)===x.q?"disabled":""}>+</button></span>`}</td>
 <td><span data-edit="ne:${i}">${x.sp.Ne}</span></td><td>${fmtLen(x.sp.out.rpeak*A0)}</td><td><button class="mini" data-rm="1" aria-label="Remove from scene" title="${S.groups.length===1?"Remove from scene · the scene needs at least one kind of atom":"Remove from scene"}" ${S.groups.length===1?'aria-disabled="true"':""}>×</button></td></tr>`; }).join(""));
   $("addAtom").disabled=S.groups.length>=MAX_GROUPS; undoUI();
   { const one=$("oneAtom"), is=nAtoms===1&&S.groups.length===1&&g.q===0&&!g.occ; setHTML(one,"One atom · "+sym); one.classList.toggle("on",is); one.setAttribute("aria-pressed",is); one.title="One atom · show a single "+NAME[g.Z-1].toLowerCase()+" atom"; }
@@ -2625,25 +2673,28 @@ function sceneUI(){
   if(S.recipe.kind==="row"||(S.recipe.kind==="custom"&&S.recipe.from)){ name=label; detail=""; }       // a row's name is a list of atoms, not "name · detail"
   if(kind==="atom"){
     const N=ensureNucleus(), rn=nucRadius(N), ratio=sp.out.rpeak*A0*1e5/rn, ie=ionization(sp), ion=symQ(g.Z,g.q), full=NAME[g.Z-1]+(g.q?(g.q>0?" cation":" anion"):"");
-    if(nAtoms===1){ sym=ion; name=full; z="Z "+g.Z+" · "+fmtMass(d[0],"atom"); detail=sp.cfg+" · "+d[4]+(d[5]?" · "+d[5]:""); detailTip=plain(detail)+" · solved: "+atomMethod(sp.mode); }
+    if(nAtoms===1){ sym=ion; name=full; z="Z "+g.Z+" · "+atomWeight(g.Z); const pr=g.Z>=104?" (predicted)":"";   // no element from rutherfordium on has a measured spectrum or bulk sample: configuration, category and state are predictions
+      detail=sp.cfg+pr+" · "+d[4]+pr+(d[5]?" · "+d[5]+pr:""); detailTip=plain(detail)+" · solved: "+atomMethod(sp.mode)+(pr?" · the ground configuration, category and state of elements from rutherfordium (Z 104) on are predicted, not measured":""); }
     else{ name=name||"Atoms side by side"; z=fmtCountOf(nAtoms,"atom","atoms"); detail="selected "+ion+" · "+full+" · Z "+g.Z+" · "+sp.cfg; }
     let et; if(sp.custom&&sp.Ne!==1){ if(sp.et===undefined){ sp.et=NaN; try{ const r=SOLVER.solve(sp.Z,sp.list,[],etotOpt(sp.mode)); if(r.ok&&r.converged) sp.et=r.Etot*27.2114; }catch(e){} } et=sp.et; } else et=sp.Ne===1&&!sp.custom?-ionization(sp):sp.Ne===1?NaN:g.q<0?NaN:etot(g.Z,g.q);   // one electron: exact; negative ions: not shown
     const how=MODE_SHORT[sp.mk].replace(" · ",", "), relOff=S.arel&&!sp.mode.rel;
     const meas=g.q===0&&!altered();   // a measured value only describes the neutral atom in our universe
+    const ionR=g.q!==0&&!altered()&&!sp.custom?ELX.ion[g.Z+"_"+g.q]:null, cov=meas&&d[2]?d[2]/100:null, noCov=meas&&!d[2]&&NOBLE.some(x=>x[0]===g.Z);   // Shannon (1976) six-coordinate ionic radius; Cordero (2008) covalent radius
     tile(0,`<span data-edit="ne">${fmtCount(sp.Ne)}</span>`,sp.out.id+"<sup>"+sp.out.occ+"</sup> · "+sp.unpaired+" unpaired","Outer subshell and unpaired electrons. Total energy "+(isFinite(et)?fmtEnergy(et*HA/27.2114)+(sp.Ne===1&&!sp.custom?" eV, exact for one electron"+(sp.mode.rel?" (Dirac value)":""):" eV, solved for all electrons ("+how+")"):g.q<0?"not available for negative ions":"not available")+(relOff?". Relativity is set aside while Electromagnetism is changed":""));
-    tile(1,ie==null?NA:fmtEnergy(ie*HA/27.2114)+eV,ie==null?"":meas&&d[3]!=null?"measured "+fmtEnergy(d[3])+" eV":"solved",ie==null?(g.q<0&&!sp.custom?"Not available for negative ions: this model's total energy for them is not reliable":"Not available for this filling"):"Energy to remove the outermost electron, solved ("+(sp.Ne===1?"exact for one electron":how+"; an approximate functional, typically within about half an electronvolt")+")"+(altered()?" with changed constants":g.q!==0?" for this ion":d[3]==null?"; no measurement exists to compare":"; the line below is the measured value"));
-    tile(2,unitHTML(fmtLen(sp.out.rpeak*A0)),meas&&d[2]?"measured "+fmtLen(d[2]/100):"solved","Where the density of the outermost orbital, "+sp.out.id+", peaks (solved: "+how+")"+(meas&&d[2]?"; the line below is the measured atomic radius, a different definition of size":""));
-    tile(3,unitHTML(fmtLen(rn*1e-5)),N.meas&&C0.strong===1?"measured":"estimated","Charge radius (rms) of "+SYM[g.Z-1]+"-"+N.A+(C0.strong!==1?", scaled for the changed strong force":N.meas?", measured":", estimated from the fit to measured radii")+". The atom is "+(ratio>=10?fmtCount(+ratio.toPrecision(2)):fmtSig(ratio,2))+"× wider.");
+    tile(1,ie==null?NA:fmtEnergy(ie*HA/27.2114)+eV,ie==null?"":meas&&d[3]!=null?"measured "+fmtEnergy(d[3])+" eV":"solved",ie==null?(g.q<0&&!sp.custom?"Not available for negative ions: this model's total energy for them is not reliable":"Not available for this filling"):"Energy to remove the outermost electron, solved ("+(sp.Ne===1?"exact for one electron":how+"; an approximate functional, in this treatment on average "+(g.q?IE_ERR[sp.mk].ion+" % from the measured value for ions":IE_ERR[sp.mk].atom+" eV from the measured value over the 103 elements that have one"))+")"+(altered()?" with changed constants":g.q!==0?" for this ion":d[3]==null?"; no measurement exists to compare":"; the line below is the measured value"));
+    tile(2,unitHTML(fmtLen(sp.out.rpeak*A0)),cov?"covalent radius (Cordero 2008) "+fmtLen(cov):noCov?"no covalent radius (forms no bonds)":ionR?"measured ionic radius in crystals "+fmtLen(ionR):"solved","Where the density of the outermost orbital, "+sp.out.id+", peaks (solved: "+how+")"+(cov?"; the line below is the covalent radius, half the length of a bond between two such atoms, from measured bond lengths (Cordero and others, Dalton Trans. 2008, 2832): a different definition of size":noCov?"; a covalent radius is half a bond length, and this atom forms no bonds to measure":ionR?"; the line below is the measured ionic radius of "+symQ(g.Z,g.q)+" in crystals with six neighbours (Shannon, Acta Cryst. A32, 751 (1976); the high-spin value where a low-spin one is also listed), a different definition of size":""));
+    tile(3,unitHTML(fmtNucR(N)),N.meas&&C0.strong===1?"measured":"estimated","Charge radius (rms) of "+SYM[g.Z-1]+"-"+N.A+(C0.strong!==1?", scaled for the changed strong force":N.meas?", measured":", estimated from the fit to measured radii")+". The atom is "+(ratio>=10?fmtCount(+ratio.toPrecision(2)):fmtSig(ratio,2))+"× wider.");
   }
   else if(kind==="molecule"){
     const shown=molShown(), r=MOL.res; let ne=0; S.groups.forEach(x=>ne+=x.sp.Ne*x.sites.length);
     sym=M&&same&&!M.imp?M.name:bx?bx.sym:plain(formula).length<=7?formula:""; if(!(M&&same)&&!bx){ name="Custom molecule"; detail=sym?"":formula; } else if(bx){ name=bx.name; }
     if(S.recipe.opt&&!bx){ const O=S.recipe.opt, J=JOB.opt&&!JOB.on&&!JOB.play&&JOB.opt.key===molKeyNow()?JOB.opt:null, geo=J&&J.changes?J.changes.slice(0,2).map(c=>c.replace(/[\d.]+°? → /,"")).join(", "):""; sym=O.sym||sym; name=(O.name||"Molecule")+", optimised"; detail=(geo?geo+" · ":"")+"computed geometry ("+O.label.replace(/ \/ /,"/")+") · not measured"; detailTip="The atoms were moved downhill on the "+O.label+" energy surface in "+fmtCountOf(O.steps,"step","steps")+": the equilibrium shape for this method and basis set, not the measured one."; }
-    const Mm=same?M:null;      // measured values are shown beside the solved ones only at the measured shape
+    const qRun=SIM.mode==="quantum"&&SIM.trace.length>1, Mm=same&&!qRun?M:null;      // measured values are shown beside the solved ones only at the library shape, not once the atoms have moved
+    if(qRun&&M&&same&&!S.recipe.opt){ const st=SIM.qStart&&molStartBond(M,SIM.qStart); detail=(st?"started at this method's resting shape, "+st.text:"started at "+(lab.slice(1)[0]||"the library shape"))+(SIM.on?" · moving on quantum forces":" · moved on quantum forces"); }
     if(shown){ const ed=moEdge(r), homo=ed.homo.e*HA, lumo=ed.lumo?ed.lumo.e*HA:null, lab=molLabel(r), un=moUn(r), dft=/^(lda|pbe|b3lyp)$/.test(r.method||""), unp=un?r.nalpha-r.nbeta:0, ion=!!r.charge;
       detail=(detail?detail+" · ":"")+(un?r.nalpha+" ↑ and "+r.nbeta+" ↓ filled orbitals":fmtCountOf(r.nocc,"filled orbital","filled orbitals"))+(r.label?" · "+lab:""); detailTip=(detailTip?detailTip+" ":"")+plain(detail)+" · solved in "+fmtCountOf(r.iters,"cycle","cycles")+(r.label?"":" · "+lab);
       tile(0,`${cnt(nAtoms)}<small> ${nAtoms===1?"atom":"atoms"}</small> ${cnt(r.Ne)}<small> e⁻</small>`,(ion?"charge "+fmtChargeNum(r.charge)+" · ":"")+(unp?unp+" unpaired":"all paired"),"Total energy "+fmtEnergy(r.Etot*HA)+" eV, solved ("+lab+")"+(r.method==="mp2"?": Hartree–Fock "+fmtEnergy(r.Escf*HA)+" eV plus the MP2 correlation estimate "+fmtEnergy(r.Emp2*HA)+" eV":"")+(un?". Unrestricted: the two spins have their own orbitals; ⟨S²⟩ = "+fmtNum(r.S2,3)+" (a pure state with "+unp+" unpaired has "+fmtNum(unp/2*(unp/2+1),3)+")":""));
-      tile(1,fmtEnergy(-homo)+eV,Mm&&Mm.ie&&!altered()&&!ion&&Mm.ie!=null?"measured "+fmtEnergy(Mm.ie)+" eV":dft?"top orbital":"solved","Minus the energy of the highest filled orbital, solved ("+lab+")"+(dft?". With a density functional this lies well below the true ionisation energy; it is shown as the orbital energy it is":". With Hartree–Fock this approximates the energy to remove that electron (Koopmans' theorem)"));
+      tile(1,fmtEnergy(-homo)+eV,Mm&&Mm.ie&&!altered()&&!ion&&Mm.ie!=null?"measured "+fmtEnergy(Mm.ie)+" eV":dft?"top orbital":"top orbital estimate (Koopmans)","Minus the energy of the highest filled orbital, solved ("+lab+")"+(dft?". With a density functional this lies well below the true ionisation energy; it is shown as the orbital energy it is":". With Hartree–Fock this approximates the energy to remove that electron with the atoms held still, the vertical ionisation energy (Koopmans' theorem)")+(Mm&&Mm.ie!=null&&!altered()&&!ion?". The measured value below is the adiabatic ionisation energy, to the ion at its own resting shape (NIST CCCBDB); the vertical one is equal or a little higher":""));
       tile(2,fmtNum(r.dipole*A0/0.529177,2)+" <small>D</small>",ion?"depends on origin":Mm&&!altered()&&Mm.dip!=null?"measured "+(Mm.dip?fmtNum(Mm.dip,2):"0")+" D":"solved","Dipole moment in debye, solved ("+lab+")"+(ion?"; for an ion the value depends on where the origin is put, here the centre of the atoms":Mm&&!altered()&&Mm.dip===0?"; the measured value is zero by symmetry":""));
       tile(3,lumo==null?NA:fmtEnergy(lumo-homo)+eV,lumo==null?"":lumo<homo?"not the lowest state":dft?"orbital energies":"overstated",(lumo!=null&&lumo<homo?"An empty orbital lies below a filled one, so this spin state is not the lowest one for this molecule. ":"")+"Gap between the highest filled orbital (HOMO) and the lowest empty one (LUMO), solved ("+lab+")"+(dft?"; a difference of two orbital energies of the density functional, to be read as a trend and not as an excitation energy":"; Hartree–Fock overstates it, more so in a small basis")); }
     else{ const failed=!!MOL.err&&!MOL.pending;      // a solve that failed is said so: the heading must not go on reading "solving…"
@@ -2667,7 +2718,7 @@ function sceneUI(){
   }
   else{ // crystal or sandbox: the whole scene, never one selected atom
     if(S.recipe.kind==="xtal"){ const X=XTAL[S.recipe.id]; if(X&&isFormula(X.name)) sym=X.name; }
-    else if(M){ if(same&&isFormula(M.name)) sym=M.name; detail=(detail?detail+" · ":"")+"separate atoms"; }
+    else if(M){ if(same&&isFormula(M.name)) sym=M.name; detail=SIM.mode==="pair"&&SIM.trace.length>1&&detail?"started at "+detail+(SIM.on?" · moving on ":" · moved on ")+(SIM.plan&&SIM.plan.id?"published-model forces ("+FF_SHORT[SIM.plan.id]+")":"estimated forces"):(detail?detail+" · ":"")+"separate atoms"; }      // once the atoms move, the library bond length is where they started
     else if(S.recipe.kind==="custom"){ name=name||"Custom scene"; detail=detail||"separate atoms"; }
     if(recipeEdited()){ detail="edited from "+(lab[0]||"a preset"); name="Custom scene"; sym=""; }       // the name tells the truth once the atoms are no longer the preset's
     const parts=S.groups.map(x=>[symQ(x.Z,x.q),x.sites.length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+" "+cnt(x[1])), run=SIM.on, live=SIM.atoms.length===nAtoms&&SIM.trace.length>1;
@@ -2677,7 +2728,7 @@ function sceneUI(){
     else tile(2,NA,simWhy()?"forces not offered":"press Run",simWhy()||"Interaction energy relative to the start, once forces run");
     if(moved){ const X=SIM.X, X0=SIM.X0, n=X.length/3; let s=0; for(let i=0;i<n;i++) s+=Math.hypot(X[i*3]-X0[i*3],X[i*3+1]-X0[i*3+1],X[i*3+2]-X0[i*3+2]);
       tile(3,unitHTML(fmtLen(s/n*A0)),"computed mean","Average distance each atom has moved from where it started. In a solid it stays a fraction of an ångström; once the crystal melts it keeps climbing."); }
-    else if(live&&SIM.mode==="pair"&&SIM.chem&&SIM.bN){ let nb=0; for(let i=0;i<SIM.bN.length;i++) nb+=SIM.bN[i]; const top=SIM.cenTop, can=canBond(); tile(3,cnt(nb/2),top?top[0]+" ×"+cnt(top[1]):can?"none formed":S.groups.some(x=>x.q!==0)?"held by charge":"full shells",(SIM.linkOnly?"Pairs of atoms closer than 1.18 times the sum of their measured covalent radii, counted for the eye; the published model has no bond list of its own":can?"Bonds between atoms now, estimated":"Ions and noble gases have full shells, so no bonds form between these atoms")+(top?". Most common bonded group: "+top[0]:"")); }
+    else if(live&&SIM.mode==="pair"&&SIM.chem&&SIM.bN){ let nb=0; for(let i=0;i<SIM.bN.length;i++) nb+=SIM.bN[i]; const top=SIM.cenTop, can=canBond(); tile(3,cnt(nb/2),top?top[0]+" ×"+cnt(top[1]):can?"none formed":S.groups.some(x=>x.q!==0)?"held by charge":"full shells",(SIM.linkOnly?"Pairs of atoms closer than 1.18 times the sum of their covalent radii (Cordero 2008, from measured bond lengths), counted for the eye; the published model has no bond list of its own":can?"Bonds between atoms now, estimated":"Ions and noble gases have full shells, so no bonds form between these atoms")+(top?". Most common bonded group: "+top[0]:"")); }
     else tile(3,NA,simWhy()?"forces not offered":ffPlan().id&&!FF_COVALENT.includes(ffPlan().id)?"no bond list":!ffPlan().id&&!S.chem?"reactions off":"press Run",ffPlan().id?"A published model has no bond list; for covalent networks near neighbours are counted while forces run":"Bonds are counted while forces run with Reactions on");
   }
   sceneTitle=name||plain(sym);
@@ -2688,12 +2739,13 @@ function sceneUI(){
   if(tileOpen>=0) tileNoteText();
 }
 const nucRadius=N=>N.rms/C0.strong;   // rms charge radius in fm: the one nucleus size the page states
+const fmtNucR=N=>N.meas&&C0.strong===1?fmtNum(N.rms,3)+" fm":fmtLen(nucRadius(N)*1e-5);   // a measured radius is shown to 0.001 fm, as tabulated
 function ledger(){
   const g=S.groups[S.active], N=ensureNucleus(), Zp=g.Z, Nn=N.A-g.Z, sw=k=>cssRgb(smColor(k));
   const row=(k,count,sub)=>{ const P=PART[k]; return `<tr class="static ${sub?"virt":""}"><td><i class="dot" style="--c:${sw(k)}"></i> ${P.name} <span class="dim">${P.sym}</span></td><td>${P.cls}</td><td>${P.qt}</td><td>${P.spin===1?"1":"½"}</td><td>${fmtSig(P.mass,4)}</td><td>${count}</td></tr>`; };
   setHTML($("ledger"),row(C0.lep,`<span data-edit="ne">${g.sp.Ne}</span>`)+row("u",fmtCount(2*Zp+Nn))+row("d",fmtCount(Zp+2*Nn))+row("g",NA)+row("ph",NA)+row("p",`<span data-edit="z">${Zp}</span>`,true)+row("n",`<span data-edit="nn">${Nn}</span>`,true));
-  $("nucHint").textContent=SYM[g.Z-1]+"-"+N.A+" · "+Zp+" p + "+Nn+" n · charge radius "+fmtLen(nucRadius(N)*1e-5)+" · "+(N.meas&&C0.strong===1?"measured":"estimated");
-  $("nucHint").title=C0.strong!==1?"Scaled for the changed strong force":N.meas?"Measured rms charge radius":"Estimated from the fit to measured radii";
+  $("nucHint").textContent=SYM[g.Z-1]+"-"+N.A+" · "+Zp+" p + "+Nn+" n · charge radius "+fmtNucR(N)+" · "+(N.meas&&C0.strong===1?"measured":"estimated");
+  $("nucHint").title=C0.strong!==1?"Scaled for the changed strong force":N.meas?"Measured rms charge radius ("+(N.Z===1?"CODATA 2018":RMS_FM[N.Z+"-"+N.A]?"electron scattering":"Angeli and Marinova 2013")+"); the shape is a model":"Estimated from the fit to measured radii; the shape is a model";
   $("smLegend").innerHTML=`<span class="legend">${SM_LEGEND[S.sm]}</span>`;
   smBoard();
 }
@@ -3065,7 +3117,7 @@ const SCN=[
   {id:"proton",name:"Fall into the nucleus",tag:"Atom",c:"#e24d8b",dur:40,blurb:"Zoom about 30,000-fold from an iron atom to its nucleus, then to a single proton.",steps:[
     [0,()=>{ A.color("sm"); A.sm("type"); A.atom(26); },"An iron atom: 26 electrons in a cloud about 2.5 Å across."],
     [6,()=>A.level("nucleus"),"Diving about 30,000 times deeper. Nearly all of the atom is empty space."],
-    [14,null,"The nucleus of iron-56: 26 protons and 30 neutrons. Each point samples its charge density: the shape is the one measured by scattering electrons off nuclei, the charge radius of 3.75 femtometres is estimated."],
+    [14,null,"The nucleus of iron-56: 26 protons and 30 neutrons. Each point samples a model of its charge density: a flat core with a soft skin of a typical measured thickness, sized by the measured charge radius of 3.738 femtometres."],
     [23,()=>{ A.atom(1); A.level("nucleus"); },"Hydrogen's nucleus is a single proton, with a measured charge radius of 0.84 femtometres. Its quarks have no fixed positions to draw, so none are drawn."],
     [33,()=>A.level("atom"),"And back out to the atom."]]},
   {id:"muon",name:"Swap in a muon",tag:"Atom",c:"#d28e05",dur:34,restore:true,blurb:"Replace the electron with its heavy cousin, as in real muonic hydrogen, and the atom shrinks 207-fold.",steps:[
@@ -3185,7 +3237,7 @@ slotsUI();
 
 
 /*__QMUI__*/
-window.__AT={FF,WK,ffPlan,MEGA,JOB,VIB,molSetup,SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
+window.__AT={FF,WK,ffPlan,MEGA,JOB,VIB,molSetup,SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,massNumber,configFor,ionization,ensureNucleus,MOLS,data:()=>({ELD,ELM,ELX,ION1}),prov:()=>provNow(),sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
 /*__IOUI__*/
 /*__CLSDOCS__*/
 /*__CLASSROOM__*/
@@ -3207,8 +3259,8 @@ const EDITS={
   q:{get:(el,i)=>S.groups[+i].q, set:(v,el,i)=>{ const x=Math.round(numOf(v)); if(!isFinite(x)){ say("Type a whole number for the charge, such as +1 or −2.",{bad:true}); return; } setCharge(+i,x-S.groups[+i].q); }},
   occ:{get:(el,id)=>{ const o=S.groups[S.active].sp.orbs.find(x=>x.id===id); return o?o.occ:null; }, set:(v,el,id)=>setOcc(id,numOf(v))},
   z:{get:()=>S.groups[S.active].Z, set:v=>{ const z=Math.round(numOf(v)); if(z>=1&&z<=118) setElement(z); else say("Elements run from 1 proton (hydrogen) to 118 (oganesson).",{bad:true}); }},
-  nn:{get:()=>massNumber(S.groups[S.active].Z)-S.groups[S.active].Z, set:v=>{ const g=S.groups[S.active], n=Math.round(numOf(v)); if(!(n>=0)||n>Math.round(2.2*g.Z+8)){ say("Pick a neutron count between 0 and "+Math.round(2.2*g.Z+8)+".",{bad:true}); return; }
-      if(g.Z+n===Math.round(ELD[g.Z-1][0])) delete ISO[g.Z]; else ISO[g.Z]=g.Z+n;  say("Isotope set to "+SYM[g.Z-1]+"-"+(g.Z+n)+". It changes the nucleus and the atom's mass, not its electrons."); dirty=true; }},
+  nn:{get:()=>massNumber(S.groups[S.active].Z)-S.groups[S.active].Z, set:v=>{ const g=S.groups[S.active], n=Math.round(numOf(v)), lo=ELX.lo[g.Z-1], hi=ELX.hi[g.Z-1]; if(!(g.Z+n>=lo&&g.Z+n<=hi)){ say("Known "+NAME[g.Z-1].toLowerCase()+" isotopes run from "+SYM[g.Z-1]+"-"+lo+" to "+SYM[g.Z-1]+"-"+hi+": "+(lo-g.Z)+" to "+(hi-g.Z)+" neutrons.",{bad:true}); return; }      // the known isotopes (mendeleev)
+      if(g.Z+n===ELX.A[g.Z-1]) delete ISO[g.Z]; else ISO[g.Z]=g.Z+n;  say("Isotope set to "+SYM[g.Z-1]+"-"+(g.Z+n)+". It changes the nucleus and the atom's mass, not its electrons."); dirty=true; }},
   pmass:{get:()=>+PART[C0.sel].mass.toPrecision(5), set:v=>{ const x=numOf(v), P=PART[C0.sel]; if(!(x>0)||!P.m0) return; C0.mass[C0.sel]=Math.max(0.001,Math.min(1000,x/(P.m0*C0.higgs))); constantsChanged(); }},
   alphaInv:{get:()=>+DER.alphaInv.toFixed(2), set:v=>{ const x=numOf(v); if(!(x>0)) return; C0.alpha=Math.max(0.2,Math.min(5,137.036/x)); constantsChanged(); }},
   rp:{get:()=>+(0.841/C0.strong).toFixed(3), set:v=>{ const x=numOf(v); if(!(x>0)) return; C0.strong=Math.max(0.4,Math.min(2.5,0.841/x)); constantsChanged(); }}

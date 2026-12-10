@@ -29,14 +29,14 @@ const out=[], fails=[]; const chk=(name,ok,detail)=>{ out.push((ok?"pass  ":"FAI
   chk("Method section is in the settings with both switches on by default",await pg.isVisible("#methPanel")&&/spin-polarised · scalar-relativistic/.test(await T("sumMeth")),await T("sumMeth"));
   { const cfg=SOLVER.groundConfig, HA=27.2114, opt={latter:false,lda:true,accurate:true,spin:true,rel:true}, a=SOLVER.solve(26,cfg(26,0),[],opt), c=SOLVER.solve(26,cfg(26,1),[],opt), ie=(c.Etot-a.Etot)*HA;
     chk("iron: ionisation energy on the tile is the solver's spin-polarised relativistic value",Math.abs(num(await T("tI"))-ie)<0.006,(await T("tI"))+" vs "+ie.toFixed(3)+" eV; "+(await T("tI2")));
-    chk("iron: 4 unpaired electrons, and the measured value stays beside the solved one",/4 unpaired/.test(await T("tE2"))&&/measured 7\.91 eV/.test(await T("tI2")),await T("tE2"));
+    chk("iron: 4 unpaired electrons, and the measured value stays beside the solved one",/4 unpaired/.test(await T("tE2"))&&/measured 7\.90 eV/.test(await T("tI2")),await T("tE2"));
     const book=await pg.evaluate(()=>[...document.querySelectorAll("#book tr")].map(r=>r.textContent.replace(/\s+/g," ")).slice(0,3));
     chk("iron: orbital book gives spin-up and spin-down fillings and energies",/5↑ 1↓/.test(book.join("|"))&&/↑ −?[\d.,]+ ?↓ −?[\d.,]+/.test(book[0]),book[1]);
     const sp=SOLVER.solve(26,cfg(26,0),[],{spin:true,rel:true}), d3=sp.shells.find(s=>s.n===3&&s.l===2), pe=await pg.evaluate(()=>{ const s=window.__AT.groups()[0].sp.orbs.find(o=>o.id==="3d"); return [s.Eup,s.Edn,s.up,s.dn]; });
     chk("iron 3d: the page's two spin energies are the solver's",Math.abs(pe[0]-d3.Eup)<1e-9&&Math.abs(pe[1]-d3.Edn)<1e-9&&pe[2]===5&&pe[3]===1,(pe[0]*HA).toFixed(3)+" / "+(pe[1]*HA).toFixed(3)+" eV"); }
   await shot("atom_fe");
   await pick("Ne"); chk("neon (closed shells): no spin split shown",!/↑/.test(await T("book"))&&/0 unpaired/.test(await T("tE2")),await T("tE2"));
-  await pick("Au"); const auOn=[num(await T("tI")),num(await T("tR"))]; chk("gold: provenance line names the treatment and both values",/Gold.*9\.92 eV.*7\.61 eV.*measured 9\.22 eV/.test(await T("methAtomLine")),await T("methAtomLine")); await shot("atom_au");
+  await pick("Au"); const auOn=[num(await T("tI")),num(await T("tR"))]; chk("gold: provenance line names the treatment and both values",/Gold.*9\.92 eV.*7\.61 eV.*measured 9\.23 eV/.test(await T("methAtomLine")),await T("methAtomLine")); await shot("atom_au");
   await ck('[data-arel="0"]'); await pg.waitForTimeout(500); const auNr=[num(await T("tI")),num(await T("tR"))];
   chk("gold: relativity raises the ionisation energy and shrinks the 6s orbital",auOn[0]>auNr[0]+1.5&&auOn[1]<auNr[1]*0.9,"IE "+auNr[0]+" → "+auOn[0]+" eV, 6s peak "+auNr[1]+" → "+auOn[1]+" Å");
   await ck('[data-apol="0"]'); await pg.waitForTimeout(500);

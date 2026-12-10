@@ -24,14 +24,14 @@ Run of 2026-12-10 with Node v22.23.5.
 
 | area | checks passed | failed | known failures (FAIL*) | reported only | time (s) |
 |---|---|---|---|---|---|
-| Atoms: radial Kohn-Sham solver in every treatment | 434 | 0 | 0 | 41 | 427 |
-| Molecules: energies, orbital energies and dipoles for every method and basis set | 474 | 0 | 0 | 5 | 162 |
-| Optimised geometries, vibrational frequencies, infrared intensities, thermochemistry | 321 | 0 | 0 | 0 | 278 |
-| Published force fields: energies, forces, crystals and dynamics | 318 | 0 | 0 | 13 | 64 |
-| Gordon-Kim pair forces: independent re-evaluation, internal consistency, energy conservation | 109 | 0 | 0 | 14 | 6 |
-| Files: parsers and writers against reference readers, round trips | 157 | 0 | 0 | 0 | 3 |
-| Engine scripts from development, run whole (behaviour checks; second writing of the comparisons) | 6 | 0 | 0 | 0 | 280 |
-| Page level: the built page in a browser (rendering, controls, downloads) | 47 | 0 | 0 | 0 | 593 |
+| Atoms: radial Kohn-Sham solver in every treatment | 434 | 0 | 0 | 41 | 306 |
+| Molecules: energies, orbital energies and dipoles for every method and basis set | 474 | 0 | 0 | 5 | 91 |
+| Optimised geometries, vibrational frequencies, infrared intensities, thermochemistry | 321 | 0 | 0 | 0 | 163 |
+| Published force fields: energies, forces, crystals and dynamics | 318 | 0 | 0 | 13 | 40 |
+| Gordon-Kim pair forces: independent re-evaluation, internal consistency, energy conservation | 109 | 0 | 0 | 14 | 3 |
+| Files: parsers and writers against reference readers, round trips | 157 | 0 | 0 | 0 | 2 |
+| Engine scripts from development, run whole (behaviour checks; second writing of the comparisons) | 6 | 0 | 0 | 0 | 158 |
+| Page level: the built page in a browser (rendering, controls, downloads) | 47 | 0 | 0 | 0 | 465 |
 | **all** | **1866** | **0** | **0** | **73** | |
 <!-- /generated -->
 
@@ -127,9 +127,9 @@ The same result, table by table, with the row that came closest to its limit:
 | table | passed | failed | FAIL* | reported | row closest to its limit |
 |---|---|---|---|---|---|
 | 0. Prerequisites | 3 | 0 | 0 | 0 | - |
-| 1. Sampled atom clouds against exact values (the page's own sampler, 300,000 points; bohr) | 10 | 0 | 0 | 0 | 28% of its limit: Fe, all 26 electrons, <r> (1.1e-3 against <= 4e-3) |
-| 2. Pair dynamics in the page (argon box) | 2 | 0 | 0 | 0 | 2.5% of its limit: thermostat off, change of the total energy over 17532 fs (eV); kinetic energy 24.2 eV (6.0e-3 against <= 2.42e-1) |
-| 3. Is what is drawn where the simulation says it is? (screen pixels) | 24 | 0 | 0 | 0 | 74% of its limit: water, running, reading 1, nuclei, worst error (7.4e-1 against <= 1e0) |
+| 1. Sampled atom clouds against exact values (the page's own sampler, 300,000 points; bohr) | 10 | 0 | 0 | 0 | 38% of its limit: H 3d m=2, <r> (1.5e-2 against <= 4e-2) |
+| 2. Pair dynamics in the page (argon box) | 2 | 0 | 0 | 0 | 7.4% of its limit: thermostat off, change of the total energy over 20725 fs (eV); kinetic energy 23.1 eV (1.7e-2 against <= 2.31e-1) |
+| 3. Is what is drawn where the simulation says it is? (screen pixels) | 24 | 0 | 0 | 0 | 75% of its limit: water, running, reading 3, nuclei, worst error (7.5e-1 against <= 1e0) |
 | 4. Feature scripts: every control drives its engine and shows its numbers | 8 | 0 | 0 | 0 | - |
 <!-- /generated -->
 
@@ -329,59 +329,59 @@ What is checked:
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| paired, non-relativistic (LDA) | mean \|computed - measured\| over 102 elements | 0.552 | - | - | - | info |
-|  | median \|error\| | 0.410 | - | - | - | info |
-|  | root mean square error | 0.769 | - | - | - | info |
-|  | mean signed error (computed - measured) | 0.188 | - | - | - | info |
-|  | largest error: O | 16.60 | 13.62 | 3.0e+0 | - | info |
-|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.78 / 0.54 / 0.48 / 0.46 | - | - | - | info |
-| spin-polarised (LSDA) | mean \|computed - measured\| over 102 elements | 0.420 | - | - | - | info |
-|  | median \|error\| | 0.270 | - | - | - | info |
-|  | root mean square error | 0.575 | - | - | - | info |
-|  | mean signed error (computed - measured) | -0.065 | - | - | - | info |
-|  | largest error: Hg | 8.82 | 10.44 | 1.6e+0 | - | info |
-|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.25 / 0.27 / 0.54 / 0.69 | - | - | - | info |
-| scalar-relativistic | mean \|computed - measured\| over 102 elements | 0.704 | - | - | - | info |
-|  | median \|error\| | 0.550 | - | - | - | info |
-|  | root mean square error | 0.869 | - | - | - | info |
-|  | mean signed error (computed - measured) | 0.604 | - | - | - | info |
+| paired, non-relativistic (LDA) | mean \|computed - measured\| over 103 elements | 0.713 | - | - | - | info |
+|  | median \|error\| | 0.454 | - | - | - | info |
+|  | root mean square error | 1.033 | - | - | - | info |
+|  | mean signed error (computed - measured) | -0.140 | - | - | - | info |
+|  | largest error: Ir | 4.40 | 8.97 | 4.6e+0 | - | info |
+|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.78 / 0.55 / 0.80 / 0.81 | - | - | - | info |
+| spin-polarised (LSDA) | mean \|computed - measured\| over 103 elements | 0.579 | - | - | - | info |
+|  | median \|error\| | 0.287 | - | - | - | info |
+|  | root mean square error | 0.870 | - | - | - | info |
+|  | mean signed error (computed - measured) | -0.270 | - | - | - | info |
+|  | largest error: Ir | 5.10 | 8.97 | 3.9e+0 | - | info |
+|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.26 / 0.29 / 0.78 / 1.15 | - | - | - | info |
+| scalar-relativistic | mean \|computed - measured\| over 103 elements | 0.588 | - | - | - | info |
+|  | median \|error\| | 0.506 | - | - | - | info |
+|  | root mean square error | 0.752 | - | - | - | info |
+|  | mean signed error (computed - measured) | 0.338 | - | - | - | info |
 |  | largest error: O | 16.59 | 13.62 | 3.0e+0 | - | info |
-|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.78 / 0.63 / 0.76 / 0.68 | - | - | - | info |
-| spin-polarised + scalar-relativistic | mean \|computed - measured\| over 102 elements | 0.348 | - | - | - | info |
-|  | median \|error\| | 0.250 | - | - | - | info |
-|  | root mean square error | 0.466 | - | - | - | info |
-|  | mean signed error (computed - measured) | 0.316 | - | - | - | info |
-|  | largest error: Lu | 7.10 | 5.43 | 1.7e+0 | - | info |
-|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.25 / 0.37 / 0.39 / 0.31 | - | - | - | info |
+|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.78 / 0.53 / 0.60 / 0.49 | - | - | - | info |
+| spin-polarised + scalar-relativistic | mean \|computed - measured\| over 103 elements | 0.314 | - | - | - | info |
+|  | median \|error\| | 0.241 | - | - | - | info |
+|  | root mean square error | 0.405 | - | - | - | info |
+|  | mean signed error (computed - measured) | 0.232 | - | - | - | info |
+|  | largest error: Bi | 8.65 | 7.29 | 1.4e+0 | - | info |
+|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.25 / 0.33 / 0.36 / 0.25 | - | - | - | info |
 | H | LDA / LSDA / relativistic / both | 13.61 / 13.61 / 13.61 / 13.61 | 13.60 | - | - | info |
-| He | LDA / LSDA / relativistic / both | 26.49 / 24.30 / 26.49 / 24.30 | 24.58 | - | - | info |
+| He | LDA / LSDA / relativistic / both | 26.49 / 24.30 / 26.49 / 24.30 | 24.59 | - | - | info |
 | N | LDA / LSDA / relativistic / both | 13.74 / 15.00 / 13.73 / 15.00 | 14.53 | - | - | info |
 | O | LDA / LSDA / relativistic / both | 16.60 / 13.90 / 16.59 / 13.89 | 13.62 | - | - | info |
-| Fe | LDA / LSDA / relativistic / both | 8.84 / 8.04 / 8.97 / 8.15 | 7.91 | - | - | info |
+| Fe | LDA / LSDA / relativistic / both | 6.37 / 8.04 / 6.84 / 8.15 | 7.90 | - | - | info |
 | Cu | LDA / LSDA / relativistic / both | 8.18 / 8.39 / 8.43 / 8.63 | 7.73 | - | - | info |
-| Au | LDA / LSDA / relativistic / both | 7.61 / 7.76 / 9.77 / 9.92 | 9.22 | - | - | info |
+| Au | LDA / LSDA / relativistic / both | 7.61 / 7.76 / 9.77 / 9.92 | 9.23 | - | - | info |
 | Hg | LDA / LSDA / relativistic / both | 9.01 / 8.82 / 11.04 / 10.87 | 10.44 | - | - | info |
 | Pb | LDA / LSDA / relativistic / both | 6.93 / 7.26 / 6.83 / 7.16 | 7.42 | - | - | info |
-| U | LDA / LSDA / relativistic / both | 5.79 / 5.39 / 6.92 / 6.36 | 6.20 | - | - | info |
+| U | LDA / LSDA / relativistic / both | 4.97 / 4.43 / 5.57 / 5.87 | 6.19 | - | - | info |
 
 *11. Trends the treatments must reproduce* Reference: the measured ionisation energies shipped in src/data.js; the direction of each effect is textbook physics.
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
 | gold | relativity contracts the 6s shell by more than 10% (mean radius, A) | 1.753 -> 1.501 (-14.4%) | shrinks by > 10% | 14.4% | > 10% | pass |
-|  | and brings the ionisation energy closer to the measured 9.22 eV | 7.61 -> 9.92 | 9.22 | 0.70 | < 1.61 | pass |
+|  | and brings the ionisation energy closer to the measured 9.226 eV | 7.61 -> 9.92 | 9.226 | 0.69 | < 1.62 | pass |
 | mercury | relativity contracts the 6s shell by more than 10% (mean radius, A) | 1.627 -> 1.417 (-12.9%) | shrinks by > 10% | 12.9% | > 10% | pass |
-|  | and brings the ionisation energy closer to the measured 10.44 eV | 9.01 -> 10.87 | 10.44 | 0.43 | < 1.43 | pass |
-| nitrogen and oxygen | spin polarisation restores IE(N) > IE(O), which the paired treatment gets backwards (eV) | paired 13.74 / 16.60, spin 15.00 / 13.90 | 14.53 / 13.62 | - | order | pass |
-| all elements | both options together give the smallest mean error (eV): paired / spin / relativistic / both | 0.552 / 0.420 / 0.704 / 0.348 | both is smallest | - | smallest | pass |
+|  | and brings the ionisation energy closer to the measured 10.438 eV | 9.01 -> 10.87 | 10.438 | 0.43 | < 1.43 | pass |
+| nitrogen and oxygen | spin polarisation restores IE(N) > IE(O), which the paired treatment gets backwards (eV) | paired 13.74 / 16.60, spin 15.00 / 13.90 | 14.534 / 13.618 | - | order | pass |
+| all elements | both options together give the smallest mean error (eV): paired / spin / relativistic / both | 0.713 / 0.579 / 0.588 / 0.314 | both is smallest | - | smallest | pass |
 
 *12. The ionisation energies stored in the page for each treatment equal what the solver computes now (eV)* Reference: recomputed here with solver.js; stored values are rounded to 0.01 eV.
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| paired, non-relativistic (LDA) | stored value against recomputation, Z 2 to 118 (original integrator, as stored) (worst of 117) | 5.6600 | 5.6650 | 5.0e-3 | <= 6e-3 | pass |
+| paired, non-relativistic (LDA) | stored value against recomputation, Z 2 to 118 (original integrator, as stored) (worst of 117) | 8.5600 | 8.5550 | 5.0e-3 | <= 6e-3 | pass |
 | spin-polarised (LSDA) | stored value against recomputation, Z 2 to 118 (worst of 117) | 8.6900 | 8.6950 | 5.0e-3 | <= 6e-3 | pass |
-| scalar-relativistic | stored value against recomputation, Z 2 to 118 (worst of 117) | 9.0800 | 9.0750 | 5.0e-3 | <= 6e-3 | pass |
+| scalar-relativistic | stored value against recomputation, Z 2 to 118 (worst of 117) | 8.5200 | 8.5150 | 5.0e-3 | <= 6e-3 | pass |
 | spin-polarised + scalar-relativistic | stored value against recomputation, Z 2 to 118 (worst of 117) | 6.4000 | 6.3950 | 5.0e-3 | <= 6e-3 | pass |
 | paired: the two integrators of the solver against each other | ionisation energy from the original integrator against the newer one, Z 2 to 118 (worst of 117) | 9.5262 | 9.5277 | 1.6e-3 | <= 2e-3 | pass |
 | hydrogen | stored value (all four treatments) against the one-electron level solved without a functional (worst of 4) | 13.6100 | 13.6057 | 4.3e-3 | <= 6e-3 | pass |
@@ -495,10 +495,10 @@ What is checked: total energy, every orbital energy (occupied and empty, both sp
 |  | dipole moment | 1.78769 | 1.78769 | 3.2e-7 | <= 5e-4 | pass |
 |  | <S^2> | 0.751546 | 0.751546 | 7.6e-10 | <= 1e-4 | pass |
 |  | total energy on the engine's default grid against a near-converged grid (PySCF level 7) | -75.15207900 | -75.15207649 | 2.5e-6 | <= 5e-5 | pass |
-| OH / 3-21g (open shell), 11 functions | no solution with levels filled from the bottom exists (reference has an occupied level above an empty one): the engine must report "not converged" | reports not converged after 150 iterations | reports not converged | none | exact | pass |
-|  | total energy where the engine stopped, against the reference solution | -74.73129922 | -74.73189161 | 5.9e-4 | - | info |
-| OH / 6-31g (open shell), 11 functions | no solution with levels filled from the bottom exists (reference has an occupied level above an empty one): the engine must report "not converged" | reports not converged after 150 iterations | reports not converged | none | exact | pass |
-|  | total energy where the engine stopped, against the reference solution | -75.13447558 | -75.13515861 | 6.8e-4 | - | info |
+| OH / 3-21g (open shell), 11 functions | no solution with levels filled from the bottom exists (reference has an occupied level above an empty one): the engine must report "not converged" | reports not converged after 162 iterations | reports not converged | none | exact | pass |
+|  | total energy where the engine stopped, against the reference solution | -74.73189161 | -74.73189161 | 1.8e-9 | - | info |
+| OH / 6-31g (open shell), 11 functions | no solution with levels filled from the bottom exists (reference has an occupied level above an empty one): the engine must report "not converged" | reports not converged after 162 iterations | reports not converged | none | exact | pass |
+|  | total energy where the engine stopped, against the reference solution | -75.13515861 | -75.13515861 | 4.6e-10 | - | info |
 
 *2. DFT PBE: total energy (hartree), orbital energies (hartree), dipole (debye)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12; same integration grid in both codes (PySCF level 3) for the main rows. Selected rows; 89 in all.
 
@@ -925,6 +925,43 @@ Limits of this area:
 - **The hand-over to the Coulomb law.** Beyond 18 bohr the engines use q₁q₂/R. What is left of the cloud overlap there is small but not zero for two diffuse negative ions (the independent evaluation puts Cl⁻ Cl⁻ 3.5e-5 hartree below q₁q₂/R at 18 bohr). `gk.js` therefore fades the difference from q₁q₂/R to zero between 15 and 18 bohr with a smooth switch, so energy and force are continuous at the hand-over. This removes at most about 1e-4 hartree of the model's energy in that range (I⁻ I⁻ at 16 bohr: 2e-4), well inside the 1% limit of table 1.
 - **Large ionic scenes.** Up to 2,500 ions every pair is summed. Above that, and in a wrap-around box, the page's own forces fade the interaction of two ions out between 22.5 and 30 bohr (12 to 16 Å). A Coulomb sum cut at a fixed distance does not hold a salt lattice at the right size: with that cutoff a 729-ion block settled 5.8% wider than the measured crystal, against 0.8% when every pair is summed (`tools/sandbox-ion-check.js`, run in the page; README, Forces from). The page says so in the note under Forces from.
 
+## Accuracy revision (December 2026)
+
+Every built-in example was audited against a source that can be opened here (a Python package, a Protein Data Bank file or a computation run here) and corrected, relabelled or removed. Each decision is listed with its source and the result measured on the built page. The probe scripts were run with Playwright on `index.html`; `tests/page-fixes.js` (block 10) keeps the main ones as regression checks. Stage A covers atoms and molecules.
+
+### Stage A: atoms and molecules
+
+| ID | Example | What was done | Source | Result on the page |
+|---|---|---|---|---|
+| A1 | Atom mode, cations +1 to +4 | `configFor()` (page) and `groundConfig()` (`solver.js`) take electrons from the valence subshells (highest n, then highest l: ns, (n-1)d, (n-2)f) before the noble-gas core | pymatgen `periodic_table.json` per-charge electronic structures | 0 of the 118 tabulated cations +1 to +4 differ (20 before: Ce⁴⁺, Pr³⁺ to Yb³⁺, Pu⁴⁺, Am³⁺ to No³⁺). Ce³⁺ → Ce⁴⁺ 38.30 eV (measured 36.91; 51.9 before); Yb³⁺ → Yb⁴⁺ 46.15 eV (63.1 before). No lanthanide or actinide ion opens its 5p or 6p core while 4f or 5f electrons remain. |
+| A2 | First ionisation energy and the +1 ion | The +1 ion is the lowest in total energy, in the treatment in use, among the groundConfig cation, one electron taken from each valence subshell, and one electron moved between the outer s and the d shell below (`solver.js` `cationCandidates()`, `tools/atom-modes-table.js`, stored as `ION1`); ELD column 8 and `ELM` regenerated for all four treatments | the solver itself | default treatment: Lu 5.60, Ni 7.27, Co 7.89, Ac 5.37, Cm 5.86, Hf 7.06, Ti 6.74, V 6.24 eV; Ni⁺ shows [Ar] 3d⁹, Lu⁺ [Xe] 4f¹⁴ 6s²; mean \|IE − measured\| over Z 1 to 103: 0.314 eV (0.36 before); the worst elements are now Bi (1.36 eV) and Rn (1.06 eV) |
+| A3 | Measured first ionisation energy | ELD column 3 regenerated, Z 1 to 103, three decimals; empty from Z 104 (`tools/element-data.py`) | mendeleev 1.4.0 `ionenergies[1]` | equal to mendeleev within 0.0005 eV for Z 1 to 103 (Ta 7.550, Os 8.438, Th 6.307, He 24.587); Lr shows "measured 4.96 eV"; Z 104 to 118 show no measured line |
+| A4 | Default isotope (nucleus tile, legend, zoom) | `massNumber()` reads `ELX.A`: the most abundant natural isotope, or the longest-lived one where there is none | mendeleev isotope abundances and half-lives | 118 of 118 equal the package; Cu-63, Ni-58, Zn-64, Br-79, Pb-208. Technetium: mendeleev gives Tc-97 4.21 Myr against Tc-98 4.2 Myr, so the page shows Tc-97 ("[97]"), not the "[98]" first planned |
+| A5 | Neutron-count entry | Refused outside the known isotopes (`ELX.lo`, `ELX.hi`) | mendeleev isotopes | iron: 0 and 65 neutrons refused with "Known iron isotopes run from Fe-45 to Fe-76: 19 to 50 neutrons."; 28 gives Fe-54, 30 gives Fe-56 |
+| A6 | Nuclear charge radius and wording | `ELX.R`: rms charge radius of the default isotope where listed; the proton keeps the CODATA 2018 value (0.8414 fm, through scipy), shown to 0.001 fm and tagged measured; others keep the fit, tagged estimated. Legend "model shape, measured (or estimated) radius"; the Measured list and the iron-56 tour caption reworded | I. Angeli and K. P. Marinova, At. Data Nucl. Data Tables 99, 69 (2013), file `2013-Angeli.csv` of nucleardatapy 1.0.2 | 88 elements tagged measured, every one equal to the table within 0.0005 fm (Ne-20 3.006, Fe-56 3.738, Cu-63 3.882 fm); no page text or README line says "measured shape" or "measured charge density" |
+| A7 | Negative ions | `species()` refuses q < 0 when the measured electron affinity is zero, negative or absent (`ELX.noAnion`), or when the highest filled level is not below −0.01 eV in the treatment in use; the message says which; "the most it binds is" says Z when −1 is refused | mendeleev `electron_affinity` | He, Be, N, Ne, Mg, Ar, Mn, Zn, Kr, Cd, Xe, Yb, Hg, Rn refused in all four treatments; no accepted anion has its top level above −0.01 eV (anions accepted: 29 default, 35 spin only, 30 relativity only, 37 neither); N with 8 electrons: "the most it binds is 7 (its measured electron affinity is negative)" |
+| A8 | Atoms side by side | A dashed ring on each atom at its outer-orbital peak; row spacing in proportion to those radii, widened as a whole until no clouds overlap; heading "compare radii · ring = outer-orbital peak (the Radius tile)" | the solver (the Radius tile) | alkali metals: rings 1.66, 1.80, 2.30, 2.45, 2.69 Å, equal to each Radius tile; gaps between neighbours 6.92, 8.21, 9.51, 10.28 Å |
+| A9 | Radius tile of ions | Sub-line "measured ionic radius in crystals" for every ion with a six-coordinate value (`ELX.ion`, high spin where both are listed) | R. D. Shannon, Acta Cryst. A32, 751 (1976), through mendeleev `ionic_radii` | F⁻ 1.33, Cl⁻ 1.81, Br⁻ 1.96, I⁻ 2.20, Na⁺ 1.02, Fe²⁺ 0.78, Fe³⁺ 0.645 Å (shown 0.65), all equal to the package |
+| A10 | Ionisation-energy tooltip and Known gaps | States the mean error of the treatment in use | computed here against mendeleev (scratch script over Z 1 to 103 and the 92 ions +1 to +3 whose configuration pymatgen tabulates) | neutral atoms 0.31 / 0.58 / 0.59 / 0.71 eV (default / spin only / relativity only / neither); next ionisation energy of an ion 2.8 / 7.5 / 4.1 / 8.6 %; the tooltip and the Known gaps list carry these numbers |
+| A11 | Element details | Ge 72.630, Se 78.971, Mo 95.95, Yb 173.045 u; Xe electronegativity 2.6; melting points Er 1802 K, Bk 1259 K; an element with no natural isotope shows its mass number in brackets | mendeleev (agrees with periodictable for the masses) | the fields equal the package; technetium's header reads "Z 43 · [97]" (see A4) |
+| A12 | Elements from Z 104 | "(predicted)" after the configuration, category and state, and in the periodic-table tooltip | — | Rf, Ds, Rg and Og headers carry "(predicted)"; none with Z ≤ 103 does |
+| A13 | ELD column 9 | Regenerated from the solve the page makes, in the same run as A2 | the solver | with both switches off, the Radius tile and the column agree within 0.0005 Å for all 118 elements (up to 0.03 Å before) |
+| A14 | Measured radius column | ELD column 2 is now the covalent radius of Cordero et al. (Z 1 to 96), empty for the six noble gases, which form no bonds to measure; tile, trend chart and Measured list say "covalent radius (Cordero 2008)" | B. Cordero et al., Dalton Trans. 2008, 2832, through mendeleev `covalent_radius_cordero` | equal to the package within 1 pm; neon shows "no covalent radius (forms no bonds)"; no "measured atomic radius" left in `src/`, `README.md` or `docs/`. The page's estimated bond rules (sandboxes) read the same column, so their bond lengths now follow Cordero's radii |
+| A15 | O₂ | O=O 1.208 Å, label "computed geometry (CCSD(T)/cc-pVQZ)" (`tools/qm-library.py`) | CCSD(T)/cc-pVQZ scan with PySCF 2.15.1 (`tools/qm-geometry-ref.py`): r<sub>e</sub> 1.20795 Å | loaded O–O 1.2080 Å; `tools/qm-library.py --check` reproduces the block |
+| A16 | SO₂ | PBE0/def2-QZVPP geometry; dipole 1.63 D; opens with 6-31G*; the quantum-run status line adds that STO-3G has no d functions | PySCF/geomeTRIC run; dipole NIST CCCBDB through `chemicals` | S–O 1.4278 Å, O–S–O 119.15°; opens with 6-31G*; −HOMO 13.3 eV (Hartree–Fock/6-31G*); solved in 3.3 s in the test browser |
+| A17 | Cl₂, NaCl, NO | Cl–Cl 2.003, Na–Cl 2.376 (CCSD(T), cc-pVQZ; Na cc-pCVTZ), N–O 1.157 Å (CCSD(T)/cc-pVTZ); labels name the method | PySCF scans | loaded 2.0030, 2.3760, 1.1566 Å |
+| A18 | H₂O₂ | CCSD(T)/cc-pVTZ coordinates, labelled computed; dipole 1.77 D; ionisation energy 10.58 eV | PySCF/geomeTRIC run; CCCBDB dipole through `chemicals`; CCCBDB ionisation energy through ASE | O–O 1.4481, O–H 0.9635 Å, O–O–H 100.07°, H–O–O–H 111.60°; Dipole tile "measured 1.77 D"; solved Hartree–Fock/STO-3G dipole 1.59 D (recorded, nothing tuned) |
+| A19 | C₆₀ | Built from an icosahedron of edge 4.30 Å with one atom on each directed edge 1.45 Å from its start; label "C–C 1.40 and 1.45 Å" | the experimental bond lengths quoted in ASE's `ase/data/extra_molecules.py` | 60 bonds of 1.450 Å, 30 of 1.400 Å, radius 3.5485 Å |
+| A20 | LiH, H₂S, PH₃, HCl, SO₂ | Open with 6-31G* (`basis` on the entry; STO-3G stays selectable; the basis set goes back for the next scene unless changed); Mulliken shares uncoloured when all are below 0.05 or when, as point charges, they point the dipole against the solved one | the solved dipole vector (`mol.js` now returns it and the point-charge dipole on every path) | LiH Li +0.17; H₂S S −0.22, −HOMO 10.45 eV; PH₃ shares below 0.05, uncoloured; LiH in STO-3G (Li −0.02) uncoloured |
+| A21 | Quantum Run of a library molecule | The worker first moves it to the resting shape of the method that moves it (the optimiser), then starts it with Maxwell–Boltzmann velocities for the set temperature; status line "quantum forces (method) · started at this method's resting shape, F–F 1.31 Å (measured 1.41 Å)"; header "started at …"; measured sub-lines dropped once the atoms move. New: the run stops with a message when the energy changes by more than 0.05 eV beyond the work of the forces in one step (the self-consistent field jumped to another solution). New in `mol.js`: an unconverged field is retried from where it got to with the empty orbitals shifted up by 0.5 hartree and no extrapolation (level shifting, Saunders and Hillier 1973), and the result counts as converged only if its density is the lowest filling of its own field; this lets NO at 1.157 Å converge with unrestricted Hartree–Fock/STO-3G, and OH with LDA/3-21G and 6-31G still reports "not converged" as the PySCF reference requires (`tests/molchem-accuracy.js`) | `mol.js` optimiser and dynamics | F₂, 300 K, Thermostat off, 0.5 ps: mean temperature 176 K (1,479 K before, started at the measured 1.412 Å at rest). With the Thermostat on the mean is 278 to 291 K before and after; the instantaneous value of a two-atom molecule (three ways to move) swings far more than 600 K under the Langevin thermostat's random kicks either way (largest single reading 1.4 to 2.1 thousand K), so the plan's "below 600 K at every frame" is not a meaningful test and was not met. NO with unrestricted Hartree–Fock/STO-3G has several solutions (its lowest rests at 1.31 Å): its run stops within 10 fs with "the self-consistent field jumped to another solution between two steps". O₂, OH, CH₃, NO₂, H₂O, CO and F₂ ran 0.3 ps without a jump |
+| A22 | Molecular ionisation energies | LiH 7.90, F₂ 15.70, HCN 13.60, C₂H₂ 11.40, H₂CO 10.88, H₂O₂ 10.58, CH₃OH 10.84, naphthalene 8.14 eV; the tooltip says a measured value is adiabatic and −HOMO estimates the vertical one; elsewhere the sub-line reads "top orbital estimate (Koopmans)" | NIST CCCBDB as shipped in ASE (`ase.data.cccbdb_ip`) | all eight show "measured"; no ionisation tile shows a bare "solved" (27 molecules read) |
+| A23 | Dipoles | HCl 1.08, H₂S 0.97, PH₃ 0.58, SO₂ 1.63, NaCl 9.00, NO 0.15, NO₂ 0.32 D; 0 for Cl₂, O₂, SiH₄, CH₃, P₄, CCl₄, SF₆, cubane (CCCBDB), naphthalene (Poling), S₈ and ferrocene (zero by symmetry) | CCCBDB through `chemicals` | all show "measured"; OH has no tabulated value and stays "solved" |
+| A24 | Naphthalene | B3LYP/def2-SVP coordinates, made D2h; labelled computed | PySCF run | C–C 1.379, 1.419, 1.424, 1.436 Å; C–H 1.093 and 1.094 Å |
+| A25 | Molecules run as separate atoms | Header "started at U–F 1.996 Å · moving on estimated forces" (or the published model's name) while the atoms move | — | UF₆, SF₆ and ferrocene after 0.2 ps: header begins "started at" |
+| A26 | Molecule provenance | Caption "Measured or computed geometries; each molecule's label says which"; exports name the method and its source for computed geometries; C₆₀ "measured bond lengths (two kinds)"; README counts recomputed (29 measured, 14 computed) | — | H₂O₂ export: "built-in geometry computed with CCSD(T)/cc-pVTZ … not measured" |
+| A27 | UF₆ bond length 1.996 Å | No source for it could be opened here (no package tabulates it; the NIST and PubChem hosts are blocked) | — | unverifiable here; the label is unchanged |
+| A28 | Bonds tile names | A bonded group with the loaded molecule's composition takes that molecule's own formula | — | SF₆ run as separate atoms: "SF₆ ×1"; ferrocene: "Fe(C₅H₅)₂ ×1" |
+
 ## Files
 
 Engine: `io.js`. Readers for XYZ and extended XYZ, PDB, mmCIF, CIF, MOL and SDF (V2000 and V3000), LAMMPS data, Gaussian cube and the scene record; writers for the same formats plus Molden and CSV.
@@ -1044,12 +1081,12 @@ The engineers' own test scripts are run whole as a second writing of the compari
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 57 s) | exit 0 | none | exact | pass |
-| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 75 s) | exit 0 | none | exact | pass |
-| node tests/io-test.js | io.js against reference readers | 126 of 126 checks pass   (reference versions:  (exit 0, 7 s) | exit 0 | none | exact | pass |
-| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 131 s) | exit 0 | none | exact | pass |
-| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 48 s) | exit 0 | none | exact | pass |
-| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 280 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 35 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 48 s) | exit 0 | none | exact | pass |
+| node tests/io-test.js | io.js against reference readers | 126 of 126 checks pass   (reference versions:  (exit 0, 4 s) | exit 0 | none | exact | pass |
+| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 80 s) | exit 0 | none | exact | pass |
+| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 39 s) | exit 0 | none | exact | pass |
+| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 158 s) | exit 0 | none | exact | pass |
 <!-- /generated -->
 
 ## Page level
@@ -1070,64 +1107,64 @@ The built page in headless Chromium. Three questions: is the sampled cloud the r
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
 | H 1s | <r> | 1.501 | 1.500 | 1.0e-3 | <= 1e-2 | pass |
-|  | <r^2> | 3.005 | 3.000 | 5.0e-3 | <= 4e-2 | pass |
-|  | share of points inside 1 bohr (%), exact 1 - 5/e^2 | 32.29 | 32.33 | 4.2e-2 | <= 3e-1 | pass |
-| H 2p m=0 | <r> | 5.003 | 5.000 | 3.0e-3 | <= 2e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.6003 | 0.6000 | 3.0e-4 | <= 3e-3 | pass |
-| H 2p m=1 | <r> | 4.998 | 5.000 | 2.0e-3 | <= 2e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.2005 | 0.2000 | 5.0e-4 | <= 3e-3 | pass |
-| H 3d m=2 | <r> | 10.504 | 10.500 | 4.0e-3 | <= 4e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.1431 | 0.1429 | 2.4e-4 | <= 3e-3 | pass |
-| Fe, all 26 electrons | <r> | 0.8503 | 0.8492 | 1.1e-3 | <= 4e-3 | pass |
+|  | <r^2> | 3.003 | 3.000 | 3.0e-3 | <= 4e-2 | pass |
+|  | share of points inside 1 bohr (%), exact 1 - 5/e^2 | 32.35 | 32.33 | 1.8e-2 | <= 3e-1 | pass |
+| H 2p m=0 | <r> | 4.999 | 5.000 | 1.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.5999 | 0.6000 | 1.0e-4 | <= 3e-3 | pass |
+| H 2p m=1 | <r> | 5.004 | 5.000 | 4.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.2008 | 0.2000 | 8.0e-4 | <= 3e-3 | pass |
+| H 3d m=2 | <r> | 10.515 | 10.500 | 1.5e-2 | <= 4e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.1429 | 0.1429 | 4.3e-5 | <= 3e-3 | pass |
+| Fe, all 26 electrons | <r> | 0.8485 | 0.8492 | 7.0e-4 | <= 4e-3 | pass |
 
 *2. Pair dynamics in the page (argon box)* Reference: the thermostat target; conservation of energy.
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 299 | 300 | 1.0e+0 | <= 4.5e1 | pass |
-| thermostat off | change of the total energy over 17532 fs (eV); kinetic energy 24.2 eV | 14.630 | 14.636 | 6.0e-3 | <= 2.42e-1 | pass |
+| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 303 | 300 | 3.0e+0 | <= 4.5e1 | pass |
+| thermostat off | change of the total energy over 20725 fs (eV); kinetic energy 23.1 eV | 13.491 | 13.474 | 1.7e-2 | <= 2.31e-1 | pass |
 
 *3. Is what is drawn where the simulation says it is? (screen pixels)* Reference: positions projected by the page's own camera, compared with the centroids of what WebGL actually drew (framebuffer read back).
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| running argon box, nuclei, reading 1 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.76 | 0.00 | 7.6e-1 | <= 1.5e0 | pass |
+| running argon box, nuclei, reading 1 | median error (100 atoms, 99 separate dots) | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
 | running argon box, nuclei, reading 2 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
+| running argon box, nuclei, reading 3 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
 |  | 90th percentile | 0.75 | 0.00 | 7.5e-1 | <= 1.5e0 | pass |
-| running argon box, nuclei, reading 3 | median error (100 atoms, 98 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.78 | 0.00 | 7.8e-1 | <= 1.5e0 | pass |
-| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.60 | 0.00 | 6.0e-1 | <= 2e0 | pass |
-| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.58 | 0.00 | 5.8e-1 | <= 2e0 | pass |
+| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.65 | 0.00 | 6.5e-1 | <= 2e0 | pass |
+| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.69 | 0.00 | 6.9e-1 | <= 2e0 | pass |
 | running copper crystal | nuclei, median error | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
 |  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
-| water, still | nuclei, worst error | 0.70 | 0.00 | 7.0e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 2.92 | 0.00 | 2.9e+0 | <= 6e0 | pass |
+| water, still | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.53 | 0.00 | 3.5e+0 | <= 6e0 | pass |
 |  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running, reading 1 | nuclei, worst error | 0.74 | 0.00 | 7.4e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 4.08 | 0.00 | 4.1e+0 | <= 6e0 | pass |
-|  | brightness not clipped | 687 of 765 | below 765 | none | exact | pass |
-| water, running, reading 2 | nuclei, worst error | 0.70 | 0.00 | 7.0e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 3.72 | 0.00 | 3.7e+0 | <= 6e0 | pass |
-|  | brightness not clipped | 702 of 765 | below 765 | none | exact | pass |
-| water, running, reading 3 | nuclei, worst error | 0.70 | 0.00 | 7.0e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 3.79 | 0.00 | 3.8e+0 | <= 6e0 | pass |
-|  | brightness not clipped | 671 of 765 | below 765 | none | exact | pass |
-| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.4 | 0.0 | 1.4e+0 | <= 4e0 | pass |
+| water, running, reading 1 | nuclei, worst error | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 0.94 | 0.00 | 9.4e-1 | <= 6e0 | pass |
+|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
+| water, running, reading 2 | nuclei, worst error | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 0.96 | 0.00 | 9.6e-1 | <= 6e0 | pass |
+|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
+| water, running, reading 3 | nuclei, worst error | 0.75 | 0.00 | 7.5e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 1.00 | 0.00 | 1.0e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
+| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.0 | 0.0 | 1.0e+0 | <= 4e0 | pass |
 | console | errors and WebGL warnings during the script | none | none | none | exact | pass |
 
 *4. Feature scripts: every control drives its engine and shows its numbers* Reference: each script compares the page with the engines in Node and with the reference files; exit code and closing lines.
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| node tests/page-io.js | Import and Export through the page's controls; downloaded files read back | 60 of 60 checks pass (exit 0, 138 s) | exit 0 | none | exact | pass |
-| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 111 s) | exit 0 | none | exact | pass |
-| node tests/page-sandbox.js | Forces from: published force fields, the worker engine, large scenes | 69 of 69 checks pass (exit 0, 92 s) | exit 0 | none | exact | pass |
-| node tests/forcefield-browser.js | md.js in the page: same numbers as Node and as the page's own loop; worker stays responsive | all passed (exit 0, 29 s) | exit 0 | none | exact | pass |
-| node tests/molchem-browser.js | the general molecule engine in a Web Worker as the page builds it | ALL PASSED (exit 0, 6 s) | exit 0 | none | exact | pass |
-| node tests/molopt-browser.js | optimisation and vibration jobs in a Web Worker | ALL PASSED (exit 0, 8 s) | exit 0 | none | exact | pass |
-| node tests/page-classroom.js | Classroom: every lesson loads its scene and steps through its instructions | checks passed: 124 failed: 0 (exit 0, 29 s) | exit 0 | none | exact | pass |
-| node tests/page-fixes.js | defects found in the final review: nothing loaded from the network, interrupted calculations, damaged files, lessons and their documents, neutral salt blocks, PDB atom names, the laptop layout | 45 of 45 checks pass (exit 0, 136 s) | exit 0 | none | exact | pass |
+| node tests/page-io.js | Import and Export through the page's controls; downloaded files read back | 60 of 60 checks pass (exit 0, 90 s) | exit 0 | none | exact | pass |
+| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 76 s) | exit 0 | none | exact | pass |
+| node tests/page-sandbox.js | Forces from: published force fields, the worker engine, large scenes | 69 of 69 checks pass (exit 0, 73 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-browser.js | md.js in the page: same numbers as Node and as the page's own loop; worker stays responsive | all passed (exit 0, 26 s) | exit 0 | none | exact | pass |
+| node tests/molchem-browser.js | the general molecule engine in a Web Worker as the page builds it | ALL PASSED (exit 0, 3 s) | exit 0 | none | exact | pass |
+| node tests/molopt-browser.js | optimisation and vibration jobs in a Web Worker | ALL PASSED (exit 0, 5 s) | exit 0 | none | exact | pass |
+| node tests/page-classroom.js | Classroom: every lesson loads its scene and steps through its instructions | checks passed: 124 failed: 0 (exit 0, 24 s) | exit 0 | none | exact | pass |
+| node tests/page-fixes.js | defects found in the final review: nothing loaded from the network, interrupted calculations, damaged files, lessons and their documents, neutral salt blocks, PDB atom names, the laptop layout | 64 of 64 checks pass (exit 0, 127 s) | exit 0 | none | exact | pass |
 <!-- /generated -->
 
 Limits of this area:

@@ -8,6 +8,9 @@
 //   7. PDB export keeps every atom name unique within its residue (haemoglobin, a copper block)
 //   8. Atom mode fits a 1366 x 768 screen: the whole periodic table and the Quantum numbers sliders are above the fold
 //   9. degenerate inputs are refused in plain words
+//  10. accuracy revision, atoms and molecules: ion configurations, the lowest +1 ion, default isotopes and their measured charge
+//      radii, the neutron-count range, unbound anions refused, data-book radii beside the solved ones, computed geometries
+//      labelled with their method, C60 from its two measured bond lengths, the opening basis set and the Mulliken colours
 // Needs Playwright with Chromium. Run with: node tests/page-fixes.js (after python3 build.py)
 const { chromium } = require('playwright'), path=require('path');
 const IO=require(path.join(__dirname,'..','io.js'))();
@@ -114,6 +117,36 @@ const IO=require(path.join(__dirname,'..','io.js'))();
       ['atoms 1e12 angstrom apart',"2\nfar\nH 0 0 0\nH 1e12 0 0\n",'far.xyz',/100,000 Å/],['three atoms at one point',"3\nsame\nH 0 0 0\nH 0 0 0\nH 0 0 0\n",'same.xyz',/on top of one another/]];
     for(const [name,text,file,re] of cases){ await h.pg.evaluate(([t,f])=>window.__AT.io.importText(t,{name:f}),[text,file]); await h.pg.waitForTimeout(500); const s=await h.st(); chk(name+': refused in plain words, scene kept',re.test(s.msg)&&s.name==='Water'&&s.ok,s.msg); }
     const t0=Date.now(); const r=IO.parse("2\n"+"x".repeat(2000000)+"\nH 0 0 0\nH 0 0 0.74\n",{name:'long.xyz'}); chk('an XYZ file with a 2 MB comment line is read at once',!r.error&&r.atoms.length===2&&Date.now()-t0<2000,(Date.now()-t0)+' ms'); await h.ctx.close(); }
+
+  /* 10 */
+  { const h=await open(); const A=(f,a)=>h.pg.evaluate(f,a), T=id=>h.pg.evaluate(i=>document.getElementById(i).textContent,id);
+    const cfg=(Z,q)=>A(([Z,q])=>{ const sp=window.__AT.species(Z,q); return sp?sp.cfg.replace(/<[^>]+>/g,''):null; },[Z,q]);
+    chk('Ce4+ has the xenon configuration and Eu3+ is [Xe] 4f6: valence electrons go before the noble-gas core',(await cfg(58,4))==='[Kr] 4d10 5s2 5p6'&&/^\[Xe\] 4f6$/.test(await cfg(63,3)),(await cfg(58,4))+' | '+(await cfg(63,3)));
+    chk('Pu4+ is [Rn] 5f4',/^\[Rn\] 5f4$/.test(await cfg(94,4)),await cfg(94,4));
+    chk('Ni+ is the lowest cation in the default treatment, [Ar] 3d9',/^\[Ar\] 3d9$/.test(await cfg(28,1)),await cfg(28,1));
+    const ce=await A(()=>window.__AT.ionization(window.__AT.species(58,3))); chk('Ce3+ to Ce4+ costs 38.3 eV in the default treatment (measured 36.91 eV)',Math.abs(ce-38.3)<1,ce);
+    await h.ck('[data-modetab="atom"]'); await h.ck('#oneAtom'); const el=async sym=>{ await A(s=>[...document.querySelectorAll('#pt button')].find(b=>b.textContent.trim()===s).click(),sym); await h.pg.waitForTimeout(350); };
+    await el('Cu'); chk('copper shows its most abundant isotope, Cu-63, and its measured charge radius',/^Cu-63 /.test(await T('nucHint'))&&/3\.882 fm · measured/.test(await T('nucHint')),await T('nucHint'));
+    await el('Ne'); chk('neon: measured charge radius 3.006 fm, and no covalent radius (it forms no bonds)',(await T('tN'))==='3.006 fm'&&/no covalent radius/.test(await T('tR2')),(await T('tN'))+' | '+(await T('tR2')));
+    await el('Tc'); chk('technetium has no natural isotope: its header gives the longest-lived mass number in brackets',/\[97\]/.test(await T('qZ')),await T('qZ'));
+    await el('Ds'); chk('darmstadtium: configuration and category are labelled predicted',/\(predicted\)/.test(await T('qCfg')),await T('qCfg'));
+    await el('Lr'); chk('lawrencium shows its measured first ionisation energy',/measured 4\.96 eV/.test(await T('tI2')),await T('tI2'));
+    await el('Fe'); await h.ck('[data-edit="nn"]'); await h.pg.waitForTimeout(150); await h.pg.keyboard.press('Control+A'); await h.pg.keyboard.type('0'); await h.pg.keyboard.press('Enter'); await h.pg.waitForTimeout(250);
+    chk('an iron isotope that is not known is refused, with the known range',/Known iron isotopes run from Fe-45 to Fe-76/.test((await h.st()).msg),(await h.st()).msg);
+    await el('N'); await h.ck('#sceneRows [data-dq="-1"]'); await h.pg.waitForTimeout(300); chk('N- is refused: its measured electron affinity is negative',/measured electron affinity is negative/.test((await h.st()).msg),(await h.st()).msg);
+    const an=await A(()=>{ const X=window.__AT, S=X.S, o=[]; for(const [p,r] of [[1,1],[1,0],[0,1],[0,0]]){ S.apol=!!p; S.arel=!!r; for(const Z of [2,7,10,12,18,30,36,54,80,86]) if(X.species(Z,-1)) o.push(Z+':'+p+r); } S.apol=true; S.arel=true; return o; });
+    chk('unbound anions (He, N, Ne, Mg, Ar, Zn, Kr, Xe, Hg, Rn) are refused in all four treatments',!an.length,an.join(' '));
+    await h.ck('[data-row="hal"]'); await h.pg.waitForTimeout(1200); chk('F- shows its measured ionic radius in crystals, 1.33 A',/measured ionic radius in crystals 1\.33 Å/.test(await T('tR2')),await T('tR2'));
+    await h.ck('[data-row="alk"]'); await h.pg.waitForTimeout(1200); const rg=await A(()=>[...document.querySelectorAll('#tags .ring')].map(e=>parseFloat(e.style.width)));
+    chk('alkali metals: one ring per atom, growing down the group',rg.length===5&&rg.every((v,i)=>!i||v>rg[i-1]),rg.map(v=>v.toFixed(1)).join(' '));
+    await h.ck('[data-modetab="molecule"]'); const d=async id=>{ await h.ck('[data-mol="'+id+'"]'); await h.pg.waitForTimeout(300); return A(()=>{ const P=[]; window.__AT.groups().forEach(g=>g.pos.forEach(p=>P.push(p))); const r=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*0.529177; const o=[]; for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++) o.push(r(P[i],P[j])); return o; }); };
+    const o2=await d('o2'); chk('O2 starts at its CCSD(T) bond length, 1.208 A, and says it is computed',Math.abs(o2[0]-1.208)<0.001&&/computed geometry \(CCSD\(T\)\/cc-pVQZ\)/.test(await T('qCfg')),o2[0]);
+    const c60=await d('c60'), b5=c60.filter(x=>Math.abs(x-1.45)<0.001).length, b6=c60.filter(x=>Math.abs(x-1.40)<0.001).length; chk('C60: 60 bonds of 1.45 A and 30 of 1.40 A',b5===60&&b6===30,b5+' / '+b6);
+    await h.ck('[data-mol="lih"]'); const s1=await h.settle(120000); const q=await A(()=>[window.__AT.S.mbasis,[...document.querySelectorAll('#sceneRows .q')].map(e=>e.className+' '+e.textContent)]);
+    chk('LiH opens with 6-31G*, where lithium carries the positive share',q[0]==='6-31g*'&&/pos \+0\.1[5-9]/.test(q[1][0]),JSON.stringify(q));
+    await h.ck('[data-mbasis="sto-3g"]'); await h.settle(120000); const q2=await A(()=>[...document.querySelectorAll('#sceneRows .q')].map(e=>e.className));
+    chk('LiH in STO-3G: the shares are not coloured, since they would point the dipole the wrong way',q2.every(c=>!/pos|neg/.test(c)),q2.join(' '));
+    chk('no page error in the accuracy checks',h.errs.length===0,h.errs.join(' | ')); await h.ctx.close(); }
 
   console.log('\n'+pass+' of '+(pass+fail)+' checks pass'); console.log('errors: '+JSON.stringify(fail?['see FAIL rows above']:[])); await b.close(); process.exit(fail?1:0);
 })();

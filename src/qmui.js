@@ -95,7 +95,7 @@ function methAtomUI(){
 /* ---- the molecule controls ---- */
 function molMethodSet(k,v){ if(S[k]===v) return; S[k]=v; MOL.solo=null; MOL.soloB=false; say(""); jobCancel(true); structural(false); }
 $("mMethSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-mmeth]"); if(b) molMethodSet("mmeth",b.dataset.mmeth); });
-$("mBasisSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-mbasis]"); if(b) molMethodSet("mbasis",b.dataset.mbasis); });
+$("mBasisSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-mbasis]"); if(b){ S.mbasisBy=null; molMethodSet("mbasis",b.dataset.mbasis); } });      // a basis set chosen here stays chosen
 document.querySelectorAll("[data-mq]").forEach(b=>b.onclick=()=>{ const q=Math.max(-2,Math.min(2,(S.mq|0)+(+b.dataset.mq))); if(q===S.mq){ say("The charge of the molecule can be set from −2 to +2 here.",{bad:true}); return; } S.munp=null; molMethodSet("mq",q); });
 document.querySelectorAll("[data-munp]").forEach(b=>b.onclick=()=>{ const st=molSetup(), ne=st.ne, par=((ne%2)+2)%2, u=Math.max(par,Math.min(Math.min(ne,6),st.unp+(+b.dataset.munp)));
   if(u===st.unp){ say(u===par?"With "+fmtCountOf(ne,"electron","electrons")+", "+(par?"one is always left unpaired.":"none need be unpaired."):"At most six unpaired electrons can be asked for here.",{bad:true}); return; } molMethodSet("munp",u===par?null:u); });

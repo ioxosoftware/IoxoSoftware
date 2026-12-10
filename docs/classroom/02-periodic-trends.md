@@ -25,7 +25,7 @@ Electron configurations to argon (lesson 1); the layout of the periodic table; i
 | The dots on the chart; "measured …" under the tiles | measured |
 | **Electronegativity** | measured (Pauling scale); the page does not compute it |
 
-The two radius numbers are different quantities: the solved one is where the outermost orbital's density peaks; the measured one is an atomic radius from bond lengths. Compare trends, not values.
+The two radius numbers are different quantities: the solved one is where the outermost orbital's density peaks; the other is the covalent radius (Cordero 2008), half a measured bond length. Compare trends, not values.
 
 ## Activity
 
@@ -35,7 +35,7 @@ The two radius numbers are different quantities: the solved one is where the out
 
 **Step 3 · The two dips (8 min).** The rise is not smooth: it drops from Be to B and from N to O. Students read the configuration under each element's name and explain.
 
-**Step 4 · Size (10 min).** Above the periodic table press **Radius**. The table is now shaded by the outer orbital radius and the chart shows it for all elements (line: solved; dots: measured atomic radius). Students record the Radius tile for group 1 (Li, Na, K, Rb, Cs) and for period 3 (Na to Ar).
+**Step 4 · Size (10 min).** Above the periodic table press **Radius**. The table is now shaded by the outer orbital radius and the chart shows it for all elements (line: solved; dots: covalent radius (Cordero 2008)). Students record the Radius tile for group 1 (Li, Na, K, Rb, Cs) and for period 3 (Na to Ar).
 
 **Step 5 · Two meanings of "radius" (4 min).** Click the **Radius** tile and read the note. Discuss: both numbers grow down group 1; across period 3 both fall, the solved one faster.
 
@@ -65,7 +65,7 @@ Recorded values, period 2 (ionisation energy in eV):
 | Solved | 5.47 | 9.03 | 8.58 | 11.8 | 15.0 | 13.9 | 18.1 | 22.2 |
 | Measured | 5.39 | 9.33 | 8.30 | 11.3 | 14.5 | 13.6 | 17.4 | 21.6 |
 
-Recorded values, group 1 and period 3 (Radius tile, Å: solved outer-orbital peak, then measured atomic radius):
+Recorded values, group 1 and period 3 (Radius tile, Å: solved outer-orbital peak, then covalent radius (Cordero 2008)):
 
 | | Li | Na | K | Rb | Cs |
 |---|---|---|---|---|---|
@@ -85,7 +85,7 @@ Recorded values, group 1 and period 3 (Radius tile, Å: solved outer-orbital pea
 4. Ne's outer electrons are in the n = 2 shell close to a +10 nucleus. Na's outer electron starts the n = 3 shell, further out and screened by ten inner electrons.
 5. It grows (1.66 to 2.69 Å solved). Each element down the group starts a new shell further from the nucleus; the extra nuclear charge is screened by the extra inner electrons.
 6. It falls (1.80 to 0.68 Å solved; 1.54 to 0.97 Å measured). Same shell, rising nuclear charge, electrons pulled in.
-7. Al's outermost electron is the first 3p electron. A 3p orbital reaches a little further out than 3s and is screened by the 3s pair. (The measured atomic radius does not show this rise: it is a different definition of size.)
+7. Al's outermost electron is the first 3p electron. A 3p orbital reaches a little further out than 3s and is screened by the 3s pair. (The covalent radius does not show this rise: it is a different definition of size.)
 8. Largest difference in period 2 is 0.7 eV, at fluorine (18.1 against 17.4); typical differences are a few tenths of an eV. The model reproduces every rise and both dips; the values are close but not exact. The page's own statement: an approximate functional, typically within about half an electronvolt.
 9. Fluorine (3.98). It is small and has a high ionisation energy: its nucleus holds outer electrons strongly, its own and shared ones.
 

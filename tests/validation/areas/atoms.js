@@ -142,10 +142,11 @@ exports.run=function(A,opts){
     { const t2=A.table('12. The ionisation energies stored in the page for each treatment equal what the solver computes now (eV)',{reference:'recomputed here with solver.js; stored values are rounded to 0.01 eV'});
       for(const k of Object.keys(names)){ const all=[];
         for(let Z=2;Z<=118;Z++){ let ie=every[Z-1][k].ie;
-          if(k==='lda'){ const a=S.solve(Z,cf(Z,0),[],PURE), b=S.solve(Z,cf(Z,1),[],PURE); ie=a.ok&&b.ok?(b.Etot-a.Etot)*HA:null; }      // the paired column was stored from the original integrator
+          if(k==='lda'){ const a=S.solve(Z,cf(Z,0),[],PURE), b=T.lowest(Z,PURE); ie=a.ok&&b.ok?(b.Etot-a.Etot)*HA:null; }      // the paired column was stored from the original integrator, to the lowest +1 ion
           if(ie!=null&&shown(k,Z)!=null) all.push([shown(k,Z),ie]); }
         t2.worst(names[k],'stored value against recomputation, Z 2 to 118'+(k==='lda'?' (original integrator, as stored)':''),all,0.006,{dp:4}); }
-      { const all=[]; for(let Z=2;Z<=118;Z++){ const a=S.solve(Z,cf(Z,0),[],PURE), b=S.solve(Z,cf(Z,1),[],PURE); if(a.ok&&b.ok&&every[Z-1].lda.ie!=null) all.push([(b.Etot-a.Etot)*HA,every[Z-1].lda.ie]); }
+      { const all=[]; for(let Z=2;Z<=118;Z++){ const a=S.solve(Z,cf(Z,0),[],PURE), b=S.solve(Z,cf(Z,1),[],PURE); if(!(a.ok&&b.ok)) continue;      // the same two configurations (atom and groundConfig cation) in both integrators
+          const ACC=Object.assign({accurate:true},PURE), a2=S.solve(Z,cf(Z,0),[],ACC), b2=S.solve(Z,cf(Z,1),[],ACC); if(a2.ok&&b2.ok) all.push([(b.Etot-a.Etot)*HA,(b2.Etot-a2.Etot)*HA]); }
         t2.worst('paired: the two integrators of the solver against each other','ionisation energy from the original integrator against the newer one, Z 2 to 118',all,0.002,{dp:4}); }
       const one=S.solve(1,[{n:1,l:0,occ:1}],[],{accurate:true}), oneR=S.solve(1,[{n:1,l:0,occ:1}],[],{rel:true});
       t2.worst('hydrogen','stored value (all four treatments) against the one-electron level solved without a functional',[[shown('lda',1),-one.orbs[0].E*HA],[shown('lsda',1),-one.orbs[0].E*HA],[shown('sr',1),-oneR.orbs[0].E*HA],[shown('sr+lsda',1),-oneR.orbs[0].E*HA]],0.006,{dp:4});

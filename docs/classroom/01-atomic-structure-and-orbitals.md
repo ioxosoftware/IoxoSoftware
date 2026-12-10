@@ -31,7 +31,7 @@ Protons, neutrons and electrons; atomic number; that electrons occupy shells. No
 
 **Before you start (3 min).** Open the page, press Tours, scroll the left column to Classroom, press **1 · Atoms and orbitals**. Point out the four tiles and the labels under them.
 
-**Step 1 · The cloud (5 min).** The view shows one hydrogen atom. Drag to rotate, scroll to zoom. Students read the tiles: **Electrons** 1 (1s¹ · 1 unpaired), **Ionisation energy** 13.6 eV (measured 13.6 eV), **Radius** 0.53 Å (measured 0.37 Å), **Nucleus** 0.841 fm (measured). Click the **Radius** tile: the note explains that the large number is where the outermost orbital's density peaks and the line below is the measured atomic radius, "a different definition of size".
+**Step 1 · The cloud (5 min).** The view shows one hydrogen atom. Drag to rotate, scroll to zoom. Students read the tiles: **Electrons** 1 (1s¹ · 1 unpaired), **Ionisation energy** 13.6 eV (measured 13.6 eV), **Radius** 0.53 Å (covalent radius (Cordero 2008) 0.31 Å), **Nucleus** 0.841 fm (measured). Click the **Radius** tile: the note explains that the large number is where the outermost orbital's density peaks and the line below is the covalent radius, half the length of a bond between two such atoms, "a different definition of size".
 
 **Step 2 · Subshells (8 min).** In **Orbital book** (right column) each row is a subshell. For hydrogen the rows are 1s (filled 1/2, energy −13.6 eV), 2s and 2p (−3.40 eV), 3s, 3p and 3d (−1.51 eV); dim rows are empty. Click the row **2p**: the view shows what the electron's cloud would be if it were lifted into 2p. Under the table press **m = +1**, **m = 0**, **m = −1** and sketch each: m = 0 is two lobes along the axis; m = ±1 is a ring around it whose dots circulate. **Show whole atom** returns to the ground state.
 
@@ -52,7 +52,7 @@ Protons, neutrons and electrons; atomic number; that electrons occupy shells. No
 5. From H to He to Li to Na, what happens to the energy of the 1s electrons, and why?
 6. Lithium's ionisation energy is far lower than helium's. Use the configurations to explain.
 7. If the hydrogen nucleus were a 1 mm grain of sand, how wide would the atom be?
-8. The Radius tile for hydrogen says 0.53 Å and "measured 0.37 Å". Is the page wrong?
+8. The Radius tile for hydrogen says 0.53 Å and "covalent radius (Cordero 2008) 0.31 Å". Is the page wrong?
 
 ## Answer key
 
@@ -63,7 +63,7 @@ Protons, neutrons and electrons; atomic number; that electrons occupy shells. No
 5. It falls steeply. Recorded: H −13.6 eV, He −20.7 eV, Li about −51 eV, Na about −1,029 eV. More protons pull the innermost electrons harder.
 6. He is 1s² (both electrons close to a +2 nucleus). Li is [He] 2s¹: its outer electron is in a new, larger shell, screened by the two inner electrons, so it is easy to remove. Recorded: He 24.3 eV solved (24.6 measured); Li 5.47 eV solved (5.39 measured).
 7. About 63 m (63,000 × 1 mm). Nearly all of an atom is empty space.
-8. No. They are different quantities: the peak of the outermost orbital (solved here) and a measured atomic radius, which for hydrogen comes from the size of H in molecules. The tile's note says so.
+8. No. They are different quantities: the peak of the outermost orbital (solved here) and the covalent radius (Cordero 2008), which for hydrogen comes from the size of H in molecules. The tile's note says so.
 
 Recorded values for step 5 (solved, with measured in brackets):
 
