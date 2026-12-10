@@ -330,6 +330,8 @@ textarea.field{display:block;width:100%;height:76px;padding:var(--sp-3) var(--sp
 .cap p{margin:0;font-family:var(--sans);font-size:var(--fs-4);line-height:1.3;color:var(--text);min-height:2.6em;max-height:3.9em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 .cap u{display:block;padding:var(--sp-2) 0;cursor:pointer;text-decoration:none;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
 .cap u i{display:block;height:2px;background:var(--accent);width:0}
+.cap.lesson p{max-height:none;display:block;-webkit-line-clamp:unset;font-size:var(--fs-3);line-height:1.4}      /* a lesson step is an instruction to read and carry out, so it is never cut short */
+#clsDesc{min-height:4.35em}
 .transport{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--pad-x);border-top:1px solid var(--line);white-space:nowrap}
 .transport>*{flex:none}
 .transport .tempwrap{position:relative;display:flex;align-items:center;flex:1 1 140px;min-width:140px;max-width:280px;height:var(--ctl-h)}
@@ -460,6 +462,11 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <header class="ph"><span class="label">Simulations</span><span class="help ph-meta">guided, with captions</span></header>
           <div class="sims" id="sims"></div>
           <p class="prose" id="simDesc"></p>
+        </section>
+        <section class="panel grp" data-grp="tours" id="clsPanel">
+          <header class="ph"><span class="label">Classroom</span><span class="help ph-meta">ten lessons · 40 to 50 minutes</span></header>
+          <div class="body"><div class="row" id="clsBtns"></div>
+            <p class="prose" id="clsDesc"></p></div>
         </section>
         <section class="panel grp" data-grp="atom">
           <header class="ph"><span class="label">One atom</span><span class="help ph-meta">any of the 118 elements</span></header>
@@ -850,6 +857,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>In the view</b>: drag to rotate, scroll or pinch to zoom, Shift + drag or right-drag to pan, double-click or double-tap to re-centre and straighten. Click or tap an atom to select and name it. From the keyboard, Tab to the view and use the arrow keys, + and −, 0 and 1, 2, 3. Spin, at the top right, turns the slow rotation on or off; it is held while a pen is selected, for a flat sheet, for a row of atoms and while a molecule moves.</li>
             <li><b>Pens</b> on the left edge of the view (a row across its top on a phone) add, erase, collect, push, heat and cool. One click or tap acts once; hold or drag for more. With a pen selected, right-drag or Alt + drag still rotates. Shift + scroll, [ ] or the Pen size slider resizes the pen and Esc puts it down.</li>
             <li><b>Scene, Atom and Nucleus</b> at the top right of the view zoom to each level; pressing the lit one again straightens the view.</li>
+            <li><b>Classroom</b>, under Tours, lists ten lessons. A lesson loads its starting scene and shows its instructions under the view, one step at a time, with Back and Next; nothing plays by itself and every control stays free. End lesson puts the instructions away. The teacher guide, answer keys and printable worksheets are in the docs/classroom folder that comes with this page.</li>
             <li><b>Tours</b> can be paused with Pause or Space, which holds the atoms and the captions together, and stepped through with Back and Next or the ← and → keys. End tour, or Esc, leaves the scene loaded and running.</li>
             <li><b>Focus view</b>, or the F key, hides both columns and the chart and enlarges the text in the view for a projector. From there, Library or Settings brings back that one column.</li>
             <li><b>Settings</b> on the right open the sections that suit the scene. Click a header to open or close any section.</li>
@@ -3001,9 +3009,9 @@ const SCN=[
     [14,null,"The nucleus of iron-56: 26 protons and 30 neutrons. Each point samples its charge density: the shape is the one measured by scattering electrons off nuclei, the charge radius of 3.75 femtometres is estimated."],
     [23,()=>{ A.atom(1); A.level("nucleus"); },"Hydrogen's nucleus is a single proton, with a measured charge radius of 0.84 femtometres. Its quarks have no fixed positions to draw, so none are drawn."],
     [33,()=>A.level("atom"),"And back out to the atom."]]},
-  {id:"muon",name:"Swap in a muon",tag:"Atom",c:"#d28e05",dur:34,restore:true,blurb:"Replace the electron with its heavy cousin, as in real muonic hydrogen, and the atom shrinks 186-fold.",steps:[
+  {id:"muon",name:"Swap in a muon",tag:"Atom",c:"#d28e05",dur:34,restore:true,blurb:"Replace the electron with its heavy cousin, as in real muonic hydrogen, and the atom shrinks 207-fold.",steps:[
     [0,()=>{ A.physics(); A.color("sm"); A.sm("type"); A.atom(1); A.level("atom"); },"Ordinary hydrogen: the electron sits about 0.5 Å from the proton."],
-    [7,()=>A.consts({lep:"mu"}),"The electron is now a muon, 207 times heavier. Same cloud shape, but check the scale bar: it shrank 186-fold, because the proton is light enough to move too."],
+    [7,()=>A.consts({lep:"mu"}),"The electron is now a muon, 207 times heavier. Same cloud shape, but check the scale bar: it shrank 207-fold. The proton is held still here; in real muonic hydrogen it moves too, which makes the factor 186."],
     [15,()=>A.level("nucleus"),"Zooming to the proton. In muonic hydrogen the cloud is only a few hundred times wider than the nucleus."],
     [26,()=>{ A.physics(); A.level("atom"); },"Back to an electron, and the atom is its normal size again."]]}
 ];
@@ -3013,16 +3021,18 @@ $("sims").addEventListener("mouseover",e=>{ const b=e.target.closest("[data-scn]
 $("sims").addEventListener("focusin",e=>{ const b=e.target.closest("[data-scn]"); if(b) simDesc(b.dataset.scn); }); $("sims").addEventListener("focusout",()=>simDesc());
 $("sims").addEventListener("click",e=>{ const b=e.target.closest("[data-scn]"); if(b) scnStart(b.dataset.scn); });
 ["capPrev","capPause","capFwd","capAgain","capNextTour","capStop"].forEach(id=>{ $(id).onpointerdown=e=>e.stopPropagation(); });
-$("capStop").onclick=()=>scnStop(true); $("capPause").onclick=()=>tourPause(!RUN.paused); $("capPrev").onclick=()=>scnSeek(RUN.i-2); $("capFwd").onclick=()=>scnSeek(RUN.i);
+$("capStop").onclick=()=>{ if(lessonShown()) lessonEnd(); else scnStop(true); }; $("capPause").onclick=()=>tourPause(!RUN.paused); $("capPrev").onclick=()=>{ if(lessonShown()) lessonGo(LES.i-1); else scnSeek(RUN.i-2); }; $("capFwd").onclick=()=>{ if(lessonShown()) lessonGo(LES.i+1); else scnSeek(RUN.i); };
 $("capAgain").onclick=()=>{ if(RUN.done) scnStart(RUN.done.id); }; $("capNextTour").onclick=()=>{ if(RUN.done) scnStart(SCN[(SCN.indexOf(RUN.done)+1)%SCN.length].id); };
-document.querySelector("#cap u").onclick=e=>{ const x=RUN.scn; if(!x) return; const r=e.currentTarget.getBoundingClientRect(), t=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*x.dur; let k=0; x.steps.forEach((s,i)=>{ if(s[0]<=t) k=i; }); scnSeek(k); };
+document.querySelector("#cap u").onclick=e=>{ if(lessonShown()){ const r=e.currentTarget.getBoundingClientRect(); lessonGo(Math.floor(Math.max(0,Math.min(0.999,(e.clientX-r.left)/r.width))*LES.on.steps.length)); return; }
+  const x=RUN.scn; if(!x) return; const r=e.currentTarget.getBoundingClientRect(), t=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*x.dur; let k=0; x.steps.forEach((s,i)=>{ if(s[0]<=t) k=i; }); scnSeek(k); };
 /* the caption bar: a tour that is playing or paused shows its step and Back, Pause, Next; a finished one stays, with what to do next */
 function capLive(){ // the caption's text; a step may end with a live reading, refreshed with the rest of the page
   if(RUN.scn) setText($("capText"),RUN.capBase+(RUN.capFn?" "+RUN.capFn():""));
   else if(RUN.done) setText($("capText"),"Finished. Keep exploring from here"+(SIM.on?": the atoms are still moving, press Pause to hold them.":".")); }
 function capUI(){
-  const x=RUN.scn, d=RUN.done, on=!!(x||d), af=document.activeElement, inCap=!!af&&$("cap").contains(af); $("cap").classList.toggle("show",on);
+  const x=RUN.scn, d=RUN.done, L=lessonShown(), on=!!(x||d||L), af=document.activeElement, inCap=!!af&&$("cap").contains(af); $("cap").classList.toggle("show",on); $("cap").classList.toggle("lesson",!!L);
   if(!on){ if(inCap) view.focus({preventScroll:true}); return; }      // the caption closed under the keyboard focus: the focus goes to the view
+  if(L){ lessonCap(); if(inCap&&af.hidden) $("capStop").focus({preventScroll:true}); return; }      // a Classroom lesson uses the same bar for its instructions (src/classroom.js); a tour played during a lesson takes the bar and gives it back
   setText($("capName"),x?x.name+" · "+Math.max(1,RUN.i)+" of "+x.steps.length+(RUN.paused?" · paused":""):d.name+" · finished");
   $("capPrev").hidden=$("capPause").hidden=$("capFwd").hidden=!x; $("capAgain").hidden=$("capNextTour").hidden=!!x;
   if(x){ setText($("capPause"),RUN.paused?"Resume":"Pause"); $("capPause").title=RUN.paused?"Resume · the atoms and the captions carry on (Space)":"Pause · hold the atoms and the captions together (Space)"; }
@@ -3116,6 +3126,7 @@ slotsUI();
 /*__QMUI__*/
 window.__AT={FF,WK,ffPlan,MEGA,JOB,VIB,molSetup,SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
 /*__IOUI__*/
+/*__CLASSROOM__*/
 
 /* ---------- type-in editing: any underlined value can be clicked and replaced ---------- */
 let EDIT=null;

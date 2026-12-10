@@ -12,12 +12,18 @@ The mode row at the top of the page chooses what the left column lists. Loading 
 
 | Mode | What it holds |
 |---|---|
-| Tours | 17 guided simulations with captions. Each one loads scenes and works the same controls you can use yourself. |
+| Tours | 17 guided simulations with captions. Each one loads scenes and works the same controls you can use yourself. Below them, Classroom lists ten lessons. |
 | Atom | Any of the 118 elements or its ions, alone or in a row of atoms to compare radii. Orbitals, energies and radii are solved, spin-polarised and scalar-relativistic by default (two switches under Method). The zoom goes about 30,000-fold down to the nucleus, drawn from its measured charge density. |
 | Molecule | 43 molecules: 31 at measured bond lengths and angles, and 12 second-row molecules and radicals at computed geometries, labelled as such. 41 of them are solved as a whole with molecular orbitals, partial charges and dipoles; Method chooses Hartree-Fock, LDA, PBE, B3LYP or MP2 and one of five basis sets, optimises the geometry and finds the vibrations, the infrared spectrum and the thermochemistry. Buckminsterfullerene and uranium hexafluoride are drawn as separate atoms. |
 | Crystal | 13 lattices at measured lattice constants, from sodium chloride to graphene and a carbon nanotube. Press Run to heat or melt them. |
 | Sandbox | 14 boxes of atoms that condense, crystallise, melt and react. Forces come from a published model where one covers the atoms (noble gases, copper, carbon), otherwise from the atoms' own electron clouds with rules you can edit. A few hundred atoms to start with; up to 80,000 in a background worker. |
 | Life | 40 measured structures from the Protein Data Bank: the 20 amino acids, the DNA and RNA nucleotides, ATP, haem, a DNA double helix, proteins from insulin to haemoglobin, and a complete virus particle of 175,440 atoms. |
+
+### Classroom
+
+Under Tours, **Classroom** lists ten lessons of 40 to 50 minutes for ages roughly 14 to 19 and first-year university: atoms and orbitals, periodic trends, ions and the salt crystal, the covalent bond, shape and polarity, vibrations and infrared, states of matter, hydrogen burning, the molecules of life, and what would change if the constants were different. Pressing a lesson loads its starting scene and shows its instructions in the caption bar under the view, one step at a time with Back and Next. Nothing plays by itself: the learner works the ordinary controls, loading other scenes keeps the lesson open, and a tour played meanwhile hands the bar back when it is closed. The instructions are inside the page, so lessons work offline.
+
+The full material is in [`docs/classroom`](docs/classroom/README.md): a teacher guide (what is solved, measured, taken from a published model or estimated, and why that matters in class; devices and projectors; offline use; limits; troubleshooting), a page per lesson with objectives, activity, questions, answer key, misconceptions and extensions, a one-page printable worksheet per lesson, and a suggested mapping to NGSS, AP Chemistry, GCSE, A-level and IB Chemistry (written by the authors, not endorsed by those bodies). Every control name and number in it was taken from the running page. `node tests/page-classroom.js` checks in Chromium that every lesson loads its scene and steps through its instructions (122 checks).
 
 ## The layout
 
@@ -332,6 +338,8 @@ Not measured here: waiting times on other machines (the estimates under Method c
 - `src/data.js` holds the element data; its last line, the solved ionisation energy and outer-orbital radius of every element for each atom treatment, is written by `tools/atom-modes-table.js`.
 - `src/data.js` holds per-element reference data and precomputed values.
 - `src/bio.js` holds the Life structures.
+- `src/classroom.js` holds the Classroom lessons as the page shows them: each one's starting scene and step-by-step instructions.
+- `docs/classroom/` holds the full classroom material; `tools/classroom-print.py` turns its worksheets into printable pages and `tools/classroom-print-check.js` checks that each prints on one sheet.
 - `build.py` assembles the pieces into `index.html` and fails if the page script does not parse.
 - `tests/` holds the accuracy checks described above.
 

@@ -290,7 +290,7 @@ function drawIR(){
   if(f.ir&&V.spTop!==top){ V.spTop=top; try{ V.sp=QENG.irSpectrum(fr,Array.from(f.ir),{fwhm:20,min:0,max:top,step:2}); }catch(e){ V.sp=f.spectrum; } }      // the curve over the whole axis: an instant sum of the computed lines
   const sp=f.ir?V.sp:null;
   $("chartLegend").innerHTML=chartTitle(sp?"Infrared absorption, km/mol per cm⁻¹":"Vibration frequencies",sceneTitle+" · "+V.label+" · harmonic, unscaled")+(sp?`<span><i class="sw line" style="--c:var(--s)"></i>each line drawn 20 cm⁻¹ wide, a display choice</span><span><i class="sw" style="--c:var(--accent)"></i>computed lines</span>`:`<span>MP2: frequencies only, no strengths</span>`);
-  let ymax=0; if(sp) for(let i=0;i<sp.y.length;i++) if(sp.x[i]<=top&&sp.y[i]>ymax) ymax=sp.y[i]; if(!(ymax>0)) ymax=1;
+  let ymax=0; if(sp) for(let i=0;i<sp.y.length;i++) if(sp.x[i]<=top&&sp.y[i]>ymax) ymax=sp.y[i]; const flat=!(ymax>1e-6); if(flat) ymax=1;      // no infrared-active vibration (N₂, H₂ ...): strengths are zero to rounding, and an axis scaled to that rounding noise would never finish drawing
   const step=niceStep(ymax/4); ymax=Math.ceil(ymax/step-1e-9)*step; const Y=v=>m.t+ph-(v/ymax)*ph; if(sp) yAxis(B,ymax,step,Y);
   ctx.textAlign="center"; ctx.textBaseline="top";
   for(let v=0;v<=top;v+=500){ const x=Math.round(X(v))+.5; ctx.strokeStyle=THEME.grid; ctx.beginPath(); ctx.moveTo(x,m.t); ctx.lineTo(x,m.t+ph); ctx.stroke(); ctx.fillStyle=THEME.dim; ctx.fillText(fmtCount(v),x,m.t+ph+5); }
@@ -299,6 +299,7 @@ function drawIR(){
   if(sp){ ctx.beginPath(); let pen=false; for(let i=0;i<sp.x.length;i++){ if(sp.x[i]>top) break; const x=X(sp.x[i]), y=Y(sp.y[i]); pen?ctx.lineTo(x,y):ctx.moveTo(x,y); pen=true; } ctx.strokeStyle=THEME.s; ctx.lineWidth=1.5; ctx.lineJoin="round"; ctx.stroke(); }
   let hit=null; if(hoverX!==null){ let best=10; for(const s of sticks){ const dd=Math.abs(s.x-hoverX); if(dd<best){ best=dd; hit=s.k; } } }
   sticks.forEach(s=>{ const on=VIB.on&&VIB.k===s.k; if(s.im) return; ctx.strokeStyle=on?THEME.text:THEME.accent; ctx.lineWidth=on||hit===s.k?3:1.5; ctx.globalAlpha=sp?0.85:1; ctx.beginPath(); ctx.moveTo(Math.round(s.x)+.5,m.t+ph); ctx.lineTo(Math.round(s.x)+.5,m.t+ph-s.h); ctx.stroke(); ctx.globalAlpha=1; });
+  if(sp&&flat){ ctx.fillStyle=THEME.dim; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText("no computed vibration changes the dipole moment, so no infrared absorption is predicted",m.l+pw/2,m.t+ph/2); }
   const nIm=sticks.filter(s=>s.im).length; if(nIm){ ctx.fillStyle=THEME.dim; ctx.textAlign="right"; ctx.textBaseline="top"; ctx.fillText(nIm+" imaginary "+(nIm>1?"frequencies":"frequency")+" not drawn: a saddle point",W-m.r,m.t+2); }
   CH={kind:"ir",B,hit,V,sticks};
 }
