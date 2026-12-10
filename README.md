@@ -205,6 +205,8 @@ Nothing on screen is invented. Earlier versions drew several things that had no 
 
 ## Verification
 
+One command runs every check: `npm test` (the same as `node tests/validation/run.js`). It compares each engine with stored reference values from PySCF, GPAW, LAMMPS, SciPy, ASE, gemmi, Biopython and RDKit, prints value, reference, difference, tolerance and result for every row, and exits non-zero on failure. [VALIDATION.md](VALIDATION.md) says what is checked against which code and version, shows the current results, and lists the known failures and limits. The sections below describe the individual scripts the suite is built from.
+
 Two scripts check that the simulation is right and that what is drawn is where the simulation says it is.
 
 ```bash
@@ -276,7 +278,7 @@ The LAMMPS reference values and the data block of `ff.js` are written by `tools/
 
 ```bash
 node tests/atomphys-accuracy.js      # the atom solver's spin and relativity against PySCF, GPAW, SciPy and exact formulas
-node tests/molchem-accuracy.js       # molecule energies, 81 cases against PySCF
+node tests/molchem-accuracy.js       # molecule energies, 115 cases against PySCF
 node tests/molopt-accuracy.js        # forces, optimised geometries, frequencies, intensities, thermochemistry against PySCF
 node tests/page-quantum.js           # the Method controls in the built page (56 checks), then:
 python3 tools/quantum-check-page.py  # what the page showed, against PySCF
@@ -319,6 +321,7 @@ Not measured here: waiting times on other machines (the estimates under Method c
 - Electric forces between ions fade out beyond 16 A in large boxes (the page's own forces); the published ion model uses a damped pairwise sum out to 12 A, not an Ewald sum.
 - Published models cover a short list of materials (see Forces from). There is no Tosi-Fumi salt, no atomistic water, no ReaxFF, no CaF2, ZnS or SrTiO3 model; those scenes run on the page's own forces. Tersoff has no forces between graphene sheets or between nanotubes. The Lennard-Jones forces are cut off smoothly at 2.5 sigma, which costs solid argon about 8% of its binding.
 - Large scenes: one worker on one core, no WebGPU, no pressure control, cubic boxes only. Above 20,000 atoms Undo rebuilds a scene from its recipe instead of restoring every position. Above 6,000 atoms each atom is drawn with a few points, and a click no longer selects single atoms.
+- The page's own forces between ions are inexact at long range: the light quadrature behind the pair tables miscounts electrons, so an ion pair does not quite meet the Coulomb law at 18 bohr (up to 7% off for Cl⁻ with Cl⁻), and ionic scenes do not conserve energy with the Thermostat off. Neutral pairs are not affected. Details and numbers: [VALIDATION.md](VALIDATION.md), known failures.
 - Reactions are slow at this scale. Hydrogen and oxygen burn steadily, not explosively.
 
 ## Files

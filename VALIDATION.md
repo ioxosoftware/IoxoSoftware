@@ -1,0 +1,1152 @@
+# Validation
+
+Atom Terminal computes what it shows. This file says how each engine was checked, against which outside code, how closely it agrees, and where it does not.
+
+One command runs everything:
+
+```
+npm test                         # the same as: node tests/validation/run.js
+```
+
+It prints one section per area. Every row has the same seven columns: case, quantity, value from this app, reference value, difference, tolerance, result. It exits non-zero if any row fails. The engine areas need only Node (no packages). The page-level area also needs Playwright with Chromium and the built `index.html`.
+
+- `npm run test:engines` leaves the browser area out.
+- `npm run test:quick` also skips the slowest cases and says which.
+- `npm run test:gate` exits zero when the only failures are the known ones listed below. They are still printed.
+- `node tests/validation/run.js --area atoms,files` runs chosen areas. `--failures` prints failing rows only. `--json FILE` and `--md FILE` save every row.
+
+Every row of the current run is in [tests/validation/RESULTS.md](tests/validation/RESULTS.md). The tables below are copied from the same run by `tools/validation-summary.js`.
+
+## Current result
+
+<!-- generated:summary -->
+Run of 2026-12-10 with Node v22.23.5.
+
+| area | checks passed | failed | known failures (FAIL*) | reported only | time (s) |
+|---|---|---|---|---|---|
+| Atoms: radial Kohn-Sham solver in every treatment | 402 | 0 | 0 | 37 | 351 |
+| Molecules: energies, orbital energies and dipoles for every method and basis set | 474 | 0 | 0 | 5 | 127 |
+| Optimised geometries, vibrational frequencies, infrared intensities, thermochemistry | 321 | 0 | 0 | 0 | 215 |
+| Published force fields: energies, forces, crystals and dynamics | 318 | 0 | 0 | 11 | 53 |
+| Gordon-Kim pair forces: independent re-evaluation, internal consistency, energy conservation | 92 | 0 | 17 | 14 | 5 |
+| Files: parsers and writers against reference readers, round trips | 155 | 0 | 0 | 0 | 3 |
+| Engine scripts from development, run whole (behaviour checks; second writing of the comparisons) | 6 | 0 | 0 | 0 | 215 |
+| Page level: the built page in a browser (rendering, controls, downloads) | 45 | 0 | 0 | 0 | 381 |
+| **all** | **1813** | **0** | **17** | **67** | |
+<!-- /generated -->
+
+"Reported only" rows carry a number for the reader and no limit, for example the error of a model against measurement. FAIL* marks a known failure: a defect this suite found in an engine, recorded in `tests/validation/known-failures.json` and described under [Known failures](#known-failures). They count as failures.
+
+The same result, table by table, with the row that came closest to its limit:
+
+<!-- generated:tables -->
+**Atoms: radial Kohn-Sham solver in every treatment**
+
+| table | passed | failed | FAIL* | reported | row closest to its limit |
+|---|---|---|---|---|---|
+| 1. Exchange-correlation functionals, point by point (hartree) | 6 | 0 | 0 | 0 | 0.1% of its limit: exchange + PW92, largest \|difference\| / (1 + \|reference\|), all three (2.1e-9 against <= 2e-6) |
+| 2. One-electron ions against closed formulas (hartree) | 27 | 0 | 0 | 0 | 20% of its limit: Z = 118 (Og), non-relativistic 1s 2s 2p 3d (worst of 4) (5.6e-6 against <= 2.78e-5) |
+| 3. Treatment options off: the original solver, bit for bit | 1 | 0 | 0 | 0 | - |
+| 4. Non-relativistic total and orbital energies: paired (LDA) and spin-polarised (LSDA), VWN5 (hartree) | 100 | 0 | 0 | 0 | 83% of its limit: U LDA, total energy (1.1e-4 against <= 1.33e-4) |
+| 5. Scalar-relativistic and non-relativistic energies with PW92 correlation, paired and spin-polarised (hartree) | 224 | 0 | 0 | 0 | 50% of its limit: Hg LDA *400, relativistic shift of the total energy (1.2e-2 against <= 2.42e-2) |
+| 6. Every scalar-relativistic level of Ne, Xe, Au, U and Og in a fixed potential (hartree) | 10 | 0 | 0 | 0 | 43% of its limit: Og, largest \|difference\| / (1e-7 Ha + 1e-8 \|E\|) (4.3e-1 against <= 1e0) |
+| 7. What "scalar-relativistic" leaves out: shifts against the four-component equation (hartree) | 4 | 0 | 0 | 2 | 59% of its limit: Ne, relativistic shift of the 1s level (1.2e-3 against <= 2.03e-3) |
+| 8. Negative ions (eV) | 14 | 0 | 0 | 1 | 84% of its limit: F- LDA, electron affinity E(atom) - E(ion), ion held by the Latter tail (2.1e-1 against <= 2.5e-1) |
+| 9. Convergence of every element and ion in every treatment | 4 | 0 | 0 | 0 | - |
+| 10. First ionisation energy against measurement: accuracy statistics, not pass/fail (eV) | 0 | 0 | 0 | 34 | - |
+| 11. Trends the treatments must reproduce | 6 | 0 | 0 | 0 | - |
+| 12. The ionisation energies stored in the page for each treatment equal what the solver computes now (eV) | 6 | 0 | 0 | 0 | 83% of its limit: paired, non-relativistic (LDA), stored value against recomputation, Z 2 to 118 (original integrator, as stored)  (5.0e-3 against <= 6e-3) |
+
+**Molecules: energies, orbital energies and dipoles for every method and basis set**
+
+| table | passed | failed | FAIL* | reported | row closest to its limit |
+|---|---|---|---|---|---|
+| 1. Coverage: every method with every basis set, closed shell and open shell | 5 | 0 | 0 | 0 | - |
+| 2. Hartree-Fock: total energy (hartree), orbital energies (hartree), dipole (debye) | 144 | 0 | 0 | 0 | 5.6% of its limit: PH3 / 3-21g, 19 functions, dipole moment (2.8e-5 against <= 5e-4) |
+| 2. DFT LDA: total energy (hartree), orbital energies (hartree), dipole (debye) | 58 | 0 | 0 | 2 | 68% of its limit: H2O / def2-svp, 24 functions, total energy on the engine's default grid against a near-converged grid (PySCF l (3.4e-5 against <= 5e-5) |
+| 2. DFT PBE: total energy (hartree), orbital energies (hartree), dipole (debye) | 89 | 0 | 0 | 0 | 78% of its limit: H2O / def2-svp, 24 functions, total energy on the engine's default grid against a near-converged grid (PySCF l (3.9e-5 against <= 5e-5) |
+| 2. DFT B3LYP: total energy (hartree), orbital energies (hartree), dipole (debye) | 80 | 0 | 0 | 0 | 78% of its limit: CH4 / 6-31g, 17 functions, total energy on the engine's default grid against a near-converged grid (PySCF l (3.9e-5 against <= 5e-5) |
+| 2. MP2: total energy (hartree), orbital energies (hartree), dipole (debye) | 80 | 0 | 0 | 0 | 4.0% of its limit: H2O / sto-3g, 7 functions, orbital energies, occupied and empty (worst of 7) (8.1e-7 against <= 2e-5) |
+| 3. The original STO-3G path is unchanged | 9 | 0 | 0 | 0 | 0.4% of its limit: H2O, general engine with STO-3G from the Basis Set Exchange against the original path (4.2e-7 against <= 1e-4) |
+| 4. Internal consistency: the sampled electron cloud and the dynamics | 9 | 0 | 0 | 3 | 53% of its limit: H2O, electrons in the Hartree-Fock density integrated on a 0.12 bohr grid (1.6e-2 against <= 3e-2) |
+
+**Optimised geometries, vibrational frequencies, infrared intensities, thermochemistry**
+
+| table | passed | failed | FAIL* | reported | row closest to its limit |
+|---|---|---|---|---|---|
+| 1. Forces at a distorted start, and the optimised structure (hartree, bohr; distances in angstrom) | 96 | 0 | 0 | 0 | 84% of its limit: HF MP2/6-31g*, force components at the starting geometry (worst of 6) (8.4e-6 against <= 1e-5) |
+| 2. Harmonic frequencies (cm-1) and infrared intensities (km/mol) | 68 | 0 | 0 | 0 | 26% of its limit: HF HF/def2-svp, frequencies at the reference geometry, same masses (worst of 1) (2.6e-1 against <= 1e0) |
+| 3. Thermochemistry at 298.15 K and 101325 Pa (hartree; entropy and heat capacity in hartree per kelvin) | 144 | 0 | 0 | 0 | 11% of its limit: H2O2 HF/6-31g, entropy S (3.4e-9 against <= 3e-8) |
+| 4. Rotational symmetry numbers | 13 | 0 | 0 | 0 | - |
+
+**Published force fields: energies, forces, crystals and dynamics**
+
+| table | passed | failed | FAIL* | reported | row closest to its limit |
+|---|---|---|---|---|---|
+| 1. Energies (eV) and forces (eV/A) of test configurations | 83 | 0 | 0 | 0 | 47% of its limit: eamfs-Fe-bcc (eam-fe, 250 atoms), force components; largest force 4.2 (worst of 750) (9.8e-4 against <= 2.09e-3) |
+| 2. Force is minus the slope of the energy (eV/A) | 32 | 0 | 0 | 0 | 4.8% of its limit: eam-Al-fcc (eam-al, 256 atoms), force against -dE/dx (worst of 6) (1.9e-7 against <= 3.99e-6) |
+| 3. Perfect crystals: lattice constant (A) and cohesive energy per atom (eV) at the energy minimum | 68 | 0 | 0 | 11 | 88% of its limit: lj3-Ne-fcc (lj-opls), lattice constant (4.4e-6 against <= 5e-6) |
+| 4. Complementary error function of the Coulomb sum | 1 | 0 | 0 | 0 | 10% of its limit: erfc(x), 12 values of x from 0 to 6, relative error (worst of 12) (1.0e-13 against <= 1e-12) |
+| 5. Catalogue: every model carries its citation and limits | 15 | 0 | 0 | 0 | - |
+| 6. Molecular dynamics, thermostat off: the same start integrated here and by LAMMPS | 79 | 0 | 0 | 0 | 39% of its limit: eam-fbd Cu (256 atoms, 200 steps of 2 fs, about 600 K), total energy after the run (eV) (1.1e-6 against <= 2.83e-6) |
+| 7. Energy conservation with the thermostat off, every model | 34 | 0 | 0 | 0 | 95% of its limit: sw-mw water (216 atoms, 2000 steps of 5 fs at 239 K), largest departure from the starting energy (1.9e-3 against <= 2e-3) |
+| 8. Thermostat, units and atom reordering | 6 | 0 | 0 | 0 | 8.0% of its limit: Langevin thermostat, argon, mean temperature over 1,500 steps, target 40 K (1.6e-1 against <= 2e0) |
+
+**Gordon-Kim pair forces: independent re-evaluation, internal consistency, energy conservation**
+
+| table | passed | failed | FAIL* | reported | row closest to its limit |
+|---|---|---|---|---|---|
+| 1. Pair energies against an independent evaluation of the same model (hartree) | 66 | 0 | 10 | 13 | 89% of its limit: Ne Kr, force between table points against the slope of the reference energy: worst, at  (4.6e-5 against <= 5.15e-5) |
+| 2. Internal consistency of the pair tables | 20 | 0 | 5 | 1 | 89% of its limit: Ar Ar, largest relative jump of the energy / of the force across a table point (8.9e-9 against <= 1e-8) |
+| 3. Energy conservation with Gordon-Kim tables from the real atoms, thermostat off | 6 | 0 | 2 | 0 | 9.0% of its limit: diagnosis: the same cluster, tables altered here to meet q1 q2 / R smoothly (216 atoms, 1500 steps of 0.48 fs at 485 K), largest departure from the starting energy (1.8e-4 against <= 2e-3) |
+
+**Files: parsers and writers against reference readers, round trips**
+
+| table | passed | failed | FAIL* | reported | row closest to its limit |
+|---|---|---|---|---|---|
+| 1. Readers against reference readers (positions in angstrom) | 81 | 0 | 0 | 0 | 37% of its limit: mol V3000 sulfate, largest position error; 5 atoms, charges, 4 bonds (7.3e-5 against <= 2e-4) |
+| 2. Format detection | 3 | 0 | 0 | 0 | - |
+| 3. Round trips: write with io.js, read back with io.js | 18 | 0 | 0 | 0 | - |
+| 4. Density and orbital grids, cube and Molden files from the molecule solver | 4 | 0 | 0 | 0 | - |
+| 5. Damaged and foreign input | 1 | 0 | 0 | 0 | - |
+| 6. Embedded element tables | 4 | 0 | 0 | 0 | - |
+| 7. What the importer says about a structure | 6 | 0 | 0 | 0 | - |
+| 8. Edge cases | 9 | 0 | 0 | 0 | - |
+| 9. Files written by io.js, read back by reference programs | 29 | 0 | 0 | 0 | - |
+
+**Engine scripts from development, run whole (behaviour checks; second writing of the comparisons)**
+
+| table | passed | failed | FAIL* | reported | row closest to its limit |
+|---|---|---|---|---|---|
+| Scripts run to the end and report no failure | 6 | 0 | 0 | 0 | - |
+
+**Page level: the built page in a browser (rendering, controls, downloads)**
+
+| table | passed | failed | FAIL* | reported | row closest to its limit |
+|---|---|---|---|---|---|
+| 0. Prerequisites | 3 | 0 | 0 | 0 | - |
+| 1. Sampled atom clouds against exact values (the page's own sampler, 300,000 points; bohr) | 10 | 0 | 0 | 0 | 45% of its limit: Fe, all 26 electrons, <r> (1.8e-3 against <= 4e-3) |
+| 2. Pair dynamics in the page (argon box) | 2 | 0 | 0 | 0 | 11% of its limit: 40 argon atoms, thermostat at 300 K, mean temperature over 12 readings (K) (5.0e+0 against <= 4.5e1) |
+| 3. Is what is drawn where the simulation says it is? (screen pixels) | 24 | 0 | 0 | 0 | 76% of its limit: water, running, reading 2, nuclei, worst error (7.6e-1 against <= 1e0) |
+| 4. Feature scripts: every control drives its engine and shows its numbers | 6 | 0 | 0 | 0 | - |
+<!-- /generated -->
+
+## What a check is here
+
+Three kinds of evidence are used, in this order of strength.
+
+1. **A reference code.** The same model is solved by an established program and the two numbers are compared. The reference values are stored as JSON files. Each file is written by a generator script in `tools/` and records the versions of the packages that produced it. No reference value was typed in.
+2. **A closed formula or an exact property.** Hydrogen-like levels, the Dirac energy of an s level, force equal to minus the slope of the energy, energy conservation with the thermostat off.
+3. **The engine as it was.** Where new options were added to an engine, the old path must give the old numbers bit for bit.
+
+Tolerances are stated in every row and explained in a note under each table. Where a tolerance is wide, the note says whether the reason is the reference (a finite basis, a coarse grid) or an approximation in this app.
+
+Model error is a separate matter from numerical error. Whether the local density approximation gives the right ionisation energy, or the Tersoff model the right diamond, is a property of the published model. This suite checks that the app evaluates each published model correctly. Table 10 of the atoms area is the one place where a model is compared with measurement, and it is reported as statistics, not as pass or fail.
+
+## Reference codes and versions
+
+| area | reference file | generator | reference code |
+|---|---|---|---|
+| atoms | `tests/atomphys-ref-pyscf.json` | `tools/atomphys-ref-pyscf.py` | PySCF 2.15.1 with libxc 7.1.2: spherically averaged Kohn-Sham atoms in a large even-tempered basis; point values of the functionals; four-component Dirac-Kohn-Sham for He and Ne |
+| atoms | `tests/atomphys-ref-gpaw.json` | `tools/atomphys-ref-gpaw.py` | GPAW 26.11.0 all-electron atom (`gpaw.atom.aeatom`): scalar-relativistic and non-relativistic, paired and spin-polarised |
+| atoms | `tests/atomphys-ref-scipy.json` | `tools/atomphys-ref-scipy.py` | SciPy 1.18.1: the scalar-relativistic radial equation integrated independently with DOP853 |
+| atoms | `tests/atomphys-baseline.json` | `tools/atomphys-baseline.js` | `solver.js` at commit 8f413ef, before the treatment options |
+| molecules | `tests/molchem-ref.json` | `tools/molchem-ref.py` | PySCF 2.15.1 (libcint integrals, libxc functionals); basis sets from basis_set_exchange 0.12 |
+| molecules | `tests/molchem-baseline.json` | `tools/molchem-baseline.js` | `mol.js` at commit 40e47ba, before the general engine |
+| vibrations | `tests/molopt-ref.json` | `tools/molopt-ref.py` | PySCF 2.15.1 gradients, Hessians and thermochemistry; geomeTRIC 1.1.1 optimiser |
+| force fields | `tests/forcefield-ref.json` | `tools/forcefield-ref.py` | LAMMPS 22 Jul 2025 (PyPI wheel 2025.7.22.4.0), reading the potential files shipped with it and with moltemplate 2.23.0 |
+| force fields | `tests/validation/ref/md-lammps.json` | `tools/validation-ref-md.py` | the same LAMMPS: trajectories with `fix nve` |
+| Gordon-Kim | `tests/validation/ref/gordon-kim.json` | `tools/validation-ref-gk.py` | an independent evaluation of the model with libxc 7.1.2 energy densities and SciPy and NumPy quadrature (no packaged Gordon-Kim program exists on PyPI) |
+| files | `tests/io-fixtures/reference.json` and 66 fixture files | `tools/io-make-reference.py` | ASE 3.30.0, gemmi 0.7.5, Biopython 1.88, RDKit 2026.09.3, PySCF 2.15.1 |
+| files | `tests/validation/ref/io-writers.json` | `tools/io-check-writers.py` | the same programs, reading the files `io.js` writes |
+
+`tests/validation/ref/MANIFEST.json` lists every reference file with its generator, package versions, size and SHA-256.
+
+## Atoms
+
+Engine: `solver.js`, the radial Kohn-Sham solver, in four treatments: paired non-relativistic (LDA), spin-polarised (LSDA), scalar-relativistic, and both together.
+
+What is checked:
+
+- The exchange-correlation functionals point by point against libxc.
+- One-electron ions against the Schroedinger and Dirac formulas, Z = 1 to 118.
+- With every option off, the original solver bit for bit: 588 atoms and ions.
+- Non-relativistic total and orbital energies against PySCF, 24 elements from He to U.
+- Scalar-relativistic and non-relativistic energies, and the relativistic shift, against GPAW: 34 atoms and ions of 29 elements from He to Og.
+- Every level of Ne, Xe, Au, U and Og in a fixed potential against an independent SciPy integration.
+- The relativistic shift of He and Ne against the four-component Dirac-Kohn-Sham equation.
+- Electron affinities against PySCF.
+- Convergence of all 118 elements, three charges, four treatments.
+- First ionisation energies against the measured values the page ships: statistics only.
+- The per-treatment ionisation energies stored in the page against a fresh calculation.
+
+<!-- generated:atoms -->
+*1. Exchange-correlation functionals, point by point (hartree)* Reference: libxc through pyscf 2.15.1 (lda_x, lda_c_vwn, lda_c_pw); 50 densities, rs 0.01 to 200, polarisation 0 to 1.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| exchange + VWN5 | energy per electron (worst of 50) | -0.004045723209 | -0.004045723237 | 2.8e-11 | <= 1.18e-5 | pass |
+|  | potential, spin up and spin down (worst of 90) | -0.005338707854 | -0.00533870791 | 5.5e-11 | <= 1.56e-5 | pass |
+|  | largest \|difference\| / (1 + \|reference\|), all three | 5.510421e-11 | 0 | 5.5e-11 | <= 2e-7 | pass |
+| exchange + PW92 | energy per electron (worst of 50) | -55.09846209 | -55.09846209 | 6.8e-10 | <= 1.18e-4 | pass |
+|  | potential, spin up and spin down (worst of 90) | -28.91662427 | -28.91662428 | 8.3e-9 | <= 1.56e-4 | pass |
+|  | largest \|difference\| / (1 + \|reference\|), all three | 2.065690e-9 | 0 | 2.1e-9 | <= 2e-6 | pass |
+
+*2. One-electron ions against closed formulas (hartree)* Reference: -Z^2/2n^2 (Schroedinger) and the Dirac energy of an s level with a point nucleus; no reference code needed. Selected rows; 27 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| Z = 1 (H) | non-relativistic 1s 2s 2p 3d (worst of 4) | -0.1250000001 | -0.125 | 1.4e-10 | <= 2e-9 | pass |
+|  | scalar-relativistic 1s against Dirac | -0.5000066566 | -0.5000066566 | 3.9e-13 | <= 2e-8 | pass |
+|  | scalar-relativistic 2s against Dirac | -0.1250020802 | -0.1250020802 | 1.9e-12 | <= 2e-8 | pass |
+| Z = 79 (Au) | non-relativistic 1s 2s 2p 3d (worst of 4) | -780.1250023 | -780.125 | 2.3e-6 | <= 1.25e-5 | pass |
+|  | scalar-relativistic 1s against Dirac | -3434.586775 | -3434.586775 | 5.3e-9 | <= 1.25e-4 | pass |
+|  | scalar-relativistic 2s against Dirac | -879.2295288 | -879.2295288 | 8.4e-9 | <= 1.25e-4 | pass |
+| Z = 118 (Og) | non-relativistic 1s 2s 2p 3d (worst of 4) | -1740.500006 | -1740.5 | 5.6e-6 | <= 2.78e-5 | pass |
+|  | scalar-relativistic 1s against Dirac | -9230.626712 | -9230.6267 | 1.2e-5 | <= 2.78e-4 | pass |
+|  | scalar-relativistic 2s against Dirac | -2470.112002 | -2470.112001 | 8.4e-7 | <= 2.78e-4 | pass |
+
+*3. Treatment options off: the original solver, bit for bit* Reference: solver.js at commit 8f413ef (tools/atomphys-baseline.js).
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| 588 atoms and ions, Z 1 to 118, charges -1, 0, +1 | total energy, iteration count, every orbital energy and radius, checksum of every orbital density (17818 numbers) | identical | identical | 0 | 0 (bit for bit) | pass |
+
+*4. Non-relativistic total and orbital energies: paired (LDA) and spin-polarised (LSDA), VWN5 (hartree)* Reference: PySCF spherically averaged Kohn-Sham atoms in a large uncontracted even-tempered basis, pyscf 2.15.1. Selected rows; 100 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| He LDA | total energy | -2.834835623 | -2.834835624 | 6.8e-10 | <= 5.01e-6 | pass |
+|  | occupied orbital energies (worst of 2) | -0.5704250224 | -0.5704247238 | 3.0e-7 | <= 5.03e-6 | pass |
+| N LSDA | total energy | -54.13679866 | -54.1367986 | 5.7e-8 | <= 5.27e-6 | pass |
+|  | occupied orbital energies (worst of 5) | -13.93055944 | -13.93055818 | 1.3e-6 | <= 5.54e-6 | pass |
+| Ne LDA | total energy | -128.2334813 | -128.2334809 | 3.5e-7 | <= 5.64e-6 | pass |
+|  | occupied orbital energies (worst of 6) | -30.3058548 | -30.30585465 | 1.4e-7 | <= 6.28e-6 | pass |
+| Fe LSDA | total energy | -1261.223291 | -1261.223288 | 2.6e-6 | <= 1.13e-5 | pass |
+|  | occupied orbital energies (worst of 14) | -254.20366 | -254.2036618 | 1.9e-6 | <= 1.76e-5 | pass |
+| Xe LDA | total energy | -7228.856114 | -7228.856088 | 2.6e-5 | <= 4.11e-5 | pass |
+|  | occupied orbital energies (worst of 22) | -1208.688988 | -1208.688986 | 1.8e-6 | <= 7.73e-5 | pass |
+| Au LDA | total energy | -17860.79097 | -17860.79092 | 5.6e-5 | <= 9.43e-5 | pass |
+|  | occupied orbital energies (worst of 28) | -2683.508237 | -2683.508235 | 1.7e-6 | <= 1.84e-4 | pass |
+| Au LSDA | total energy | -17860.7966 | -17860.79655 | 5.6e-5 | <= 9.43e-5 | pass |
+|  | occupied orbital energies (worst of 27) | -22.07673288 | -22.07673166 | 1.2e-6 | <= 1.84e-4 | pass |
+| U LDA | total energy | -25658.41794 | -25658.41783 | 1.1e-4 | <= 1.33e-4 | pass |
+|  | occupied orbital energies (worst of 36) | -3689.355129 | -3689.355116 | 1.3e-5 | <= 2.62e-4 | pass |
+
+*5. Scalar-relativistic and non-relativistic energies with PW92 correlation, paired and spin-polarised (hartree)* Reference: GPAW all-electron atom (gpaw.atom.aeatom), gpaw 26.11.0. Selected rows; 224 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| Ne LDA | total energy, scalar-relativistic | -128.3748641 | -128.3748621 | 2.0e-6 | <= 8.42e-6 | pass |
+|  | total energy, non-relativistic | -128.2299172 | -128.229915 | 2.2e-6 | <= 8.41e-6 | pass |
+|  | relativistic shift of the total energy | -0.1449469135 | -0.1449471055 | 1.9e-7 | <= 4.9e-6 | pass |
+|  | scalar-relativistic orbital energies (worst of 3) | -30.34743868 | -30.34743763 | 1.1e-6 | <= 7.57e-6 | pass |
+| Ar LDA | total energy, scalar-relativistic | -527.8091936 | -527.809187 | 6.5e-6 | <= 2.84e-5 | pass |
+|  | total energy, non-relativistic | -525.9397935 | -525.9397846 | 8.9e-6 | <= 2.83e-5 | pass |
+|  | relativistic shift of the total energy | -1.869400137 | -1.869402449 | 2.3e-6 | <= 3.94e-5 | pass |
+|  | scalar-relativistic orbital energies (worst of 5) | -114.3030733 | -114.3030707 | 2.6e-6 | <= 1.56e-5 | pass |
+| Fe LSDA *16 | total energy, scalar-relativistic | -1270.318176 | -1270.317843 | 3.3e-4 | <= 1.05e-3 | pass |
+|  | total energy, non-relativistic | -1261.212957 | -1261.212571 | 3.9e-4 | <= 1.04e-3 | pass |
+|  | relativistic shift of the total energy | -9.105218632 | -9.10527144 | 5.3e-5 | <= 1.84e-4 | pass |
+|  | scalar-relativistic orbital energies (worst of 14) | -256.6076423 | -256.6074857 | 1.6e-4 | <= 4.87e-4 | pass |
+| Xe LDA *16 | total energy, scalar-relativistic | -7441.362072 | -7441.360671 | 1.4e-3 | <= 5.99e-3 | pass |
+|  | total energy, non-relativistic | -7228.834171 | -7228.832387 | 1.8e-3 | <= 5.82e-3 | pass |
+|  | relativistic shift of the total energy | -212.5279012 | -212.5282838 | 3.8e-4 | <= 4.25e-3 | pass |
+|  | scalar-relativistic orbital energies (worst of 11) | -1261.818235 | -1261.817584 | 6.5e-4 | <= 2.46e-3 | pass |
+| Au LSDA *67 | total energy, scalar-relativistic | -19001.37005 | -19001.35651 | 1.4e-2 | <= 6.35e-2 | pass |
+|  | total energy, non-relativistic | -17860.76297 | -17860.74623 | 1.7e-2 | <= 5.97e-2 | pass |
+|  | relativistic shift of the total energy | -1140.60708 | -1140.610283 | 3.2e-3 | <= 2.28e-2 | pass |
+|  | scalar-relativistic orbital energies (worst of 27) | -2966.538667 | -2966.532637 | 6.0e-3 | <= 2.57e-2 | pass |
+| U LSDA *400 | total energy, scalar-relativistic | -27965.1544 | -27965.0203 | 1.3e-1 | <= 5.6e-1 | pass |
+|  | total energy, non-relativistic | -25658.4368 | -25658.29837 | 1.4e-1 | <= 5.14e-1 | pass |
+|  | relativistic shift of the total energy | -2306.717607 | -2306.721926 | 4.3e-3 | <= 4.61e-2 | pass |
+|  | scalar-relativistic orbital energies (worst of 34) | -4263.818767 | -4263.759992 | 5.9e-2 | <= 2.26e-1 | pass |
+| Og LDA *400 | total energy, scalar-relativistic | -54465.23599 | -54465.07663 | 1.6e-1 | <= 1.09e0 | pass |
+|  | total energy, non-relativistic | -46316.38994 | -46316.15803 | 2.3e-1 | <= 9.27e-1 | pass |
+|  | relativistic shift of the total energy | -8148.846056 | -8148.9186 | 7.3e-2 | <= 1.63e-1 | pass |
+|  | scalar-relativistic orbital energies (worst of 19) | -8301.061154 | -8300.999778 | 6.1e-2 | <= 4.38e-1 | pass |
+
+*6. Every scalar-relativistic level of Ne, Xe, Au, U and Og in a fixed potential (hartree)* Reference: independent solution of the second-order Koelling-Harmon equation with SciPy DOP853, scipy 1.18.1; same potential (stored in the file), same speed of light.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| Ne | levels 1s to 2p, absolute (worst of 3) | -1.327431267 | -1.327431268 | 6.8e-10 | <= 4.03e-7 | pass |
+|  | largest \|difference\| / (1e-7 Ha + 1e-8 \|E\|) | 0.005979545085 | 0 | 6.0e-3 | <= 1e0 | pass |
+| Xe | levels 1s to 5p, absolute (worst of 11) | -1261.818099 | -1261.818098 | 1.6e-7 | <= 1.27e-5 | pass |
+|  | largest \|difference\| / (1e-7 Ha + 1e-8 \|E\|) | 0.03826911827 | 0 | 3.8e-2 | <= 1e0 | pass |
+| Au | levels 1s to 6s, absolute (worst of 14) | -2966.539299 | -2966.539299 | 5.6e-8 | <= 2.98e-5 | pass |
+|  | largest \|difference\| / (1e-7 Ha + 1e-8 \|E\|) | 0.06199955608 | 0 | 6.2e-2 | <= 1e0 | pass |
+| U | levels 1s to 7s, absolute (worst of 18) | -4263.827513 | -4263.827513 | 3.5e-7 | <= 4.27e-5 | pass |
+|  | largest \|difference\| / (1e-7 Ha + 1e-8 \|E\|) | 0.07279151336 | 0 | 7.3e-2 | <= 1e0 | pass |
+| Og | levels 1s to 7p, absolute (worst of 19) | -8301.060959 | -8301.060928 | 3.0e-5 | <= 8.31e-5 | pass |
+|  | largest \|difference\| / (1e-7 Ha + 1e-8 \|E\|) | 0.4308004907 | 0 | 4.3e-1 | <= 1e0 | pass |
+
+*7. What "scalar-relativistic" leaves out: shifts against the four-component equation (hartree)* Reference: PySCF four-component Dirac-Kohn-Sham in an uncontracted cc-pVTZ basis, pyscf 2.15.1.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| He | relativistic shift of the total energy | -1.310134e-4 | -1.295047e-4 | 1.5e-6 | <= 3.89e-6 | pass |
+|  | relativistic shift of the 1s level | -1.789531e-5 | -1.519906e-5 | 2.7e-6 | <= 5.76e-6 | pass |
+|  | for comparison: spin-free one-electron X2C shift (PySCF) | -1.310134e-4 | -1.026212e-4 | 2.8e-5 | - | info |
+| Ne | relativistic shift of the total energy | -0.1449476088 | -0.1443627657 | 5.8e-4 | <= 4.33e-3 | pass |
+|  | relativistic shift of the 1s level | -0.04166843294 | -0.04047687458 | 1.2e-3 | <= 2.03e-3 | pass |
+|  | for comparison: spin-free one-electron X2C shift (PySCF) | -0.1449476088 | -0.136706969 | 8.2e-3 | - | info |
+
+*8. Negative ions (eV)* Reference: PySCF with aug-cc-pV5Z, pyscf 2.15.1.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| F- | plain LDA does not bind the tenth electron: reported as unbound, not returned as a solution | ok=false, unbound=true | ok=false, unbound=true | none | exact | pass |
+| H- LDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 1.726 | 1.834 | 1.1e-1 | <= 2.5e-1 | pass |
+| H- LSDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 0.828 | 0.936 | 1.1e-1 | <= 2.5e-1 | pass |
+| O- LDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 3.116 | 3.294 | 1.8e-1 | <= 2.5e-1 | pass |
+| O- LSDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 2.025 | 2.131 | 1.1e-1 | <= 2.5e-1 | pass |
+| F- LDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 4.331 | 4.544 | 2.1e-1 | <= 2.5e-1 | pass |
+| F- LSDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 3.935 | 4.149 | 2.1e-1 | <= 2.5e-1 | pass |
+| S- LDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 2.844 | 3.026 | 1.8e-1 | <= 2.5e-1 | pass |
+| S- LSDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 2.244 | 2.424 | 1.8e-1 | <= 2.5e-1 | pass |
+| Cl- LDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 3.905 | 4.099 | 1.9e-1 | <= 2.5e-1 | pass |
+| Cl- LSDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 3.706 | 3.900 | 1.9e-1 | <= 2.5e-1 | pass |
+| Br- LDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 3.690 | 3.873 | 1.8e-1 | <= 2.5e-1 | pass |
+| Br- LSDA | electron affinity E(atom) - E(ion), ion held by the Latter tail | 3.528 | 3.711 | 1.8e-1 | <= 2.5e-1 | pass |
+| F- | spread of the reference itself over four basis sets (total energy) | 0.266 | - | - | - | info |
+| Cl-, Br- | hold their electron in the plain functional and are solved | true, true | true, true | none | exact | pass |
+
+*9. Convergence of every element and ion in every treatment* Reference: none: each run must converge, or report a negative ion as unbound.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| non-relativistic | 706 runs: Z 1 to 118, charges -1, 0, +1, with and without the Latter tail | all converged (169 negative ions reported unbound) | all converge | 0 | 0 failures | pass |
+| spin-polarised | 706 runs: Z 1 to 118, charges -1, 0, +1, with and without the Latter tail | all converged (170 negative ions reported unbound) | all converge | 0 | 0 failures | pass |
+| scalar-relativistic | 706 runs: Z 1 to 118, charges -1, 0, +1, with and without the Latter tail | all converged (189 negative ions reported unbound) | all converge | 0 | 0 failures | pass |
+| spin-polarised + scalar-relativistic | 706 runs: Z 1 to 118, charges -1, 0, +1, with and without the Latter tail | all converged (192 negative ions reported unbound) | all converge | 0 | 0 failures | pass |
+
+*10. First ionisation energy against measurement: accuracy statistics, not pass/fail (eV)* Reference: the measured first ionisation energies the page ships (src/data.js, column 3).
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| paired, non-relativistic (LDA) | mean \|computed - measured\| over 102 elements | 0.552 | - | - | - | info |
+|  | median \|error\| | 0.410 | - | - | - | info |
+|  | root mean square error | 0.769 | - | - | - | info |
+|  | mean signed error (computed - measured) | 0.188 | - | - | - | info |
+|  | largest error: O | 16.60 | 13.62 | 3.0e+0 | - | info |
+|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.78 / 0.54 / 0.48 / 0.46 | - | - | - | info |
+| spin-polarised (LSDA) | mean \|computed - measured\| over 102 elements | 0.420 | - | - | - | info |
+|  | median \|error\| | 0.270 | - | - | - | info |
+|  | root mean square error | 0.575 | - | - | - | info |
+|  | mean signed error (computed - measured) | -0.065 | - | - | - | info |
+|  | largest error: Hg | 8.82 | 10.44 | 1.6e+0 | - | info |
+|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.25 / 0.27 / 0.54 / 0.69 | - | - | - | info |
+| scalar-relativistic | mean \|computed - measured\| over 102 elements | 0.704 | - | - | - | info |
+|  | median \|error\| | 0.550 | - | - | - | info |
+|  | root mean square error | 0.869 | - | - | - | info |
+|  | mean signed error (computed - measured) | 0.604 | - | - | - | info |
+|  | largest error: O | 16.59 | 13.62 | 3.0e+0 | - | info |
+|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.78 / 0.63 / 0.76 / 0.68 | - | - | - | info |
+| spin-polarised + scalar-relativistic | mean \|computed - measured\| over 102 elements | 0.348 | - | - | - | info |
+|  | median \|error\| | 0.250 | - | - | - | info |
+|  | root mean square error | 0.466 | - | - | - | info |
+|  | mean signed error (computed - measured) | 0.316 | - | - | - | info |
+|  | largest error: Lu | 7.10 | 5.43 | 1.7e+0 | - | info |
+|  | mean \|error\| by rows of the table: Z 1-18 / Z 19-54 / Z 55-86 / Z 87+ | 0.25 / 0.37 / 0.39 / 0.31 | - | - | - | info |
+| H | LDA / LSDA / relativistic / both | 13.61 / 13.61 / 13.61 / 13.61 | 13.60 | - | - | info |
+| He | LDA / LSDA / relativistic / both | 26.49 / 24.30 / 26.49 / 24.30 | 24.58 | - | - | info |
+| N | LDA / LSDA / relativistic / both | 13.74 / 15.00 / 13.73 / 15.00 | 14.53 | - | - | info |
+| O | LDA / LSDA / relativistic / both | 16.60 / 13.90 / 16.59 / 13.89 | 13.62 | - | - | info |
+| Fe | LDA / LSDA / relativistic / both | 8.84 / 8.04 / 8.97 / 8.15 | 7.91 | - | - | info |
+| Cu | LDA / LSDA / relativistic / both | 8.18 / 8.39 / 8.43 / 8.63 | 7.73 | - | - | info |
+| Au | LDA / LSDA / relativistic / both | 7.61 / 7.76 / 9.77 / 9.92 | 9.22 | - | - | info |
+| Hg | LDA / LSDA / relativistic / both | 9.01 / 8.82 / 11.04 / 10.87 | 10.44 | - | - | info |
+| Pb | LDA / LSDA / relativistic / both | 6.93 / 7.26 / 6.83 / 7.16 | 7.42 | - | - | info |
+| U | LDA / LSDA / relativistic / both | 5.79 / 5.39 / 6.92 / 6.36 | 6.20 | - | - | info |
+
+*11. Trends the treatments must reproduce* Reference: the measured ionisation energies shipped in src/data.js; the direction of each effect is textbook physics.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| gold | relativity contracts the 6s shell by more than 10% (mean radius, A) | 1.753 -> 1.501 (-14.4%) | shrinks by > 10% | 14.4% | > 10% | pass |
+|  | and brings the ionisation energy closer to the measured 9.22 eV | 7.61 -> 9.92 | 9.22 | 0.70 | < 1.61 | pass |
+| mercury | relativity contracts the 6s shell by more than 10% (mean radius, A) | 1.627 -> 1.417 (-12.9%) | shrinks by > 10% | 12.9% | > 10% | pass |
+|  | and brings the ionisation energy closer to the measured 10.44 eV | 9.01 -> 10.87 | 10.44 | 0.43 | < 1.43 | pass |
+| nitrogen and oxygen | spin polarisation restores IE(N) > IE(O), which the paired treatment gets backwards (eV) | paired 13.74 / 16.60, spin 15.00 / 13.90 | 14.53 / 13.62 | - | order | pass |
+| all elements | both options together give the smallest mean error (eV): paired / spin / relativistic / both | 0.552 / 0.420 / 0.704 / 0.348 | both is smallest | - | smallest | pass |
+
+*12. The ionisation energies stored in the page for each treatment equal what the solver computes now (eV)* Reference: recomputed here with solver.js; stored values are rounded to 0.01 eV.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| paired, non-relativistic (LDA) | stored value against recomputation, Z 2 to 118 (original integrator, as stored) (worst of 117) | 5.6600 | 5.6650 | 5.0e-3 | <= 6e-3 | pass |
+| spin-polarised (LSDA) | stored value against recomputation, Z 2 to 118 (worst of 117) | 8.6900 | 8.6950 | 5.0e-3 | <= 6e-3 | pass |
+| scalar-relativistic | stored value against recomputation, Z 2 to 118 (worst of 117) | 9.0800 | 9.0750 | 5.0e-3 | <= 6e-3 | pass |
+| spin-polarised + scalar-relativistic | stored value against recomputation, Z 2 to 118 (worst of 117) | 6.4000 | 6.3950 | 5.0e-3 | <= 6e-3 | pass |
+| paired: the two integrators of the solver against each other | ionisation energy from the original integrator against the newer one, Z 2 to 118 (worst of 117) | 9.5262 | 9.5277 | 1.6e-3 | <= 2e-3 | pass |
+| hydrogen | stored value (all four treatments) against the one-electron level solved without a functional (worst of 4) | 13.6100 | 13.6057 | 4.3e-3 | <= 6e-3 | pass |
+<!-- /generated -->
+
+Limits of this area, stated plainly:
+
+- **Heavy atoms against GPAW are a weak absolute test.** GPAW converged only with coarse inner grids for heavy atoms, and its own error is then far larger than the solver's. Rows marked `*N` have tolerances widened N times. For uranium the two codes differ by 0.13 Ha in a total energy of 27,965 Ha (5 parts in a million) and the widened limit is 0.56 Ha; for gold the difference is 0.014 Ha. What holds for every atom is the relativistic shift, whose limit is not widened (uranium: 0.004 Ha in 2,307 Ha), and table 6, which checks every level of five heavy atoms to 1e-7 Ha + 1e-8 of the level against SciPy. Against PySCF, without relativity, uranium agrees to 1.1e-4 Ha.
+- **PySCF lies above the solver** by an amount that grows with Z, because a finite basis is variational. The tolerance allows for it with a term proportional to the energy.
+- **Four-component reference for two atoms only.** PySCF's Dirac-Kohn-Sham did not converge for Be or Ar in the basis used.
+- **Spin-orbit coupling is not in the solver.** The scalar-relativistic equation leaves it out by definition. The 6p elements show it in table 10.
+- **Negative ions.** In plain LDA most do not bind their last electron. The solver reports that, or holds the electron with the Latter tail; the comparison with a basis-set code is held to 0.25 eV only.
+- **Nuclei are points.** Both the solver and the references use a point nucleus.
+- **The Latter tail.** The atoms the page draws are solved with the Latter tail correction on (the potential is not allowed to rise above that of the ion left behind). No reference code used here has that correction, so every comparison with an outside code switches it off. With the tail on, the solver is checked for convergence (table 9) and against its own earlier version (table 3) only.
+
+## Molecules
+
+Engine: `mol.js`. Hartree-Fock, DFT (LDA, PBE, B3LYP) and MP2 with STO-3G, 3-21G, 6-31G, 6-31G* and def2-SVP, restricted and unrestricted.
+
+What is checked: total energy, every orbital energy (occupied and empty, both spins), dipole moment, ⟨S²⟩ for open shells and the MP2 correlation energy, for 115 cases. Every method appears with every basis set at least once for a closed shell (water) and an open shell (the hydroxyl radical); table 1 enforces that. DFT is compared on the same integration grid in both codes, and the engine's own default grid is compared with a grid near the limit. The original STO-3G engine must give its old numbers bit for bit. The sampled electron cloud is compared with the integrated density, and the dynamics must conserve energy.
+
+<!-- generated:molecules -->
+*1. Coverage: every method with every basis set, closed shell and open shell* Reference: the lists the engine itself reports (methods() and basisSets()).
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| Hartree-Fock | 5 basis sets x closed and open shell | 44 cases, every combination present | every combination | 0 | 0 missing | pass |
+| DFT: LDA | 5 basis sets x closed and open shell | 15 cases, every combination present | every combination | 0 | 0 missing | pass |
+| DFT: PBE | 5 basis sets x closed and open shell | 20 cases, every combination present | every combination | 0 | 0 missing | pass |
+| DFT: B3LYP | 5 basis sets x closed and open shell | 18 cases, every combination present | every combination | 0 | 0 missing | pass |
+| MP2 | 5 basis sets x closed and open shell | 18 cases, every combination present | every combination | 0 | 0 missing | pass |
+
+*2. Hartree-Fock: total energy (hartree), orbital energies (hartree), dipole (debye)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12. Selected rows; 144 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O / sto-3g, 7 functions | total energy | -74.96302316 | -74.96302316 | 1.5e-12 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 7) | -20.241862 | -20.241863 | 8.1e-7 | <= 2e-5 | pass |
+|  | dipole moment | 1.72531 | 1.72531 | 4.1e-6 | <= 5e-4 | pass |
+| H2O / 6-31g*, 19 functions | total energy | -76.01050500 | -76.01050500 | 6.6e-12 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 19) | -20.560507 | -20.560507 | 1.0e-7 | <= 2e-5 | pass |
+|  | dipole moment | 2.22602 | 2.22602 | 5.8e-6 | <= 5e-4 | pass |
+| SO2 / 6-31g*, 49 functions | total energy | -547.16795335 | -547.16795334 | 6.4e-9 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 49) | -92.186117 | -92.186117 | 7.8e-7 | <= 2e-5 | pass |
+|  | dipole moment | 2.21035 | 2.21036 | 9.3e-6 | <= 5e-4 | pass |
+| O2 / 6-31g* (open shell), 30 functions | total energy | -149.61471132 | -149.61471132 | 4.3e-13 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty, both spins (worst of 60) | -20.711039 | -20.711039 | 1.6e-8 | <= 2e-5 | pass |
+|  | dipole moment | 0.00000 | 0.00000 | 2.1e-11 | <= 5e-4 | pass |
+|  | <S^2> | 2.034719 | 2.034719 | 1.5e-9 | <= 1e-4 | pass |
+| HI / sto-3g, 28 functions | total energy | -6851.25469912 | -6851.25469912 | 1.6e-11 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 28) | -1164.438077 | -1164.438077 | 7.7e-9 | <= 2e-5 | pass |
+|  | dipole moment | 1.33270 | 1.33270 | 1.2e-8 | <= 5e-4 | pass |
+
+*2. DFT LDA: total energy (hartree), orbital energies (hartree), dipole (debye)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12; same integration grid in both codes (PySCF level 3) for the main rows. Selected rows; 60 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O / 6-31g*, 19 functions | total energy (grid level 3) | -75.84438475 | -75.84438475 | 2.9e-11 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 19) | -18.598860 | -18.598859 | 1.6e-6 | <= 5e-5 | pass |
+|  | dipole moment | 2.12672 | 2.12672 | 1.3e-6 | <= 5e-4 | pass |
+|  | total energy on the engine's default grid against a near-converged grid (PySCF level 7) | -75.84436454 | -75.84438470 | 2.0e-5 | <= 5e-5 | pass |
+| OH / 6-31g* (open shell), 17 functions | total energy (grid level 3) | -75.15207649 | -75.15207649 | 5.0e-9 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty, both spins (worst of 34) | 0.829821 | 0.829821 | 6.3e-8 | <= 5e-5 | pass |
+|  | dipole moment | 1.78769 | 1.78769 | 3.2e-7 | <= 5e-4 | pass |
+|  | <S^2> | 0.751546 | 0.751546 | 7.6e-10 | <= 1e-4 | pass |
+|  | total energy on the engine's default grid against a near-converged grid (PySCF level 7) | -75.15207900 | -75.15207649 | 2.5e-6 | <= 5e-5 | pass |
+| OH / 3-21g (open shell), 11 functions | no solution with levels filled from the bottom exists (reference has an occupied level above an empty one): the engine must report "not converged" | reports not converged after 150 iterations | reports not converged | none | exact | pass |
+|  | total energy where the engine stopped, against the reference solution | -74.73129922 | -74.73189161 | 5.9e-4 | - | info |
+| OH / 6-31g (open shell), 11 functions | no solution with levels filled from the bottom exists (reference has an occupied level above an empty one): the engine must report "not converged" | reports not converged after 150 iterations | reports not converged | none | exact | pass |
+|  | total energy where the engine stopped, against the reference solution | -75.13447558 | -75.13515861 | 6.8e-4 | - | info |
+
+*2. DFT PBE: total energy (hartree), orbital energies (hartree), dipole (debye)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12; same integration grid in both codes (PySCF level 3) for the main rows. Selected rows; 89 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O / def2-svp, 24 functions | total energy (grid level 3) | -76.27200096 | -76.27200096 | 2.8e-11 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 24) | -18.734693 | -18.734693 | 2.0e-7 | <= 5e-5 | pass |
+|  | dipole moment | 1.93616 | 1.93616 | 1.1e-6 | <= 5e-4 | pass |
+|  | total energy on the engine's default grid against a near-converged grid (PySCF level 7) | -76.27196180 | -76.27200084 | 3.9e-5 | <= 5e-5 | pass |
+| SO2 / 6-31g*, 49 functions | total energy (grid level 3) | -548.26597415 | -548.26597414 | 6.3e-9 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 49) | -18.827761 | -18.827760 | 1.6e-6 | <= 5e-5 | pass |
+|  | dipole moment | 1.46657 | 1.46658 | 1.4e-5 | <= 5e-4 | pass |
+|  | total energy on the engine's default grid against a near-converged grid (PySCF level 7) | -548.26597720 | -548.26597320 | 4.0e-6 | <= 5e-5 | pass |
+| O2 / def2-svp (open shell), 28 functions | total energy (grid level 3) | -150.06573355 | -150.06573355 | 2.4e-10 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty, both spins (worst of 56) | -18.869491 | -18.869491 | 1.1e-7 | <= 5e-5 | pass |
+|  | dipole moment | 0.00000 | 0.00000 | 5.0e-9 | <= 5e-4 | pass |
+|  | <S^2> | 2.003106 | 2.003106 | 1.7e-11 | <= 1e-4 | pass |
+|  | total energy on the engine's default grid against a near-converged grid (PySCF level 7) | -150.06573609 | -150.06573501 | 1.1e-6 | <= 5e-5 | pass |
+
+*2. DFT B3LYP: total energy (hartree), orbital energies (hartree), dipole (debye)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12; same integration grid in both codes (PySCF level 3) for the main rows. Selected rows; 80 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2CO / 6-31g*, 34 functions | total energy (grid level 3) | -114.50043740 | -114.50043740 | 1.6e-10 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 34) | -19.169156 | -19.169156 | 1.0e-7 | <= 5e-5 | pass |
+|  | dipole moment | 2.17929 | 2.17929 | 7.4e-6 | <= 5e-4 | pass |
+|  | total energy on the engine's default grid against a near-converged grid (PySCF level 7) | -114.50044284 | -114.50043794 | 4.9e-6 | <= 5e-5 | pass |
+| O2 / 6-31g* (open shell), 30 functions | total energy (grid level 3) | -150.31997512 | -150.31997512 | 1.3e-10 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty, both spins (worst of 60) | -19.281912 | -19.281912 | 4.4e-8 | <= 5e-5 | pass |
+|  | dipole moment | 0.00000 | 0.00000 | 4.2e-9 | <= 5e-4 | pass |
+|  | <S^2> | 2.006557 | 2.006557 | 2.1e-10 | <= 1e-4 | pass |
+|  | total energy on the engine's default grid against a near-converged grid (PySCF level 7) | -150.31998268 | -150.31997574 | 6.9e-6 | <= 5e-5 | pass |
+
+*2. MP2: total energy (hartree), orbital energies (hartree), dipole (debye)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12. Selected rows; 80 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O / 6-31g*, 19 functions | total energy | -76.19902661 | -76.19902661 | 2.7e-9 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 19) | -20.560507 | -20.560507 | 1.0e-7 | <= 2e-5 | pass |
+|  | dipole moment | 2.22602 | 2.22602 | 5.8e-6 | <= 5e-4 | pass |
+|  | MP2 correlation energy | -0.18852161 | -0.18852161 | 2.7e-9 | <= 1e-5 | pass |
+| Cl2 / 6-31g, 26 functions | total energy | -918.95424279 | -918.95424279 | 5.0e-11 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty (worst of 26) | -104.882971 | -104.882971 | 2.2e-9 | <= 2e-5 | pass |
+|  | dipole moment | 0.00000 | 0.00000 | 3.6e-13 | <= 5e-4 | pass |
+|  | MP2 correlation energy | -0.09252392 | -0.09252392 | 5.1e-11 | <= 1e-5 | pass |
+| OH / 6-31g* (open shell), 17 functions | total energy | -75.52313285 | -75.52313285 | 8.0e-11 | <= 1e-5 | pass |
+|  | orbital energies, occupied and empty, both spins (worst of 34) | -0.550929 | -0.550929 | 8.6e-9 | <= 2e-5 | pass |
+|  | dipole moment | 1.89155 | 1.89155 | 2.5e-6 | <= 5e-4 | pass |
+|  | <S^2> | 0.755340 | 0.755340 | 6.8e-10 | <= 1e-4 | pass |
+|  | MP2 correlation energy | -0.14099019 | -0.14099019 | 8.1e-11 | <= 1e-5 | pass |
+
+*3. The original STO-3G path is unchanged* Reference: the molecule engine at commit 40e47ba (tools/molchem-baseline.js). Selected rows; 9 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O | total energy, dipole, every orbital energy and atomic charge | -74.96292801487914 | -74.96292801487914 | 0 | 0 (bit for bit) | pass |
+|  | general engine with STO-3G from the Basis Set Exchange against the original path (hartree) | -74.96292843 | -74.96292801 | 4.2e-7 | <= 1e-4 | pass |
+
+*4. Internal consistency: the sampled electron cloud and the dynamics* Reference: the engine's own density integrated on a grid; energy conservation; no outside code.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2 | electrons in the Hartree-Fock density integrated on a 0.12 bohr grid | 2.0000 | 2.0000 | 7.5e-12 | <= 2e-3 | pass |
+|  | 200,000 sampled cloud points: first and second moments against the integrated density (bohr, bohr^2) (worst of 6) | 0.6739 | 0.6868 | 1.3e-2 | <= 5e-2 | pass |
+|  | the same after 40 animation frames of walking (worst of 6) | 0.6828 | 0.6868 | 4.0e-3 | <= 3e-2 | pass |
+| H2O | electrons in the Hartree-Fock density integrated on a 0.12 bohr grid | 10.0159 | 10.0000 | 1.6e-2 | <= 3e-2 | pass |
+|  | 200,000 sampled cloud points: first and second moments against the integrated density (bohr, bohr^2) (worst of 6) | 0.4678 | 0.4524 | 1.5e-2 | <= 5e-2 | pass |
+|  | the same after 40 animation frames of walking (worst of 6) | 0.7408 | 0.7319 | 8.9e-3 | <= 3e-2 | pass |
+| H2 dynamics, thermostat off | energy of the vibration in the run (meV): H2 released 0.13 A beyond its equilibrium length | 356.9 | - | - | - | info |
+|  | drift of the total energy: mean over the last period minus mean over the first, 16 periods, steps of 0.29 fs (meV) | -0.00036 | 0.00000 | 3.6e-4 | <= 3.57e-2 | pass |
+|  | ripple of the total energy within a period, steps of 0.29 fs (meV) | 9.70 | - | - | - | info |
+|  | ripple with steps of 0.145 fs (meV) | 2.22 | - | - | - | info |
+|  | ripple ratio when the step is halved (4 for a second-order integrator) | 4.38 | 4.00 | 3.8e-1 | <= 1e0 | pass |
+|  | vibration frequency seen in the run against the harmonic value from the curvature of the same energy surface (cm-1) | 5399 | 5481 | 8.2e+1 | <= 2.19e2 | pass |
+<!-- /generated -->
+
+Limits of this area:
+
+- **Two cases have no ordinary self-consistent solution.** For the hydroxyl radical with LDA in the 3-21G and 6-31G basis sets, the reference solution has an occupied level above an empty one of the same spin. PySCF reaches it only with its second-order solver. The engine has no such solver: it stops after 150 iterations, reports "not converged", and its energy is 6e-4 to 7e-4 Ha above the reference. The suite checks that it reports this and does not judge the numbers.
+- **Elements.** The cases contain H, Li, C, N, O, F, Na, Si, P, S, Cl, K, Zn, Br, I and Xe. Other elements that the basis sets cover were not run.
+- **Size.** The largest case has 49 basis functions. Nothing here measures accuracy for larger molecules.
+- **The cloud is a sample.** Its moments are held to 0.05 bohr² of the integrated density, a statistical limit.
+
+## Optimised geometries, vibrations, infrared intensities
+
+Engine: `mol.js` (gradients, optimiser, finite-difference Hessian, normal modes, intensities, thermochemistry). 24 cases: 17 molecules and ions, five methods, closed and open shells, up to 32 basis functions.
+
+What is checked: forces at a deliberately distorted start; the optimised energy and every interatomic distance; harmonic frequencies at the reference geometry and at the engine's own optimised geometry; infrared intensities; zero-point energy, enthalpy, Gibbs energy, entropy and heat capacity at 298.15 K; rotational symmetry numbers.
+
+<!-- generated:vibrations -->
+*1. Forces at a distorted start, and the optimised structure (hartree, bohr; distances in angstrom)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12; optimiser geomeTRIC 1.1.1. Selected rows; 96 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O HF/6-31g* | energy at the starting geometry | -76.01053945 | -76.01053945 | 9.9e-14 | <= 2e-6 | pass |
+|  | force components at the starting geometry (worst of 9) | 0.0142808 | 0.0142807 | 5.3e-8 | <= 3e-6 | pass |
+|  | energy of the optimised structure (3 steps) | -76.01074652 | -76.01074652 | 1.6e-11 | <= 2e-6 | pass |
+|  | interatomic distances of the optimised structure (worst of 3) | 0.94732 | 0.94732 | 3.9e-6 | <= 2e-3 | pass |
+| H2O B3LYP/6-31g* | energy at the starting geometry | -76.40859773 | -76.40859773 | 7.3e-11 | <= 2e-6 | pass |
+|  | force components at the starting geometry (worst of 9) | -0.0155625 | -0.0155625 | 5.2e-8 | <= 3e-5 | pass |
+|  | energy of the optimised structure (4 steps) | -76.40895392 | -76.40895392 | 9.1e-11 | <= 2e-6 | pass |
+|  | interatomic distances of the optimised structure (worst of 3) | 1.52311 | 1.52312 | 7.3e-6 | <= 2e-3 | pass |
+| H2O MP2/6-31g | energy at the starting geometry | -76.11228420 | -76.11228419 | 2.2e-10 | <= 2e-6 | pass |
+|  | force components at the starting geometry (worst of 9) | -0.0255170 | -0.0255134 | 3.6e-6 | <= 1e-5 | pass |
+|  | energy of the optimised structure (5 steps) | -76.11421194 | -76.11421194 | 4.0e-9 | <= 2e-6 | pass |
+|  | interatomic distances of the optimised structure (worst of 3) | 1.58967 | 1.58966 | 1.1e-5 | <= 2e-3 | pass |
+| CO2 HF/6-31g | energy at the starting geometry | -187.49862793 | -187.49862793 | 4.0e-9 | <= 2e-6 | pass |
+|  | force components at the starting geometry (worst of 9) | 0.0890379 | 0.0890378 | 4.6e-8 | <= 3e-6 | pass |
+|  | energy of the optimised structure (7 steps) | -187.51495300 | -187.51495300 | 2.3e-12 | <= 2e-6 | pass |
+|  | interatomic distances of the optimised structure (worst of 3) | 2.32202 | 2.32202 | 1.2e-7 | <= 2e-3 | pass |
+| O2 PBE/6-31g (open shell) | energy at the starting geometry | -150.13276410 | -150.13276410 | 8.3e-10 | <= 2e-6 | pass |
+|  | force components at the starting geometry (worst of 6) | -0.0275968 | -0.0275968 | 1.4e-8 | <= 3e-5 | pass |
+|  | energy of the optimised structure (3 steps) | -150.13338239 | -150.13338239 | 5.0e-10 | <= 2e-6 | pass |
+|  | interatomic distances of the optimised structure (worst of 1) | 1.27441 | 1.27441 | 6.1e-6 | <= 2e-3 | pass |
+
+*2. Harmonic frequencies (cm-1) and infrared intensities (km/mol)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12; optimiser geomeTRIC 1.1.1; analytic Hessian for Hartree-Fock, central differences of analytic gradients (step 0.005 bohr) for DFT and MP2; intensities from dipole derivatives along the normal modes. Selected rows; 68 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O HF/6-31g* | frequencies at the reference geometry, same masses (worst of 3) | 4188.49 | 4188.33 | 1.6e-1 | <= 1e0 | pass |
+|  | infrared intensity (degenerate modes summed; worst of 3) | 18.207 | 18.214 | 7.2e-3 | <= 3e-1 | pass |
+|  | frequencies at the engine's own optimised geometry (worst of 3) | 4188.48 | 4188.33 | 1.5e-1 | <= 6e0 | pass |
+| H2O B3LYP/6-31g* | frequencies at the reference geometry, same masses (worst of 3) | 3848.91 | 3848.67 | 2.3e-1 | <= 2.5e0 | pass |
+|  | infrared intensity (degenerate modes summed; worst of 3) | 19.385 | 19.332 | 5.3e-2 | <= 3e-1 | pass |
+|  | frequencies at the engine's own optimised geometry (worst of 3) | 3848.91 | 3848.67 | 2.4e-1 | <= 6e0 | pass |
+| H2O MP2/6-31g | frequencies at the reference geometry, same masses (worst of 3) | 3832.98 | 3832.85 | 1.3e-1 | <= 2.5e0 | pass |
+| NH3 PBE/6-31g | frequencies at the reference geometry, same masses (worst of 6) | 423.34 | 423.46 | 1.2e-1 | <= 2.5e0 | pass |
+|  | infrared intensity (degenerate modes summed; worst of 4) | 11.501 | 11.491 | 1.0e-2 | <= 3e-1 | pass |
+|  | frequencies at the engine's own optimised geometry (worst of 6) | 423.30 | 423.46 | 1.7e-1 | <= 6e0 | pass |
+| CO2 HF/6-31g | frequencies at the reference geometry, same masses (worst of 4) | 2373.64 | 2373.59 | 5.3e-2 | <= 1e0 | pass |
+|  | infrared intensity (degenerate modes summed; worst of 3) | 918.076 | 918.001 | 7.5e-2 | <= 1.38e1 | pass |
+|  | frequencies at the engine's own optimised geometry (worst of 4) | 2373.64 | 2373.59 | 5.5e-2 | <= 6e0 | pass |
+| O2 PBE/6-31g (open shell) | frequencies at the reference geometry, same masses (worst of 1) | 1346.71 | 1346.68 | 3.7e-2 | <= 2.5e0 | pass |
+|  | infrared intensity (degenerate modes summed; worst of 1) | 0.000 | 0.000 | 1.7e-9 | <= 3e-1 | pass |
+|  | frequencies at the engine's own optimised geometry (worst of 1) | 1346.74 | 1346.68 | 6.6e-2 | <= 6e0 | pass |
+
+*3. Thermochemistry at 298.15 K and 101325 Pa (hartree; entropy and heat capacity in hartree per kelvin)* Reference: PySCF, pyscf 2.15.1, basis_set_exchange 0.12; optimiser geomeTRIC 1.1.1 (pyscf.hessian.thermo). Selected rows; 144 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O HF/6-31g* | zero-point energy | 0.0229755 | 0.0229749 | 6.3e-7 | <= 1e-5 | pass |
+|  | enthalpy H | -75.9839930 | -75.9839936 | 6.3e-7 | <= 1e-5 | pass |
+|  | Gibbs energy G | -76.0053684 | -76.0053690 | 6.3e-7 | <= 1e-5 | pass |
+|  | internal energy U | -75.9849372 | -75.9849378 | 6.3e-7 | <= 1e-5 | pass |
+|  | entropy S | 7.169328e-5 | 7.169328e-5 | 6.0e-13 | <= 3e-8 | pass |
+|  | heat capacity Cv | 9.537032e-6 | 9.537028e-6 | 4.1e-12 | <= 3e-8 | pass |
+
+*4. Rotational symmetry numbers* Reference: point groups found by PySCF (pyscf 2.15.1). Selected rows; 13 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H2O (C2v) | symmetry number | 2 | 2 | none | exact | pass |
+| NH3 (C3v) | symmetry number | 3 | 3 | none | exact | pass |
+| CH4 (Td) | symmetry number | 12 | 12 | none | exact | pass |
+| CO2 (Dooh) | symmetry number | 2 | 2 | none | exact | pass |
+| H2O2 (C2) | symmetry number | 2 | 2 | none | exact | pass |
+<!-- /generated -->
+
+Limits of this area:
+
+- Frequencies are harmonic and belong to the stated method and basis. They are compared with the same method in PySCF, not with measured band positions.
+- For DFT and MP2 the reference Hessian is itself by finite differences, so the tolerance is 2.5 cm⁻¹ and not 1 cm⁻¹.
+- MP2 forces are by finite differences in the engine; MP2 frequencies are checked at the reference geometry only.
+- Thermochemistry uses the rigid rotor and harmonic oscillator, as PySCF does.
+
+## Published force fields
+
+Engines: `ff.js` (eleven published models; parameters read from files shipped with LAMMPS and moltemplate) and `md.js` (the dynamics core).
+
+What is checked:
+
+- Energies and forces of 32 test configurations against LAMMPS: crystals with thermal displacement, alloys, free clusters.
+- Force against the numerical slope of the energy.
+- Lattice constant and cohesive energy of 34 perfect crystals against LAMMPS (10 more LAMMPS-only crystals show what the cutoffs cost).
+- Dynamics: 13 systems started from the same positions and velocities here and in LAMMPS must be in the same place after 100 to 200 steps.
+- Energy conservation with the thermostat off for every model.
+- The thermostat, unit handling and internal atom reordering.
+- Every model carries a citation, provenance text and a stated approximation.
+- `tools/validation-references.py` also regenerates the parameter block of `ff.js` from the package files and fails if it is not byte-identical to the block in the file.
+
+<!-- generated:forcefields -->
+*1. Energies (eV) and forces (eV/A) of test configurations* Reference: LAMMPS 2025.7.22.4.0 (PyPI wheel), reading the potential files shipped with it. Selected rows; 83 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| lj-Ar-fcc (lj-opls, 256 atoms) | potential energy | -17.3153968 | -17.3153968 | 0 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 0.4 (worst of 768) | -0.332962 | -0.332962 | 7.8e-16 | <= 1e-9 | pass |
+|  | energy from the tables used while running, against the exact formula | -17.3153968 | -17.3153968 | 0 rel | <= 1e-8 rel | pass |
+|  | forces from the tables used while running, against the exact formula (worst of 768) | 0.352977 | 0.352977 | 7.8e-16 | <= 2e-7 | pass |
+| ion-NaCl (ions-opls, 1000 atoms) | potential energy | -3806.9987331 | -3806.9952975 | 9.0e-7 rel | <= 3e-6 rel | pass |
+|  | force components; largest force 17.9 (worst of 3000) | 0.181612 | 0.181613 | 3.8e-7 | <= 3.59e-4 | pass |
+|  | energy from the tables used while running, against the exact formula | -3806.9987331 | -3806.9987331 | 7.5e-12 rel | <= 1e-8 rel | pass |
+|  | forces from the tables used while running, against the exact formula (worst of 3000) | 15.997937 | 15.997938 | 6.0e-7 | <= 3.59e-6 | pass |
+| sw-Si-diamond (sw-si, 216 atoms) | potential energy | -751.1985692 | -751.1985692 | 1.1e-16 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 30.3 (worst of 648) | 9.397111 | 9.397111 | 3.7e-14 | <= 3.03e-8 | pass |
+| sw-mW-ice (sw-mw, 216 atoms) | potential energy | -57.3930053 | -57.3930053 | 6.7e-16 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 14.6 (worst of 648) | -10.211023 | -10.211023 | 5.3e-15 | <= 1.46e-8 | pass |
+| tersoff-C-diamond (tersoff-sic, 512 atoms) | potential energy | -3290.5317273 | -3290.5317273 | 2.2e-16 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 44.7 (worst of 1536) | 11.965304 | 11.965304 | 1.1e-13 | <= 4.47e-7 | pass |
+| tersoff-SiC (tersoff-sic, 216 atoms) | potential energy | -880.5694682 | -880.5694682 | 8.9e-16 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 43.9 (worst of 648) | -15.087175 | -15.087175 | 5.7e-13 | <= 4.39e-7 | pass |
+| tersoff88-Si (tersoff-si-1988, 216 atoms) | potential energy | -796.4552730 | -796.4552730 | 0 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 28.3 (worst of 648) | -12.612730 | -12.612730 | 8.5e-14 | <= 2.83e-7 | pass |
+| tersoff-Ge (tersoff-ge, 216 atoms) | potential energy | -641.6583438 | -641.6583438 | 2.2e-16 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 30.9 (worst of 648) | -8.310146 | -8.310146 | 5.1e-13 | <= 3.09e-7 | pass |
+| eam-Cu-fcc (eam-fbd, 256 atoms) | potential energy | -850.1766783 | -850.1766783 | 5.6e-16 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 8.8 (worst of 768) | 1.191973 | 1.191973 | 2.8e-14 | <= 8.81e-9 | pass |
+| eam-alloy-6 (eam-fbd, 256 atoms) | potential energy | -975.9903208 | -975.9903208 | 6.7e-16 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 6.2 (worst of 768) | 0.327161 | 0.327161 | 6.5e-14 | <= 6.21e-9 | pass |
+| eam-Al-fcc (eam-al, 256 atoms) | potential energy | -820.7898740 | -820.7898740 | 2.0e-14 rel | <= 1e-10 rel | pass |
+|  | force components; largest force 3.9 (worst of 768) | 1.216532 | 1.216532 | 1.4e-14 | <= 3.89e-9 | pass |
+| eamfs-Fe-bcc (eam-fe, 250 atoms) | potential energy | -985.0729261 | -985.0729259 | 2.2e-10 rel | <= 2e-6 rel | pass |
+|  | force components; largest force 4.2 (worst of 750) | 3.011516 | 3.012492 | 9.8e-4 | <= 2.09e-3 | pass |
+| coverage | every model in the catalogue has at least one configuration | 11 models, 32 configurations | all | none | exact | pass |
+
+*3. Perfect crystals: lattice constant (A) and cohesive energy per atom (eV) at the energy minimum* Reference: LAMMPS 2025.7.22.4.0 (PyPI wheel), reading the potential files shipped with it, minimised with SciPy. Selected rows; 79 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| lj-Ar-fcc (lj-opls) | lattice constant | 5.265420 | 5.265418 | 2.8e-6 | <= 5e-6 | pass |
+|  | energy per atom | -0.0800441 | -0.0800441 | 6.4e-13 | <= 1e-9 | pass |
+| ion-NaCl-rocksalt (ions-opls) | lattice constant | 6.006788 | 6.006786 | 1.7e-6 | <= 2e-5 | pass |
+|  | energy per atom | -4.0262818 | -4.0262778 | 4.0e-6 | <= 6.04e-5 | pass |
+| sw-Si-diamond (sw-si) | lattice constant | 5.430950 | 5.430950 | 7.4e-7 | <= 5e-6 | pass |
+|  | energy per atom | -4.3366000 | -4.3366000 | 9.6e-13 | <= 2.17e-9 | pass |
+| tersoff-C-diamond (tersoff-sic) | lattice constant | 3.565628 | 3.565627 | 1.7e-6 | <= 5e-6 | pass |
+|  | energy per atom | -7.3705142 | -7.3705142 | 1.4e-11 | <= 3.69e-9 | pass |
+| tersoff-graphene (tersoff-sic) | bond length | 1.460514 | 1.460511 | 3.8e-6 | <= 5e-6 | pass |
+|  | energy per atom | -7.3955191 | -7.3955191 | 4.1e-10 | <= 3.7e-9 | pass |
+| eam-Cu-fcc (eam-fbd) | lattice constant | 3.615002 | 3.615000 | 1.8e-6 | <= 5e-6 | pass |
+|  | energy per atom | -3.5400000 | -3.5400000 | 1.2e-11 | <= 1.77e-9 | pass |
+| eam-Au-fcc (eam-fbd) | lattice constant | 4.080002 | 4.080000 | 1.9e-6 | <= 5e-6 | pass |
+|  | energy per atom | -3.9300000 | -3.9300000 | 2.0e-11 | <= 1.97e-9 | pass |
+| eam-Al-fcc (eam-al) | lattice constant | 3.987560 | 3.987559 | 1.7e-6 | <= 5e-6 | pass |
+|  | energy per atom | -3.3876388 | -3.3876388 | 8.1e-12 | <= 1.69e-9 | pass |
+| eamfs-Fe-bcc (eam-fe) | lattice constant | 2.855325 | 2.855325 | 1.1e-7 | <= 2e-5 | pass |
+|  | energy per atom | -4.1224351 | -4.1224351 | 2.1e-9 | <= 4.12e-5 | pass |
+| Ne (LAMMPS only) | what the default cutoff costs: lattice constant with the taper at 2.5 sigma against a plain cutoff at 6 sigma | 4.3040 | 4.2878 | 1.6e-2 | - | info |
+| Ar (LAMMPS only) | what the default cutoff costs: lattice constant with the taper at 2.5 sigma against a plain cutoff at 6 sigma | 5.2654 | 5.2457 | 2.0e-2 | - | info |
+| Kr (LAMMPS only) | what the default cutoff costs: lattice constant with the taper at 2.5 sigma against a plain cutoff at 6 sigma | 5.6107 | 5.5896 | 2.1e-2 | - | info |
+| Xe (LAMMPS only) | what the default cutoff costs: lattice constant with the taper at 2.5 sigma against a plain cutoff at 6 sigma | 6.0922 | 6.0693 | 2.3e-2 | - | info |
+| LiF-rocksalt (LAMMPS only) | lattice constant with the damped shifted Coulomb sum used here against an Ewald sum | 4.3541 | 4.3523 | 1.7e-3 | - | info |
+| NaCl-rocksalt (LAMMPS only) | lattice constant with the damped shifted Coulomb sum used here against an Ewald sum | 6.0068 | 6.0095 | 2.7e-3 | - | info |
+| KCl-rocksalt (LAMMPS only) | lattice constant with the damped shifted Coulomb sum used here against an Ewald sum | 6.7350 | 6.7300 | 5.0e-3 | - | info |
+| KBr-rocksalt (LAMMPS only) | lattice constant with the damped shifted Coulomb sum used here against an Ewald sum | 6.9755 | 6.9701 | 5.4e-3 | - | info |
+| NaF-rocksalt (LAMMPS only) | lattice constant with the damped shifted Coulomb sum used here against an Ewald sum | 5.0966 | 5.0965 | 2.2e-5 | - | info |
+| CsI-rocksalt (LAMMPS only) | lattice constant with the damped shifted Coulomb sum used here against an Ewald sum | 8.1773 | 8.1650 | 1.2e-2 | - | info |
+| rock salt (LAMMPS only) | Coulomb energy per ion pair: damped shifted force (alpha 0.2/A, cutoff 12 A) against Ewald (eV) | -8.926133 | -8.923515 | 2.6e-3 | - | info |
+
+*6. Molecular dynamics, thermostat off: the same start integrated here and by LAMMPS* Reference: LAMMPS 2025.7.22.4.0, fix nve (velocity Verlet). Selected rows; 79 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| lj-opls Ar (256 atoms, 200 steps of 5 fs, about 60 K) | positions after the run, largest difference (A) | -2.7645249 | -2.7645248 | 7.4e-8 | <= 1e-6 | pass |
+| lj-opls Ne+Ar+Kr+Xe (256 atoms, 200 steps of 4 fs, about 120 K) | positions after the run, largest difference (A) | -10.4482617 | -10.4482619 | 1.3e-7 | <= 1e-6 | pass |
+| ions-opls NaCl (1000 atoms, 100 steps of 2 fs, about 300 K) | positions after the run, largest difference (A) | -12.0009350 | -12.0009349 | 1.9e-7 | <= 2e-5 | pass |
+| sw-si (216 atoms, 200 steps of 1 fs, about 800 K) | positions after the run, largest difference (A) | -6.7355121 | -6.7355120 | 6.9e-8 | <= 1e-6 | pass |
+| sw-mw water (216 atoms, 200 steps of 5 fs, about 250 K) | positions after the run, largest difference (A) | 7.5935547 | 7.5935547 | 1.2e-9 | <= 1e-6 | pass |
+| tersoff-sic diamond (512 atoms, 200 steps of 0.5 fs, about 1000 K) | positions after the run, largest difference (A) | -0.8958223 | -0.8958224 | 7.6e-8 | <= 1e-6 | pass |
+| tersoff-sic SiC (216 atoms, 200 steps of 0.25 fs, about 1000 K) | positions after the run, largest difference (A) | -3.2322638 | -3.2322638 | 2.8e-8 | <= 1e-6 | pass |
+| tersoff-si-1988 (216 atoms, 200 steps of 1 fs, about 800 K) | positions after the run, largest difference (A) | 4.1183648 | 4.1183649 | 7.6e-8 | <= 1e-6 | pass |
+| tersoff-ge (216 atoms, 200 steps of 1 fs, about 600 K) | positions after the run, largest difference (A) | -7.0405362 | -7.0405361 | 4.3e-8 | <= 1e-6 | pass |
+| eam-fbd Cu (256 atoms, 200 steps of 2 fs, about 600 K) | positions after the run, largest difference (A) | -3.4789353 | -3.4789354 | 6.5e-8 | <= 1e-6 | pass |
+| eam-fbd Cu+Ag+Au+Ni+Pd+Pt (256 atoms, 200 steps of 2 fs, about 600 K) | positions after the run, largest difference (A) | -5.8966945 | -5.8966946 | 7.6e-8 | <= 1e-6 | pass |
+| eam-al (256 atoms, 200 steps of 2 fs, about 500 K) | positions after the run, largest difference (A) | -3.8255428 | -3.8255427 | 9.9e-8 | <= 1e-6 | pass |
+| eam-fe (250 atoms, 200 steps of 2 fs, about 600 K) | positions after the run, largest difference (A) | -4.2632572 | -4.2632605 | 3.3e-6 | <= 2e-5 | pass |
+
+*7. Energy conservation with the thermostat off, every model* Reference: none: the total energy of an isolated system must stay put. Departure per atom in units of kT. Selected rows; 34 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| lj-opls Ar (256 atoms, 1500 steps of 5 fs at 64 K) | largest departure from the starting energy | 1.425198e-4 | 0 | 1.4e-4 | <= 2e-3 | pass |
+| lj-opls Ne+Ar+Kr+Xe (256 atoms, 1500 steps of 4 fs at 156 K) | largest departure from the starting energy | 8.116715e-5 | 0 | 8.1e-5 | <= 2e-3 | pass |
+| lj-opls Ar, shifted-force cutoff (256 atoms, 1000 steps of 5 fs at 67 K) | largest departure from the starting energy | 1.238360e-4 | 0 | 1.2e-4 | <= 2e-3 | pass |
+| ions-opls NaCl, cutoff 9 A (512 atoms, 600 steps of 2 fs at 308 K) | largest departure from the starting energy | 3.924478e-4 | 0 | 3.9e-4 | <= 2e-3 | pass |
+| ions-opls NaCl, default cutoff (1000 atoms, 200 steps of 2 fs at 286 K) | largest departure from the starting energy | 1.947903e-4 | 0 | 1.9e-4 | <= 2e-3 | pass |
+| ions-opls Li Na K F Cl (512 atoms, 500 steps of 1 fs at 1816 K) | largest departure from the starting energy | 7.158670e-4 | 0 | 7.2e-4 | <= 2e-3 | pass |
+| sw-si (216 atoms, 2000 steps of 1 fs at 901 K) | largest departure from the starting energy | 7.326407e-4 | 0 | 7.3e-4 | <= 2e-3 | pass |
+| sw-mw water (216 atoms, 2000 steps of 5 fs at 239 K) | largest departure from the starting energy | 0.001862888647 | 0 | 1.9e-3 | <= 2e-3 | pass |
+| tersoff-sic diamond (512 atoms, 2000 steps of 0.5 fs at 1076 K) | largest departure from the starting energy | 0.00127986564 | 0 | 1.3e-3 | <= 2e-3 | pass |
+| tersoff-sic SiC (216 atoms, 4000 steps of 0.25 fs at 1011 K) | largest departure from the starting energy | 0.001004383864 | 0 | 1.0e-3 | <= 2e-3 | pass |
+| tersoff-sic graphene (96 atoms, 4000 steps of 0.25 fs at 667 K) | largest departure from the starting energy | 4.618415e-4 | 0 | 4.6e-4 | <= 2e-3 | pass |
+| tersoff-si-1988 (216 atoms, 2000 steps of 1 fs at 756 K) | largest departure from the starting energy | 5.292346e-4 | 0 | 5.3e-4 | <= 2e-3 | pass |
+| tersoff-ge (216 atoms, 2000 steps of 1 fs at 595 K) | largest departure from the starting energy | 4.747816e-4 | 0 | 4.7e-4 | <= 2e-3 | pass |
+| eam-fbd Cu (256 atoms, 1500 steps of 2 fs at 636 K) | largest departure from the starting energy | 4.204207e-4 | 0 | 4.2e-4 | <= 2e-3 | pass |
+| eam-fbd six-metal alloy (256 atoms, 1500 steps of 2 fs at 698 K) | largest departure from the starting energy | 1.485944e-4 | 0 | 1.5e-4 | <= 2e-3 | pass |
+| eam-al (256 atoms, 1500 steps of 2 fs at 508 K) | largest departure from the starting energy | 7.230136e-4 | 0 | 7.2e-4 | <= 2e-3 | pass |
+| eam-fe (250 atoms, 1500 steps of 2 fs at 612 K) | largest departure from the starting energy | 3.419338e-4 | 0 | 3.4e-4 | <= 2e-3 | pass |
+
+*8. Thermostat, units and atom reordering* Reference: none: target temperature; the same run in two unit systems; the same run with and without internal reordering.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| Langevin thermostat, argon | mean temperature over 1,500 steps, target 40 K | 39.84 | 40.00 | 1.6e-1 | <= 2e0 | pass |
+|  | after the target is changed to 15 K | 14.96 | 15.00 | 4.1e-2 | <= 1e0 | pass |
+| atoms reordered in memory against not reordered | largest position difference after 60 steps (A), 7 neighbour-list rebuilds | 3.552714e-15 | 0 | 3.6e-15 | <= 1e-8 | pass |
+|  | total energy (eV) | -55.72520479 | -55.72520479 | 6.4e-14 | <= 1e-8 | pass |
+| copper run in atomic units (as the page calls it) against eV and angstrom | total energy after 50 steps (eV) | -895.7606693 | -895.7606693 | 2.3e-13 | <= 8.96e-7 | pass |
+|  | elapsed time (fs) | 100.000000 | 100.000000 | 1.4e-14 | <= 1e-7 | pass |
+<!-- /generated -->
+
+Limits of this area:
+
+- **Iron.** The page stores the Mendelev table at one tenth of the published resolution. Forces differ from LAMMPS by up to 1e-3 eV/Å. The page states this.
+- **Ions.** Coulomb sums use the damped shifted force method with a 12 Å cutoff, not an Ewald sum. The reported rows show what that costs: lattice constants move by 0.002 to 0.012 Å.
+- **Lennard-Jones cutoff.** The default taper at 2.5 σ moves rare-gas lattice constants by about 0.02 Å against a long cutoff. Reported rows show it.
+- **Not compared with measurement.** How close each model comes to the real material is the claim of its authors.
+- **`bmh` has no parameters of its own** in the catalogue: the form is checked with arbitrary numbers.
+- **Time.** Trajectories are compared over 100 to 200 steps. Longer runs of a chaotic system cannot agree between any two codes.
+
+## Gordon-Kim pair forces
+
+Engine: `gk.js`. Pair energies from the frozen electron clouds of two atoms (Gordon and Kim, J. Chem. Phys. 56, 3122 (1972)), tabulated at 56 distances and interpolated.
+
+What is checked:
+
+- 13 pairs (rare gases, mixed rare gases, alkali halide ion pairs, like ions, an atom with an ion) against an independent evaluation of the same model from the same densities.
+- Internal consistency: force equal to minus the slope of the energy, continuity across table points, E(A,B) = E(B,A), the hand-over to the Coulomb law at 18 bohr.
+- Energy conservation in runs that use tables made from the real atoms.
+
+<!-- generated:gordon-kim -->
+*1. Pair energies against an independent evaluation of the same model (hartree)* Reference: tools/validation-ref-gk.py: libxc energy densities (lda_k_tf, lda_x, lda_c_vwn) through pyscf 2.15.1; SciPy 1.18.1 splines; composite Gauss-Legendre quadrature on about 1.7 million points (gk.js: 1,320). Selected rows; 89 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| 10 atoms and ions | densities stored with the reference are the densities solver.js gives now (32-bit values, every grid point) | identical | identical | none | exact | pass |
+| He He | energy at the 56 table distances: worst, at R = 3.878 bohr | 8.799257e-4 | 8.784841e-4 | 1.4e-6 | <= 1.38e-5 | pass |
+|  | well depth | -1.884671e-4 | -1.884429e-4 | 2.4e-8 | <= 6.88e-6 | pass |
+|  | table distance of the minimum (bohr) | 4.911 | 4.911 | none | exact | pass |
+|  | energy between table points (interpolated): worst, at R = 4.760 | -1.773429e-4 | -1.766514e-4 | 6.9e-7 | <= 6.77e-6 | pass |
+|  | force between table points against the slope of the reference energy: worst, at R = 4.760 | 1.276596e-4 | 1.406492e-4 | 1.3e-5 | <= 1.7e-5 | pass |
+|  | product of net charges | 0.00000000 | 0.00000000 | 2.5e-23 | <= 1e-6 | pass |
+|  | uncertainty of the reference itself (Ha): largest change when its quadrature is doubled / when A and B are exchanged | 3.5e-9 / 0 | - | - | - | info |
+| Ar Ar | energy at the 56 table distances: worst, at R = 6.220 bohr | -3.118741e-6 | -7.082936e-6 | 4.0e-6 | <= 5.07e-6 | pass |
+|  | well depth | -6.059057e-4 | -6.064593e-4 | 5.5e-7 | <= 1.11e-5 | pass |
+|  | table distance of the minimum (bohr) | 6.999 | 6.999 | none | exact | pass |
+|  | energy between table points (interpolated): worst, at R = 6.395 | -2.966074e-4 | -2.948881e-4 | 1.7e-6 | <= 7.95e-6 | pass |
+|  | force between table points against the slope of the reference energy: worst, at R = 6.395 | 0.001227132092 | 0.001282858127 | 5.6e-5 | <= 7.41e-5 | pass |
+|  | product of net charges | 0.00000000 | 0.00000000 | 9.2e-22 | <= 1e-6 | pass |
+|  | uncertainty of the reference itself (Ha): largest change when its quadrature is doubled / when A and B are exchanged | 7.1e-8 / 0 | - | - | - | info |
+| Xe Xe | energy at the 56 table distances: worst, at R = 5.863 bohr | 0.009457358294 | 0.009508260121 | 5.1e-5 | <= 1e-4 | pass |
+|  | well depth | -0.001442140336 | -0.001436978114 | 5.2e-6 | <= 1.94e-5 | pass |
+|  | table distance of the minimum (bohr) | 7.876 | 7.876 | none | exact | pass |
+|  | energy between table points (interpolated): worst, at R = 6.395 | 0.002173050945 | 0.002185237174 | 1.2e-5 | <= 2.69e-5 | pass |
+|  | force between table points against the slope of the reference energy: worst, at R = 6.395 | 0.008199686627 | 0.008387882136 | 1.9e-4 | <= 4.29e-4 | pass |
+|  | product of net charges | 0.00000000 | 0.00000000 | 8.3e-21 | <= 1e-6 | pass |
+|  | uncertainty of the reference itself (Ha): largest change when its quadrature is doubled / when A and B are exchanged | 3.9e-7 / 0 | - | - | - | info |
+| Na+ Cl- | energy at the 56 table distances: worst, at R = 18.000 bohr | -0.05513341729 | -0.05555551106 | 4.2e-4 | <= 1.12e-3 | pass |
+|  | deepest table energy (ion pair) | -0.1809089341 | -0.1812394663 | 3.3e-4 | <= 1.82e-3 | pass |
+|  | table distance of the minimum (bohr) | 4.630 | 4.630 | none | exact | pass |
+|  | energy between table points (interpolated): worst, at R = 15.503 | -0.06427155748 | -0.0645048477 | 2.3e-4 | <= 1.3e-3 | pass |
+|  | force between table points against the slope of the reference energy: worst, at R = 15.503 | -0.004217546844 | -0.004160466255 | 5.7e-5 | <= 4.26e-4 | pass |
+|  | product of net charges | -1.00000003 | -1.00000003 | 1.8e-15 | <= 1e-6 | pass |
+|  | uncertainty of the reference itself (Ha): largest change when its quadrature is doubled / when A and B are exchanged | 5.9e-8 / 3.3e-7 | - | - | - | info |
+| K+ Cl- | energy at the 56 table distances: worst, at R = 18.000 bohr | -0.04961492498 | -0.0555561807 | 5.9e-3 | <= 1.12e-3 | FAIL* |
+|  | deepest table energy (ion pair) | -0.1731583938 | -0.1737742877 | 6.2e-4 | <= 1.74e-3 | pass |
+|  | table distance of the minimum (bohr) | 4.911 | 4.911 | none | exact | pass |
+|  | energy between table points (interpolated): worst, at R = 15.503 | -0.06047296348 | -0.06450855442 | 4.0e-3 | <= 1.3e-3 | FAIL* |
+|  | force between table points against the slope of the reference energy: worst, at R = 15.503 | -0.004924575553 | -0.004163002824 | 7.6e-4 | <= 4.26e-4 | FAIL* |
+|  | product of net charges | -0.99999996 | -0.99999996 | 5.3e-14 | <= 1e-6 | pass |
+|  | uncertainty of the reference itself (Ha): largest change when its quadrature is doubled / when A and B are exchanged | 2.3e-7 / 3.6e-7 | - | - | - | info |
+| Cl- Cl- | energy at the 56 table distances: worst, at R = 18.000 bohr | 0.05947287122 | 0.05552014527 | 4.0e-3 | <= 1.12e-3 | FAIL* |
+|  | energy between table points (interpolated): worst, at R = 15.503 | 0.06682715295 | 0.06438495146 | 2.4e-3 | <= 1.29e-3 | FAIL* |
+|  | force between table points against the slope of the reference energy: worst, at R = 15.503 | 0.003546040154 | 0.004101492555 | 5.6e-4 | <= 4.23e-4 | FAIL* |
+|  | product of net charges | 1.00000005 | 1.00000005 | 4.3e-14 | <= 1e-6 | pass |
+|  | uncertainty of the reference itself (Ha): largest change when its quadrature is doubled / when A and B are exchanged | 1.7e-7 / 0 | - | - | - | info |
+| Ar Cl- | energy at the 56 table distances: worst, at R = 18.000 bohr | 0.004907842293 | -2.925763e-6 | 4.9e-3 | <= 5.03e-6 | FAIL* |
+|  | well depth | -9.804766e-4 | -0.001412421498 | 4.3e-4 | <= 1.91e-5 | FAIL* |
+|  | table distance of the minimum (bohr) | 6.999 | 6.999 | none | exact | pass |
+|  | energy between table points (interpolated): worst, at R = 15.503 | 0.003171339549 | -1.436372e-5 | 3.2e-3 | <= 5.14e-6 | FAIL* |
+|  | force between table points against the slope of the reference energy: worst, at R = 15.503 | -6.641915e-4 | -9.087001e-6 | 6.6e-4 | <= 1.05e-5 | FAIL* |
+|  | product of net charges | -0.00000004 | -0.00000004 | 1.1e-14 | <= 1e-6 | pass |
+|  | uncertainty of the reference itself (Ha): largest change when its quadrature is doubled / when A and B are exchanged | 2.0e-7 / 1.7e-7 | - | - | - | info |
+
+*2. Internal consistency of the pair tables* Reference: none needed: properties any pair energy must have. Selected rows; 26 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| Ar Ar | force against minus the slope of the interpolated energy, 400 distances: worst, at R = 6.583 | 7.807571e-4 | 7.807571e-4 | 1.3e-11 | <= 1.78e-9 | pass |
+|  | largest relative jump of the energy / of the force across a table point | 8.854941e-9 | 0 | 8.9e-9 | <= 1e-8 | pass |
+|  | E(A,B) against E(B,A): worst, at R = 0.700 | 65.18159297 | 65.18159297 | 0 | <= 6.52e-1 | pass |
+|  | step of the energy where the table hands over to q1 q2 / R at 18 bohr | -1.032268e-8 | 1.041792e-16 | 1.0e-8 | <= 5e-6 | pass |
+|  | step of the force at the same place | -2.240462e-8 | 5.787732e-18 | 2.2e-8 | <= 1e-5 | pass |
+| Na+ Cl- | force against minus the slope of the interpolated energy, 400 distances: worst, at R = 4.608 | 7.433085e-4 | 7.433086e-4 | 9.7e-11 | <= 1.74e-9 | pass |
+|  | largest relative jump of the energy / of the force across a table point | 2.166496e-10 | 0 | 3.4e-9 | <= 1e-8 | pass |
+|  | E(A,B) against E(B,A): worst, at R = 18.000 | -0.05513341729 | -0.0595079818 | 4.4e-3 | <= 1.11e-3 | FAIL* |
+|  | step of the energy where the table hands over to q1 q2 / R at 18 bohr | -0.05513341735 | -0.05555555713 | 4.2e-4 | <= 5.61e-4 | pass |
+|  | step of the force at the same place | -0.003356415208 | -0.003086419838 | 2.7e-4 | <= 1.64e-4 | FAIL* |
+| Cl- Cl- | force against minus the slope of the interpolated energy, 400 distances: worst, at R = 0.737 | 181.1075262 | 181.1075257 | 4.9e-7 | <= 1.81e-4 | pass |
+|  | largest relative jump of the energy / of the force across a table point | 8.041464e-12 | 0 | 1.1e-11 | <= 1e-8 | pass |
+|  | E(A,B) against E(B,A): worst, at R = 0.700 | 59.34015583 | 59.34015583 | 0 | <= 6.08e-1 | pass |
+|  | step of the energy where the table hands over to q1 q2 / R at 18 bohr | 0.05947287127 | 0.05555555832 | 3.9e-3 | <= 5.61e-4 | FAIL* |
+|  | step of the force at the same place | 0.00263649908 | 0.003086419904 | 4.5e-4 | <= 1.64e-4 | FAIL* |
+| Ar Ar below the table (R < 0.7 bohr = 0.37 A) | the energy is held at its first table value while the force stays on: energy at 0.5 and 0.6 bohr; force there | 65.182, 65.182; 209.6 | - | - | - | info |
+
+*3. Energy conservation with Gordon-Kim tables from the real atoms, thermostat off* Reference: none: the total energy must stay put. Departure per atom in units of kT. Run by md.js, the engine the page uses for large scenes.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| argon crystal, wrap-around box, cutoff 16 bohr (256 atoms, 1500 steps of 0.97 fs at 60 K) | largest departure from the starting energy | 1.882365e-5 | 0 | 1.9e-5 | <= 2e-3 | pass |
+|  | drift: mean of the last tenth minus mean of the first tenth | -1.029630e-6 | 0 | 1.0e-6 | <= 2e-3 | pass |
+| argon cluster in open space, no cutoff (108 atoms, 1500 steps of 0.97 fs at 39 K) | largest departure from the starting energy | 1.123473e-4 | 0 | 1.1e-4 | <= 2e-3 | pass |
+|  | drift: mean of the last tenth minus mean of the first tenth | -6.159540e-5 | 0 | 6.2e-5 | <= 2e-3 | pass |
+| rock-salt cluster of Na+ and Cl- in open space, no cutoff (216 atoms, 1500 steps of 0.48 fs at 421 K) | largest departure from the starting energy | 1.409579126 | 0 | 1.4e+0 | <= 2e-3 | FAIL* |
+|  | drift: mean of the last tenth minus mean of the first tenth | 0.9548849506 | 0 | 9.5e-1 | <= 2e-3 | FAIL* |
+| diagnosis: the same cluster, tables altered here to meet q1 q2 / R smoothly (216 atoms, 1500 steps of 0.48 fs at 485 K) | largest departure from the starting energy | 1.835968e-4 | 0 | 1.8e-4 | <= 2e-3 | pass |
+|  | drift: mean of the last tenth minus mean of the first tenth | -1.199230e-4 | 0 | 1.2e-4 | <= 2e-3 | pass |
+<!-- /generated -->
+
+Neutral pairs agree with the independent evaluation to about half a per cent in energy at the well and on the repulsive wall. Forces interpolated between table points are coarser: within a few per cent where the force is large, and within about 1e-5 Ha/bohr where it is small (He He at 4.76 bohr: 1.28e-4 against 1.41e-4 Ha/bohr, which passes only through the absolute part of the limit). Pairs that involve an ion fail: see the known failures below.
+
+Limits of this area:
+
+- **The reference is not a packaged program.** It is a second evaluation written for this suite (`tools/validation-ref-gk.py`) from reference parts: libxc for the gas energy, SciPy splines, a quadrature with about 1.7 million points where `gk.js` uses 1,320. Its own uncertainty is shown in a row for each pair.
+- **The densities are input.** Both evaluations use the densities of the app's atom solver, which the atoms area validates.
+- **The model itself.** It has no covalent or metallic bonding. This suite does not test how well it describes any pair of real atoms.
+- **The estimated bond model** that the page can add on top is the page's own estimate, labelled so in the page. It is not validated here.
+- **The page's own loop.** Up to 6,000 atoms the page integrates these forces with its own copy of the loop. That copy is compared with `md.js` in the page area only.
+- **Below 0.7 bohr** the energy is held constant while the force stays on. Two argon atoms need 65 hartree to get there.
+
+## Files
+
+Engine: `io.js`. Readers for XYZ and extended XYZ, PDB, mmCIF, CIF, MOL and SDF (V2000 and V3000), LAMMPS data, Gaussian cube and the scene record; writers for the same formats plus Molden and CSV.
+
+What is checked:
+
+- 81 cases over 66 files read by `io.js` and by a reference reader: every position, element, charge, bond, cell and per-atom field.
+- Round trips through every writer.
+- Density and orbital grids from the molecule solver.
+- About 1,900 damaged or foreign inputs: none may throw.
+- Every kind of file `io.js` writes, read back by ASE, gemmi, Biopython, RDKit and PySCF.
+
+<!-- generated:files -->
+*1. Readers against reference readers (positions in angstrom)* Reference: the reader named in each row; versions: ase 3.30.0, gemmi 0.7.5, rdkit 2026.09.3, pyscf 2.15.1. Selected rows; 81 in all.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| xyz H2O (ASE G2 set) | largest position error; 3 atoms | 3.2e-6 A | ASE 3.30.0 | 3.2e-6 | <= 2e-4 | pass |
+| mol V3000 aspirin | largest position error; 21 atoms, charges, 21 bonds | 5.9e-5 A | RDKit 2026.09.3 | 5.9e-5 | <= 2e-4 | pass |
+| pdb peptide: model 1, altlocs, ligands, ions, cell | largest position error; 140 atoms, charges, name, res, chain, resSeq, hetero, cell | 0.0e+0 A | gemmi 0.7.5 | 0 | <= 2e-3 | pass |
+| mmcif written by gemmi: model 1, altlocs, quoted names | largest position error; 140 atoms, charges, name, res, chain, resSeq, hetero, cell | 0.0e+0 A | gemmi 0.7.5 | 0 | <= 2e-3 | pass |
+| cif quartz (P 32 2 1, 6 operators) -> 9 atoms | largest position error; 9 atoms, cell | 6.7e-6 A | ASE 3.30.0 and gemmi 0.7.5 | 6.7e-6 | <= 5e-3 | pass |
+| cif quartz repeated 2 x 3 x 1 | largest position error; 54 atoms, cell | 6.7e-6 A | ASE 3.30.0 | 6.7e-6 | <= 5e-3 | pass |
+| lammps data, atom style atomic | largest position error; 8 atoms, cell | 0.0e+0 A | ASE 3.30.0 | 0 | <= 1e-3 | pass |
+| lammps data, atom style charge | largest position error; 8 atoms, charges, cell | 0.0e+0 A | ASE 3.30.0 | 0 | <= 1e-3 | pass |
+| lammps data, atom style full | largest position error; 8 atoms, charges, cell | 0.0e+0 A | ASE 3.30.0 | 0 | <= 1e-3 | pass |
+| lammps data, triclinic box with tilt factors | largest position error; 4 atoms, charges, cell | 5.8e-6 A | ASE 3.30.0 | 5.8e-6 | <= 1e-3 | pass |
+| lammps data without masses (elements unknown) | refused: "The file does not say which chemical element atom type(s) 1,..." | as expected | no reference: must refuse with a plain message | none | exact | pass |
+| lammps data without masses, elements supplied | largest position error; 8 atoms | 0.0e+0 A | ASE 3.30.0 (intact file) | 0 | <= 1e-3 | pass |
+
+*3. Round trips: write with io.js, read back with io.js* Reference: stated in each row.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| XYZ | 21 atoms identical within 0.000001 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| extended XYZ with cell and charges | 4 atoms identical within 0.000001 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| PDB small molecule with CONECT bonds (PDB keeps no bond orders) | 21 atoms identical within 0.0009 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| PDB peptide: names, residues, chains, charges, cell | 140 atoms identical within 0.0009 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| MOL V2000 with bonds and charges | 10 atoms identical within 0.00006 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| MOL V3000 (forced) | 10 atoms identical within 0.00001 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| MOL above 999 atoms switches to V3000 | 1022 atoms identical within 0.00001 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| MOL isotopes (heavy water) | 3 atoms identical within 0.00006 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| SDF, two records with a data field | 2 records identical | as expected | io.js writer -> io.js reader | none | exact | pass |
+| CIF crystal | 9 atoms identical within 0.00002 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| CIF triclinic | 4 atoms identical within 0.00002 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| LAMMPS data, orthogonal | 16 atoms identical within 0.000001 A | as expected | io.js writer -> io.js reader | none | exact | pass |
+| LAMMPS data, triclinic with charges | 4 atoms identical in the LAMMPS orientation | as expected | io.js writer -> io.js reader | none | exact | pass |
+| scene record (JSON) with provenance | structure, cell, provenance, scene and results preserved | as expected | io.js writer -> io.js reader | none | exact | pass |
+| app shapes: geom.js groups and bio.js entries | groups 3, bio rounding 0.0077 A (stored in hundredths) | as expected | io.js | none | exact | pass |
+| CSV quoting (RFC 4180) | commas, quotes, line breaks, empty cells | as expected | expected text | none | exact | pass |
+| cube file | grid 23x19x16, worst relative error 4.9e-6 (6 significant figures written) | as expected | io.js writer -> io.js reader | none | exact | pass |
+| cube file with orbital header | orbital number kept | as expected | io.js writer -> io.js reader | none | exact | pass |
+
+*4. Density and orbital grids, cube and Molden files from the molecule solver* Reference: stated in each row.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| electron density on a grid integrates to the electron count (LiH) | 3.99978 electrons on a 191x161x161 grid (the rest lies outside the 8 bohr margin) | as expected | exact: 4 electrons | none | exact | pass |
+| sampled orbitals are orthonormal (HOMO, LUMO of H2O) | <h\|h>=1.0000 <l\|l>=1.0003 <h\|l>=3.8e-19 | as expected | exact: 1, 1, 0 | none | exact | pass |
+| basis functions match mol.js evalBasis at 200 points | worst difference 2.4e-20 | as expected | mol.js | none | exact | pass |
+| Molden file has every section | 7 orbitals, 2448 characters | as expected | format | none | exact | pass |
+
+*5. Damaged and foreign input* Reference: stated in each row.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| 1945 damaged or foreign inputs: cut, shuffled, garbled, empty | no exception; each returns atoms or a plain error | as expected | must return a record, never throw | none | exact | pass |
+
+*9. Files written by io.js, read back by reference programs* Reference: tools/io-check-writers.py: ase 3.30.0, gemmi 0.7.5, biopython 1.88, rdkit 2026.9.3, pyscf 2.15.1; verdicts recorded when the reference file was made.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| 20 sample files: every kind of export | io.js writes today exactly the bytes the reference programs read (SHA-256 of each file) | identical | identical | 0 | 0 files differ | pass |
+| XYZ (aspirin) | 21 atoms, worst 0.0e+00 A | as expected | ASE | none | exact | pass |
+| extended XYZ (triclinic cell, charges) | cell worst 3.1e-09 A, charges kept, periodic | as expected | ASE | none | exact | pass |
+| PDB (peptide: names, residues, chains, HETATM, charges, cell) | 140 atoms, every field equal | as expected | gemmi | none | exact | pass |
+| PDB (peptide) | 140 atoms, elements equal | as expected | Biopython | none | exact | pass |
+| PDB (aspirin with CONECT) | 21 atoms, 21 bonds | as expected | RDKit | none | exact | pass |
+| MOL V2000 (zwitterion: charges, bond orders) | 10 atoms, 9 bonds, charges [-1, 0, 1] | as expected | RDKit | none | exact | pass |
+| MOL V3000 (same) | 10 atoms, 9 bonds, charges [-1, 0, 1] | as expected | RDKit | none | exact | pass |
+| MOL V3000 (1022 atoms, chosen automatically) | 1022 atoms, 1021 bonds, charges [0] | as expected | RDKit | none | exact | pass |
+| SDF (two records, data field) | 2 records, property read back | as expected | RDKit | none | exact | pass |
+| MOL passes RDKit chemistry checks (valence, charges) | no complaint | as expected | RDKit sanitise | none | exact | pass |
+| CIF (quartz, written as P1 full cell) | 9 atoms, worst 1.8e-06 A, gemmi sees 9 sites | as expected | ASE and gemmi | none | exact | pass |
+| CIF (triclinic) | 4 atoms, worst 4.8e-09 A, gemmi sees 4 sites | as expected | ASE and gemmi | none | exact | pass |
+| CIF (spinel repeated 2x2x2, 448 atoms) | 448 atoms, worst 3.1e-15 A, gemmi sees 448 sites | as expected | ASE and gemmi | none | exact | pass |
+| LAMMPS data (fcc Cu, style atomic) | 16 atoms, elements from masses | as expected | ASE | none | exact | pass |
+| LAMMPS data (triclinic, style charge) | cell lengths and angles, fractional positions, charges equal | as expected | ASE | none | exact | pass |
+| LAMMPS data (molecule in a padded box) | 21 atoms | as expected | ASE | none | exact | pass |
+| cube file layout (H2O density) | grid 36x29x25, atoms in place | as expected | ASE | none | exact | pass |
+| sampled density of the app's RHF/STO-3G water vs PySCF RHF/STO-3G | worst difference 1.5e-03 e/bohr^3 (peak 36.41); file keeps 6 figures | as expected | PySCF 2.15.1 | none | exact | pass |
+| sampled HOMO of water vs PySCF (sign is arbitrary) | worst difference 2.5e-06 bohr^-3/2 | as expected | PySCF | none | exact | pass |
+| sampled density, h2o_631gs (Cartesian d functions, odd normalisation in) | worst difference 7.8e-03 e/bohr^3 (peak 167.2) | as expected | PySCF | none | exact | pass |
+| sampled density, n2_ccpvtz (Cartesian d and f functions, odd normalisation in) | worst difference 1.5e-03 e/bohr^3 (peak 184.2) | as expected | PySCF | none | exact | pass |
+| Molden (water, the app's own RHF/STO-3G orbitals) | orbitals orthonormal to 2e-11; energy rebuilt from the file -74.96292796 vs -74.96292796 Ha (diff 3e-11) | as expected | PySCF molden.load | none | exact | pass |
+| for information: the app's energy for this water vs PySCF RHF/STO-3G | app -74.9629280, PySCF -74.9629284 Ha (diff 3.9e-07) | as expected | PySCF | none | exact | pass |
+| Molden (water 6-31G*, Cartesian d, odd normalisation in) | orbitals orthonormal to 8e-11; energy rebuilt from the file -76.01053094 vs -76.01053094 Ha (diff 2e-10) | as expected | PySCF molden.load | none | exact | pass |
+| Molden (N2 cc-pVTZ, Cartesian d and f, odd normalisation in) | orbitals orthonormal to 8e-10; energy rebuilt from the file -108.98364765 vs -108.98364765 Ha (diff 6e-11) | as expected | PySCF molden.load | none | exact | pass |
+| CSV (commas, quotes and line breaks inside cells) | 4 rows read back exactly | as expected | Python csv | none | exact | pass |
+| CSV with provenance comment lines | 2 comment lines, then the same table | as expected | Python csv | none | exact | pass |
+| scene record | valid JSON, provenance block present, 140 atoms | as expected | Python json | none | exact | pass |
+<!-- /generated -->
+
+Limits of this area:
+
+- **Writers are checked in two steps.** The reference programs read the written files when `io-writers.json` is generated (that needs Python). The suite then proves with SHA-256 that `io.js` still writes exactly those bytes. The Molden and cube files made from PySCF calculations with d and f functions are covered by the recorded verdicts only.
+- **Formats have corners no fixture reaches.** The fixtures cover what the reference programs write and a set of hand-damaged variants.
+
+## Engine scripts from development
+
+The engineers' own test scripts are run whole as a second writing of the comparisons above. They also hold behaviour checks with no reference number: walls, flat mode, held atoms, the Heat and Cool pens, the speed cap and the worker message protocol.
+
+<!-- generated:scripts -->
+*Scripts run to the end and report no failure* Reference: the exit code and closing line of each script.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 50 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 66 s) | exit 0 | none | exact | pass |
+| node tests/io-test.js | io.js against reference readers | 126 of 126 checks pass   (reference versions:  (exit 0, 6 s) | exit 0 | none | exact | pass |
+| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 105 s) | exit 0 | none | exact | pass |
+| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 41 s) | exit 0 | none | exact | pass |
+| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 215 s) | exit 0 | none | exact | pass |
+<!-- /generated -->
+
+## Page level
+
+The built page in headless Chromium. Three questions: is the sampled cloud the right distribution, is what is drawn where the simulation says it is, and does every control drive its engine and show its numbers.
+
+<!-- generated:page -->
+*0. Prerequisites* Reference: -.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| Playwright | the playwright package with Chromium can be loaded | found | found | none | exact | pass |
+| index.html | the page has been built (python3 build.py) | found | found | none | exact | pass |
+|  | not older than its sources | up to date | up to date | none | exact | pass |
+
+*1. Sampled atom clouds against exact values (the page's own sampler, 300,000 points; bohr)* Reference: closed formulas for hydrogen orbitals; for iron, the mean radius of the solved orbitals.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| H 1s | <r> | 1.501 | 1.500 | 1.0e-3 | <= 1e-2 | pass |
+|  | <r^2> | 3.009 | 3.000 | 9.0e-3 | <= 4e-2 | pass |
+|  | share of points inside 1 bohr (%), exact 1 - 5/e^2 | 32.37 | 32.33 | 3.8e-2 | <= 3e-1 | pass |
+| H 2p m=0 | <r> | 5.002 | 5.000 | 2.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.6011 | 0.6000 | 1.1e-3 | <= 3e-3 | pass |
+| H 2p m=1 | <r> | 4.998 | 5.000 | 2.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.1999 | 0.2000 | 1.0e-4 | <= 3e-3 | pass |
+| H 3d m=2 | <r> | 10.500 | 10.500 | 0 | <= 4e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.1431 | 0.1429 | 2.4e-4 | <= 3e-3 | pass |
+| Fe, all 26 electrons | <r> | 0.8510 | 0.8492 | 1.8e-3 | <= 4e-3 | pass |
+
+*2. Pair dynamics in the page (argon box)* Reference: the thermostat target; conservation of energy.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 295 | 300 | 5.0e+0 | <= 4.5e1 | pass |
+| thermostat off | change of the total energy over 18461 fs (eV); kinetic energy 23.3 eV | 13.685 | 13.670 | 1.5e-2 | <= 2.33e-1 | pass |
+
+*3. Is what is drawn where the simulation says it is? (screen pixels)* Reference: positions projected by the page's own camera, compared with the centroids of what WebGL actually drew (framebuffer read back).
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| running argon box, nuclei, reading 1 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.76 | 0.00 | 7.6e-1 | <= 1.5e0 | pass |
+| running argon box, nuclei, reading 2 | median error (100 atoms, 98 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.77 | 0.00 | 7.7e-1 | <= 1.5e0 | pass |
+| running argon box, nuclei, reading 3 | median error (100 atoms, 98 separate dots) | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.76 | 0.00 | 7.6e-1 | <= 1.5e0 | pass |
+| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.68 | 0.00 | 6.8e-1 | <= 2e0 | pass |
+| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.65 | 0.00 | 6.5e-1 | <= 2e0 | pass |
+| running copper crystal | nuclei, median error | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
+| water, still | nuclei, worst error | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.22 | 0.00 | 3.2e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
+| water, running, reading 1 | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 4.16 | 0.00 | 4.2e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 648 of 765 | below 765 | none | exact | pass |
+| water, running, reading 2 | nuclei, worst error | 0.76 | 0.00 | 7.6e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 4.19 | 0.00 | 4.2e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 676 of 765 | below 765 | none | exact | pass |
+| water, running, reading 3 | nuclei, worst error | 0.75 | 0.00 | 7.5e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 4.01 | 0.00 | 4.0e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 717 of 765 | below 765 | none | exact | pass |
+| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.0 | 0.0 | 1.0e+0 | <= 4e0 | pass |
+| console | errors and WebGL warnings during the script | none | none | none | exact | pass |
+
+*4. Feature scripts: every control drives its engine and shows its numbers* Reference: each script compares the page with the engines in Node and with the reference files; exit code and closing lines.
+
+| case | quantity | value | reference | difference | tolerance | result |
+|---|---|---|---|---|---|---|
+| node tests/page-io.js | Import and Export through the page's controls; downloaded files read back | 60 of 60 checks pass (exit 0, 118 s) | exit 0 | none | exact | pass |
+| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 96 s) | exit 0 | none | exact | pass |
+| node tests/page-sandbox.js | Forces from: published force fields, the worker engine, large scenes | 69 of 69 checks pass (exit 0, 84 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-browser.js | md.js in the page: same numbers as Node and as the page's own loop; worker stays responsive | all passed (exit 0, 29 s) | exit 0 | none | exact | pass |
+| node tests/molchem-browser.js | the general molecule engine in a Web Worker as the page builds it | ALL PASSED (exit 0, 4 s) | exit 0 | none | exact | pass |
+| node tests/molopt-browser.js | optimisation and vibration jobs in a Web Worker | ALL PASSED (exit 0, 6 s) | exit 0 | none | exact | pass |
+<!-- /generated -->
+
+Limits of this area:
+
+- **Software rendering.** There was no GPU on the machine of this run. Chromium rendered through SwiftShader. Frame rates and anything that depends on a real GPU were not measured.
+- **WebGPU is not used by the page**, so there is nothing to validate there.
+- **Timing.** The feature scripts wait on a software-rendered browser, and a check can miss a late frame. A script that fails is run a second time; a row that passed only on the second attempt says so.
+- **The tours.** The script that plays all 17 tours end to end is a development script outside the repository and is not part of this suite.
+- **Not covered:** the Life structures as data (they are measured coordinates from the Protein Data Bank; only their reading and writing is tested), the Standard Model constants panel, and the classroom material.
+
+## Known failures
+
+These are defects in the engines found by this suite. They are not yet fixed, because the suite's author was not allowed to change engine files. The rows stay red (FAIL*).
+
+### GK-1: pair energies that involve an ion are wrong at large separation (`gk.js`)
+
+The pair integral is done with 44 × 30 quadrature points. That grid does not count the electrons of an atom exactly, and the miscount grows with distance. `node tools/validation-gk-diagnosis.js` shows it: for argon the grid counts 18.003 electrons at 4 bohr and 18.089 at 18 bohr. In the energy the miscount is multiplied by the electrostatic potential of the other atom. For a neutral partner that potential has died away and nothing happens. For an ion it is q/R, and the error is the miscount times q/R.
+
+| pair | at 18 bohr, `gk.js` | independent evaluation | error |
+|---|---|---|---|
+| K⁺ Cl⁻ | −0.04961 Ha | −0.05556 Ha | 5.9e-3 Ha (11%) |
+| Cl⁻ Cl⁻ | +0.05947 Ha | +0.05552 Ha | 4.0e-3 Ha (7%) |
+| Ar Cl⁻ | +0.00491 Ha | −0.0000029 Ha | a spurious repulsion of 0.13 eV |
+| Na⁺ Cl⁻ | −0.05513 Ha | −0.05556 Ha | 4.2e-4 Ha (inside the 1% limit) |
+
+Consequences:
+
+- The table does not meet the Coulomb law where the page switches to it at 18 bohr. The energy steps by up to 3.9e-3 Ha (Cl⁻ Cl⁻).
+- Energy is not conserved in ionic runs with the thermostat off. A cluster of 216 Na⁺ and Cl⁻ ions wanders by 1.4 kT per atom in 0.7 ps (limit 0.002). The same run with tables altered to meet the Coulomb law smoothly stays within 0.0002 kT.
+- The answer depends on which atom is given first: E(Na⁺, Cl⁻) and E(Cl⁻, Na⁺) differ by 4.4e-3 Ha at 18 bohr.
+- The well of an atom next to an ion is wrong: Ar Cl⁻ is 31% too shallow.
+
+Near contact the same pairs agree within the limits (Na⁺ Cl⁻ deepest energy −0.18091 against −0.18124 Ha). With the thermostat on, the error shows up as heat that the thermostat removes or supplies, not as a visible drift.
+
+A fix that keeps the light quadrature: integrate only the short-range part of the partner's potential (its potential minus q/R) numerically and add the point-charge terms in closed form.
+
+### GK-2: the force of an ion pair steps by about 6% at 18 bohr (`gk.js`)
+
+The slope stored at the first and last table point is a one-sided difference, so it is the slope half an interval inside the table. For a Coulomb tail that is 6% too large at 18 bohr, where the page switches to the exact q₁q₂/R². The step is 1.9e-4 Ha/bohr for Li⁺ F⁻. On its own it does not break energy conservation, because the force stays the slope of the interpolated energy on each side.
+
+## Limits of the engines recorded by this suite
+
+These are not failures of a check, but a sceptic should know them.
+
+- `mol.js`: no second-order or fractional-occupation fallback when the ordinary iteration cannot converge (the two hydroxyl cases above). The engine reports it.
+- `gk.js`: below 0.7 bohr the force is not the slope of the energy (unreachable in practice).
+- `md.js`: `sim.step(0)` advances one step, not zero.
+- Rock salt in a wrap-around box under the Gordon-Kim forces with the page's 30 bohr cutoff is not stable in `md.js`: 1,728 ions started at 600 K reached about 7,000 K in 0.1 ps while the total energy stayed constant (run with the tables altered as in GK-1, so this is not the GK-1 defect). A bare Coulomb sum cut at a fixed distance does not hold this lattice. Seen in Node; not checked in the page.
+
+## Reproducing the reference data
+
+```
+pip install pyscf basis_set_exchange gpaw ase scipy numpy lammps mpich moltemplate gemmi biopython rdkit pyberny networkx six
+pip download --no-deps --no-binary :all: geometric && tar xzf geometric-*.tar.gz && export GEOMETRIC_PATH=$PWD/geometric-1.1.1
+python3 tools/validation-references.py --jobs 3      # every reference file, then the version stamps and the manifest
+npm test
+```
+
+`python3 tools/validation-references.py --list` names the steps; any step can be run alone. The whole regeneration took about an hour and a half of wall time on four processor cores, most of it the heavy atoms in PySCF and GPAW.
+
+All reference files in this commit were regenerated in one sitting by the author of the suite, not taken over from the engineers who wrote the engines. Compared with the files the engineers had committed:
+
+| reference file | numbers compared | identical | largest difference |
+|---|---|---|---|
+| `atomphys-baseline.json` | 17,818 | all | 0 |
+| `atomphys-ref-scipy.json` | 6,701 | all | 0 |
+| `atomphys-ref-pyscf.json` | 5,326 | 4,350 | 2.9e-7 Ha (uranium 1s level) |
+| `atomphys-ref-gpaw.json` | 1,586 | 1,503 | 7.3e-7 Ha (Na⁺ total energy) |
+| `molchem-baseline.json` | 216 | all | 0 |
+| `molchem-ref.json`, the 81 cases already there | 3,820 | 1,427 | total energies 1.4e-7 Ha; occupied orbital energies 9.1e-7 Ha; one empty orbital 1.9e-6 Ha (hydroxyl, PBE/6-31G*) |
+| `molopt-ref.json` | 24 cases | not counted | energies 1e-12 Ha; frequencies 0.004 cm⁻¹; optimised coordinates 1.4e-4 bohr (H₃O⁺) |
+| `forcefield-ref.json` | 57,391 | all | 0; the parameter block of `ff.js` regenerated byte for byte |
+| `io-fixtures/reference.json` | 23,778 | all | 0; the 66 fixture files identical but for the date line ASE writes into one cube file |
+
+Where the numbers are not identical, the reference codes stop their iterations at slightly different points from run to run (threads, starting guesses). Every difference is far inside the tolerance of the rows that use it.
+
+Added for the suite and therefore new: 34 molecule cases (every method with every basis set, closed and open shell), the LAMMPS trajectories, the Gordon-Kim reference and the record of the writer checks.
+
+The atom reference from GPAW was computed in three processes working on different elements (the generator honours `ATOMPHYS_GPAW_OUT` for that) and merged; it is by far the slowest step.
+
+## Adding a check
+
+An area is a file in `tests/validation/areas/` that exports `title`, `references` and `run(A, opts)`. Inside, `A.table(title, {reference})` makes a table, and `t.cmp(case, quantity, value, reference, tolerance)` adds a row. `t.worst` takes many pairs and shows the worst, `t.ok` is a yes/no check, `t.info` reports without judging. A new reference file needs a generator in `tools/` and a line in `tools/validation-references.py`.

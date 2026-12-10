@@ -146,4 +146,14 @@ w = [max(len(r[k]) for r in rows) for k in (0, 1)]
 print("\n--- files written by io.js, read by reference programs ---")
 for r in rows: print(r[0].ljust(w[0]) + "  " + r[1].ljust(w[1]) + "  " + r[2] + "    " + r[3])
 print("\n%d of %d writer checks pass" % (len(rows) - fails, len(rows)))
+if "--json" in sys.argv:
+    # For the validation suite (tests/validation): keep the verdict of every check together with the SHA-256 of each file io.js wrote,
+    # so that the suite, which runs without Python, can prove that io.js still writes exactly the files that were read here.
+    import hashlib, importlib.metadata as md
+    own = sorted(f for f in os.listdir(OUT) if f not in ("pyscf_basis.json", "meta.json") and not f.startswith(("h2o_631gs", "n2_ccpvtz")))
+    json.dump(dict(generator="tools/io-check-writers.py",
+                   about="Every kind of file io.js writes, read back by reference programs. 'files' are the SHA-256 of the samples that tests/io-write-samples.js writes without Python input; the samples made from a PySCF calculation (6-31G* and cc-pVTZ Molden and cube files) are checked when this file is generated only.",
+                   checks=[dict(name=r[0], by=r[1], result=r[2], detail=r[3]) for r in rows],
+                   files={f: hashlib.sha256(open(P(f), "rb").read()).hexdigest() for f in own}),
+              open(sys.argv[sys.argv.index("--json") + 1], "w"), indent=1)
 sys.exit(1 if fails else 0)

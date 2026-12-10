@@ -1,0 +1,11 @@
+{
+  "name": "atom-terminal",
+  "private": true,
+  "description": "Atom Terminal: a free laboratory for matter in one self-contained web page. This file only wires the validation suite to npm; the page has no dependencies.",
+  "scripts": {
+    "test": "node tests/validation/run.js",
+    "test:engines": "node tests/validation/run.js --no-page",
+    "test:quick": "node tests/validation/run.js --no-page --quick",
+    "test:gate": "node tests/validation/run.js --allow-known"
+  }
+}

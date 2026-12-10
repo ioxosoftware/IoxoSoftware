@@ -1,0 +1,189 @@
+{
+ "about": "Reference files of the validation suite. Written by tools/validation-references.py; do not edit by hand.",
+ "files": [
+  {
+   "file": "tests/atomphys-baseline.json",
+   "step": "atoms-baseline",
+   "generator": "tools/atomphys-baseline.js",
+   "generated": "2026-12-10",
+   "versions": {
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 335832,
+   "sha256": "fceb08cf9abe77180b686ccf43575bb75f01f913fd5202c8bd71513eb2305781"
+  },
+  {
+   "file": "tests/atomphys-ref-pyscf.json",
+   "step": "atoms-pyscf",
+   "generator": "tools/atomphys-ref-pyscf.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "pyscf": "2.15.1",
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 69190,
+   "sha256": "06a8f45b45f10d3793e549bffbf94e0524a20ca34d13203a5d03e74ae461f1f8"
+  },
+  {
+   "file": "tests/atomphys-ref-gpaw.json",
+   "step": "atoms-gpaw",
+   "generator": "tools/atomphys-ref-gpaw.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "gpaw": "26.11.0",
+    "ase": "3.30.0",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 86202,
+   "sha256": "f4caa08d52cb646de4566949c368327f4187cdcabcb9acd2574dfdd07b21dcbe"
+  },
+  {
+   "file": "tests/atomphys-ref-scipy.json",
+   "step": "atoms-scipy",
+   "generator": "tools/atomphys-ref-scipy.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "scipy": "1.18.1",
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 133641,
+   "sha256": "01aaff38fb4a1784d811cecfdd47c014dffc83883d06e74ed95532fbbbf5f398"
+  },
+  {
+   "file": "tests/molchem-baseline.json",
+   "step": "mol-baseline",
+   "generator": "tools/molchem-baseline.js",
+   "generated": "2026-12-10",
+   "versions": {
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 4139,
+   "sha256": "6a18268a619684efa89ac09b90f81b8396e55c77617a8937e72f3a0466a395a2"
+  },
+  {
+   "file": "tests/molchem-ref.json",
+   "step": "mol-pyscf",
+   "generator": "tools/molchem-ref.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "pyscf": "2.15.1",
+    "basis_set_exchange": "0.12",
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 91992,
+   "sha256": "5bf7ff0a310a1ba9ce99f1be4138372a44eba7be9c2c4e508493450a18573d9c"
+  },
+  {
+   "file": "tests/molopt-ref.json",
+   "step": "molopt-pyscf",
+   "generator": "tools/molopt-ref.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "pyscf": "2.15.1",
+    "basis_set_exchange": "0.12",
+    "numpy": "2.5.3",
+    "pyberny": "0.7.0",
+    "python": "3.13.18",
+    "node": "v22.23.5",
+    "geometric": "1.1.1"
+   },
+   "bytes": 42394,
+   "sha256": "357eb3d35f5cef1a596898c5124c734934a0a4d009cef06f2cd795be9acff9bd"
+  },
+  {
+   "file": "tests/forcefield-ref.json",
+   "step": "ff-lammps",
+   "generator": "tools/forcefield-ref.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "lammps": "2025.7.22.4.0",
+    "moltemplate": "2.23.0",
+    "mpich": "5.0.2",
+    "ase": "3.30.0",
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 971850,
+   "sha256": "7e2d5fa4999eeb11de3763f2d7854587609c5e3a37df8ba95cc935b50de5191d"
+  },
+  {
+   "file": "tests/io-fixtures/reference.json",
+   "step": "io",
+   "generator": "tools/io-make-reference.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "ase": "3.30.0",
+    "gemmi": "0.7.5",
+    "biopython": "1.88",
+    "rdkit": "2026.09.3",
+    "pyscf": "2.15.1",
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 147565,
+   "sha256": "8837a13c3f7bc45ea72e8ae3e6dca37c5fa638411a48ba4ad9e72cbc8cfd2969"
+  },
+  {
+   "file": "tests/validation/ref/io-writers.json",
+   "step": "io-writers",
+   "generator": "tools/io-check-writers.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "ase": "3.30.0",
+    "gemmi": "0.7.5",
+    "biopython": "1.88",
+    "rdkit": "2026.9.3",
+    "pyscf": "2.15.1",
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 6111,
+   "sha256": "0860e2507dfa71a83ec86aceaaf49a348f0ba7ba0c39e17495680f947fbe8a67"
+  },
+  {
+   "file": "tests/validation/ref/gordon-kim.json",
+   "step": "gk",
+   "generator": "tools/validation-ref-gk.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "pyscf": "2.15.1",
+    "scipy": "1.18.1",
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 312266,
+   "sha256": "0c99c467f019e06930859635a07168cc3fe4d22ed63a1177f055c1f2ea4accdd"
+  },
+  {
+   "file": "tests/validation/ref/md-lammps.json",
+   "step": "md-lammps",
+   "generator": "tools/validation-ref-md.py",
+   "generated": "2026-12-10",
+   "versions": {
+    "lammps": "2025.7.22.4.0",
+    "mpich": "5.0.2",
+    "ase": "3.30.0",
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "node": "v22.23.5"
+   },
+   "bytes": 837340,
+   "sha256": "6c1ec87a894c0c28adf57a464ed0482a42e6d2e7cfbae0dedfd6c68825395d3e"
+  }
+ ]
+}

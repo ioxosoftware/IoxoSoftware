@@ -1,0 +1,12 @@
+{
+ "about": "Defects of the engines found by the validation suite and not yet fixed. Rows matched here still fail visibly (FAIL*) and still make the suite exit non-zero unless --allow-known is given. An entry whose rows pass again is reported as stale. Each entry: area id, start of the table title, text contained in the case, text contained in the quantity.",
+ "known": [
+  {"id": "GK-1", "area": "gordon-kim", "table": "1.", "case": "K+ Cl-", "quantity": "", "reason": "gk.js: pair energies that involve an ion are wrong at large separation (see VALIDATION.md, defect GK-1)"},
+  {"id": "GK-1", "area": "gordon-kim", "table": "1.", "case": "Cl- Cl-", "quantity": "", "reason": "gk.js: pair energies that involve an ion are wrong at large separation (see VALIDATION.md, defect GK-1)"},
+  {"id": "GK-1", "area": "gordon-kim", "table": "1.", "case": "Ar Cl-", "quantity": "", "reason": "gk.js: pair energies that involve an ion are wrong at large separation (see VALIDATION.md, defect GK-1)"},
+  {"id": "GK-1", "area": "gordon-kim", "table": "2.", "case": "Na+ Cl-", "quantity": "E(A,B) against E(B,A)", "reason": "gk.js: pair energies that involve an ion are wrong at large separation (see VALIDATION.md, defect GK-1)"},
+  {"id": "GK-1", "area": "gordon-kim", "table": "2.", "case": "Cl- Cl-", "quantity": "step of the energy", "reason": "gk.js: pair energies that involve an ion are wrong at large separation (see VALIDATION.md, defect GK-1)"},
+  {"id": "GK-1", "area": "gordon-kim", "table": "3.", "case": "rock-salt cluster", "quantity": "", "reason": "gk.js: pair energies that involve an ion are wrong at large separation (see VALIDATION.md, defect GK-1)"},
+  {"id": "GK-2", "area": "gordon-kim", "table": "2.", "case": "", "quantity": "step of the force", "reason": "gk.js: the slope stored at the last table point is a one-sided difference, so the force of an ion pair jumps by about 6% at 18 bohr (see VALIDATION.md, defect GK-2)"}
+ ]
+}

@@ -18,7 +18,7 @@ import sys, os, io, json, time
 import gpaw
 from gpaw.atom.aeatom import AllElectronAtom
 here = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(here, '..', 'tests', 'atomphys-ref-gpaw.json')
+OUT = os.environ.get('ATOMPHYS_GPAW_OUT') or os.path.join(here, '..', 'tests', 'atomphys-ref-gpaw.json')   # the variable lets several runs work side by side on different elements; merge their "atoms" afterwards
 
 def config_for(Z, q):
     # the same configuration rule as tools/atomphys-ref-pyscf.py, repeated here so this file needs only gpaw

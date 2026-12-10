@@ -105,7 +105,7 @@ const chk=(name,ok,detail)=>{ n++; out.push((ok?"pass  ":"FAIL  ")+name+(detail!
   await pg.evaluate(()=>{ document.querySelector('[data-lep="e"]').click(); }); await wait(800); s=await st(); chk("back in our universe they return",s.opts.includes("pub:lj-opls"),s.opts.join(","));
 
   /* 9. scale */
-  await ck('[data-box="argonbig"]'); s=await until(s=>s.on&&s.t>0&&s.rate>0,60000); chk("Argon × 40,000 runs in the worker, drawn with a few points per atom",s.n===40000&&s.eng==="wk"&&s.mega&&s.on&&/steps\/s/.test(s.hud)&&/40,000 atoms/.test(s.hud),s.hud+" | "+s.note);
+  await ck('[data-box="argonbig"]'); s=await until(s=>s.on&&s.t>0&&s.rate>0&&/steps\/s/.test(s.hud),60000); chk("Argon × 40,000 runs in the worker, drawn with a few points per atom",s.n===40000&&s.eng==="wk"&&s.mega&&s.on&&/steps\/s/.test(s.hud)&&/40,000 atoms/.test(s.hud),s.hud+" | "+s.note);
   const tA=s.t; await wait(4000); s=await st(); chk("and keeps stepping",s.t>tA,Math.round(tA)+" -> "+Math.round(s.t)+" fs at "+s.rate.toFixed(1)+" steps/s here (software rendering)");
   chk("status tooltip gives atoms and pace",/40,000 atoms at .* steps\/s, in a background worker/.test(s.noteTip),s.noteTip);
   await shot("d_argon_40000");

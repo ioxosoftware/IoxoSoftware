@@ -81,6 +81,12 @@ RUNS = [
  ('ZnH2', 'hf', 'sto-3g'), ('ZnH2', 'hf', '6-31g'),
  ('HI', 'hf', 'sto-3g'), ('Xe', 'hf', 'sto-3g'), ('KF', 'hf', '6-31g'), ('KF', 'lda', 'sto-3g'),
 ]
+# every method with every basis set at least once for a closed shell (water) and an open shell (hydroxyl radical)
+_have = {r[:3] for r in RUNS if len(r) == 3}
+for _m in ('hf', 'lda', 'pbe', 'b3lyp', 'mp2'):
+    for _b in CART:
+        for _g in ('H2O', 'OH'):
+            if (_g, _m, _b) not in _have: RUNS.append((_g, _m, _b))
 
 def basis_for(mol_atoms, name):
     els = sorted({a.split()[0] for a in mol_atoms.split(';')})
