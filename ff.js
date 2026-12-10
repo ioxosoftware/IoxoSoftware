@@ -304,7 +304,7 @@ function ffLib(){
      approximation:"Each water molecule is one particle with no hydrogen atoms and no charges; the hydrogen-bond network is imitated by a preference for tetrahedral angles."},
     {id:"tersoff-sic",name:"Tersoff carbon and silicon",elements:["C","Si"],mix:true,charged:false,citation:CITE.t89,source:"LAMMPS potentials/SiC_1989.tersoff",
      provenance:"Published model: Tersoff bond-order forces for carbon, silicon and silicon carbide (Tersoff, Phys. Rev. B 39, 5566, 1989). Checked against LAMMPS.",
-     approximation:"A classical bond-order model: no forces between graphene layers or between nanotubes (it has no van der Waals term), and bonds break at a fixed distance."},
+     approximation:"A classical bond-order model: no forces between graphene layers or between nanotubes (it has no van der Waals term), and bonds break at a fixed distance. Its graphene and nanotube bonds settle at 1.46 Å, 3% longer than the measured 1.42 Å (checked in LAMMPS)."},      // LAMMPS with SiC_1989.tersoff: graphene C-C 1.4605 A; measured graphite 1.4210 A (xrayutilities HOPG a 2.4612 A)
     {id:"tersoff-si-1988",name:"Tersoff silicon (1988)",elements:["Si"],mix:false,charged:false,citation:CITE.t88,source:"LAMMPS potentials/Si.tersoff",
      provenance:"Published model: Tersoff silicon (Tersoff, Phys. Rev. B 37, 6991, 1988). Checked against LAMMPS.",approximation:"A classical bond-order model."},
     {id:"tersoff-ge",name:"Tersoff germanium",elements:["Ge"],mix:false,charged:false,citation:"J. Tersoff, Phys. Rev. B 39, 5566 (1989)",source:"LAMMPS potentials/SiCGe.tersoff (the Ge entry)",

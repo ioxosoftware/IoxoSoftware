@@ -26,7 +26,7 @@ The particle model; kelvin; that attractive forces act between particles.
 | Temperature tile | computed from the atoms' speeds at that moment; "set …" under it is the thermostat's target |
 | Energy tile | computed: change in interaction energy since the run began |
 | Moved from lattice | computed: mean distance of the atoms from where they started |
-| "melts 1,358 K" tick on the slider; copper's lattice constant | measured |
+| "bulk crystal melts 1,358 K" tick on the slider; copper's lattice constant | measured |
 
 A published model is a formula with fitted parameters. It is not a measurement and it is not solved from the electrons; the page says so under Forces from.
 

@@ -563,7 +563,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
         <div class="transport">
           <button class="btn btn-primary" id="simRun">Run</button><button class="btn" id="simReset">Reset</button><button class="btn" id="simKick">Kick</button><button class="btn" id="simSpark">Spark</button>
           <span class="tsep"></span>
-          <label class="label" for="temp"><span class="lg">Temperature</span><span class="sm">Temp</span></label><span class="tempwrap"><input type="range" id="temp" min="0" max="3000" step="50" value="300" title="Temperature" aria-label="Temperature"><i id="tempTick" hidden></i></span><output id="tempOut"></output>
+          <label class="label" for="temp"><span class="lg">Temperature</span><span class="sm">Temp</span></label><span class="tempwrap"><input type="range" id="temp" min="0" max="6000" step="50" value="300" title="Temperature" aria-label="Temperature"><i id="tempTick" hidden></i></span><output id="tempOut"></output>
           <button class="btn btn-toggle" id="thermoBtn">Thermostat</button>
           <button class="btn btn-sm" id="simFix" title="Switch Method to Hartree–Fock with the STO-3G basis set, the quickest here, so the molecule can be solved again at every step" hidden>Use Hartree–Fock / STO-3G</button>
           <span class="help" id="simNote"></span>
@@ -694,7 +694,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <div class="sel-info" id="matSel"></div>
             <div class="ctl mt"><label class="label" for="god">Strength ×</label><input type="range" id="god" min="-3" max="3" step="0.1" value="1"><output id="godOut"></output></div>
             <div class="row"><button class="btn" id="godRandom" title="Randomise rules · give every pair a random strength">Randomise rules</button><button class="btn" id="godReset" title="Reset rules · every pair back to its solved strength">Reset rules</button></div>
-            <p class="prose">Each cell is the force one pair feels, solved from their electron clouds. <span class="tapw">Click</span> a cell, then change its strength to see what different rules would do; a negative value turns attraction into repulsion.</p>
+            <p class="prose">Each cell is the weak force between two atoms that are not bonded: solved from their electron clouds or, between atoms of closed molecules in a scene run on the bond rules, a published Lennard-Jones value. With Reactions on, a pair that can bond also has a bond, estimated or measured, which the selected cell lists. <span class="tapw">Click</span> a cell, then change its strength to see what different rules would do; a negative value turns attraction into repulsion.</p>
           </div>
         </div></div>
       </section>
@@ -872,7 +872,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Rotational symmetry number</b>: in how many ways the molecule can be turned so that it looks the same (2 for water, 12 for methane). It enters the entropy.</li>
             <li><b>Sigma</b> (σ): in the Lennard-Jones model, the distance at which two atoms neither attract nor repel; roughly one atomic diameter.</li>
             <li><b>Ewald sum</b>: the standard way of adding up electric forces between ions out to any distance in a repeating box. Not used here; the notes under Forces from say what is used.</li>
-            <li><b>Thermostat</b>: a rule that nudges the atoms' speeds towards the temperature you set.</li>
+            <li><b>Thermostat</b>: a gentle Langevin thermostat: about 1 ps to bring the atoms to the temperature you set.</li>
             <li><b>PySCF, GPAW, LAMMPS, SciPy</b>: independent, widely used research programs. "Checked against" one of them means the same model was computed there and the numbers compared; VALIDATION.md in the source lists every comparison.</li>
             <li><b>hartree, bohr</b>: the atomic units of energy and length: 27.2 eV and 0.529 Å. <b>Å</b>: ångström, a ten-billionth of a metre. <b>fs, ps</b>: femtosecond and picosecond, 10⁻¹⁵ and 10⁻¹² s.</li>
           </ul>
@@ -1144,29 +1144,33 @@ function recipeEdited(){ // does a crystal or a sandbox still hold the kinds of 
   return false; }
 const FCC=[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]], sh=(b,d)=>b.map(v=>[v[0]+d[0],v[1]+d[1],v[2]+d[2]]);
 const XTAL={
-  nacl:{name:"NaCl",label:"Sodium chloride · rock-salt lattice",melt:1074,a:5.640,sp:[[11,1],[17,-1]],basis:[FCC,sh(FCC,[.5,0,0]).map(v=>v.map(x=>x%1))]},
-  dia:{name:"Diamond",label:"Diamond · carbon, diamond cubic",a:3.567,sp:[[6,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))]},
-  si:{name:"Si",label:"Silicon · diamond cubic",a:5.431,sp:[[14,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))]},
+  nacl:{name:"NaCl",label:"Sodium chloride · rock-salt lattice",melt:1074,a:5.640,closed:true,sp:[[11,1],[17,-1]],basis:[FCC,sh(FCC,[.5,0,0]).map(v=>v.map(x=>x%1))]},
+  dia:{name:"Diamond",label:"Diamond · carbon, diamond cubic",a:3.567,trim:[2,1.2],sp:[[6,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))]},
+  si:{name:"Si",label:"Silicon · diamond cubic",a:5.431,trim:[2,1.2],sp:[[14,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))]},
   cu:{name:"Cu",label:"Copper · face-centred cubic",a:3.615,sp:[[29,0]],basis:[FCC]},
   fe:{name:"Fe",label:"Iron · body-centred cubic",a:2.866,sp:[[26,0]],basis:[[[0,0,0],[.5,.5,.5]]]},
   au:{name:"Au",label:"Gold · face-centred cubic",a:4.078,sp:[[79,0]],basis:[FCC]},
-  cscl:{name:"CsCl",label:"Caesium chloride · simple cubic, two ions per cell",polar:true,a:4.123,sp:[[55,1],[17,-1]],basis:[[[0,0,0]],[[.5,.5,.5]]]},
-  gra:{name:"Graphene",label:"Graphene · one sheet, C–C 1.42 Å",sp:[[6,0]],sheet:true},
+  cscl:{name:"CsCl",label:"Caesium chloride · simple cubic, two ions per cell",polar:true,noRun:"no force model in this page keeps the caesium chloride lattice",a:4.123,sp:[[55,1],[17,-1]],basis:[[[0,0,0]],[[.5,.5,.5]]]},
+  gra:{name:"Graphene",label:"Graphene · one sheet, C–C 1.42 Å",sp:[[6,0]],sheet:true,trim:[2,1.6]},
   tube:{name:"Nanotube",label:"Carbon nanotube (6,6) · 8.1 Å across",sp:[[6,0]],tube:true},
-  caf2:{name:"CaF₂",label:"Calcium fluoride · fluorite lattice",polar:true,a:5.463,sp:[[20,2],[9,-1]],basis:[FCC,[.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>[x,y,z])))]},
-  zns:{name:"ZnS",label:"Zinc sulfide · zinc-blende lattice",a:5.409,sp:[[30,0],[16,0]],basis:[FCC,sh(FCC,[.25,.25,.25])]},
-  srtio3:{name:"SrTiO₃",label:"Strontium titanate · perovskite lattice",a:3.905,sp:[[38,0],[22,0],[8,0]],basis:[[[0,0,0]],[[.5,.5,.5]],[[.5,.5,0],[.5,0,.5],[0,.5,.5]]]},
+  caf2:{name:"CaF₂",label:"Calcium fluoride · fluorite lattice",polar:true,noRun:"no force model in this page keeps the fluorite lattice",a:5.463,sp:[[20,2],[9,-1]],basis:[FCC,[.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>[x,y,z])))]},
+  zns:{name:"ZnS",label:"Zinc sulfide · zinc-blende lattice",noRun:"no force model in this page describes zinc sulfide",a:5.409,sp:[[30,0],[16,0]],basis:[FCC,sh(FCC,[.25,.25,.25])]},
+  srtio3:{name:"SrTiO₃",label:"Strontium titanate · perovskite lattice",noRun:"no force model in this page describes strontium titanate",a:3.905,sp:[[38,0],[22,0],[8,0]],basis:[[[0,0,0]],[[.5,.5,.5]],[[.5,.5,0],[.5,0,.5],[0,.5,.5]]]},
   hea:{name:"CrMnFeCoNi",label:"CrMnFeCoNi alloy · five metals at random on one lattice",a:3.59,sp:[[24,0],[25,0],[26,0],[27,0],[28,0]],basis:[FCC],alloy:true},
   cubig:{name:"Cu block",label:"Copper block · face-centred cubic, 16 cells per side",a:3.615,sp:[[29,0]],basis:[FCC],big:16},
-  sibig:{name:"Si block",label:"Silicon block · diamond cubic, 12 cells per side",a:5.431,sp:[[14,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))],big:12}
+  sibig:{name:"Si block",label:"Silicon block · diamond cubic, 12 cells per side",a:5.431,trim:[2,1.2],sp:[[14,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))],big:12}
 };
 function xtalSites(x,n){
   if(x.imp){ const k=impCells(x.imp,n), sc=IO.supercell(x.imp.s,[k,k,k]), c=[0,0,0]; sc.atoms.forEach(a=>{ c[0]+=a.x; c[1]+=a.y; c[2]+=a.z; }); x.imp.cen=c.map(v=>v/sc.atoms.length); return x.sp.map(sp=>sc.atoms.filter(a=>a.Z===sp[0]&&Math.round(a.charge||0)===sp[1]).map(a=>[a.x,a.y,a.z])); }      // an imported unit cell, repeated
   if(x.tube) return [GEO.nanotube(6,4+2*n)];
+  if(x.trim){ const t=Object.assign({},x); delete t.trim; return [trimSites(xtalSites(t,n)[0],x.trim[0],x.a?x.trim[1]*Math.sqrt(3)*x.a/4:x.trim[1])]; }      // no atom hangs on by fewer than two bonds (diamond lattice: neighbours at sqrt(3) a/4, counted within 1.2 times that; graphene: within 1.6 A)
   if(x.sheet){ const d=1.42,a=Math.sqrt(3)*d,out=[],nx=2*n,ny=n+1;
     for(let i=0;i<nx;i++) for(let j=0;j<ny;j++) for(const b of [[0,0],[0,d],[a/2,1.5*d],[a/2,2.5*d]]) out.push([(i+b[0]/a)*a,j*3*d+b[1],0]);
     return [out]; }
-  if(x.alloy){ const all=xtalSites({a:x.a,basis:x.basis},n)[0], out=x.sp.map(()=>[]); all.forEach(p=>out[(Math.random()*x.sp.length)|0].push(p)); return out.map((o,i)=>o.length?o:[all[i]]); }
+  if(x.alloy){ const all=xtalSites({a:x.a,basis:x.basis},n)[0], m=x.sp.length, kinds=all.map((_,i)=>i%m), out=x.sp.map(()=>[]);      // equal numbers of each metal (one more of some when the count does not divide), placed at random
+    const first=(Math.random()*m)|0; for(let i=0;i<kinds.length;i++) kinds[i]=(i+first)%m;
+    for(let i=kinds.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0, t=kinds[i]; kinds[i]=kinds[j]; kinds[j]=t; }
+    all.forEach((p,i)=>out[kinds[i]].push(p)); return out; }
   /* A block of n cells per side. Normally it is closed: the sites on its far faces are included, so every face looks alike.
      For ions that can leave the block with a large net charge (CsCl: 64 Cs+ against 27 Cl-; fluorite: +128), and a real crystal is neutral.
      So when the closed block of an ionic crystal would carry more than one unit of charge it is cut to whole unit cells, which are neutral. */
@@ -1175,8 +1179,16 @@ function xtalSites(x,n){
       if(p[0]<=lim&&p[1]<=lim&&p[2]<=lim) out.push([p[0]*x.a,p[1]*x.a,p[2]*x.a]); }
     return out; });
   const closed=cut(false), Q=x.sp?closed.reduce((t,o,i)=>t+o.length*(x.sp[i]?x.sp[i][1]:0),0):0;
+  if(x.basis.length>1&&!x.closed) return cut(true);      // a compound is cut to whole unit cells, so it has its true composition (ZnS 1:1, SrTiO3 1:1:3); rock salt keeps its closed, nearly neutral block
   return Math.abs(Q)>1?cut(true):closed;
 }
+/* drop sites with fewer than k neighbours within r (A), again until none is left: the corner and edge atoms a cut block would leave hanging by one bond */
+function trimSites(pts,k,r){ let cur=pts;
+  for(;;){ const cell=r, grid=new Map(), key=(a,b,c)=>a+","+b+","+c; cur.forEach((p,i)=>{ const g=key(Math.floor(p[0]/cell),Math.floor(p[1]/cell),Math.floor(p[2]/cell)); if(!grid.has(g)) grid.set(g,[]); grid.get(g).push(i); });
+    const keep=cur.filter(p=>{ const gx=Math.floor(p[0]/cell), gy=Math.floor(p[1]/cell), gz=Math.floor(p[2]/cell); let c=0;
+      for(let a=-1;a<=1;a++) for(let b=-1;b<=1;b++) for(let d=-1;d<=1;d++){ const L=grid.get(key(gx+a,gy+b,gz+d)); if(L) for(const j of L){ const q=cur[j], dd=(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2; if(dd>1e-6&&dd<r*r) c++; } }
+      return c>=k; });
+    if(keep.length===cur.length) return keep; cur=keep; } }
 
 /* ---------- state ---------- */
 const MAX_GROUPS=10;
@@ -1447,23 +1459,29 @@ const PART={
   p:{name:"Proton",sym:"uud",cls:"Baryon",q:1,qt:"+1",spin:0.5,m0:938.272},
   n:{name:"Neutron",sym:"udd",cls:"Baryon",q:0,qt:"0",spin:0.5,m0:939.565}
 };
+/* Box titles (accuracy revision B16 to B18): pressures are the ideal-gas n k T of the box as loaded with 600 atoms (molecules per volume of the
+   box edge cubed), except Steam, whose pressure is from the IAPWS-95 equation of state at the box's 0.128 g/cm3 (chemicals package: 250.0 atm;
+   critical point 647 K, 217.8 atm). Air: 105 times the 40.63 mol/m3 of air at 300 K and 1 atm (Lemmon et al. 2000, via chemicals). Melting and
+   boiling points from chemicals: argon melts at 83.8 K, copper boils at 2,833 K, iron at 3,134 K. Ammonia at 2,000 K: dG = +305 kJ per 2 NH3
+   from N2 and 3 H2 (chemicals Hfg, S0g), so it falls apart. Water pair: 0.13 eV on the electron-cloud forces, 0.218 eV in the S22 set (ase.data.s22).
+   The script that checks every figure against the page: VALIDATION.md, accuracy revision B18. */
 const BOXES={
-  salt:{name:"Salt vapour",what:"Na⁺ and Cl⁻ ions",species:[[11,1],[17,-1]],T:700,a:7},
-  argon:{name:"Argon",what:"argon atoms",species:[[18,0]],T:60,a:4.5},
+  salt:{name:"Salt vapour",title:"Salt vapour · Na⁺ and Cl⁻ ions set apart at 700 K (real salt vapour is already paired into NaCl)",what:"Na⁺ and Cl⁻ ions",species:[[11,1],[17,-1]],T:700,a:7},
+  argon:{name:"Argon",title:"Argon · a dense argon fluid, about 0.6 g/cm³, at 60 K, below its 84 K freezing point",what:"argon atoms",species:[[18,0]],T:60,a:4.5},
   noble:{name:"Noble mix",what:"Ne, Ar, Kr and Xe atoms",species:[[10,0],[18,0],[36,0],[54,0]],T:90,a:4.5},
-  ions:{name:"Ion soup",what:"Li⁺, K⁺, F⁻ and Br⁻ ions",species:[[3,1],[19,1],[9,-1],[35,-1]],T:700,a:7},
-  burn:{name:"H₂ + O₂",what:"two hydrogen molecules per oxygen molecule",mols:[["h2",2],["o2",1]],T:1500,a:6},
-  methane:{name:"CH₄ + O₂",what:"one methane per two oxygen molecules",mols:[["ch4",1],["o2",2]],T:1200,a:7},
-  loose:{name:"Loose atoms",what:"H, C, N and O atoms",species:[[1,0,5],[6,0,1],[7,0,1],[8,0,2]],T:3000,a:5},
-  copper:{name:"Copper vapour",what:"copper atoms",species:[[29,0]],T:2500,a:5},
+  ions:{name:"Ion soup",title:"Ion soup · Li⁺, K⁺, F⁻ and Br⁻ ions set apart at 700 K (real salt vapour is already paired)",what:"Li⁺, K⁺, F⁻ and Br⁻ ions",species:[[3,1],[19,1],[9,-1],[35,-1]],T:700,a:7},
+  burn:{name:"H₂ + O₂",title:"H₂ + O₂ · two hydrogen molecules per oxygen molecule at 1,500 K, about 830 atmospheres",what:"two hydrogen molecules per oxygen molecule",mols:[["h2",2],["o2",1]],T:1500,a:6},
+  methane:{name:"CH₄ + O₂",title:"CH₄ + O₂ · one methane per two oxygen molecules at 1,200 K, about 440 atmospheres",what:"one methane per two oxygen molecules",mols:[["ch4",1],["o2",2]],T:1200,a:7},
+  loose:{name:"Loose atoms",title:"Loose atoms · H, C, N and O atoms at 3,000 K, about 2,700 atmospheres",what:"H, C, N and O atoms",species:[[1,0,5],[6,0,1],[7,0,1],[8,0,2]],T:3000,a:5},
+  copper:{name:"Copper vapour",title:"Copper vapour · copper atoms at 2,500 K, about 2,200 times atmospheric pressure (supersaturated, so it condenses)",what:"copper atoms",species:[[29,0]],T:2500,a:5},
   carbon:{name:"Carbon vapour",what:"carbon atoms",species:[[6,0]],T:5000,a:4.5},
-  air:{name:"Air",what:"four nitrogen molecules per oxygen molecule",mols:[["n2",4],["o2",1]],T:300,a:7},
-  steam:{name:"Steam",what:"water molecules",mols:[["h2o",1]],T:500,a:6},
-  haber:{name:"N₂ + H₂",what:"one nitrogen per three hydrogen molecules",mols:[["n2",1],["h2",3]],T:2000,a:6},
-  rust:{name:"Iron + O₂",what:"two iron atoms per oxygen molecule",mols:[["fe",2],["o2",1]],T:1800,a:6},
-  argonbig:{name:"Argon × 40,000",what:"40,000 argon atoms, run in a background worker,",species:[[18,0]],T:60,a:4.5,big:40000}
+  air:{name:"Air",title:"Air · 78 % nitrogen, 21 % oxygen and 1 % argon, compressed about 105 times, at 300 K",what:"78 % nitrogen, 21 % oxygen and 1 % argon",mols:[["n2",78],["o2",21],["ar",1]],T:300,a:7},      // dry air by moles 0.7812 N2, 0.2095 O2, 0.0093 Ar (IAPWS-04 composition as given in the chemicals package)
+  steam:{name:"Steam",title:"Steam · water molecules at 700 K, about 250 atmospheres (above the critical point) · no hydrogen bonds in this model (water pair 0.13 eV, accurate value 0.22 eV)",what:"water molecules",mols:[["h2o",1]],T:700,a:6},
+  haber:{name:"N₂ + H₂",title:"N₂ + H₂ · one nitrogen per three hydrogen molecules at 2,000 K, about 1,100 atmospheres; too hot for ammonia to last, as in reality",what:"one nitrogen per three hydrogen molecules",mols:[["n2",1],["h2",3]],T:2000,a:6},
+  rust:{name:"Iron + O₂",title:"Iron + O₂ · iron vapour, two iron atoms per oxygen molecule, at 1,800 K (iron vapour this dense condenses at once)",what:"two iron atoms per oxygen molecule",mols:[["fe",2],["o2",1]],T:1800,a:6},
+  argonbig:{name:"Argon × 40,000",title:"Argon × 40,000 · 40,000 argon atoms, run in a background worker: dense argon, about 0.7 g/cm³, at 60 K, below its 84 K freezing point",what:"40,000 argon atoms, run in a background worker,",species:[[18,0]],T:60,a:4.5,big:40000}
 };
-function TPL(id){ if(id==="fe") return [[26,0,[0,0,0]]]; if(id==="o2") return [[8,0,[0.604,0,0]],[8,0,[-0.604,0,0]]]; const out=[]; MOLS[id].g.forEach(g=>g[2].forEach(p=>out.push([g[0],g[1],p]))); return out; }
+function TPL(id){ if(id==="fe") return [[26,0,[0,0,0]]]; if(id==="ar") return [[18,0,[0,0,0]]]; if(id==="o2") return [[8,0,[0.604,0,0]],[8,0,[-0.604,0,0]]]; const out=[]; MOLS[id].g.forEach(g=>g[2].forEach(p=>out.push([g[0],g[1],p]))); return out; }
 const BOARD=["u","c","t","g","H","d","s","b","ph",null,"e","mu","tau","Z",null,"ne","nm","nt","W",null];
 const SM_TYPE={u:"#c9b0ff",c:"#c9b0ff",t:"#c9b0ff",d:"#7d5cf2",s:"#7d5cf2",b:"#7d5cf2",e:"#3ccf91",mu:"#3ccf91",tau:"#3ccf91",ne:"#9be8c4",nm:"#9be8c4",nt:"#9be8c4",
   g:"#ff8a3d",ph:"#ffd95e",Z:"#ff9e6b",W:"#ff6b5e",H:"#f2f29a",p:"#f58fa8",n:"#9fb2c8"};
@@ -1649,6 +1667,7 @@ function atomMass(Z){ const A=Math.max(massNumber(Z),Z); return (Z*PART.p.mass+(
 function simWhy(){
   const bx=bioOf(); if(bx&&bx.noH) return bx.imp?"the imported file lists no hydrogen atoms, so forces on it would be wrong":"X-rays do not see hydrogen atoms, so this measured structure has none and forces on it would be wrong";
   if(impNoH()) return "the imported file lists no hydrogen atoms, so forces on it would be wrong";
+  { const X=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null; if(X&&X.noRun) return "forces not offered: "+X.noRun+" (the structure shown is the measured one)"; }      // accuracy revision B9 to B11: on every force model here these crystals fall apart or shrink, where the real ones are solid
   if(nAtoms<2) return "forces need two or more atoms";
   if(molActive()){ if(molLive()&&MOL.worker) return ""; if(S.bond){ if(!MOL.worker) return "quantum forces need a background worker, which this browser did not give the page; set Molecule to Separate atoms (World and physics) to run with pair forces";
       const st=molSetup(), quick=st.method==="hf"&&st.basis==="sto-3g";      // say what is slow: the method chosen, or (on the quickest method) the size of the molecule
@@ -1703,6 +1722,7 @@ function simStart(){
     if(P.eng==="page") engBegin(false); else{ if(SIM.eng==="wk") wkStop(); SIM.eng="wk"; chemTables(n); SIM.stepN=0; SIM.lineN=0; SIM.chem=false; }
     if(again){ simResume(R0); SIM.X0=R0.X0; }
     else if(C){ SIM.V.set(C.V); SIM.time=C.time; SIM.trace=C.trace; SIM.comp=C.comp; SIM.compKeys=C.compKeys; }      // other forces, the same motion
+    else mbVel(S.temp*startHeat(n,P));      // a fresh run starts with thermal speeds (Maxwell-Boltzmann), not from rest
     if(P.eng==="wk") engBegin(again);
     if(!P.id&&!SIM.chem&&S.groups.some(g=>g.q===0&&!CLOSED.includes(g.Z))) SIM.warn="Reactions are off";
     if(!again&&S.recipe.kind==="xtal"&&!(P.id?SIM.chem:canBond())&&S.wall!=="wrap") SIM.X0=SIM.X.slice();     // where a crystal's atoms started, to measure how far they move
@@ -1722,9 +1742,19 @@ function pairChem(A,B){
   const a=chemOf(A), b=chemOf(B); if(!a.val||!b.val) return null;
   const both=a.metal&&b.metal, dchi=Math.abs(a.chi-b.chi), D1=(Math.sqrt(a.D*b.D)+(both?0:Math.min(3.5,1.5*dchi*dchi)))/27.2114;
   const r1=a.rc+b.rc-(both?0:0.09*ANG*dchi), max=both?1:Math.min(a.mult[2],b.mult[2],a.val,b.val), al=both?0.74:1.0;
-  const D=[D1,D1*Math.sqrt(a.mult[0]*b.mult[0]),D1*Math.sqrt((a.mult[1]||1)*(b.mult[1]||1))], r0=[r1,r1*0.87,r1*0.78];
-  return {D,r0,a:al,max,cap:r1+2.6/al};
+  const D=[D1,D1*Math.sqrt(a.mult[0]*b.mult[0]),D1*Math.sqrt((a.mult[1]||1)*(b.mult[1]||1))], r0=[r1,r1*0.87,r1*0.78], ref=A.q===0&&B.q===0?BOND_REF[Math.min(A.Z,B.Z)+"-"+Math.max(A.Z,B.Z)]:null;
+  let mx=max, meas=[];
+  if(ref) for(const o in ref){ D[o-1]=ref[o][0]/27.2114; r0[o-1]=ref[o][1]*ANG; meas.push(+o); if(+o>mx) mx=+o; }      // measured where a table entry exists
+  return {D,r0,a:al,max:mx,cap:r0[0]+2.6/al,meas};
 }
+/* Bond rules: measured values for the bonds the gas scenes are made of (accuracy revision B4). Energy: De in eV, the electronic dissociation
+   energy, from the experimental atomization energies of the G2 set as shipped in ASE 3.30 (ase.data.g2_1 / g2_2: -dHf(298 K) + zero-point
+   energy + thermal correction), per bond as in the molecule named: H-H in H2 4.753; O-H half of H2O 5.043; C-H a quarter of CH4 4.555;
+   N-H a third of NH3 4.307; O=O in O2 5.218; N≡N in N2 9.908; C=O half of CO2 8.440; C≡O in CO 11.243; N=O in NO 6.622; C≡N in HCN minus one
+   C-H 9.008 (script: VALIDATION.md, accuracy revision B4). Length in A: this page's measured molecules (H2 0.741, H2O 0.957, CH4 1.087, NH3 1.012,
+   N2 1.098, CO2 1.160, CO 1.128, HCN C≡N 1.156), O=O 1.208 and N=O 1.157 computed (CCSD(T), the page's O2 and NO). Other bonds stay estimated. */
+const BOND_REF={"1-1":{1:[4.753,0.741]},"1-8":{1:[5.043,0.957]},"1-6":{1:[4.555,1.087]},"1-7":{1:[4.307,1.012]},"8-8":{2:[5.218,1.208]},"7-7":{3:[9.908,1.098]},
+  "6-8":{2:[8.440,1.160],3:[11.243,1.128]},"7-8":{2:[6.622,1.157]},"6-7":{3:[9.008,1.156]}};
 const NBMAX=12;
 function chemTables(n){ // per-pair bond parameters and per-atom valence for the current atom list
   const ns=SIM.ns; SIM.pc=[]; SIM.angs=SIM.sps.map(x=>chemOf(x).ang); SIM.metal=SIM.sps.map(x=>chemOf(x).metal);
@@ -1745,7 +1775,7 @@ function chemInit(){
   for(const c of list) if(SIM.val[c[1]]>SIM.used[c[1]]&&SIM.val[c[2]]>SIM.used[c[2]]&&SIM.bN[c[1]]<NBMAX&&SIM.bN[c[2]]<NBMAX&&slotOf(c[1],c[2])<0) addBond(c[1],c[2],1);
   for(let i=0;i<n;i++) if(SIM.used[i]>SIM.val[i]) SIM.val[i]=SIM.used[i];
   for(const c of list){ const i=c[1], j=c[2], s=slotOf(i,j); if(s<0) continue; const pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]];
-    while(SIM.bO[i*NBMAX+s]<pc.max&&SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j]) setOrder(i,j,SIM.bO[i*NBMAX+s]+1); }
+    while(SIM.bO[i*NBMAX+s]<pc.max&&canUp(i,j,SIM.bO[i*NBMAX+s])){ setOrder(i,j,SIM.bO[i*NBMAX+s]+1); coVal(i); coVal(j); } }
 }
 /* the atom list changed (a pen added or erased atoms): rebuild every per-atom array, keeping velocities and bonds */
 function simSync(map){
@@ -1762,13 +1792,53 @@ function slotOf(i,j){ const b=i*NBMAX; for(let s=0;s<SIM.bN[i];s++) if(SIM.bJ[b+
 function addBond(i,j,o){ SIM.bJ[i*NBMAX+SIM.bN[i]]=j; SIM.bO[i*NBMAX+SIM.bN[i]++]=o; SIM.bJ[j*NBMAX+SIM.bN[j]]=i; SIM.bO[j*NBMAX+SIM.bN[j]++]=o; SIM.used[i]+=o; SIM.used[j]+=o; }
 function setOrder(i,j,o){ const a=slotOf(i,j), b=slotOf(j,i), d=o-SIM.bO[i*NBMAX+a]; SIM.bO[i*NBMAX+a]=o; SIM.bO[j*NBMAX+b]=o; SIM.used[i]+=d; SIM.used[j]+=d; }
 function removeBond(i,j){ for(const [p,q] of [[i,j],[j,i]]){ const s=slotOf(p,q); if(s<0) continue; SIM.used[p]-=SIM.bO[p*NBMAX+s]; const l=--SIM.bN[p]; SIM.bJ[p*NBMAX+s]=SIM.bJ[p*NBMAX+l]; SIM.bO[p*NBMAX+s]=SIM.bO[p*NBMAX+l]; } }
-function kick(list,E){ for(const i of list){ const v=Math.sqrt(2*E/list.length/SIM.M[i]), cz=2*Math.random()-1, sz=Math.sqrt(1-cz*cz), ph=Math.random()*6.2832; SIM.V[i*3]+=v*sz*Math.cos(ph); SIM.V[i*3+1]+=v*sz*Math.sin(ph); if(!(SIM.flat)) SIM.V[i*3+2]+=v*cz; } }
+/* Energy bookkeeping for a bond change, exact and with momentum kept (no loan).
+   Released energy (dK > 0): equal and opposite impulses on the first two atoms of the list, along the line joining them, sized by solving
+   the quadratic p^2/(2 mu) + p w = dK so the kinetic energy rises by exactly dK; the pair is left moving apart.
+   Energy taken (dK < 0): the velocities of the atoms in the list relative to their own centre of mass are scaled down, again exactly.
+   If they hold too little, nothing is changed and settle returns false: the caller then refuses the bond change. */
+function settle(list,dK,L){ const V=SIM.V, M=SIM.M; if(!(Math.abs(dK)>1e-14)) return true;
+  if(dK>0){ const i=list[0], j=list[1], X=SIM.X; let ux=X[i*3]-X[j*3], uy=X[i*3+1]-X[j*3+1], uz=X[i*3+2]-X[j*3+2]; if(L){ ux-=L*Math.round(ux/L); uy-=L*Math.round(uy/L); uz-=L*Math.round(uz/L); }
+    let r=Math.sqrt(ux*ux+uy*uy+uz*uz); if(r<1e-9){ ux=1; uy=0; uz=0; r=1; } ux/=r; uy/=r; uz/=r;
+    const mu=M[i]*M[j]/(M[i]+M[j]), w=ux*(V[i*3]-V[j*3])+uy*(V[i*3+1]-V[j*3+1])+uz*(V[i*3+2]-V[j*3+2]), p=mu*(-w+Math.sqrt(w*w+2*dK/mu));
+    V[i*3]+=p*ux/M[i]; V[i*3+1]+=p*uy/M[i]; V[i*3+2]+=p*uz/M[i]; V[j*3]-=p*ux/M[j]; V[j*3+1]-=p*uy/M[j]; V[j*3+2]-=p*uz/M[j]; return true; }
+  return scaleRel(list,dK); }
+/* A new bond between two atoms that meet: the energy it releases is carried off by the nearest third atom within 3 Å, by equal and opposite
+   impulses between that atom and the pair's centre of mass, sized as in settle (a three-body collision: the new molecule keeps the binding,
+   energy and momentum are kept exactly). With no third atom that close, the pair takes the energy itself, and two atoms alone cannot stay bound. */
+const THIRD_R=3/0.529177;
+function settleMeet(i,j,dK,L){ if(!(dK>0)) return settle([i,j],dK,L); const X=SIM.X, V=SIM.V, M=SIM.M, n=SIM.atoms.length, mp=M[i]+M[j];
+  const cx=(M[i]*X[i*3]+M[j]*X[j*3])/mp, cy=(M[i]*X[i*3+1]+M[j]*X[j*3+1])/mp, cz=(M[i]*X[i*3+2]+M[j]*X[j*3+2])/mp; let best=-1, bd=THIRD_R;
+  for(let m=0;m<n;m++){ if(m===i||m===j||SIM.hold===m) continue; const d=Math.min(distIJ(m,i,L),distIJ(m,j,L)); if(d<bd){ bd=d; best=m; } }
+  if(best<0) return settle([i,j],dK,L);
+  let ux=cx-X[best*3], uy=cy-X[best*3+1], uz=cz-X[best*3+2]; if(L){ ux-=L*Math.round(ux/L); uy-=L*Math.round(uy/L); uz-=L*Math.round(uz/L); }
+  let r=Math.sqrt(ux*ux+uy*uy+uz*uz); if(r<1e-9){ ux=1; uy=0; uz=0; r=1; } ux/=r; uy/=r; uz/=r;
+  const vx=(M[i]*V[i*3]+M[j]*V[j*3])/mp, vy=(M[i]*V[i*3+1]+M[j]*V[j*3+1])/mp, vz=(M[i]*V[i*3+2]+M[j]*V[j*3+2])/mp, mb=M[best], mu=mp*mb/(mp+mb);
+  const w=ux*(vx-V[best*3])+uy*(vy-V[best*3+1])+uz*(vz-V[best*3+2]), p=mu*(-w+Math.sqrt(w*w+2*dK/mu));
+  for(const t of [i,j]){ V[t*3]+=p*ux/mp; V[t*3+1]+=p*uy/mp; V[t*3+2]+=p*uz/mp; } V[best*3]-=p*ux/mb; V[best*3+1]-=p*uy/mb; V[best*3+2]-=p*uz/mb; return true; }
+function scaleRel(list,dK){ const V=SIM.V, M=SIM.M; let cx=0,cy=0,cz=0,mt=0; for(const t of list){ cx+=M[t]*V[t*3]; cy+=M[t]*V[t*3+1]; cz+=M[t]*V[t*3+2]; mt+=M[t]; } cx/=mt; cy/=mt; cz/=mt;
+  let k=0; for(const t of list) k+=0.5*M[t]*((V[t*3]-cx)**2+(V[t*3+1]-cy)**2+(V[t*3+2]-cz)**2); if(k+dK<0) return false;
+  const sc=Math.sqrt(1+dK/k); for(const t of list){ V[t*3]=cx+(V[t*3]-cx)*sc; V[t*3+1]=cy+(V[t*3+1]-cy)*sc; V[t*3+2]=cz+(V[t*3+2]-cz)*sc; } return true; }
+/* the whole gas pays (a concerted swap the three atoms alone cannot pay for): every velocity relative to the centre of mass scaled, exact */
+const allAtoms=()=>{ const o=[]; for(let i=0;i<SIM.atoms.length;i++) if(SIM.hold!==i) o.push(i); return o; };
+/* carbon monoxide: C≡O with nothing else attached is a closed molecule (carbon's lone pair), so neither atom has a free valence while it lasts */
+const isCO=(i,j)=>{ const a=SIM.atoms[i].g.Z, b=SIM.atoms[j].g.Z; return (a===6&&b===8)||(a===8&&b===6); };
+function coVal(a){ const Z=SIM.atoms[a].g.Z; if(Z!==6&&Z!==8) return; const base=chemOf(SIM.sps[SIM.si[a]]).val; if(!base) return;
+  const lone=SIM.bN[a]===1&&SIM.bO[a*NBMAX]===3&&isCO(a,SIM.bJ[a*NBMAX]); SIM.val[a]=lone?3:Math.max(base,SIM.used[a]); }
+/* a new bond between i and j would close a three-membered ring (they share a bonded neighbour): refused, no such small molecules last */
+function shareNb(i,j){ for(let s=0;s<SIM.bN[i];s++) if(slotOf(j,SIM.bJ[i*NBMAX+s])>=0) return true; return false; }
+/* may the bond i-j (order o) gain an order? Both need a free valence; or it is C=O with nothing else attached, which closes to C≡O */
+const canUp=(i,j,o)=>(SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j])||(o===2&&SIM.bN[i]===1&&SIM.bN[j]===1&&isCO(i,j));
 const morseE=(pc,o,R)=>{ const x=Math.exp(-pc.a*(R-pc.r0[o-1])); return pc.D[o-1]*((1-x)*(1-x)-1); };
 function distIJ(i,j,L){ const X=SIM.X; let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); } return Math.sqrt(dx*dx+dy*dy+dz*dz); }
 /* Up to this many atoms, in open space or between walls, every pair is summed with no cutoff. For ions that matters: a Coulomb sum that is cut
    at a fixed distance does not hold a salt crystal at the right size, and the sum over a finite block is exact when no pair is left out. */
 const noCutMax=()=>SIM.rc>16?2500:300;
-function gkE(i,j,L){ const k=SIM.si[i]*SIM.ns+SIM.si[j], R=distIJ(i,j,L); if(R>SIM.rc&&SIM.atoms.length>noCutMax()) return 0; PAIR.evalPair(SIM.tabs[k],R,po); let e=po[0]*SIM.mul[k]; if(e>0&&SIM.pc[k]) e*=0.4; return e; }
+/* the energy pairIJ gives one non-bonded pair now: the same table, softening, cutoff and fade */
+const pairCut=()=>{ const wrap=wrapOn(); return wrap||SIM.atoms.length>noCutMax()?(wrap?Math.min(SIM.rc,SIM.box.L/2):SIM.rc):0; };
+function gkE(i,j,L){ const k=SIM.si[i]*SIM.ns+SIM.si[j], R=distIJ(i,j,L), cut=pairCut(); if(cut&&R>cut) return 0;
+  const lj=SIM.lj&&SIM.lj[k]&&SIM.val[i]<=SIM.used[i]&&SIM.val[j]<=SIM.used[j]?SIM.lj[k]:null; PAIR.evalPair(lj||SIM.tabs[k],R,po); let e=po[0]*SIM.mul[k]; if(!lj&&e>0&&SIM.pc[k]) e=0.4*e+0.6*SOFT_E0*(1-Math.exp(-e/SOFT_E0));
+  if(cut&&R>0.75*cut){ const t=1-(R-0.75*cut)/(0.25*cut); e*=t*t*(3-2*t); } return e; }
 /* potential energy held by a few atoms: their bonds, their bond angles, and their overlap with each other */
 function localPE(list,L){ let e=0; const ns=SIM.ns, X=SIM.X;
   for(const a of list){ const nb=SIM.bN[a];
@@ -1776,54 +1846,67 @@ function localPE(list,L){ let e=0; const ns=SIM.ns, X=SIM.X;
     const th0=angleOf(a,nb); if(th0&&nb>=2) for(let s1=0;s1<nb;s1++) for(let s2=s1+1;s2<nb;s2++){ const j=SIM.bJ[a*NBMAX+s1], k=SIM.bJ[a*NBMAX+s2];
       let ax=X[j*3]-X[a*3], ay=X[j*3+1]-X[a*3+1], az=X[j*3+2]-X[a*3+2], bx=X[k*3]-X[a*3], by=X[k*3+1]-X[a*3+1], bz=X[k*3+2]-X[a*3+2];
       if(L){ ax-=L*Math.round(ax/L); ay-=L*Math.round(ay/L); az-=L*Math.round(az/L); bx-=L*Math.round(bx/L); by-=L*Math.round(by/L); bz-=L*Math.round(bz/L); }
-      const c=Math.max(-0.999,Math.min(0.999,(ax*bx+ay*by+az*bz)/Math.sqrt((ax*ax+ay*ay+az*az)*(bx*bx+by*by+bz*bz)))), d=Math.acos(c)-th0; e+=0.08*d*d; } }
+      const c=Math.max(-1,Math.min(1,(ax*bx+ay*by+az*bz)/Math.sqrt((ax*ax+ay*ay+az*az)*(bx*bx+by*by+bz*bz)))), d=Math.acos(c)-th0; e+=0.08*d*d; } }
   for(let p=0;p<list.length;p++) for(let q=p+1;q<list.length;q++) if(slotOf(list[p],list[q])<0) e+=gkE(list[p],list[q],L);
+  if(SIM.lj){ const n=SIM.atoms.length; for(const a of list) for(let b=0;b<n;b++) if(!list.includes(b)&&slotOf(a,b)<0) e+=gkE(a,b,L); }      // a bond change can open or close an atom, which switches its pairs with every other atom
   return e; }
 const keOf=t=>0.5*SIM.M[t]*(SIM.V[t*3]**2+SIM.V[t*3+1]**2+SIM.V[t*3+2]**2);
-function settle(list,dK){ // give (dK>0) or take (dK<0) kinetic energy so a bond change conserves energy; what cannot be taken becomes a loan
-  if(dK>0){ kick(list,dK); return; } let have=0; for(const t of list) have+=keOf(t); if(have<1e-12){ SIM.debt=(SIM.debt||0)-dK; return; }
-  const pay=Math.min(-dK,have*0.9), sc=Math.sqrt(1-pay/have); SIM.debt=(SIM.debt||0)+(-dK-pay); for(const t of list){ SIM.V[t*3]*=sc; SIM.V[t*3+1]*=sc; SIM.V[t*3+2]*=sc; } }
 const angleOf=(i,nb)=>{ const t=SIM.angs[SIM.si[i]]; return t>0?t:t<0?(nb===3?2.0943951:nb===4?1.9106332:0):0; };
+/* bond and angle forces and energy; it lists the bonds stretched to breaking and those that may gain an order, for bondChanges */
 function bondForces(L){
-  const n=SIM.atoms.length, X=SIM.X, F=SIM.F, ns=SIM.ns, brk=[], up=[];
+  const n=SIM.atoms.length, X=SIM.X, F=SIM.F, ns=SIM.ns, brk=SIM.brkL=[], up=SIM.upL=[];
   for(let i=0;i<n;i++){ const nb=SIM.bN[i]; if(!nb) continue;
     for(let s=0;s<nb;s++){ const j=SIM.bJ[i*NBMAX+s]; if(j<i) continue; const o=SIM.bO[i*NBMAX+s], pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]];
       let dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
       const R=Math.sqrt(dx*dx+dy*dy+dz*dz)||1e-6, r0=pc.r0[o-1], D=pc.D[o-1], x=Math.exp(-pc.a*(R-r0)); epAcc+=D*((1-x)*(1-x)-1);
       const f=-2*D*pc.a*x*(1-x)/R; F[i*3]+=f*dx; F[i*3+1]+=f*dy; F[i*3+2]+=f*dz; F[j*3]-=f*dx; F[j*3+1]-=f*dy; F[j*3+2]-=f*dz;
-      if(R>r0+3.3/pc.a) brk.push(i,j); else if(o<pc.max&&R<pc.r0[0]&&SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j]) up.push(i,j); }
+      if(R>r0+3.3/pc.a) brk.push(i,j); else if(o<pc.max&&R<pc.r0[0]&&canUp(i,j,o)) up.push(i,j); }
     const th0=angleOf(i,nb); if(th0&&nb>=2) for(let s1=0;s1<nb;s1++) for(let s2=s1+1;s2<nb;s2++){ const j=SIM.bJ[i*NBMAX+s1], k=SIM.bJ[i*NBMAX+s2];   // bent molecules, flat carbon sheets, tetrahedral carbon
       let ax=X[j*3]-X[i*3], ay=X[j*3+1]-X[i*3+1], az=X[j*3+2]-X[i*3+2], bx=X[k*3]-X[i*3], by=X[k*3+1]-X[i*3+1], bz=X[k*3+2]-X[i*3+2];
       if(L){ ax-=L*Math.round(ax/L); ay-=L*Math.round(ay/L); az-=L*Math.round(az/L); bx-=L*Math.round(bx/L); by-=L*Math.round(by/L); bz-=L*Math.round(bz/L); }
-      const la=Math.sqrt(ax*ax+ay*ay+az*az), lb=Math.sqrt(bx*bx+by*by+bz*bz), c=Math.max(-0.999,Math.min(0.999,(ax*bx+ay*by+az*bz)/(la*lb))), th=Math.acos(c), sn=Math.sqrt(1-c*c), g=0.16*(th-th0)/sn;
+      const la=Math.sqrt(ax*ax+ay*ay+az*az), lb=Math.sqrt(bx*bx+by*by+bz*bz), c=Math.max(-1,Math.min(1,(ax*bx+ay*by+az*bz)/(la*lb))), th=Math.acos(c), sn=Math.max(1e-9,Math.sqrt(1-c*c)), g=0.16*(th-th0)/sn;      // the force stays finite at a straight angle: g grows as 1/sin while the direction factor shrinks as sin
       epAcc+=0.08*(th-th0)*(th-th0);
       const jx=g*(bx/(la*lb)-c*ax/(la*la)), jy=g*(by/(la*lb)-c*ay/(la*la)), jz=g*(bz/(la*lb)-c*az/(la*la)), kx=g*(ax/(la*lb)-c*bx/(lb*lb)), ky=g*(ay/(la*lb)-c*by/(lb*lb)), kz=g*(az/(la*lb)-c*bz/(lb*lb));
       F[j*3]+=jx; F[j*3+1]+=jy; F[j*3+2]+=jz; F[k*3]+=kx; F[k*3+1]+=ky; F[k*3+2]+=kz; F[i*3]-=jx+kx; F[i*3+1]-=jy+ky; F[i*3+2]-=jz+kz; } }
-  for(let q=0;q<brk.length;q+=2){ const i=brk[q], j=brk[q+1], sl=slotOf(i,j); if(sl<0) continue; const e=morseE(SIM.pc[SIM.si[i]*ns+SIM.si[j]],SIM.bO[i*NBMAX+sl],distIJ(i,j,L)); const b0=localPE([i,j],L); removeBond(i,j); settle([i,j],b0-localPE([i,j],L)); }
-  for(let q=0;q<up.length;q+=2){ const i=up[q], j=up[q+1], s=slotOf(i,j); if(s>=0&&SIM.val[i]>SIM.used[i]&&SIM.val[j]>SIM.used[j]){ const b0=localPE([i,j],L); setOrder(i,j,SIM.bO[i*NBMAX+s]+1); settle([i,j],b0-localPE([i,j],L)); } }
-  // meetings: two free hands join; one free hand may take a partner from a weaker bond
+}
+/* The bonds that break, gain an order, form or swap. Called at the end of a step, when positions and velocities belong to the same moment,
+   so the energy each change releases or takes (settle) balances exactly. Returns how many changed; the forces are then worked out again. */
+function bondChanges(L){
+  const ns=SIM.ns, brk=SIM.brkL||[], up=SIM.upL||[]; let changed=0; SIM.brkL=SIM.upL=null;
+  for(let q=0;q<brk.length;q+=2){ const i=brk[q], j=brk[q+1], sl=slotOf(i,j); if(sl<0) continue; const o=SIM.bO[i*NBMAX+sl], b0=localPE([i,j],L); removeBond(i,j); coVal(i); coVal(j);
+    if(!settle([i,j],b0-localPE([i,j],L),L)){ addBond(i,j,o); coVal(i); coVal(j); } else changed++; }      // too little energy to pull apart: the bond holds
+  for(let q=0;q<up.length;q+=2){ const i=up[q], j=up[q+1], s=slotOf(i,j); if(s>=0&&canUp(i,j,SIM.bO[i*NBMAX+s])){ const o=SIM.bO[i*NBMAX+s], b0=localPE([i,j],L); setOrder(i,j,o+1); coVal(i); coVal(j);
+      if(!settle([i,j],b0-localPE([i,j],L),L)){ setOrder(i,j,o); coVal(i); coVal(j); } else changed++; } }
+  // meetings: two free hands join; one free hand may take a partner from a weaker bond. No bond closes a three-membered ring.
   for(let q=0;q<SIM.nc;q+=2){ let i=SIM.cand[q], j=SIM.cand[q+1]; if(slotOf(i,j)>=0) continue; const fi=SIM.val[i]-SIM.used[i], fj=SIM.val[j]-SIM.used[j], pc=SIM.pc[SIM.si[i]*ns+SIM.si[j]];
-    if(fi>0&&fj>0){ if(SIM.bN[i]<NBMAX&&SIM.bN[j]<NBMAX&&SIM.cool[i]<=SIM.stepN&&SIM.cool[j]<=SIM.stepN){ const b0=localPE([i,j],L); addBond(i,j,1); settle([i,j],b0-localPE([i,j],L)); } continue; }
+    if(fi>0&&fj>0){ if(SIM.bN[i]<NBMAX&&SIM.bN[j]<NBMAX&&SIM.cool[i]<=SIM.stepN&&SIM.cool[j]<=SIM.stepN&&!shareNb(i,j)){ const b0=localPE([i,j],L); addBond(i,j,1); coVal(i); coVal(j); if(!settleMeet(i,j,b0-localPE([i,j],L),L)){ removeBond(i,j); coVal(i); coVal(j); } else changed++; } continue; }
     if((fi>0)===(fj>0)||Math.random()>0.5) continue; if(fj>0){ const t=i; i=j; j=t; }            // i has the free hand, j is full
     if(SIM.metal[SIM.si[j]]) continue; let best=-1, cost=1e9;
     for(let s=0;s<SIM.bN[j];s++){ const k=SIM.bJ[j*NBMAX+s], o=SIM.bO[j*NBMAX+s], p2=SIM.pc[SIM.si[j]*ns+SIM.si[k]], c=o>1?p2.D[o-1]-p2.D[o-2]:p2.D[0]; if(c<cost){ cost=c; best=s; } }
     if(best<0||SIM.cool[i]>SIM.stepN) continue; const k=SIM.bJ[j*NBMAX+best], o=SIM.bO[j*NBMAX+best]; if(k===i) continue;
-    // the swap is charged the energy the old bond holds right now and credited what the new one already gives
-    const p2=SIM.pc[SIM.si[j]*ns+SIM.si[k]], Rjk=distIJ(j,k,L), eNew=-morseE(pc,1,distIJ(i,j,L)), eOld=-morseE(p2,o,Rjk)+(o>1?morseE(p2,o-1,Rjk):0), dK=eNew-eOld;
-    const have=keOf(i)+keOf(j)+keOf(k), allow=pc.D[0]-cost>0.004?0.04:pc.D[0]-cost>-0.004?0.022:0;      // a concerted swap may borrow about 1 eV, repaid from the whole gas
-    if(dK<-(have*0.9+allow)) continue; const b0=localPE([i,j,k],L);
-    if(o>1) setOrder(j,k,o-1); else removeBond(j,k); addBond(i,j,1); SIM.react=(SIM.react||0)+1; SIM.cool[k]=SIM.stepN+60; settle([i,j,k],b0-localPE([i,j,k],L)); }
-  SIM.nc=0;
+    // a first look: the energy the old bond holds right now against what the new one already gives
+    const p2=SIM.pc[SIM.si[j]*ns+SIM.si[k]], Rjk=distIJ(j,k,L), eNew=-morseE(pc,1,distIJ(i,j,L)), eOld=-morseE(p2,o,Rjk)+(o>1?morseE(p2,o-1,Rjk):0), dK0=eNew-eOld;
+    const have=keOf(i)+keOf(j)+keOf(k), allow=pc.D[0]-cost>0.004?0.04:pc.D[0]-cost>-0.004?0.022:0;      // a concerted swap may draw about 1 eV from the whole gas
+    if(dK0<-(have*0.9+allow)) continue; const b0=localPE([i,j,k],L);
+    if(o>1) setOrder(j,k,o-1); else removeBond(j,k); coVal(j); coVal(k);
+    if(shareNb(i,j)){ if(o>1) setOrder(j,k,o); else addBond(j,k,o); coVal(j); coVal(k); continue; }
+    addBond(i,j,1); const dK=b0-localPE([i,j,k],L);
+    if(!(dK>=0?settle([i,j,k],dK,L):scaleRel([i,j,k],dK)||(dK>-allow-1e-12&&scaleRel(allAtoms(),dK)))){ removeBond(i,j); if(o>1) setOrder(j,k,o); else addBond(j,k,o); coVal(j); coVal(k); continue; }
+    SIM.react=(SIM.react||0)+1; SIM.cool[k]=SIM.stepN+60; changed++; }
+  SIM.nc=0; return changed;
 }
 function census(){ // connected groups of bonded atoms, named by formula
   const n=SIM.atoms.length, seen=new Uint8Array(n), tally={}, stack=[], own=libFormula();
-  for(let i=0;i<n;i++){ if(seen[i]) continue; const cnt={}; let size=0; stack.push(i); seen[i]=1;
-    while(stack.length){ const a=stack.pop(), sym=SYM[SIM.atoms[a].g.Z-1]; cnt[sym]=(cnt[sym]||0)+1; size++; for(let s=0;s<SIM.bN[a];s++){ const b=SIM.bJ[a*NBMAX+s]; if(!seen[b]){ seen[b]=1; stack.push(b); } } }
-    const keys=Object.keys(cnt).sort((p,q)=>p==="C"?-1:q==="C"?1:(p==="H"&&cnt.C)?-1:(q==="H"&&cnt.C)?1:p<q?-1:1);
-    const name=own&&own.key===Object.keys(cnt).sort().map(k=>k+cnt[k]).join("")?own.name:size>24?"cluster of "+(size>=100?Math.round(size/50)*50+"+":size>=50?"50+":"25+"):keys.map(k=>k+(cnt[k]>1?String(cnt[k]).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]):"")).join("")+(size===1?fmtCharge(SIM.atoms[i].g.q)+(SIM.val[i]?"•":""):"");
+  for(let i=0;i<n;i++){ if(seen[i]) continue; const cnt={}; let size=0, open=false; stack.push(i); seen[i]=1;
+    while(stack.length){ const a=stack.pop(), sym=SYM[SIM.atoms[a].g.Z-1]; cnt[sym]=(cnt[sym]||0)+1; size++; if(SIM.val[a]>SIM.used[a]) open=true; for(let s=0;s<SIM.bN[a];s++){ const b=SIM.bJ[a*NBMAX+s]; if(!seen[b]){ seen[b]=1; stack.push(b); } } }
+    const keys=Object.keys(cnt).sort((p,q)=>p==="C"?-1:q==="C"?1:(p==="H"&&cnt.C)?-1:(q==="H"&&cnt.C)?1:p<q?-1:1), key=Object.keys(cnt).sort().map(k=>k+cnt[k]).join("");
+    const name=own&&own.key===key?own.name:size>24?"cluster of "+(size>=100?Math.round(size/50)*50+"+":size>=50?"50+":"25+"):(CONV[key]||keys.map(k=>k+(cnt[k]>1?String(cnt[k]).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]):"")).join(""))+(size===1?fmtCharge(SIM.atoms[i].g.q)+(SIM.val[i]?"•":""):open?"•":"");      // • : a free valence (a radical)
     tally[name]=(tally[name]||0)+1; }
   return Object.keys(tally).map(k=>[k,tally[k]]).sort((a,b)=>b[1]-a[1]);
 }
+/* the usual way of writing the small molecules and radicals the bond rules make, by composition (the tally otherwise writes carbon, then
+   hydrogen, then the rest alphabetically) */
+const CONV={H3N1:"NH₃",H2N1:"NH₂",H1N1:"NH",H1O1:"OH",C1H1N1:"HCN",C1H4O1:"CH₃OH",C1H2O1:"H₂CO",C1H1O1:"HCO",H1O2:"HO₂",H2O2:"H₂O₂",H4N2:"N₂H₄",H1N1O1:"HNO",N2O1:"N₂O"};
 /* the loaded library molecule, by composition and by the formula it is written with (SF₆, Fe(C₅H₅)₂), so a group that is still that molecule keeps its own name */
 function libFormula(){ const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null; if(!M) return null; const c={}; M.g.forEach(g=>{ const k=SYM[g[0]-1]; c[k]=(c[k]||0)+g[2].length; });
   const first=(M.label||"").split(" · ")[0].split(" "), f=/[a-z]{3}/.test(M.name)?first.slice(1).join(" ")||M.name:M.name;
@@ -1853,6 +1936,32 @@ function bondLines(){
   SIM.lineN=o/ST; if(!SIM.lineBuf) SIM.lineBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,SIM.lineBuf); gl.bufferData(gl.ARRAY_BUFFER,d.subarray(0,o),gl.DYNAMIC_DRAW);
 }
 const GOD={};                                    // user overrides of pair strength, keyed by the two species
+/* Between molecules in scenes run on the bond rules (accuracy revision B3). The electron-gas model is made for closed shells; applied to
+   H, C, N and O it made molecules stick 4 to 19 times too hard. So two atoms that are not bonded and both have every valence used (atoms of
+   closed molecules) meet on published per-atom Lennard-Jones values instead. An atom with a free valence (a radical) still meets others on the
+   softened electron-cloud forces, so it can come close enough to react. The energy of that switch is booked when a bond change makes it.
+   Values (moltemplate 2.23.0, the package ff.js already cites):
+     OPLS-AA, force_fields/oplsaa2008.lt, 12-6, eps kcal/mol and sigma A: H type 85 "Alkane H-C" 0.030/2.50, C type 83 "Methane CH4" 0.066/3.50, Ar type 60 0.2339/3.401
+     COMPASS, force_fields/compass_published.lt, class2 9-6, eps kcal/mol and r_min A: N n1n "nitrogen in N2" 0.0598/3.8008, O o1o "oxygen in O2" 0.0780/3.4758
+   Mixing: OPLS-AA pairs geometric and COMPASS pairs sixth-power (each file's own rule); an OPLS-AA atom with a COMPASS atom: Lorentz-Berthelot
+   on eps and r_min, 12-6. Dimer wells these give (tools in VALIDATION.md, accuracy revision B3): H2-H2 0.0052, CH4-CH4 0.0232, O2-O2 0.0135, N2-N2 0.0104 eV.
+   Water keeps the electron-cloud tail (Steam): these values have no hydrogen bond, and the model has no point charges. */
+const LJ_PUB={1:["lj",0.030,2.50,"OPLS-AA"],6:["lj",0.066,3.50,"OPLS-AA"],7:["c2",0.0598,3.8008,"COMPASS"],8:["c2",0.0780,3.4758,"COMPASS"],18:["lj",0.2339,3.401,"OPLS-AA"]};
+function ljPair(Za,Zb){ const A=LJ_PUB[Za], B=LJ_PUB[Zb]; if(!A||!B) return null; const rm=t=>t[0]==="lj"?t[2]*Math.pow(2,1/6):t[2];
+  if(A[0]==="lj"&&B[0]==="lj") return {f:"lj",e:Math.sqrt(A[1]*B[1]),s:Math.sqrt(A[2]*B[2]),src:"OPLS-AA"};
+  if(A[0]==="c2"&&B[0]==="c2"){ const ra=A[2], rb=B[2]; return {f:"c2",e:2*Math.sqrt(A[1]*B[1])*ra**3*rb**3/(ra**6+rb**6),s:Math.pow((ra**6+rb**6)/2,1/6),src:"COMPASS"}; }
+  return {f:"lj",e:Math.sqrt(A[1]*B[1]),s:(rm(A)+rm(B))/2/Math.pow(2,1/6),src:"OPLS-AA and COMPASS, mixed"}; }
+const LJC={};
+function ljTable(Za,Zb){ const k=Math.min(Za,Zb)+"-"+Math.max(Za,Zb); if(LJC[k]!==undefined) return LJC[k]; const P=ljPair(Za,Zb); if(!P) return LJC[k]=null;
+  const NT=PAIR.NT, DL=Math.log(PAIR.RMAX/PAIR.RMIN)/(NT-1), eps=P.e*0.0433641/27.2114, sg=P.s*ANG, Ec=5/27.2114, E=new Float64Array(NT), F=new Float64Array(NT);      // kcal/mol -> eV -> hartree; A -> bohr
+  for(let q=0;q<NT;q++){ const r=PAIR.RMIN*Math.exp(q*DL), x=sg/r; let e, d;
+    if(P.f==="lj"){ const x6=x**6; e=4*eps*(x6*x6-x6); d=4*eps*(-12*x6*x6+6*x6)/r; } else{ const x3=x**3, x6=x3*x3; e=eps*(2*x6*x3-3*x6); d=eps*(-18*x6*x3+18*x6)/r; }
+    if(e>Ec){ d=d*Ec*Ec/(e*e); e=2*Ec-Ec*Ec/e; }      // followed up to 5 eV of repulsion, levelled towards 10 eV closer in (never reached at these temperatures; keeps the table finite)
+    if(r>PAIR.RFADE){ const u=Math.min(1,(r-PAIR.RFADE)/(PAIR.RMAX-PAIR.RFADE)), w=1-u*u*u*(10-15*u+6*u*u), dw=-30*u*u*(1-u)*(1-u)/(PAIR.RMAX-PAIR.RFADE); d=d*w+e*dw; e*=w; }      // faded to zero by the end of the table, as the electron-cloud tables are
+    E[q]=e; F[q]=-d; }
+  E[NT-1]=0; F[NT-1]=0; return LJC[k]={E,F,qq:0,lj:P}; }
+/* published values between closed molecules: in scenes run on the bond rules, except water (Steam), which keeps the electron-cloud tail */
+const ljScene=()=>!!(SIM.plan&&SIM.plan.bonds)&&!altered()&&!(S.recipe.kind==="box"&&S.recipe.id==="steam");      // published values describe real atoms in our universe
 const godKey=(a,b)=>a.key<b.key?a.key+"|"+b.key:b.key+"|"+a.key;
 function ensureTables(){ // one table per pair of distinct species in the scene
   const sps=[]; S.groups.forEach(g=>{ if(!sps.includes(g.sp)) sps.push(g.sp); });
@@ -1861,6 +1970,7 @@ function ensureTables(){ // one table per pair of distinct species in the scene
   for(let i=0;i<ns;i++) for(let j=0;j<ns;j++){ const k=i*ns+j; if(j<i){ SIM.tabs[k]=SIM.tabs[j*ns+i]; SIM.sum[k]=SIM.sum[j*ns+i]; }
     else{ const ck=sps[i].key+"|"+sps[j].key+"|"+sps[i].mk+"|"+sps[j].mk; SIM.tabs[k]=TABC[ck]||(TABC[ck]=PAIR.table(sps[i],sps[j])); SIM.sum[k]=PAIR.summary(SIM.tabs[k]); }
     const m=GOD[godKey(sps[i],sps[j])]; SIM.mul[k]=m===undefined?1:m; }
+  SIM.lj=null; if(ljScene()){ const lj=[]; let any=false; for(let i=0;i<ns;i++) for(let j=0;j<ns;j++){ const t=sps[i].q===0&&sps[j].q===0?ljTable(sps[i].Z,sps[j].Z):null; lj[i*ns+j]=t; if(t) any=true; } if(any){ SIM.lj=lj; SIM.ljSum=lj.map(t=>t?PAIR.summary(t):null); } }
   return sps;
 }
 const TABC={};
@@ -1871,14 +1981,15 @@ function pairIJ(i,j,L,rc){
   if(L){ dx-=L*Math.round(dx/L); dy-=L*Math.round(dy/L); dz-=L*Math.round(dz/L); }
   const R2=dx*dx+dy*dy+dz*dz; if(rc&&R2>rc*rc) return; const R=Math.sqrt(R2)||1e-6, k=SIM.si[i]*SIM.ns+SIM.si[j];
   if(SIM.chem){ const pc=SIM.pc[k]; if(pc){ if(SIM.bN[i]&&slotOf(i,j)>=0) return; if(R<pc.cap&&SIM.nc<7998){ SIM.cand[SIM.nc++]=i; SIM.cand[SIM.nc++]=j; } } }
-  PAIR.evalPair(SIM.tabs[k],R,po); let f=po[1]*SIM.mul[k], e=po[0]*SIM.mul[k];
-  if(SIM.chem&&e>0&&SIM.pc[k]){ f*=0.4; e*=0.4; }      // atoms that can bond are not held apart like closed shells
+  const lj=SIM.lj&&SIM.lj[k]&&SIM.val[i]<=SIM.used[i]&&SIM.val[j]<=SIM.used[j]?SIM.lj[k]:null;      // two atoms of closed molecules: published Lennard-Jones (LJ_PUB)
+  PAIR.evalPair(lj||SIM.tabs[k],R,po); let f=po[1]*SIM.mul[k], e=po[0]*SIM.mul[k];
+  if(!lj&&SIM.chem&&e>0&&SIM.pc[k]){ const x=Math.exp(-e/SOFT_E0); f*=0.4+0.6*x; e=0.4*e+0.6*SOFT_E0*(1-x); }      // atoms that can bond are not held apart like closed shells: repulsion softened to 40% (SOFT_E0)
   if(rc&&R>0.75*rc){ const t=1-(R-0.75*rc)/(0.25*rc), sw=t*t*(3-2*t); f=f*sw+e*6*t*(1-t)/(0.25*rc); e*=sw; }
   epAcc+=e; f/=R; F[i*3]+=f*dx; F[i*3+1]+=f*dy; F[i*3+2]+=f*dz; F[j*3]-=f*dx; F[j*3+1]-=f*dy; F[j*3+2]-=f*dz;
 }
 const wrapOn=()=>!!SIM.box&&S.wall==="wrap"&&S.border==="box";
 const HALF=[[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],[0,1,1],[0,1,-1],[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1]];
-function pairForces(){
+function pairLoop(){
   const n=SIM.atoms.length, X=SIM.X, F=SIM.F, box=SIM.box, wrap=wrapOn(); F.fill(0); epAcc=0;
   let rc=SIM.rc; if(wrap) rc=Math.min(rc,box.L/2);
   let lo=[0,0,0], size=[0,0,0];
@@ -1896,28 +2007,67 @@ function pairForces(){
         else if(ax<0||ay<0||az<0||ax>=nc[0]||ay>=nc[1]||az>=nc[2]) continue;
         const c2=(az*nc[1]+ay)*nc[0]+ax; if(c2===c) continue;
         for(let i=head[c];i>=0;i=next[i]) for(let j=head[c2];j>=0;j=next[j]) pairIJ(i,j,L,rc); } } }
+}
+function pairForces(){
+  const n=SIM.atoms.length, X=SIM.X, F=SIM.F, box=SIM.box, wrap=wrapOn(); pairLoop();
   if(SIM.chem) bondForces(wrap?box.L:0);
-  const T=SIM.tool; if(T){ const rad=T.rad, k=T.sign*0.004*S.pen;         // pointer: pull towards or push away from the line under the cursor
+  wallForces();
+  const T=SIM.tool; if(T){ const rad=T.rad, k=T.sign*PEN_K*S.pen;         // pointer: pull towards or push away from the line under the cursor
     for(let i=0;i<n;i++){ const px=X[i*3]-T.o[0], py=X[i*3+1]-T.o[1], pz=X[i*3+2]-T.o[2], t=px*T.d[0]+py*T.d[1]+pz*T.d[2];
       const vx=T.o[0]+t*T.d[0]-X[i*3], vy=T.o[1]+t*T.d[1]-X[i*3+1], vz=T.o[2]+t*T.d[2]-X[i*3+2], dd=Math.sqrt(vx*vx+vy*vy+vz*vz); if(dd>rad||dd<1e-6) continue;
-      const w=k*8*(1-0.7*dd/rad)/dd*SIM.M[i]/20000; /* same acceleration for light and heavy atoms, strong enough to beat the thermostat's drag */ F[i*3]+=w*vx; F[i*3+1]+=w*vy; F[i*3+2]+=w*vz; } }
+      const w=k*8*(1-0.7*dd/rad)/dd*SIM.M[i]/20000, gm=PEN_G*SIM.M[i]; /* same acceleration for light and heavy atoms, and the pen's grip */ F[i*3]+=w*vx-gm*SIM.V[i*3]; F[i*3+1]+=w*vy-gm*SIM.V[i*3+1]; F[i*3+2]+=w*vz-gm*SIM.V[i*3+2]; } }
   SIM.epot=epAcc;
 }
 const gauss1=()=>{ let u=0; for(let i=0;i<12;i++) u+=Math.random(); return u-6; };
+/* Thermostat (Langevin): friction 2.4e-5 per atomic unit of time, a relaxation time of about 1 ps (1/2.4e-5 = 41,700 au x 0.0242 fs).
+   Gentle enough that a gas still flies between collisions; the same value is md.js's default. */
+const THERMO_G=2.4e-5;
+/* light atoms (H, He) above this temperature move on half the usual step (8 instead of 16 au, 0.19 fs): a burning gas at 3,000 to 4,700 K
+   otherwise drifts in total energy by about 1e-2 eV per atom in 10 ps with the Thermostat off (VALIDATION.md, accuracy revision B2) */
+const HOT_LIGHT=2500;
+/* Walls that bounce are smooth: past the wall an atom is pushed back by a stiff spring, 10 eV per A^2 (0.1029 hartree per bohr^2), whose energy
+   counts in the total. A wall that reflected the atom's position made a small jump in the energy of every bond the atom had at each touch;
+   in a hot reacting gas those jumps added up to most of the energy drift (VALIDATION.md, accuracy revision B2). Atoms reach about 0.3 A past it at 4,000 K. */
+const WALL_K=0.1029, WALL_OUT=3*ANG;
+function wallForces(){ const box=SIM.box; if(!box||S.wall==="none"||wrapOn()) return; const n=SIM.atoms.length, X=SIM.X, F=SIM.F, h=box.L/2;
+  if(S.border==="round"){ const Rr=h*1.24; for(let i=0;i<n;i++){ const x=X[i*3], y=X[i*3+1], z=X[i*3+2], r=Math.sqrt(x*x+y*y+z*z); if(r<=Rr) continue; const u=r-Rr, f=WALL_K*u/r; F[i*3]-=f*x; F[i*3+1]-=f*y; F[i*3+2]-=f*z; epAcc+=0.5*WALL_K*u*u; } return; }
+  for(let i=0;i<n*3;i++){ const x=X[i]; if(x>h){ const u=x-h; F[i]-=WALL_K*u; epAcc+=0.5*WALL_K*u*u; } else if(x<-h){ const u=-h-x; F[i]+=WALL_K*u; epAcc+=0.5*WALL_K*u*u; } } }
+/* atoms that can bond feel 40% of the solved repulsion; the change from full to 40% is smooth over the first 0.05 eV (e -> 0.4 e + 0.6 E0 (1 - exp(-e/E0)),
+   E0 = 0.002 hartree), so the force has no jump where the repulsion starts and energy is conserved through close encounters. md.js does the same */
+const SOFT_E0=0.002;
+/* Pull and Push pens: the pointer's acceleration, and the pen's own grip. The pen holds the atoms under it with the friction the old
+   thermostat had everywhere (0.002 per au), so it steers them as it always did, while elsewhere the thermostat is gentle (accuracy revision B1:
+   an argon atom under the pen moves about as far in a picosecond as before, measured in VALIDATION.md). It is a tool, not physics: energy is
+   not conserved while a pen is pressed. */
+const PEN_K=0.004, PEN_G=0.002;
+/* velocities drawn from the Maxwell-Boltzmann distribution at T with no net momentum: where a run starts */
+function mbVel(T){ const n=SIM.atoms.length, V=SIM.V, M=SIM.M; if(!(T>0)||!n) return; let cx=0,cy=0,cz=0,mt=0;
+  for(let i=0;i<n;i++){ const s=Math.sqrt(KB*T/M[i]); V[i*3]=s*gaussN(); V[i*3+1]=s*gaussN(); V[i*3+2]=SIM.flat?0:s*gaussN(); cx+=M[i]*V[i*3]; cy+=M[i]*V[i*3+1]; cz+=M[i]*V[i*3+2]; mt+=M[i]; }
+  if(n>1) for(let i=0;i<n;i++){ V[i*3]-=cx/mt; V[i*3+1]-=cy/mt; V[i*3+2]-=cz/mt; } }
+/* Atoms placed at rest at the bottom of their bonds share any speed they are given with those bonds: a crystal ends with half of it as
+   motion, a gas of diatomic molecules six sevenths. So a run starts with speeds for a temperature that much higher, and settles at the set
+   one within a few vibrations (accuracy revision B1): factor (3n + h) / 3n with h = 3n for a crystal, else one per bond and bond angle held. */
+function startHeat(n,P){ if(!n) return 1; let h=0;
+  if(S.recipe.kind==="xtal") h=3*n;
+  else if(SIM.chem&&SIM.bN&&P.eng==="page") for(let i=0;i<n;i++){ const nb=SIM.bN[i]; h+=nb/2; if(nb>=2&&angleOf(i,nb)) h+=nb*(nb-1)/2; }
+  return (3*n+h)/(3*n); }
+const gaussN=()=>{ let u=0, v=0; while(u===0) u=Math.random(); v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307179586*v); };
 function pairStep(dt){
-  const n=SIM.atoms.length, X=SIM.X, V=SIM.V, F=SIM.F, M=SIM.M, c=S.thermo?Math.exp(-0.002*dt):1, kT=KB*S.temp, box=SIM.box, flat=SIM.flat, h=box?box.L/2:0;
+  const n=SIM.atoms.length, X=SIM.X, V=SIM.V, F=SIM.F, M=SIM.M, c=S.thermo?Math.exp(-THERMO_G*dt):1, kT=KB*S.temp, box=SIM.box, flat=SIM.flat, h=box?box.L/2:0;
   for(let i=0;i<n;i++){ if(SIM.hold===i){ V[i*3]=V[i*3+1]=V[i*3+2]=0; continue; }
     for(let d=0;d<3;d++){ V[i*3+d]+=0.5*dt*F[i*3+d]/M[i]; let x=X[i*3+d]+dt*V[i*3+d];
-      if(wrapOn()){ if(x>h) x-=box.L; else if(x<-h) x+=box.L; } else if(S.wall==="bounce"&&S.border==="box"){ if(x>h){ x=Math.max(-h,2*h-x); V[i*3+d]=-Math.abs(V[i*3+d]); } else if(x<-h){ x=Math.min(h,-2*h-x); V[i*3+d]=Math.abs(V[i*3+d]); } }
+      if(wrapOn()){ if(x>h) x-=box.L; else if(x<-h) x+=box.L; } else if(S.wall==="bounce"&&S.border==="box"){ const H=h+WALL_OUT; if(x>H){ x=Math.max(-H,2*H-x); V[i*3+d]=-Math.abs(V[i*3+d]); } else if(x<-H){ x=Math.min(H,-2*H-x); V[i*3+d]=Math.abs(V[i*3+d]); } }      // a last net far behind the soft wall (wallForces); never reached at the temperatures offered
       X[i*3+d]=x; }
     if(flat){ X[i*3+2]=0; V[i*3+2]=0; }
-    if(S.border==="round"&&S.wall!=="none"){ const x=X[i*3], y=X[i*3+1], z=X[i*3+2], r=Math.sqrt(x*x+y*y+z*z), Rr=h*1.24;       // round wall: turn the outward part of the velocity back in
+    if(S.border==="round"&&S.wall!=="none"){ const x=X[i*3], y=X[i*3+1], z=X[i*3+2], r=Math.sqrt(x*x+y*y+z*z), Rr=h*1.24+WALL_OUT;       // round wall: a last net behind the soft wall, turning the outward part of the velocity back in
       if(r>Rr){ const nx=x/r, ny=y/r, nz=z/r, vn=V[i*3]*nx+V[i*3+1]*ny+V[i*3+2]*nz, back=Math.max(Rr*0.5,2*Rr-r)/r; X[i*3]=x*back; X[i*3+1]=y*back; X[i*3+2]=z*back; if(vn>0){ V[i*3]-=2*vn*nx; V[i*3+1]-=2*vn*ny; V[i*3+2]-=2*vn*nz; } } } }
   pairForces(); let ek=0, cx=0,cy=0,cz=0, mt=0;
   for(let i=0;i<n;i++){ if(SIM.hold===i) continue; const sg=Math.sqrt((1-c*c)*kT/M[i]); for(let d=0;d<3;d++) V[i*3+d]=(V[i*3+d]+0.5*dt*F[i*3+d]/M[i])*c+sg*gauss1();
     if(flat) V[i*3+2]=0; cx+=M[i]*V[i*3]; cy+=M[i]*V[i*3+1]; cz+=M[i]*V[i*3+2]; mt+=M[i]; }
-  for(let i=0;i<n;i++){ if(SIM.hold==null&&S.wall==="none"){ V[i*3]-=cx/mt; V[i*3+1]-=cy/mt; V[i*3+2]-=cz/mt; } ek+=0.5*M[i]*(V[i*3]**2+V[i*3+1]**2+V[i*3+2]**2); }
-  if(S.thermo) SIM.debt=0; else if(SIM.debt>0&&ek>0){ const pay=Math.min(SIM.debt,0.01*ek), sc=Math.sqrt(1-pay/ek); SIM.debt-=pay; for(let i=0;i<n*3;i++) V[i]*=sc; ek-=pay; }
+  for(let i=0;i<n;i++){ if(SIM.hold==null&&S.wall==="none"){ V[i*3]-=cx/mt; V[i*3+1]-=cy/mt; V[i*3+2]-=cz/mt; } }
+  if(SIM.chem&&bondChanges(wrapOn()?box.L:0)) pairForces();      // bonds changed: forces and energy of the bonds as they now are
+  for(let i=0;i<n;i++) ek+=0.5*M[i]*(V[i*3]**2+V[i*3+1]**2+V[i*3+2]**2);
+  SIM.debt=0;      // bond changes settle their energy exactly when they happen (settle): nothing is owed
   SIM.time+=dt; SIM.stepN++; SIM.temp=2*ek/(Math.max(1,(flat?2:3)*(n-(S.wall==="none"&&SIM.hold==null?1:0)))*KB);
 }
 function simAfterMove(){ // nuclei markers, scene radius, trace
@@ -1932,7 +2082,7 @@ function simTick(now){
   if(!SIM.on) return;
   if(SIM.mode==="pair"&&ffPlan().key!==SIM.plan.key){ const was=SIM.plan, P=ffPlan(); simRestart(); if(was.id&&!P.id) say(P.note||"Forces now come from the electron clouds."); if(!SIM.on) return; }      // the box, the constants or the atoms changed what can run
   if(SIM.mode==="pair"&&SIM.eng==="wk"){ const k=wkTick(now); if(k){ rateAdd(k,now); simTrace(SIM.epot*27.2114); bondLines(); simAfterMove(); } }
-  else if(SIM.mode==="pair"){ const t0=performance.now(), light=S.groups.some(g=>g.Z<3), dt=light?16:40; let k=0;
+  else if(SIM.mode==="pair"){ const t0=performance.now(), light=S.groups.some(g=>g.Z<3), dt=light?(SIM.temp>HOT_LIGHT?8:16):40; let k=0;
     do{ pairStep(dt); k++; }while(k<10&&performance.now()-t0<9);
     SIM.atoms.forEach((a,i)=>{ a.p[0]=SIM.X[i*3]; a.p[1]=SIM.X[i*3+1]; a.p[2]=SIM.X[i*3+2]; });
     rateAdd(k,now); simTrace(SIM.epot*27.2114); bondLines(); simAfterMove(); }
@@ -1953,7 +2103,7 @@ function simFrame(r){
   SIM.time=r.time; SIM.temp=r.temp; SIM.epot=r.Etot; simTrace(r.Etot*HA); simAfterMove();
 }
 function boxLoad(rec){ say(""); loadRecipe(rec); if(rec.T!==undefined) S.temp=rec.T; structural(); simStart(); }
-$("boxBtns").innerHTML=Object.keys(BOXES).map(k=>`<button class="btn" data-box="${k}" title="${BOXES[k].name} · ${BOXES[k].what} at ${fmtTemp(BOXES[k].T)}">${BOXES[k].name}</button>`).join("");
+$("boxBtns").innerHTML=Object.keys(BOXES).map(k=>`<button class="btn" data-box="${k}" title="${BOXES[k].title||BOXES[k].name+" · "+BOXES[k].what+" at "+fmtTemp(BOXES[k].T)}">${BOXES[k].name}</button>`).join("");
 /* ---------- one loader for every click on a scene list ----------
    It records an undo step, ends a tour so its captions never narrate another scene, and puts back the settings a scene should start from. Tours keep their own path (the A object). */
 const recName=rec=>rec.kind==="mol"&&MOLS[rec.id]?MOLS[rec.id].name:rec.kind==="xtal"&&XTAL[rec.id]?XTAL[rec.id].name:rec.kind==="bio"&&BIO[rec.id]?BIO[rec.id].name:rec.kind==="row"&&ROWS[rec.id]?ROWS[rec.id].name:rec.name||"the scene";
@@ -2126,12 +2276,19 @@ function sandboxUI(){
   const live=rulesLive()&&SIM.sps.length<=8; $("matBox").hidden=!(live); if(!live) return;       // the matrix stays while paused, so a rule can be edited or reset at rest
   const sps=SIM.sps, ns=sps.length; if(!matSel||matSel[0]>=ns||matSel[1]>=ns) matSel=[0,ns>1?1:0];
   const el=$("mat"); el.style.gridTemplateColumns="2.2em repeat("+ns+",minmax(0,1fr))"; let h="<span></span>"+sps.map(x=>`<span>${spName(x)}</span>`).join("");
-  for(let i=0;i<ns;i++){ h+=`<span>${spName(sps[i])}</span>`; for(let j=0;j<ns;j++){ const k=i*ns+j, e=SIM.sum[k].e*SIM.mul[k], c=matColor(e), ev=e*HA;
+  const sumOf=k=>SIM.lj&&SIM.ljSum&&SIM.ljSum[k]?SIM.ljSum[k]:SIM.sum[k];      // a pair with published Lennard-Jones values shows that well
+  for(let i=0;i<ns;i++){ h+=`<span>${spName(sps[i])}</span>`; for(let j=0;j<ns;j++){ const k=i*ns+j, e=sumOf(k).e*SIM.mul[k], c=matColor(e), ev=e*HA;
       const on=!!matSel&&((matSel[0]===i&&matSel[1]===j)||(matSel[0]===j&&matSel[1]===i)), val=fmtEnergyDelta(ev,2);
       h+=`<button data-mi="${i}" data-mj="${j}" class="${on?"on":""}" aria-pressed="${on}" aria-label="${spName(sps[i])} with ${spName(sps[j])}, ${e<0?"attracts":e>0?"repels":"no force"}, ${val} eV" style="--c:${c[0]};--ink:${c[1]}">${val}</button>`; } }
   setHTML(el,h);
-  const k=matSel[0]*ns+matSel[1], sm=SIM.sum[k], m=SIM.mul[k], well=sm.e<0;
-  $("matSel").innerHTML=`<b class="strong">${spName(sps[matSel[0]])} with ${spName(sps[matSel[1]])}</b>: solved `+(well?`well ${fmtEnergy(sm.e*HA)} eV at ${fmtLen(sm.r*A0)}`:`repulsion ${fmtEnergyDelta(sm.e*HA)} eV at ${fmtLen(sm.r*A0)}`)+(m!==1?` · <span class="mark">you set ${fmtMult(m)}</span>`:"");
+  const k=matSel[0]*ns+matSel[1], sm=SIM.sum[k], m=SIM.mul[k], well=sm.e<0, lj=SIM.lj&&SIM.lj[k], pc=SIM.chem&&SIM.pc?SIM.pc[k]:null;
+  const solved=(well?`well ${fmtEnergy(sm.e*HA)} eV at ${fmtLen(sm.r*A0)}`:`repulsion ${fmtEnergyDelta(sm.e*HA)} eV at ${fmtLen(sm.r*A0)}`);
+  let line=`<b class="strong">${spName(sps[matSel[0]])} with ${spName(sps[matSel[1]])}</b>: `;
+  if(lj){ const ls=SIM.ljSum[k]; line+=`published model (${lj.lj.src}): well ${fmtEnergy(ls.e*HA)} eV at ${fmtLen(ls.r*A0)} between atoms of closed molecules`+(pc?`; an atom with a free bond meets the other on the solved forces (${solved})`:""); }
+  else line+="solved "+solved;
+  if(pc){ const nm=["single","double","triple"], parts=[]; for(let o=1;o<=pc.max;o++) parts.push(`${nm[o-1]} ${fmtEnergy(pc.D[o-1]*HA)} eV at ${fmtNum(pc.r0[o-1]*A0,3)} Å (${pc.meas&&pc.meas.includes(o)?"measured":"estimated"})`);
+    line+=` · plus a bond: ${parts.join(", ")}. The solved repulsion is softened to 40 % for atoms that can bond.`; }
+  $("matSel").innerHTML=line+(m!==1?` · <span class="mark">you set ${fmtMult(m)}</span>`:"");
   $("god").value=m; $("godOut").textContent=fmtMult(m);
 }
 $("mat").addEventListener("click",e=>{ const b=e.target.closest("[data-mi]"); if(!b) return; matSel=[+b.dataset.mi,+b.dataset.mj]; sandboxUI(); });
@@ -2180,13 +2337,15 @@ function simUI(){
   sandboxUI();
   const why=simWhy(); $("simRun").disabled=!!why&&!SIM.on; $("simRun").textContent=SIM.on?"Pause":"Run"; $("simRun").classList.toggle("on",SIM.on); $("simKick").setAttribute("aria-disabled",!SIM.on);
   if(srRun!==SIM.on){ if(srRun!==null) setText($("srNote"),SIM.on?"Running":"Paused"); srRun=SIM.on; }      // said once per change; the status line changes every frame and stays silent
-  { const X0=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null, X=X0&&X0.imp?null:X0, Zx=X&&X.sp.length===1?X.sp[0][0]:0, melt=X?(X.melt||(Zx&&Zx!==6?ELD[Zx-1][6]:0)):0, tk=$("tempTick"), on=melt>0&&melt<3000;      // measured melting points; carbon's forms do not melt at these pressures
-    tk.hidden=!on; if(on){ tk.style.left=(melt/3000*100)+"%"; tk.title="melts at "+fmtTemp(melt)+", measured"; tk.classList.toggle("flip",melt>1860); tk.classList.toggle("mid",melt>=1200&&melt<=1860); setHTML(tk,"<span>melts "+fmtTemp(melt)+" · measured</span>"); } }
+  { const X0=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null, X=X0&&X0.imp?null:X0, Zx=X&&X.sp.length===1?X.sp[0][0]:0, melt=X?(X.melt||(Zx&&Zx!==6?ELD[Zx-1][6]:0)):0, tk=$("tempTick"), tmax=+$("temp").max, on=melt>0&&melt<tmax;      // measured melting points; carbon's forms do not melt at these pressures
+    tk.hidden=!on; if(on){ const f=melt/tmax; tk.style.left=(f*100)+"%";
+      tk.title="The measured melting point of a large crystal. The block on screen is "+fmtCount(nAtoms)+" atoms on model forces, and a small cluster loosens from its surface below the bulk value, as real nanoclusters do."+(X.big?" At this size melting starts at the surface and takes far longer than a few picoseconds.":"");
+      tk.classList.toggle("flip",f>0.62); tk.classList.toggle("mid",f>=0.4&&f<=0.62); setHTML(tk,"<span>bulk crystal melts "+fmtTemp(melt)+" · measured</span>"); } }
   $("temp").value=S.temp; if(!(EDIT&&EDIT.el===$("tempOut"))) $("tempOut").textContent=fmtTemp(S.temp); $("tempOut").title=S.temp===0?"0 K: the atoms settle to rest":"The temperature the Thermostat holds. Click to type a value";
   const FP=ffUI(), noSpark=!(SIM.on&&SIM.mode==="pair"&&SIM.chem)||!!SIM.linkOnly; $("simSpark").setAttribute("aria-disabled",noSpark);
   $("simRun").title=why?"Not available: "+why:SIM.on?"Pause · hold the atoms where they are (Space)":SIM.resume?"Run · carry on from where it was paused (Space)":"Run · let the atoms move under the forces between them (Space)";
   $("simKick").title=SIM.on?"Kick · give every atom a random shove":"Kick · works while the atoms are moving: press Run first"; $("simSpark").title=noSpark?"Spark · available while forces run with Reactions on":"Spark · break one bond in ten so loose atoms can start a chain reaction. With the Thermostat off the reaction heat stays in the gas.";
-  $("simReset").title=S.recipe.kind==="custom"&&!S.recipe.from?"Reset · put the atoms back where they were when Run was last pressed":"Reset · rebuild "+recName(S.recipe.from||S.recipe)+" as it was loaded"; $("thermoBtn").title=S.thermo?"Thermostat on · atoms are held near the set temperature":"Thermostat off · energy is conserved, so reactions heat the gas";
+  $("simReset").title=S.recipe.kind==="custom"&&!S.recipe.from?"Reset · put the atoms back where they were when Run was last pressed":"Reset · rebuild "+recName(S.recipe.from||S.recipe)+" as it was loaded"; $("thermoBtn").title=S.thermo?"Thermostat on · atoms are held near the set temperature":"Thermostat off · energy is conserved: each bond that forms, breaks or swaps passes its energy exactly into the motion of the atoms, so reactions heat the gas";
   const cen=SIM.mode==="pair"&&SIM.chem&&SIM.bN&&SIM.atoms.length===nAtoms?census():null; $("censusRow").hidden=!(cen);
   if(cen&&SIM.on){ const rec={t:SIM.time*DER.fsPerAu,c:{}}; cen.forEach(c=>{ rec.c[c[0]]=c[1]; if(!SIM.compKeys.includes(c[0])) SIM.compKeys.push(c[0]); }); SIM.comp.push(rec); if(SIM.comp.length>400) SIM.comp.splice(0,SIM.comp.length-400); }
   $("thermoBtn").classList.toggle("on",S.thermo); SIM.cenTop=cen?cen.find(c=>!/^[A-Z][a-z]?[¹²³⁴-⁹]*[⁺⁻]?•?$/.test(c[0]))||null:null; layoutUI();
@@ -2281,7 +2440,7 @@ $("chemBtn").onclick=()=>{ if(ffPlan().id){ if(ffPlan().bondable) ffChoose("bond
   S.ff="gk"; S.chem=!S.chem; const was=SIM.on&&SIM.mode==="pair", st=S.recipe.start; if(was){ simStop(false); simStart(); if(st) setStart(S.recipe,st); } else refreshUI(); };
 function spark(){ if(!(SIM.on&&SIM.mode==="pair"&&SIM.chem)||SIM.linkOnly) return 0; const n=SIM.atoms.length, hit=[];
   for(let i=0;i<n;i++) for(let s=0;s<SIM.bN[i];s++){ const j=SIM.bJ[i*NBMAX+s]; if(j>i&&Math.random()<0.1) hit.push(i,j); }
-  for(let q=0;q<hit.length;q+=2){ removeBond(hit[q],hit[q+1]); kick([hit[q],hit[q+1]],0.12); SIM.cool[hit[q]]=SIM.cool[hit[q+1]]=SIM.stepN+400; } if(SIM.eng==="wk"&&hit.length) wkInit(true); return hit.length/2; }
+  for(let q=0;q<hit.length;q+=2){ removeBond(hit[q],hit[q+1]); coVal(hit[q]); coVal(hit[q+1]); settle([hit[q],hit[q+1]],0.12,wrapOn()?SIM.box.L:0); SIM.cool[hit[q]]=SIM.cool[hit[q+1]]=SIM.stepN+400; } if(SIM.eng==="wk"&&hit.length) wkInit(true); return hit.length/2; }
 $("simSpark").onclick=()=>{ if(!(SIM.on&&SIM.mode==="pair"&&SIM.chem)||SIM.linkOnly){ say("Spark needs a running scene with Reactions on.",{bad:true}); return; } const n=spark();
   say(n?"Spark broke "+fmtCountOf(n,"bond","bonds")+" into loose atoms."+(S.thermo?" The Thermostat is holding "+fmtTemp(S.temp)+" and removes the reaction heat: switch it off to let the heat build.":""):"There are no bonds to break yet."); refreshUI(); };
 $("simReset").onclick=()=>{ undoPush("reset the scene"); simStop(false); if(S.recipe.from) S.recipe=S.recipe.from; const st=S.recipe.kind==="custom"&&S.recipe.start;

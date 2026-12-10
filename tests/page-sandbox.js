@@ -29,8 +29,10 @@ const chk=(name,ok,detail)=>{ n++; out.push((ok?"pass  ":"FAIL  ")+name+(detail!
   /* 1. every library scene starts on its best-founded forces and says which */
   const boxes={argon:"pub:lj-opls",noble:"pub:lj-opls",copper:"pub:eam-fbd",carbon:"pub:tersoff-sic",salt:"gk",ions:"gk",burn:"bonds",steam:"bonds",rust:"bonds"};
   for(const k in boxes){ await ck('[data-box="'+k+'"]'); const s=await until(s=>s.on&&s.t>0,8000); chk("sandbox "+k+" starts on "+boxes[k],s.sel===boxes[k]&&s.on&&s.mode==="pair"&&s.eng===(boxes[k].startsWith("pub:")?"wk":"page"),s.sel+" "+s.eng+" "+s.note); }
-  const xt={dia:"pub:tersoff-sic",gra:"pub:tersoff-sic",tube:"pub:tersoff-sic",si:"pub:sw-si",cu:"pub:eam-fbd",au:"pub:eam-fbd",fe:"pub:eam-fe",nacl:"gk",cscl:"gk",caf2:"gk",zns:"bonds",hea:"bonds"};
+  const xt={dia:"pub:tersoff-sic",gra:"pub:tersoff-sic",tube:"pub:tersoff-sic",si:"pub:sw-si",cu:"pub:eam-fbd",au:"pub:eam-fbd",fe:"pub:eam-fe",nacl:"gk",hea:"bonds"};
   for(const k in xt){ await ck('[data-xtal="'+k+'"]'); await wait(150); const s0=await st(); await ck("#simRun"); const s=await until(s=>s.on&&s.t>0,8000); chk("crystal "+k+" starts on "+xt[k],s0.sel===xt[k]&&s.on&&s.eng===(xt[k].startsWith("pub:")?"wk":"page")&&/press Run · /.test(s0.note),s0.sel+" "+s.eng+" | "+s0.note); }
+  /* crystals no force model here keeps (accuracy revision B9 to B11): the measured structure is shown and Run is refused with the reason */
+  for(const k of ["cscl","caf2","zns","srtio3"]){ await ck('[data-xtal="'+k+'"]'); await wait(150); await ck("#simRun"); await wait(400); const s=await st(); chk("crystal "+k+": Run refused, the reason on the status line",!s.on&&s.runOff&&/^forces not offered: no force model in this page (keeps|describes) /.test(s.note)&&/Not available: forces not offered/.test(s.runWhy),s.note); }
 
   /* 2. labels and provenance */
   await ck('[data-xtal="dia"]'); await ck("#simRun"); let s=await until(s=>s.on&&s.t>50&&s.bonds>0&&/steps\/s/.test(s.hud));

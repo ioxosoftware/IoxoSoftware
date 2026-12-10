@@ -20,7 +20,10 @@ const OWN_LIMIT={gk:60000,gkq:10000,bonds:20000};      // electron-cloud forces:
 /* time step in atomic units of time (1 = 0.0242 fs), within the steps tests/forcefield-md.js shows conserve energy */
 const FF_DT={"lj-opls":120,"ions-opls":40,"sw-si":40,"tersoff-sic":20,"tersoff-si-1988":40,"tersoff-ge":40,"eam-fbd":80,"eam-al":80,"eam-fe":80};
 const FF_SHORT={"lj-opls":"Lennard-Jones (OPLS-AA)","ions-opls":"OPLS-AA ions","sw-si":"Stillinger–Weber","tersoff-sic":"Tersoff","tersoff-si-1988":"Tersoff 1988","tersoff-ge":"Tersoff","eam-fbd":"embedded atom (Foiles–Baskes–Daw)","eam-al":"embedded atom (Jacobsen–Nørskov–Puska)","eam-fe":"embedded atom (Mendelev)"};
-const FF_COVALENT=["sw-si","tersoff-sic","tersoff-si-1988","tersoff-ge"];      // models of covalent networks: near neighbours are drawn joined, for the eye only
+const FF_COVALENT=["sw-si","tersoff-sic","tersoff-si-1988","tersoff-ge"];
+/* at and above this temperature the Tersoff models run on a quarter of their time step: carbon vapour set to 5,000 K condenses and heats itself to 10,000 to 16,000 K, where
+   the usual step lets the total energy drift by 4e-3 eV per atom in 2 ps with the Thermostat off; a half step was not enough, a quarter gives 2e-4 (VALIDATION.md, accuracy revision B20) */
+const TERSOFF_HOT=5000;      // models of covalent networks: near neighbours are drawn joined, for the eye only
 /* A published model that is offered but is not the default: the OPLS-AA ion values were fitted for ions in water, and the rock-salt
    crystal they give is 6% to 8% too wide (measured against LAMMPS, see README.md), so ionic scenes start on the app's own forces. */
 const FF_ASK=["ions-opls"];
@@ -48,7 +51,7 @@ let planC={k:"",p:null};
 /* which forces act on the scene, which engine runs them and how large the scene may be */
 function ffPlan(){
   const ready=S.groups.every(g=>g.sp), wrap=S.wall==="wrap"&&S.border==="box", L=wrap?Math.round(boxEdge()*100):0;
-  const k=[S.ff||"",S.chem,altered(),nAtoms,wrap,L,S.dim,ready,S.groups.map(g=>g.Z+"_"+g.q+(g.occ?"c":"")).join(",")].join("|");
+  const hot=S.temp>=TERSOFF_HOT, k=[S.ff||"",S.chem,altered(),nAtoms,wrap,L,S.dim,ready,hot,S.groups.map(g=>g.Z+"_"+g.q+(g.occ?"c":"")).join(",")].join("|");
   if(planC.k===k) return planC.p;
   const ids=ffCover(), want=S.ff||"", bondable=ready&&S.groups.some(g=>chemOf(g.sp).val>0), charged=S.groups.some(g=>g.q!==0); let id="", note="";
   if(want.slice(0,4)==="pub:"&&ids.includes(want.slice(4))) id=want.slice(4); else if(!want) id=ids.find(x=>!FF_ASK.includes(x))||"";
@@ -56,7 +59,7 @@ function ffPlan(){
     if(!pot||boxEdge()<need){ note="With wrap-around walls "+FF_SHORT[id]+" needs a box at least "+fmtLen(need*A0)+" wide, so the forces come from the electron clouds here."; id=""; } }
   if(!id&&!want&&altered()&&S.groups.length) note="Published force fields describe the real world, so they are switched off while constants are edited.";
   const chem=!id&&S.chem, bonds=chem&&bondable, eng=id||nAtoms>PAGE_MAX?"wk":"page", limit=id?FF_LIMIT[id]:bonds?OWN_LIMIT.bonds:charged?OWN_LIMIT.gkq:OWN_LIMIT.gk;
-  const p={key:[id,chem,eng].join("|"),id,entry:id?FF.info(id):null,ids,chem,bonds,bondable,eng,limit,note,dt:id?FF_DT[id]:S.groups.some(g=>g.Z<3)?16:40,
+  const half=!!id&&/^tersoff/.test(id)&&hot, p={key:[id,chem,eng,half].join("|"),id,entry:id?FF.info(id):null,ids,chem,bonds,bondable,eng,limit,note,dt:id?FF_DT[id]/(half?4:1):S.groups.some(g=>g.Z<3)?16:40,
     tag:id?"published model":bonds?"estimated":"solved here",
     label:id?"published model: "+FF_SHORT[id]:bonds?"electron-cloud forces + bond rules (estimated)":"electron-cloud forces (solved here)"};
   planC={k,p}; return p;
@@ -73,11 +76,11 @@ function ffUI(){
   if(P.id){ const e=P.entry; line="<b class=\"strong\">Published model.</b> "+esc(e.provenance.replace(/^Published model: /,"").replace(/^./,c=>c.toUpperCase()))+" LAMMPS is an independent simulation program. Not measured, and not solved from the electrons.";
     more="<b class=\"strong\">What it leaves out.</b> "+esc(e.approximation)+(FF_COVALENT.includes(P.id)?" Lines join atoms closer than 1.18 times the sum of their covalent radii (Cordero 2008, from measured bond lengths): they are drawn and counted for the eye, the model has no bond list.":"")+" Parameters: "+esc(e.source)+". Time step "+fmtSig(P.dt*DER.fsPerAu,2)+" fs."; }
   else if(P.bonds){ line="<b class=\"strong\">Estimated.</b> Pair forces solved here from the atoms' own electron clouds (Gordon–Kim model), plus this page's own bond rules. Not a published reactive force field.";
-    more="How many bonds an atom makes, and how strong and long they are, is estimated from measured radii, electronegativities and melting points. The rules show which bonds can form and roughly how much energy that releases; rates and products are not quantitative."; }
+    more="How many bonds an atom makes, and how strong and long they are, is estimated from measured radii, electronegativities and melting points, except the bonds of H₂, O₂, N₂, H₂O, CH₄, NH₃, CO, CO₂, NO and HCN, which have measured energies (G2 atomization energies) and lengths. H, C, N, O and argon atoms of closed molecules meet on published Lennard-Jones values (OPLS-AA, COMPASS)"+(S.recipe.kind==="box"&&S.recipe.id==="steam"?"; water keeps the electron-cloud forces and has no hydrogen bond":"")+". Every bond change passes its energy exactly into the motion of the atoms. The rules show which bonds can form and roughly how much energy that releases; rates and products are not quantitative."; }
   else{ line="<b class=\"strong\">Solved here.</b> Pair forces computed from the overlap of the two atoms' own solved electron clouds, by the published electron-gas model of Gordon and Kim (J. Chem. Phys. 56, 3122, 1972). An approximate model: its limits are in the note below.";
-    more="The model was made for atoms and ions with closed shells: noble gases and salts. It is approximate there too. It has no covalent or metallic bonding"+(P.bondable?", so without the bond rules these atoms only attract weakly and repel.":".")+" The page's evaluation of the model is checked against an independent one (energies within 1%).";
+    more="The model was made for atoms and ions with closed shells: noble gases and salts. It is approximate there too: ion-pair wells come out 5 to 16% shallower than accurate calculations, and noble-gas wells 60 to 110% deeper than the published Lennard-Jones values. It has no covalent or metallic bonding"+(P.bondable?", so without the bond rules these atoms only attract weakly and repel.":".")+" The page's evaluation of the model is checked against an independent one (energies within 1%).";
     if(S.groups.some(g=>g.q!==0)){ more+=" For ions: a block of rock salt left to settle here comes out about 1% wider than the measured crystal."+(nAtoms>2500||S.wall==="wrap"?" "+(S.wall==="wrap"?"With wrap-around walls":"With more than 2,500 atoms")+" the forces between ions are faded out between 12 and 16 Å, where a research code would sum them to any distance (an Ewald sum); the block then settles wider still and gives off heat when it first runs.":" Up to 2,500 atoms every pair of ions is summed, with no cutoff.");
-      const X=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null; if(X&&X.polar) more+=" This block does not keep its lattice on these forces: within a picosecond of pressing Run its ions have moved by more than 1 Å on average (the Moved from lattice tile shows it) and the block warms as it rearranges. It is cut to whole unit cells so that it carries no net charge; a cube of this lattice cannot be neutral and have six faces alike, so its two ends differ."; } }
+      const X=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null; if(X&&X.polar) more+=" It is cut to whole unit cells so that it carries no net charge; a cube of this lattice cannot be neutral and have six faces alike, so its two ends differ."; } }
   if(P.note) line+=" <span class=\"mark\">"+esc(P.note)+"</span>";
   if(!P.id&&P.ids.length&&!P.note) more+=" A published model is offered for these atoms: "+P.ids.map(id=>esc(FF.info(id).name)).join(", ")+"."+(P.ids.some(id=>FF_ASK.includes(id))&&!S.ff?" It is not the starting choice here: its values were fitted for ions dissolved in water and give a rock-salt crystal 6% to 8% too wide.":"");
   setHTML($("ffLine"),line); setHTML($("ffNote"),more+" "+lim);
@@ -124,7 +127,7 @@ function wkInit(carry){
   if(P.id){ cfg.pot={ff:P.id,opts:{species:SIM.sps.map(s=>SYM[s.Z-1])}};
     if(SIM.chem){ const pot=ffPot(P.id,sceneSyms()), reach=pot?pot.rc/A0:0; links=new Float64Array(ns*ns);      // joined for the eye: closer than 1.18 times the sum of the covalent radii, and within the model's reach
       for(let k=0;k<ns*ns;k++){ const pc=SIM.pc[k], i=(k/ns)|0, j=k%ns; links[k]=pc&&!(SIM.metal[i]&&SIM.metal[j])?Math.min(pc.r0[0]*1.18,reach):0; } } }
-  else{ const g={ns,tabs:SIM.tabs.map(t=>({E:t.E,F:t.F,qq:t.qq})),mul:SIM.mul,RMIN:PAIR.RMIN,RMAX:PAIR.RMAX,rc:SIM.rc,chem:null};
+  else{ const g={ns,tabs:SIM.tabs.map(t=>({E:t.E,F:t.F,qq:t.qq})),mul:SIM.mul,RMIN:PAIR.RMIN,RMAX:PAIR.RMAX,rc:SIM.rc,chem:null,lj:SIM.lj?SIM.lj.map(t=>t?{E:t.E,F:t.F,qq:0}:null):null};
     if(SIM.chem){ g.chem={val:SIM.sps.map(s=>chemOf(s).val),ang:SIM.sps.map(s=>chemOf(s).ang),metal:SIM.sps.map(s=>chemOf(s).metal),Z:SIM.sps.map(s=>s.Z),pc:SIM.pc};
       if(carry){ g.bonds=bondTriples(); g.val=SIM.val.slice(); g.reactions=SIM.react||0; g.cool=Float64Array.from(SIM.cool,c=>Math.max(0,c-(SIM.stepN||0))); } }
     cfg.pot={gk:g}; }
@@ -144,7 +147,7 @@ function wkBonds(tri,val){ const n=SIM.atoms.length; SIM.bN.fill(0); SIM.used.fi
 function wkTick(now){
   if(WK.redo&&now-WK.redo>120){ wkInit(true); return 0; }      // a rule was edited: the worker starts again from the mirrors with the new strengths
   const sig=wkSig(); if(sig!==WK.sig){ WK.sig=sig; WK.w.postMessage({type:"set",T:S.temp,thermo:S.thermo,box:wkBox(),hold:SIM.hold==null?null:SIM.hold}); }
-  const T=SIM.tool; if(T&&T.sign){ WK.tool=true; WK.w.postMessage({type:"set",tool:{o:T.o,d:T.d,rad:T.rad,k:T.sign*0.004*S.pen}}); } else if(WK.tool){ WK.tool=false; WK.w.postMessage({type:"set",tool:null}); }
+  const T=SIM.tool; if(T&&T.sign){ WK.tool=true; WK.w.postMessage({type:"set",tool:{o:T.o,d:T.d,rad:T.rad,k:T.sign*PEN_K*S.pen,g:PEN_G}}); } else if(WK.tool){ WK.tool=false; WK.w.postMessage({type:"set",tool:null}); }
   const m=WK.pend; while(WK.owed>0){ WK.owed--; WK.w.postMessage({type:"ack"}); }
   if(!m){ if(Date.now()-WK.heard>15000){      // the worker has gone silent (a browser may end one without telling the page): start a fresh one once, then give up in plain words
       if(WK.tries++<1&&!WK.local){ try{ WK.w.terminate(); }catch(e){} WK.w=null; wkInit(true); }

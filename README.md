@@ -15,7 +15,7 @@ The mode row at the top of the page chooses what the left column lists. Loading 
 | Tours | 17 guided simulations with captions. Each one loads scenes and works the same controls you can use yourself. Below them, Classroom lists ten lessons. |
 | Atom | Any of the 118 elements or its ions, alone or in a row of atoms to compare radii (a ring on each atom marks its outer-orbital peak, the number on the Radius tile). Orbitals, energies and radii are solved, spin-polarised and scalar-relativistic by default (two switches under Method). The zoom goes about 30,000-fold down to the nucleus, drawn as a model charge density sized by its measured charge radius where one exists. |
 | Molecule | 43 molecules: 29 at measured geometries (buckminsterfullerene built from its two measured bond lengths) and 14 at computed geometries, each labelled with its method: the 12 second-row molecules and radicals, hydrogen peroxide and naphthalene. 41 of them are solved as a whole with molecular orbitals, partial charges and dipoles; Method chooses Hartree-Fock, LDA, PBE, B3LYP or MP2 and one of five basis sets, optimises the geometry and finds the vibrations, the infrared spectrum and the thermochemistry. Buckminsterfullerene and uranium hexafluoride are drawn as separate atoms. |
-| Crystal | 13 lattices at measured lattice constants, from sodium chloride to graphene and a carbon nanotube. Press Run to heat or melt them. |
+| Crystal | 13 lattices at measured lattice constants, from sodium chloride to graphene and a carbon nanotube. Press Run to heat or melt them; caesium chloride, calcium fluoride, zinc sulfide and strontium titanate are shown as measured structures only, because no force model in the page keeps them (the status line says so). |
 | Sandbox | 14 boxes of atoms that condense, crystallise, melt and react. Forces come from a published model where one covers the atoms (noble gases, copper, carbon), otherwise from the atoms' own electron clouds with rules you can edit. A few hundred atoms to start with; up to 80,000 in a background worker. |
 | Life | 40 measured structures from the Protein Data Bank: the 20 amino acids, the DNA and RNA nucleotides, ATP, haem, a DNA double helix, proteins from insulin to haemoglobin, and a complete virus particle of 175,440 atoms. |
 
@@ -32,7 +32,7 @@ The full material is in [`docs/classroom`](docs/classroom/README.md): a teacher 
 | Top bar | The name Atom Terminal (click it to Start again: back to one iron atom), the mode row, the scene name with one line of detail, four tiles, and the Library, Settings, Save, Help, Import, Export and Focus view buttons. A dot marks the mode the scene on screen belongs to. The tiles follow a fixed set per kind of scene, and the line under a number says where it comes from: solved, measured, published model or estimated. Click or tap a tile, or press Enter on it, to open a note under the bar that says in plain words what the number means. |
 | Left column | The scene list of the current mode, Your structures (Import a file, and the structures imported so far; in Atom mode it sits below the Element picker so that the whole periodic table fits a 1366 × 768 screen), the Element picker (a periodic table with heat maps and a box to find an element by name or symbol), and a table of the atoms in the scene with counts and charges, with Undo beside it |
 | View (centre) | The electron cloud, the Spin switch and the zoom levels (Scene, Atom, Nucleus), pens to add, erase, collect, push, heat and cool (a row across the top of the view on a phone), and one line at the bottom that says what the dots are and how they are coloured |
-| Playback bar (under the view) | Run, Reset, Kick, Spark, temperature and the Thermostat, with a status line on its own row. A tick on the temperature slider marks the measured melting point of the loaded crystal where there is one. The bar is hidden where forces cannot run: a single atom and Life structures. The tally of what exists sits at the bottom of the view. |
+| Playback bar (under the view) | Run, Reset, Kick, Spark, temperature and the Thermostat, with a status line on its own row. A tick on the temperature slider marks the measured melting point of a large crystal of the loaded kind ("bulk crystal melts … · measured"); the block on screen is a few hundred atoms on model forces, and a small cluster loosens from its surface below that value, as real nanoclusters do. The slider runs to 6,000 K. The bar is hidden where forces cannot run: a single atom and Life structures. The tally of what exists sits at the bottom of the view. |
 | Charts (under the view) | Radial distribution or molecular energy levels, periodic trends against measured data, energy trace, composition over time, and the infrared spectrum of a molecule once its vibrations are computed. Only the charts that apply to the scene are offered. |
 | Settings (right column) | Method (how the atoms or the molecule are solved; Optimise geometry and Vibrations; in Atom mode it is one line naming the treatment until it is clicked open, so the orbital book and the quantum-number sliders stay on a laptop screen), Orbital book and quantum numbers, Look, World and physics, Interaction rules, Standard Model constants, Save and share, How the model works |
 
@@ -116,8 +116,9 @@ A newly loaded scene starts on the best-founded choice available, and the status
 | Iron | embedded atom | M. I. Mendelev and others, Philos. Mag. 83, 3977 (2003) |
 | Aluminium, germanium (your own scenes) | embedded atom; Tersoff | K. W. Jacobsen, J. K. Norskov and M. J. Puska, Phys. Rev. B 35, 7423 (1987); J. Tersoff, Phys. Rev. B 39, 5566 (1989), read from the Ge entry of LAMMPS `SiCGe.tersoff` (not from `Ge.tersoff`, which is a 2017 re-fit for germanene) |
 | Argon, noble mix, Argon × 40,000 | Lennard-Jones, OPLS-AA values | W. L. Jorgensen, D. S. Maxwell and J. Tirado-Rives, J. Am. Chem. Soc. 118, 11225 (1996), parameter file of July 2008 |
-| Salt vapour, ion soup, NaCl, CsCl | electron clouds (solved here); the OPLS-AA ion values are offered | same OPLS-AA file |
-| Everything with hydrogen, nitrogen or oxygen; CaF2, ZnS, SrTiO3, the five-metal alloy | the page's own forces | none: no published model here covers them |
+| Salt vapour, ion soup, NaCl | electron clouds (solved here); the OPLS-AA ion values are offered | same OPLS-AA file |
+| Everything with hydrogen, nitrogen or oxygen, the five-metal alloy | the page's own forces; between closed molecules of H, C, N, O (and argon in Air), published Lennard-Jones values (OPLS-AA, COMPASS) | moltemplate 2.23.0 `oplsaa2008.lt`, `compass_published.lt` |
+| CsCl, CaF2, ZnS, SrTiO3 | none: shown as measured structures, Run refused | no force model here keeps these lattices |
 
 Things to know:
 
@@ -144,13 +145,13 @@ Largest scene offered for each source of force. The engine columns are from `too
 | OPLS-AA ions | 20,000 | 244 | not timed | 63 (salt vapour, 20,000) |
 | Electron clouds, neutral atoms | 60,000 | 77 (Node) | - | 23 (argon gas, 60,000) |
 | Electron clouds, ions | 10,000 | not timed | - | 11 (rock salt, 9,261); 6 (calcium fluoride, 9,262) |
-| Electron clouds + bond rules | 20,000 | not timed | - | 18 to 27 (four gases at 30,000); 9 (zinc sulfide, 28,396); 4 (five-metal alloy, 29,660) |
+| Electron clouds + bond rules | 20,000 | not timed | - | 18 to 27 (four gases at 30,000); 4 (five-metal alloy, 29,660) |
 
 The limits are set so that a gas runs at well over 10 steps a second and the densest library crystal still moves at about 5. A scene's first frame arrived 1.0 to 1.4 seconds after it was asked for at these sizes (2.7 s for the alloy), which includes starting the worker.
 
 The view and the status line's tooltip show the atom count and the steps per second actually reached, whichever engine runs. Above 6,000 atoms a scene is drawn with two to eight points per atom, each taken from that element's own solved cloud; when the atoms move, only their centres are sent to the graphics card again. An undo step copies every position up to 20,000 atoms; a larger scene is rebuilt from its recipe.
 
-Three library scenes show the scale: **Argon × 40,000** (Sandboxes), and **Cu block** (17,969 atoms) and **Si block** (14,725 atoms) under Crystals. Cells per side goes to 20 and the Atoms slider to 80,000; Run is refused, with the reason and the limit, when the scene is larger than its forces can run.
+Three library scenes show the scale: **Argon × 40,000** (Sandboxes), and **Cu block** (17,969 atoms) and **Si block** (14,585 atoms) under Crystals. Cells per side goes to 20 and the Atoms slider to 80,000; Run is refused, with the reason and the limit, when the scene is larger than its forces can run.
 
 ### Keyboard, screen reader and touch
 
@@ -192,7 +193,8 @@ Every number in the app is one of four things: solved, measured, taken from a pu
 **Estimated**
 
 - Lines and the tally under a published model: Tersoff and Stillinger-Weber have no bond list, so atoms closer than 1.18 times the sum of their covalent radii (Cordero 2008, from measured bond lengths) are drawn joined and counted, for the eye only.
-- Bonds while forces run (Electron clouds + bond rules): valence from the periodic table, bond strengths and lengths from measured radii, electronegativities and melting points. Bonds form, break and swap partners, with energy tracked through each change.
+- Bonds while forces run (Electron clouds + bond rules): valence from the periodic table, bond strengths and lengths from measured radii, electronegativities and melting points, except the bonds the gas scenes are made of, which use measured values: H-H, O-H, C-H, N-H, O=O, N≡N, C=O, C≡O, N=O and C≡N (electronic dissociation energies from the G2 atomization energies in ASE, lengths from the page's measured molecules). Carbon monoxide closes as C≡O; no bond closes a three-membered ring. Bonds form, break and swap partners at the end of a time step, and the energy of each change goes exactly into the motion of the atoms involved, with momentum kept (a new bond between two atoms that meet hands its energy to the nearest third atom within 3 Å, as in a three-body collision); a change the atoms cannot pay for does not happen. Between closed molecules the pair forces are published Lennard-Jones values (OPLS-AA for H, C and Ar; COMPASS for N and O; water keeps the electron-cloud tail and has no hydrogen bond).
+- Thermostat: a gentle Langevin thermostat, friction 2.4e-5 per atomic unit of time (about 1 ps to bring the atoms to the set temperature), so a gas still flies between collisions. A run starts with Maxwell-Boltzmann speeds and no net momentum, for a temperature raised by the share the bonds take (a crystal starts at twice the set temperature and settles to it within a few vibrations). The Collect and Push pens grip the atoms under them with their own friction, so they steer atoms as before.
 - Proton and neutron masses, and the stability verdicts, when the constants are changed.
 
 **Not drawn**
@@ -239,7 +241,7 @@ The pixel figures grow with the view, because a taller view draws the same scene
 
 A still molecule is drawn directly from its sampled points.
 
-`tests/page-sandbox.js` drives Forces from and the worker engine through the page's own controls in Chromium (69 checks): the starting forces of every library scene, the labels and citations, switching forces with the motion kept, the thermostat, every wall setting and 2D in the worker, each pen, an element the model does not cover, the tally and composition chart under Tersoff, pause and resume, Undo, setup codes, changed constants, the three large scenes, the page's own forces and Spark above 6,000 atoms, and the refusal above a limit.
+`tests/page-sandbox.js` drives Forces from and the worker engine through the page's own controls in Chromium (70 checks): the starting forces of every library scene, the labels and citations, switching forces with the motion kept, the thermostat, every wall setting and 2D in the worker, each pen, an element the model does not cover, the tally and composition chart under Tersoff, pause and resume, Undo, setup codes, changed constants, the three large scenes, the page's own forces and Spark above 6,000 atoms, and the refusal above a limit.
 
 | Check | Result |
 |---|---|
@@ -270,7 +272,7 @@ Not measured here: this machine has no GPU, so the 4K picture was drawn by a sof
 node tests/forcefield-accuracy.js    # ff.js against LAMMPS: energies, forces, lattice constants (209 checks)
 node tests/forcefield-md.js          # md.js: energy conservation, thermostat, walls, 2D, worker protocol, Kick, pens, links, speed cap (70 checks)
 node tests/forcefield-browser.js     # md.js against the page's running sandbox, and the worker in Chromium (26 checks)
-node tests/page-sandbox.js           # Forces from and large scenes in the built page (69 checks)
+node tests/page-sandbox.js           # Forces from and large scenes in the built page (70 checks)
 node tools/sandbox-ion-check.js      # rock salt settled in the page under the page's own forces and the OPLS-AA ions
 ```
 
@@ -328,9 +330,9 @@ Not measured here: waiting times on other machines (the estimates under Method c
 - Cube and Molden files are written for restricted solutions in Cartesian basis functions: not for radicals and triplets, and not for def2-SVP or STO-3G beyond calcium, whose d functions are spherical.
 - Quantum forces at every step are limited to small molecules (about 30 basis functions with Hartree-Fock, 24 with a density functional). Larger scenes run with pair forces.
 - Electric forces between ions (the page's own forces) are summed over every pair up to 2,500 ions; in larger scenes and with wrap-around walls they fade out between 12 and 16 A, which makes a salt block settle wider and give off heat when it first runs. The published ion model uses a damped pairwise sum out to 12 A, not an Ewald sum: its forces differ from Ewald forces by about 0.05 eV/A (root mean square) in a warm rock-salt crystal.
-- Published models cover a short list of materials (see Forces from). There is no Tosi-Fumi salt, no atomistic water, no ReaxFF, no CaF2, ZnS or SrTiO3 model; those scenes run on the page's own forces. Tersoff has no forces between graphene sheets or between nanotubes. The Lennard-Jones forces are cut off smoothly at 2.5 sigma, which costs solid argon about 8% of its binding.
+- Published models cover a short list of materials (see Forces from). There is no Tosi-Fumi salt, no atomistic water, no ReaxFF, no CaF2, ZnS, SrTiO3 or caesium chloride model that keeps the lattice; those four crystals are shown as measured structures and Run is refused. Tersoff has no forces between graphene sheets or between nanotubes. The Lennard-Jones forces are cut off smoothly at 2.5 sigma, which costs solid argon about 8% of its binding.
 - Large scenes: one worker on one core, no WebGPU, no pressure control, cubic boxes only. Above 20,000 atoms Undo rebuilds a scene from its recipe instead of restoring every position. Above 6,000 atoms each atom is drawn with a few points, and a click no longer selects single atoms.
-- The Gordon-Kim model behind the page's own forces is approximate for ions: rock salt left to settle comes out about 1% wider than measured (numbers under Forces from, above). Beyond 15 bohr the small remaining overlap energy of two ions is faded into the Coulomb law (it is below 1e-4 hartree there). A cube of CsCl or CaF2 cannot be neutral and have six faces alike; those blocks are cut neutral, with unlike ends, and they do not keep their lattice on these forces: within a picosecond their ions have moved more than 1 A on average.
+- The Gordon-Kim model behind the page's own forces is approximate for ions: rock salt left to settle comes out about 1% wider than measured (numbers under Forces from, above). Beyond 15 bohr the small remaining overlap energy of two ions is faded into the Coulomb law (it is below 1e-4 hartree there). A cube of CsCl or CaF2 cannot be neutral and have six faces alike; those blocks are cut neutral, with unlike ends. No force model here keeps their lattice (on the page's own forces their ions moved more than 1 A on average within a picosecond), so they are shown as measured structures and Run is refused with that reason.
 - Reactions are slow at this scale. Hydrogen and oxygen burn steadily, not explosively.
 
 ## Files

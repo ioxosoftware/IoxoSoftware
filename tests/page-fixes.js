@@ -87,9 +87,10 @@ const IO=require(path.join(__dirname,'..','io.js'))();
   /* 6 */
   { const h=await open(); await h.ck('[data-modetab="crystal"]'); const out={};
     for(const id of ['nacl','cscl','caf2']){ await h.ck('[data-xtal="'+id+'"]'); await h.pg.waitForTimeout(1500); out[id]=await h.pg.evaluate(()=>({q:window.__AT.groups().reduce((t,g)=>t+g.q*g.pos.length,0),n:window.__AT.groups().map(g=>g.pos.length).join('+'),note:document.getElementById('ffNote').textContent}));
-      await h.ck('#simRun'); await h.pg.waitForTimeout(6000); const e=await h.pg.evaluate(()=>{ const A=window.__AT, e=A.energy(); return {T:Math.round(e.T),ep:Math.round(e.ep)}; }); out[id].T=e.T; out[id].ep=e.ep; await h.ck('#simRun'); }
+      await h.ck('#simRun'); await h.pg.waitForTimeout(id==='nacl'?6000:600); const e=await h.pg.evaluate(()=>{ const A=window.__AT, e=A.energy(); return {T:Math.round(e.T),ep:Math.round(e.ep),on:A.SIM.on,status:document.getElementById('simNote').textContent}; }); Object.assign(out[id],e); if(e.on) await h.ck('#simRun'); }
     chk('NaCl block: one unit of net charge at most',Math.abs(out.nacl.q)<=1,JSON.stringify(out.nacl.n)); chk('CsCl block is neutral',out.cscl.q===0,out.cscl.n); chk('CaF2 block is neutral',out.caf2.q===0,out.caf2.n);
-    chk('the three salts are bound on the page\'s own forces (negative interaction energy while running)',out.nacl.ep<0&&out.cscl.ep<0&&out.caf2.ep<0,JSON.stringify({nacl:out.nacl.ep,cscl:out.cscl.ep,caf2:out.caf2.ep}));
+    chk('NaCl is bound on the page\'s own forces (negative interaction energy while running)',out.nacl.ep<0&&out.nacl.on,JSON.stringify({nacl:out.nacl.ep}));
+    chk('CsCl and CaF2: no force model here keeps their lattice, so Run is refused and the status line says why',!out.cscl.on&&!out.caf2.on&&/keeps the caesium chloride lattice/.test(out.cscl.status)&&/keeps the fluorite lattice/.test(out.caf2.status),out.cscl.status+' | '+out.caf2.status);
     chk('the Forces from note states the limits for ions and does not call the model right',/approximate/.test(out.nacl.note)&&/1% wider/.test(out.nacl.note)&&!/Right for/.test(out.nacl.note)&&/whole unit cells/.test(out.caf2.note),out.caf2.note.slice(0,200)); await h.ctx.close(); }
 
   /* 7 */

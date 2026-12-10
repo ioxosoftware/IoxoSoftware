@@ -24,14 +24,14 @@ Run of 2026-12-10 with Node v22.23.5.
 
 | area | checks passed | failed | known failures (FAIL*) | reported only | time (s) |
 |---|---|---|---|---|---|
-| Atoms: radial Kohn-Sham solver in every treatment | 434 | 0 | 0 | 41 | 306 |
-| Molecules: energies, orbital energies and dipoles for every method and basis set | 474 | 0 | 0 | 5 | 91 |
-| Optimised geometries, vibrational frequencies, infrared intensities, thermochemistry | 321 | 0 | 0 | 0 | 163 |
-| Published force fields: energies, forces, crystals and dynamics | 318 | 0 | 0 | 13 | 40 |
+| Atoms: radial Kohn-Sham solver in every treatment | 434 | 0 | 0 | 41 | 294 |
+| Molecules: energies, orbital energies and dipoles for every method and basis set | 474 | 0 | 0 | 5 | 90 |
+| Optimised geometries, vibrational frequencies, infrared intensities, thermochemistry | 321 | 0 | 0 | 0 | 154 |
+| Published force fields: energies, forces, crystals and dynamics | 318 | 0 | 0 | 13 | 39 |
 | Gordon-Kim pair forces: independent re-evaluation, internal consistency, energy conservation | 109 | 0 | 0 | 14 | 3 |
 | Files: parsers and writers against reference readers, round trips | 157 | 0 | 0 | 0 | 2 |
-| Engine scripts from development, run whole (behaviour checks; second writing of the comparisons) | 6 | 0 | 0 | 0 | 158 |
-| Page level: the built page in a browser (rendering, controls, downloads) | 47 | 0 | 0 | 0 | 465 |
+| Engine scripts from development, run whole (behaviour checks; second writing of the comparisons) | 6 | 0 | 0 | 0 | 151 |
+| Page level: the built page in a browser (rendering, controls, downloads) | 47 | 0 | 0 | 0 | 440 |
 | **all** | **1866** | **0** | **0** | **73** | |
 <!-- /generated -->
 
@@ -92,7 +92,7 @@ The same result, table by table, with the row that came closest to its limit:
 | 5. Catalogue: every model carries its citation and limits | 15 | 0 | 0 | 0 | - |
 | 6. Molecular dynamics, thermostat off: the same start integrated here and by LAMMPS | 79 | 0 | 0 | 0 | 39% of its limit: eam-fbd Cu (256 atoms, 200 steps of 2 fs, about 600 K), total energy after the run (eV) (1.1e-6 against <= 2.83e-6) |
 | 7. Energy conservation with the thermostat off, every model | 34 | 0 | 0 | 0 | 95% of its limit: sw-mw water (216 atoms, 2000 steps of 5 fs at 239 K), largest departure from the starting energy (1.9e-3 against <= 2e-3) |
-| 8. Thermostat, units and atom reordering | 6 | 0 | 0 | 0 | 8.0% of its limit: Langevin thermostat, argon, mean temperature over 1,500 steps, target 40 K (1.6e-1 against <= 2e0) |
+| 8. Thermostat, units and atom reordering | 6 | 0 | 0 | 0 | 47% of its limit: Langevin thermostat, argon, mean temperature over 1,500 steps, target 40 K (9.4e-1 against <= 2e0) |
 
 **Gordon-Kim pair forces: independent re-evaluation, internal consistency, energy conservation**
 
@@ -127,9 +127,9 @@ The same result, table by table, with the row that came closest to its limit:
 | table | passed | failed | FAIL* | reported | row closest to its limit |
 |---|---|---|---|---|---|
 | 0. Prerequisites | 3 | 0 | 0 | 0 | - |
-| 1. Sampled atom clouds against exact values (the page's own sampler, 300,000 points; bohr) | 10 | 0 | 0 | 0 | 38% of its limit: H 3d m=2, <r> (1.5e-2 against <= 4e-2) |
-| 2. Pair dynamics in the page (argon box) | 2 | 0 | 0 | 0 | 7.4% of its limit: thermostat off, change of the total energy over 20725 fs (eV); kinetic energy 23.1 eV (1.7e-2 against <= 2.31e-1) |
-| 3. Is what is drawn where the simulation says it is? (screen pixels) | 24 | 0 | 0 | 0 | 75% of its limit: water, running, reading 3, nuclei, worst error (7.5e-1 against <= 1e0) |
+| 1. Sampled atom clouds against exact values (the page's own sampler, 300,000 points; bohr) | 10 | 0 | 0 | 0 | 23% of its limit: H 2p m=1, <cos^2 of the polar angle> (7.0e-4 against <= 3e-3) |
+| 2. Pair dynamics in the page (argon box) | 2 | 0 | 0 | 0 | 4.4% of its limit: 40 argon atoms, thermostat at 300 K, mean temperature over 12 readings (K) (2.0e+0 against <= 4.5e1) |
+| 3. Is what is drawn where the simulation says it is? (screen pixels) | 24 | 0 | 0 | 0 | 75% of its limit: water, running, reading 1, nuclei, worst error (7.5e-1 against <= 1e0) |
 | 4. Feature scripts: every control drives its engine and shows its numbers | 8 | 0 | 0 | 0 | - |
 <!-- /generated -->
 
@@ -794,8 +794,8 @@ What is checked:
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| Langevin thermostat, argon | mean temperature over 1,500 steps, target 40 K | 39.84 | 40.00 | 1.6e-1 | <= 2e0 | pass |
-|  | after the target is changed to 15 K | 14.96 | 15.00 | 4.1e-2 | <= 1e0 | pass |
+| Langevin thermostat, argon | mean temperature over 1,500 steps, target 40 K | 39.06 | 40.00 | 9.4e-1 | <= 2e0 | pass |
+|  | after the target is changed to 15 K | 15.14 | 15.00 | 1.4e-1 | <= 1e0 | pass |
 | atoms reordered in memory against not reordered | largest position difference after 60 steps (A), 7 neighbour-list rebuilds | 3.552714e-15 | 0 | 3.6e-15 | <= 1e-8 | pass |
 |  | total energy (eV) | -55.72520479 | -55.72520479 | 6.4e-14 | <= 1e-8 | pass |
 | copper run in atomic units (as the page calls it) against eV and angstrom | total energy after 50 steps (eV) | -895.7606693 | -895.7606693 | 2.3e-13 | <= 8.96e-7 | pass |
@@ -962,6 +962,36 @@ Every built-in example was audited against a source that can be opened here (a P
 | A27 | UF₆ bond length 1.996 Å | No source for it could be opened here (no package tabulates it; the NIST and PubChem hosts are blocked) | — | unverifiable here; the label is unchanged |
 | A28 | Bonds tile names | A bonded group with the loaded molecule's composition takes that molecule's own formula | — | SF₆ run as separate atoms: "SF₆ ×1"; ferrocene: "Fe(C₅H₅)₂ ×1" |
 
+### Stage B: crystals, sandboxes and force models
+
+Probe scripts for this stage were run on the built page in Chromium (Playwright, software rendering), with a copy of the page that adds an evaluation hook, kept outside the project. Times are simulated picoseconds.
+
+| ID | Example | What was done | Source | Result on the page |
+|---|---|---|---|---|
+| B1 | Thermostat (every sandbox and crystal; `md.js`) | Langevin friction 2.4e-5 per atomic unit of time (about 1 ps) instead of 0.002 (12 fs), in `pairStep` and as the `md.js` default; a run starts with Maxwell-Boltzmann speeds and no net momentum, for a temperature raised by the share bonds take (crystal 2T; molecules (3n + bonds + angles) / 3n); `md.js` `create()` thermalises at T when no velocities are given, from its own random numbers. The Collect and Push pens grip the atoms under them with the old friction (0.002 per au), so they steer as before. Help text: "a gentle Langevin thermostat: about 1 ps". | relaxation time of the gas: audit-sandboxes (mean free time of the argon box about 1 ps) | argon box at 60 K, rms displacement in 1.2 to 1.3 ps: 1.80 and 1.85 Å with the Thermostat on, 2.13 Å off (13% apart; before: 0.30 against 1.78 Å). First frames of H₂ + O₂ (set 1,500 K): 1,477 to 1,615 K; Air (set 300 K): 305 to 329 K over the first 0.08 ps. Collect pen, argon at 300 K, inward movement in 1.2 ps: 4.78 and 4.90 Å before, 5.05 Å now (Thermostat on) and 5.32 Å (off). `tests/forcefield-md.js` speed-cap check now waits 6 ps for the thermostat (64 K) |
+| B2 | Energy of bond changes | Bonds break, gain an order, form and swap at the end of a step, when positions and velocities belong to the same moment; the energy each change releases or takes (`localPE`, now including the switch of an atom's pairs with every other atom) goes exactly into the motion: released energy as equal and opposite impulses solved from the quadratic, along the bond, or for a new bond between two atoms that meet, between the pair and the nearest third atom within 3 Å (a three-body collision); taken energy by scaling velocities about the centre of mass of the atoms involved, or of the whole gas for a concerted swap within the old 1 eV allowance. A change that cannot be paid for is refused; the loan (`SIM.debt`) is gone. Forces are worked out again after a change. Also: the 40% softening of the solved repulsion is reached smoothly over 0.05 eV; the angle term has no clamp at a straight angle; bouncing walls are a smooth spring (10 eV/Å²) instead of a reflection; light atoms above 2,500 K move on 8 au steps instead of 16. All in `md.js` too | conservation of energy and momentum | per bond-changing step, energy before and after: 0 of 85 to 184 steps off by more than 0.001 eV; momentum change below 7e-13 au. Thermostat off after Spark, 10 ps: H₂ + O₂ −3.2e-4 eV per atom (2,830 to 4,310 K), CH₄ + O₂ +5.6e-4 eV per atom (3,410 to 4,500 K) (before: 0.06 to 0.18 eV per atom). Air, 10 ps: 8e-5 eV per atom. The tooltip keeps "energy is conserved" |
+| B3 | Forces between molecules in bond-rule scenes | Two atoms that are not bonded and both have every valence used meet on published Lennard-Jones values (`LJ_PUB`, tables on the electron-cloud grid, followed to 5 eV of repulsion, faded to zero by 18 bohr); an atom with a free valence still meets others on the softened electron-cloud forces, so radicals can react. Water (Steam) keeps the electron-cloud tail. Shown in the rules matrix as "published model" | moltemplate 2.23.0: OPLS-AA (`oplsaa2008.lt`) H type 85, C type 83, Ar type 60; COMPASS (`compass_published.lt`, 9-6) n1n, o1o; each file's own mixing rule, Lorentz-Berthelot across them. COMPASS h1h was not used: its 1.42 Å minimum puts two H₂ molecules 1.3 Å apart. References: Poling LJ in `chemicals` (N₂ 71.4 K, O₂ 106.7 K, H₂ 59.7 K), S22 (`ase.data.s22`) CH₄ dimer 0.023 eV, water dimer 0.218 eV; second virial coefficients from the reference equations of state in CoolProp 7 | best rigid dimers (scan of orientations): H₂-H₂ 0.0052 eV (1.02 times Poling), CH₄-CH₄ 0.0232 (1.01 times S22), O₂-O₂ 0.0135 (1.47 times), **N₂-N₂ 0.0104 eV (1.67 times: outside the ×1.5 asked)**; B2(300 K) N₂ −14.8 against −4.6 cm³/mol, O₂ −22.2 against −15.5 (before: wells 5 to 15 times too deep). The page's tables equal the analytic forms within 6% of the well depth. Water pair on the electron-cloud forces 0.134 eV: the Steam title says "no hydrogen bonds in this model (water pair 0.13 eV, accurate value 0.22 eV)". Air, Thermostat off for 10 ps after 1 ps on: 287 K at the start, mean 289 K, 293 K at the end; molecule centres within 4.5 Å 0.79 to 0.81 against 0.98 for an ideal gas (before: 1.92) |
+| B4 | Bond-rule energies and lengths | `BOND_REF` measured overrides: H-H 4.753/0.741, O-H 5.043/0.957, C-H 4.555/1.087, N-H 4.307/1.012, O=O 5.218/1.208, N≡N 9.908/1.098, C=O 8.440/1.160, C≡O 11.243/1.128, N=O 6.622/1.157, C≡N 9.008/1.156 (eV, Å); the rules matrix says which are measured | De from ASE 3.30 G2 atomization energies (`ase.data.g2_1/g2_2`: −dHf(298) + ZPE + thermal correction), per bond in H₂, H₂O, CH₄, NH₃, O₂, N₂, CO₂, CO, NO, HCN; lengths from the page's molecules (O₂ and NO computed, CCSD(T)); sign of ΔH from `chemicals` Hfg | implied reaction energies equal the ASE values: 2H₂ + O₂ → 2H₂O releases 5.448 eV, CH₄ + 2O₂ → CO₂ + 2H₂O 8.396, N₂ + 3H₂ → 2NH₃ 1.675 (releases, as measured; before −0.27), N₂ + O₂ → 2NO takes 1.882 (endothermic, as measured), 2CO + O₂ → 2CO₂ releases 6.056. In Air during Run: N≡N 1.0975 to 1.0982 Å, O=O 1.2106 to 1.2121 Å |
+| B5 | Unreal products | C-O may reach order 3 (11.243 eV, 1.128 Å); C≡O with nothing else attached leaves neither atom a free valence (`coVal`); a bond that would close a three-membered ring is refused (`shareNb`) | — | Loose atoms 5 ps and CH₄ + O₂ after Spark 10 ps: no three-membered ring, no CO with a free valence at rest. **Not met:** products outside the planned list remain (C₂H₃, C₂H₅, CHO₂, H₂O₃, HO₃, CNO, C₃N ...), and in Loose atoms 4 of 67 carbon atoms were in CO or CO₂ after 5 ps (asked: more than half). With exact energy bookkeeping two atoms that meet only stay bound when a third atom carries the energy away, so the gas (at 3,000 K, about 3,600 to 3,900 K once bonds form) is still mostly radicals after 5 ps: H₂ 59, H₂O 33, OH 25, H 24 |
+| B6 | Tally names | Conventional formulas by composition (`CONV`: NH₃, NH₂, NH, OH, HCN, CH₃OH, H₂CO, HCO, HO₂, H₂O₂, N₂H₄, HNO, N₂O); a group with a free valence carries • | — | 2 ps of Loose atoms: 83 names, none of "HO", "H₃N", "CHN"; "OH•" shown |
+| B7 | Rules matrix wording | Prose: "the weak force between two atoms that are not bonded"; the selected cell gives the published well where it applies, then every bond order the pair may form with its energy, length and "measured" or "estimated", and that the solved repulsion is softened to 40% | — | H with O in H₂ + O₂: "published model (OPLS-AA and COMPASS, mixed): well −0.00210 eV at 3.14 Å … plus a bond: single 5.04 eV at 0.957 Å (measured)" |
+| B8 | Electron-cloud well errors | Forces-from note: "ion-pair wells come out 5 to 16% shallower than accurate calculations, and noble-gas wells 60 to 110% deeper than the published Lennard-Jones values"; `gk.js` `summary()` takes the minimum of the interpolated curve (golden-section search) | CCSD(T)/def2-TZVPPD ion pairs (audit-sandboxes); OPLS-AA noble gases in `ff.js` | Xe-Xe 0.0394 eV at 4.05 Å; Ar-Ar 0.0166 at 3.73 (OPLS 0.0101, +64%), Ne 0.00555 (+86%), Kr 0.0228 (+66%), Xe (+110%) |
+| B9 | CsCl | Display only: `simWhy()` gives "forces not offered: no force model in this page keeps the caesium chloride lattice (the structure shown is the measured one)"; the hidden sentence in the Forces-from note is gone | audit-crystals: falls apart at 300 K on every model here (real crystal solid to 919 K, `chemicals`) | Run refused, reason on the status line; Cs⁺ 27 · Cl⁻ 27, a = 4.123 Å |
+| B10 | CaF₂ | Display only, "… keeps the fluorite lattice" | as B9 (real crystal solid to 1,691 K) | Run refused; Ca²⁺ 108 · F⁻ 216, a = 5.463 Å |
+| B11 | ZnS, SrTiO₃ | Every crystal of more than one kind of atom is cut to whole unit cells (rock salt keeps its closed block); display only, "… describes zinc sulfide" / "… strontium titanate" | audit-crystals: ZnS shrank 20% in volume, SrTiO₃ lost its perovskite order | Zn 108 : S 108; Sr 27 : Ti 27 : O 81; Run refused; a unchanged |
+| B12 | CrMnFeCoNi | Equal numbers of each metal, placed at random | — | over 10 loads: Cr 20.12, Mn 19.94, Fe 19.94, Co 19.88, Ni 20.12% |
+| B13 | Diamond, Si, Si block | Sites with fewer than two neighbours at √3 a/4 are dropped, again until none is left (`trimSites`) | — | diamond and Si 280 → 248 atoms, Si block 14,725 → 14,585; fewest neighbours at load 2 |
+| B14 | Melting ticks | Tick reads "bulk crystal melts 1,074 K · measured" (per crystal); title: the measured melting point of a large crystal, the block is n atoms on model forces and a small cluster loosens below the bulk value, as real nanoclusters do; the Cu block adds that melting starts at the surface and takes far longer than a few picoseconds | melting points as before (`chemicals`, mendeleev) | all ticks start "bulk crystal melts" |
+| B15 | Graphene, nanotube | Tersoff note adds "Its graphene and nanotube bonds settle at 1.46 Å, 3% longer than the measured 1.42 Å (checked in LAMMPS)"; the sheet's edge atoms with one neighbour are dropped | LAMMPS SiC_1989.tersoff graphene 1.4605 Å; xrayutilities HOPG 1.4210 Å (audit-crystals) | sheet 96 → 82 atoms, every atom has two or more neighbours within 1.6 Å |
+| B16 | Air | 78 N₂ : 21 O₂ : 1 Ar (new "ar" template); title "Air · 78 % nitrogen, 21 % oxygen and 1 % argon, compressed about 105 times, at 300 K" | composition: IAPWS-04 dry air in `chemicals` (0.7812, 0.2095, 0.0093); 40.63 mol/m³ at 300 K and 1 atm (Lemmon 2000, `chemicals`) | 236 N₂, 63 O₂, 3 Ar (78.1, 20.9, 1.0%); 4,264 mol/m³ = 104.9 times; first 0.08 ps at 305 to 329 K; B3's Air criterion met |
+| B17 | Steam | 700 K; title "Steam · water molecules at 700 K, about 250 atmospheres (above the critical point) · no hydrogen bonds in this model (water pair 0.13 eV, accurate value 0.22 eV)" | IAPWS-95 in `chemicals`: 250.0 atm at 700 K and 128.2 kg/m³; critical point 647.1 K, 217.8 atm | 700 K at load; after 8.1 ps at 726 K: H₂O ×200 |
+| B18 | Box titles | Pressures and densities stated (n k T for the box as loaded; Steam from IAPWS-95): H₂ + O₂ about 830 atm, CH₄ + O₂ about 440, Loose atoms about 2,700, N₂ + H₂ about 1,100 ("too hot for ammonia to last, as in reality"), Copper vapour about 2,200 times atmospheric (supersaturated), Iron + O₂ "iron vapour … condenses at once", Salt vapour and Ion soup "ions set apart (real salt vapour is already paired)", Argon about 0.6 g/cm³ and Argon × 40,000 about 0.7 g/cm³ at 60 K "below its 84 K freezing point" | ideal gas from the loaded box (script: atoms, molecules, edge, mass); `chemicals`: argon melts 83.8 K, copper boils 2,833 K, iron 3,134 K; ΔG(2,000 K) of N₂ + 3H₂ → 2NH₃ +305 kJ (Hfg, S0g) | recomputed from boxLoad: 827.6, 441.4, 2,691.5, 1,103.5 atm; copper 2,243 atm; argon 0.599 and 0.679 g/cm³; every stated figure within 10% |
+| B19 | Noble mix | No change beyond B1 and B2 | `chemicals`: Ne boils 27 K, Ar 87 K, Kr freezes 116 K, Xe 161 K | at 90 K after 69.7 ps: neighbours within 4.5 Å Ar 5.92, Kr 6.47, Xe 6.39, Ne 3.45 |
+| B20 | Carbon vapour | Temperature slider to 6,000 K; at or above 5,000 K Tersoff runs on a quarter of its step (a half step left a drift of 4e-3 eV per atom) | — | slider shows 5,000 at load; Thermostat off for 2 ps (10,000 to 17,000 K: the vapour condenses and heats itself): −5.7e-4 eV per atom (quarter step), against 4.3e-3 (half step) |
+| B21 | Iron + O₂ | Covered by B18; Fe-O stays estimated | — | — |
+
+Not done as planned in this stage: B3's N₂-N₂ well (1.67 times Poling's value; no other published per-atom nitrogen value is reachable here), and B5's product list and carbon fraction (above). Both are stated here; the page labels the bond rules "estimated" and the matrix names the published values it uses.
+
 ## Files
 
 Engine: `io.js`. Readers for XYZ and extended XYZ, PDB, mmCIF, CIF, MOL and SDF (V2000 and V3000), LAMMPS data, Gaussian cube and the scene record; writers for the same formats plus Molden and CSV.
@@ -1081,12 +1111,12 @@ The engineers' own test scripts are run whole as a second writing of the compari
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 35 s) | exit 0 | none | exact | pass |
-| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 48 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 39 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 47 s) | exit 0 | none | exact | pass |
 | node tests/io-test.js | io.js against reference readers | 126 of 126 checks pass   (reference versions:  (exit 0, 4 s) | exit 0 | none | exact | pass |
-| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 80 s) | exit 0 | none | exact | pass |
-| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 39 s) | exit 0 | none | exact | pass |
-| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 158 s) | exit 0 | none | exact | pass |
+| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 73 s) | exit 0 | none | exact | pass |
+| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 38 s) | exit 0 | none | exact | pass |
+| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 151 s) | exit 0 | none | exact | pass |
 <!-- /generated -->
 
 ## Page level
@@ -1106,65 +1136,65 @@ The built page in headless Chromium. Three questions: is the sampled cloud the r
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| H 1s | <r> | 1.501 | 1.500 | 1.0e-3 | <= 1e-2 | pass |
-|  | <r^2> | 3.003 | 3.000 | 3.0e-3 | <= 4e-2 | pass |
+| H 1s | <r> | 1.500 | 1.500 | 0 | <= 1e-2 | pass |
+|  | <r^2> | 3.001 | 3.000 | 1.0e-3 | <= 4e-2 | pass |
 |  | share of points inside 1 bohr (%), exact 1 - 5/e^2 | 32.35 | 32.33 | 1.8e-2 | <= 3e-1 | pass |
-| H 2p m=0 | <r> | 4.999 | 5.000 | 1.0e-3 | <= 2e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.5999 | 0.6000 | 1.0e-4 | <= 3e-3 | pass |
-| H 2p m=1 | <r> | 5.004 | 5.000 | 4.0e-3 | <= 2e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.2008 | 0.2000 | 8.0e-4 | <= 3e-3 | pass |
-| H 3d m=2 | <r> | 10.515 | 10.500 | 1.5e-2 | <= 4e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.1429 | 0.1429 | 4.3e-5 | <= 3e-3 | pass |
-| Fe, all 26 electrons | <r> | 0.8485 | 0.8492 | 7.0e-4 | <= 4e-3 | pass |
+| H 2p m=0 | <r> | 5.004 | 5.000 | 4.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.6004 | 0.6000 | 4.0e-4 | <= 3e-3 | pass |
+| H 2p m=1 | <r> | 4.999 | 5.000 | 1.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.2007 | 0.2000 | 7.0e-4 | <= 3e-3 | pass |
+| H 3d m=2 | <r> | 10.501 | 10.500 | 1.0e-3 | <= 4e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.1427 | 0.1429 | 1.6e-4 | <= 3e-3 | pass |
+| Fe, all 26 electrons | <r> | 0.8492 | 0.8492 | 0 | <= 4e-3 | pass |
 
 *2. Pair dynamics in the page (argon box)* Reference: the thermostat target; conservation of energy.
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 303 | 300 | 3.0e+0 | <= 4.5e1 | pass |
-| thermostat off | change of the total energy over 20725 fs (eV); kinetic energy 23.1 eV | 13.491 | 13.474 | 1.7e-2 | <= 2.31e-1 | pass |
+| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 302 | 300 | 2.0e+0 | <= 4.5e1 | pass |
+| thermostat off | change of the total energy over 20899 fs (eV); kinetic energy 23.9 eV | 13.946 | 13.945 | 1.0e-3 | <= 2.39e-1 | pass |
 
 *3. Is what is drawn where the simulation says it is? (screen pixels)* Reference: positions projected by the page's own camera, compared with the centroids of what WebGL actually drew (framebuffer read back).
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| running argon box, nuclei, reading 1 | median error (100 atoms, 99 separate dots) | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
-| running argon box, nuclei, reading 2 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
-| running argon box, nuclei, reading 3 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+| running argon box, nuclei, reading 1 | median error (100 atoms, 99 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
 |  | 90th percentile | 0.75 | 0.00 | 7.5e-1 | <= 1.5e0 | pass |
-| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.65 | 0.00 | 6.5e-1 | <= 2e0 | pass |
-| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.69 | 0.00 | 6.9e-1 | <= 2e0 | pass |
+| running argon box, nuclei, reading 2 | median error (100 atoms, 99 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.76 | 0.00 | 7.6e-1 | <= 1.5e0 | pass |
+| running argon box, nuclei, reading 3 | median error (100 atoms, 99 separate dots) | 0.70 | 0.00 | 7.0e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
+| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.67 | 0.00 | 6.7e-1 | <= 2e0 | pass |
+| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.63 | 0.00 | 6.3e-1 | <= 2e0 | pass |
 | running copper crystal | nuclei, median error | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
 |  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
-| water, still | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 3.53 | 0.00 | 3.5e+0 | <= 6e0 | pass |
+| water, still | nuclei, worst error | 0.69 | 0.00 | 6.9e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.25 | 0.00 | 3.3e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 706 of 765 | below 765 | none | exact | pass |
+| water, running, reading 1 | nuclei, worst error | 0.75 | 0.00 | 7.5e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 0.93 | 0.00 | 9.3e-1 | <= 6e0 | pass |
 |  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running, reading 1 | nuclei, worst error | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 0.94 | 0.00 | 9.4e-1 | <= 6e0 | pass |
+| water, running, reading 2 | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 0.92 | 0.00 | 9.2e-1 | <= 6e0 | pass |
 |  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running, reading 2 | nuclei, worst error | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 0.96 | 0.00 | 9.6e-1 | <= 6e0 | pass |
+| water, running, reading 3 | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 0.95 | 0.00 | 9.5e-1 | <= 6e0 | pass |
 |  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running, reading 3 | nuclei, worst error | 0.75 | 0.00 | 7.5e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 1.00 | 0.00 | 1.0e+0 | <= 6e0 | pass |
-|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.0 | 0.0 | 1.0e+0 | <= 4e0 | pass |
+| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.1 | 0.0 | 1.1e+0 | <= 4e0 | pass |
 | console | errors and WebGL warnings during the script | none | none | none | exact | pass |
 
 *4. Feature scripts: every control drives its engine and shows its numbers* Reference: each script compares the page with the engines in Node and with the reference files; exit code and closing lines.
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| node tests/page-io.js | Import and Export through the page's controls; downloaded files read back | 60 of 60 checks pass (exit 0, 90 s) | exit 0 | none | exact | pass |
-| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 76 s) | exit 0 | none | exact | pass |
-| node tests/page-sandbox.js | Forces from: published force fields, the worker engine, large scenes | 69 of 69 checks pass (exit 0, 73 s) | exit 0 | none | exact | pass |
+| node tests/page-io.js | Import and Export through the page's controls; downloaded files read back | 60 of 60 checks pass (exit 0, 86 s) | exit 0 | none | exact | pass |
+| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 68 s) | exit 0 | none | exact | pass |
+| node tests/page-sandbox.js | Forces from: published force fields, the worker engine, large scenes | 70 of 70 checks pass (exit 0, 74 s) | exit 0 | none | exact | pass |
 | node tests/forcefield-browser.js | md.js in the page: same numbers as Node and as the page's own loop; worker stays responsive | all passed (exit 0, 26 s) | exit 0 | none | exact | pass |
 | node tests/molchem-browser.js | the general molecule engine in a Web Worker as the page builds it | ALL PASSED (exit 0, 3 s) | exit 0 | none | exact | pass |
-| node tests/molopt-browser.js | optimisation and vibration jobs in a Web Worker | ALL PASSED (exit 0, 5 s) | exit 0 | none | exact | pass |
-| node tests/page-classroom.js | Classroom: every lesson loads its scene and steps through its instructions | checks passed: 124 failed: 0 (exit 0, 24 s) | exit 0 | none | exact | pass |
-| node tests/page-fixes.js | defects found in the final review: nothing loaded from the network, interrupted calculations, damaged files, lessons and their documents, neutral salt blocks, PDB atom names, the laptop layout | 64 of 64 checks pass (exit 0, 127 s) | exit 0 | none | exact | pass |
+| node tests/molopt-browser.js | optimisation and vibration jobs in a Web Worker | ALL PASSED (exit 0, 4 s) | exit 0 | none | exact | pass |
+| node tests/page-classroom.js | Classroom: every lesson loads its scene and steps through its instructions | checks passed: 124 failed: 0 (exit 0, 25 s) | exit 0 | none | exact | pass |
+| node tests/page-fixes.js | defects found in the final review: nothing loaded from the network, interrupted calculations, damaged files, lessons and their documents, neutral salt blocks, PDB atom names, the laptop layout | 65 of 65 checks pass (exit 0, 114 s) | exit 0 | none | exact | pass |
 <!-- /generated -->
 
 Limits of this area:
@@ -1191,7 +1221,7 @@ The slope stored at the first and last table point was a one-sided difference, s
 
 ### A third thing found while fixing these: charged crystal blocks
 
-The page built every crystal as a closed block, with the sites on its far faces included. For rock salt that gives 172 ions of one kind and 171 of the other. For caesium chloride it gave 64 Cs⁺ against 27 Cl⁻ (a net charge of +37) and for fluorite 172 Ca²⁺ against 216 F⁻ (+128): blocks that fly apart under any correct force, which is what the CaF₂ scene did. A block of an ionic crystal whose closed form would carry more than one unit of charge is now cut to whole unit cells, which are neutral (27 + 27 and 108 + 216). A cube of either lattice cannot be neutral and have six faces alike, so the opposite faces of these two blocks end in different ions; the page says so in the note under Forces from. Neutral, the two blocks are bound, but they do not keep their lattice on these forces: run in the page at 300 K, the ions of the CsCl block had moved 1.2 Å on average after 1.3 ps and those of the CaF₂ block 1.8 Å after 1.0 ps, against 0.3 Å for rock salt, which stays a crystal. The note says that too. `tests/page-fixes.js` checks the charges and that the three salt blocks are bound.
+The page built every crystal as a closed block, with the sites on its far faces included. For rock salt that gives 172 ions of one kind and 171 of the other. For caesium chloride it gave 64 Cs⁺ against 27 Cl⁻ (a net charge of +37) and for fluorite 172 Ca²⁺ against 216 F⁻ (+128): blocks that fly apart under any correct force, which is what the CaF₂ scene did. A block of an ionic crystal whose closed form would carry more than one unit of charge is now cut to whole unit cells, which are neutral (27 + 27 and 108 + 216). A cube of either lattice cannot be neutral and have six faces alike, so the opposite faces of these two blocks end in different ions; the page says so in the note under Forces from. Neutral, the two blocks are bound, but they do not keep their lattice on these forces: run in the page at 300 K, the ions of the CsCl block had moved 1.2 Å on average after 1.3 ps and those of the CaF₂ block 1.8 Å after 1.0 ps, against 0.3 Å for rock salt, which stays a crystal. Since the accuracy revision (B9, B10) the page shows these two as measured structures only and refuses Run, saying why on the status line. `tests/page-fixes.js` checks the charges, that rock salt is bound while it runs, and that Run is refused for the other two.
 
 ## Limits of the engines recorded by this suite
 

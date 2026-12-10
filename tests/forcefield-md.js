@@ -77,10 +77,10 @@ head("3. Walls, flat (2D) mode, held atom");
 function gas(n,L,seed){ const R=MD.rng(seed), x=new Float64Array(n*3); let m=0; while(m<n){ const p=[(R.u()-0.5)*L*0.9,(R.u()-0.5)*L*0.9,(R.u()-0.5)*L*0.9]; let ok=true; for(let j=0;j<m&&ok;j++){ const d=Math.hypot(p[0]-x[j*3],p[1]-x[j*3+1],p[2]-x[j*3+2]); if(d<3.6) ok=false; } if(ok){ x.set(p,m*3); m++; } } return x; }
 { const n=300, L=44, x=gas(n,L,5), pot=FF.create("lj-opls",{species:["Ar"]}), type=new Int32Array(n);
   let sim=MD.create({pot,n,x,type,box:{L,wall:"bounce"},dt:fsToTu(4),T:300,io:"native",seed:2}); sim.thermalise(300); const e0=sim.etot; let out=0, w=0;
-  for(let k=0;k<1500;k++){ sim.step(1); w=Math.max(w,Math.abs(sim.etot-e0)); } const p=sim.positions(); for(let i=0;i<n*3;i++) if(Math.abs(p[i])>L/2+1e-9) out++;
-  row("bounce, cube","atoms outside the box after 1500 steps",String(out),"0",out===0); row("","energy wander per atom / kT",(w/n/(KB*sim.temp)).toExponential(1),"<= 2e-3",w/n/(KB*sim.temp)<=2e-3);
+  for(let k=0;k<1500;k++){ sim.step(1); w=Math.max(w,Math.abs(sim.etot-e0)); } const p=sim.positions(); let past=0; for(let i=0;i<n*3;i++){ if(Math.abs(p[i])>L/2+0.5) out++; past=Math.max(past,Math.abs(p[i])-L/2); }
+  row("bounce, cube (smooth wall, 10 eV/A^2)","atoms more than 0.5 A past the wall after 1500 steps; furthest past it (A)",out+"; "+past.toFixed(3),"0",out===0); row("","energy wander per atom / kT",(w/n/(KB*sim.temp)).toExponential(1),"<= 2e-3",w/n/(KB*sim.temp)<=2e-3);
   sim=MD.create({pot,n,x,type,box:{L,wall:"bounce",shape:"round"},dt:fsToTu(4),T:300,io:"native",seed:2}); sim.thermalise(300); sim.step(1500); const q=sim.positions(); let rmax=0; for(let i=0;i<n;i++) rmax=Math.max(rmax,Math.hypot(q[i*3],q[i*3+1],q[i*3+2]));
-  row("bounce, sphere","largest distance from the centre / wall radius",(rmax/(L/2*1.24)).toFixed(4),"<= 1",rmax<=L/2*1.24*(1+1e-9));
+  row("bounce, sphere (smooth wall)","largest distance past the wall radius (A)",(rmax-L/2*1.24).toFixed(3),"<= 0.5",rmax<=L/2*1.24+0.5);
   sim=MD.create({pot,n,x,type,box:{L,wall:"wrap"},dt:fsToTu(4),T:300,io:"native",seed:2}); sim.thermalise(300); sim.step(1500); const r=sim.positions(); out=0; for(let i=0;i<n*3;i++) if(Math.abs(r[i])>L/2+1e-9) out++;
   row("wrap around","atoms outside the box after 1500 steps",String(out),"0",out===0);
   sim=MD.create({pot,n,x,type,box:{L,wall:"none"},dt:fsToTu(4),T:300,io:"native",seed:2}); sim.thermalise(300); sim.step(500); const v=sim.velocities(); let px=0; for(let i=0;i<n;i++) px+=v[i*3]; row("no walls","total momentum along x (per atom, A/tu)",(px/n).toExponential(1),"<= 1e-12",Math.abs(px/n)<=1e-12);
@@ -126,7 +126,7 @@ head("4b. Kick, Heat and Cool pens, near-neighbour links, speed cap");
   const mk=dmax=>MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x,type:s.type,box:{L:s.L,wall:"wrap"},dt:fsToTu(2),T:60,thermo:true,io:"native",seed:9,dmax});
   const c=mk(0.4); let far=0, prev=c.positions(); for(let k=0;k<200;k++){ c.step(1); const now=c.positions(); for(let i=0;i<s.n;i++){ let d=0; for(let q=0;q<3;q++){ let e=Math.abs(now[i*3+q]-prev[i*3+q]); if(e>s.L[q]/2) e=Math.abs(e-s.L[q]); d+=e*e; } far=Math.max(far,Math.sqrt(d)); } prev=now; }
   row("speed cap (dmax 0.4 A), two atoms started 0.9 A apart","furthest any atom moved in one step (A); atoms slowed",far.toFixed(3)+"; "+c.limited,"<= 0.4; > 0",far<=0.4+1e-9&&c.limited>0);
-  row("","temperature after 200 steps with the thermostat at 60 K",c.temp.toFixed(0)+" K","finite, < 200",isFinite(c.temp)&&c.temp<200);
+  c.step(2800); row("","temperature after 6 ps with the thermostat at 60 K (friction about 1 per ps)",c.temp.toFixed(0)+" K","finite, < 200",isFinite(c.temp)&&c.temp<200);
   const u=mk(0.4), w=MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x:s.x,type:s.type,box:{L:s.L,wall:"wrap"},dt:fsToTu(2),T:60,thermo:true,io:"native",seed:9,dmax:0.4}), z=MD.create({pot:FF.create("lj-opls",{species:["Ar"]}),n:s.n,x:s.x,type:s.type,box:{L:s.L,wall:"wrap"},dt:fsToTu(2),T:60,thermo:true,io:"native",seed:9});
   w.step(100); z.step(100); row("speed cap on a sensible start","atoms slowed, and energy against the same run without the cap (eV)",w.limited+", "+Math.abs(w.etot-z.etot).toExponential(1),"0, 0",w.limited===0&&w.etot===z.etot); }
 

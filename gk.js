@@ -47,8 +47,11 @@ function pairEngine(){
     out[1]=-((6*t2-6*t)*e0+(3*t2-4*t+1)*m0+(-6*t2+6*t)*e1+(3*t2-2*t)*m1)/d; }
   /* one-line summary of a pair: well depth and where, or how strongly it repels */
   function summary(T){ let k0=0; for(let k=0;k<NT;k++) if(T.E[k]<T.E[k0]) k0=k;
-    if(T.E[k0]<-1e-6&&k0>0) return {e:T.E[k0],r:RMIN*Math.exp(k0*DL)};
+    if(T.E[k0]<-1e-6&&k0>0){ const o=[0,0], f=r=>{ evalPair(T,r,o); return o[0]; };      // the minimum of the interpolated curve, not the nearest table point (golden-section search)
+      let a=RMIN*Math.exp((k0-1)*DL), b=RMIN*Math.exp(Math.min(NT-1,k0+1)*DL); const g=(Math.sqrt(5)-1)/2; let c=b-g*(b-a), d=a+g*(b-a), fc=f(c), fd=f(d);
+      for(let it=0;it<60;it++){ if(fc<fd){ b=d; d=c; fd=fc; c=b-g*(b-a); fc=f(c); } else{ a=c; c=d; fc=fd; d=a+g*(b-a); fd=f(d); } }
+      const r=(a+b)/2; return {e:Math.min(f(r),T.E[k0]),r}; }
     const o=[0,0]; evalPair(T,6,o); return {e:o[0],r:6}; }
-  return {table,evalPair,prep,summary,RMIN,RMAX,RFADE};
+  return {table,evalPair,prep,summary,RMIN,RMAX,RFADE,NT};
 }
 if(typeof module!=="undefined") module.exports=pairEngine;

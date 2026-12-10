@@ -24,7 +24,7 @@ function row(name,what,got,limit,ok){ if(!ok) fails++; rows.push(pad(name,22)+pa
       /* wait for a frame in which no bond changed, so the forces on show belong to the bonds on show */
       let prev=bonds().join(), tries=0; for(;;){ await new Promise(r=>requestAnimationFrame(r)); const now=bonds().join(); if(now===prev||++tries>300) break; prev=now; }
       const n=SIM.atoms.length, ns=SIM.ns, X=SIM.X.slice(), F=SIM.F.slice(), epot=SIM.epot, bl=bonds(), FF=ffLib(), MD=mdEngine(FF);
-      const o={ns,tabs:SIM.tabs.map(t=>({E:t.E,F:t.F,qq:t.qq})),mul:SIM.mul,RMIN:A.PAIR.RMIN,RMAX:A.PAIR.RMAX,rc:SIM.rc};
+      const o={ns,tabs:SIM.tabs.map(t=>({E:t.E,F:t.F,qq:t.qq})),mul:SIM.mul,RMIN:A.PAIR.RMIN,RMAX:A.PAIR.RMAX,rc:SIM.rc,lj:SIM.lj?SIM.lj.map(t=>t?{E:t.E,F:t.F,qq:0}:null):null};      // the published Lennard-Jones tables between closed molecules, as the page passes them
       if(SIM.chem) o.chem={val:SIM.sps.map(s=>s.chem.val),ang:SIM.sps.map(s=>s.chem.ang),metal:SIM.sps.map(s=>s.chem.metal),Z:SIM.sps.map(s=>s.Z),pc:SIM.pc}, o.bonds=Int32Array.from(bl), o.val=SIM.val.slice();
       const sim=MD.create({pot:MD.gk(o),n,x:X,type:SIM.si,mass:SIM.M,box:{L:SIM.box.L,wall:S.wall,shape:S.border,flat:SIM.flat},dt:16,T:S.temp,seed:1});
       const G=sim.forcesOut(); let d=0, fm=0; for(let i=0;i<n*3;i++){ d=Math.max(d,Math.abs(G[i]-F[i])); fm=Math.max(fm,Math.abs(F[i])); }

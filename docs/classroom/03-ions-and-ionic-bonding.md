@@ -24,7 +24,7 @@ Electron configurations (lesson 1); metals lose electrons and non-metals gain th
 | Configurations, radii and ⟨r⟩ of atoms and ions | solved here |
 | The lattice constant a = 5.64 Å and where the ions start | measured |
 | The force between two ions (Interaction rules) | solved here from the two ions' electron clouds (the status line reads "electron-cloud forces (solved here)") |
-| "melts 1,074 K" on the Temperature slider | measured |
+| "bulk crystal melts 1,074 K" on the Temperature slider | measured |
 | Moved from lattice | computed from the running simulation |
 
 ## Activity
@@ -82,7 +82,7 @@ Recorded values:
 
 ## Extension tasks
 
-- **Another lattice.** Load **CsCl** (each ion has eight neighbours) and **CaF₂** (in the endless crystal, two fluorides for each calcium). The Atoms tile counts the ions in the block on screen: 27 Cs⁺ and 27 Cl⁻; 108 Ca²⁺ and 216 F⁻. These two blocks are cut to whole unit cells so that they carry no net charge, which means their opposite faces end in different ions. Use them to look at the two lattices, not to run them: on the page's forces they do not keep their lattice (press Run and watch **Moved from lattice** climb past 1 Å within a picosecond), and the note under **Forces from** says so. The NaCl block is cut with all six faces alike, so it has one ion more of one kind (172 and 171). Why can a cube of rock salt have six equal faces and be almost neutral, while a cube of fluorite cannot?
+- **Another lattice.** Load **CsCl** (each ion has eight neighbours) and **CaF₂** (in the endless crystal, two fluorides for each calcium). The Atoms tile counts the ions in the block on screen: 27 Cs⁺ and 27 Cl⁻; 108 Ca²⁺ and 216 F⁻. These two blocks are cut to whole unit cells so that they carry no net charge, which means their opposite faces end in different ions. Use them to look at the two lattices: no force model in the page keeps them, so Run is refused and the status line under the view says why. The NaCl block is cut with all six faces alike, so it has one ion more of one kind (172 and 171). Why can a cube of rock salt have six equal faces and be almost neutral, while a cube of fluorite cannot?
 - **Ions in a gas.** Under Tours play **Salt crystallises**: a hot vapour of ions cools and finds the alternating pattern by itself.
 - **A published model for comparison.** With NaCl loaded, open **World and physics › Forces from** and choose "Published model · Ions: Lennard-Jones + Coulomb (OPLS-AA)". Read the note under it: what was this model fitted for, and why is it not the default?
 - **Other families.** Atoms side by side › **Halide ions** and **Fe · Fe²⁺ · Fe³⁺**: compare sizes along each row.
