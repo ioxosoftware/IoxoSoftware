@@ -331,7 +331,7 @@ textarea.field{display:block;width:100%;height:76px;padding:var(--sp-3) var(--sp
 .caphead{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2) var(--sp-3)}      /* the tour's name and step on the left, its buttons on the right; the caption has the full width below */
 .cap small{display:block;flex:1 1 auto;min-width:0;font-size:var(--fs-1);color:var(--accent)}
 .capbtns{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
-.cap p{margin:0;font-family:var(--sans);font-size:var(--fs-4);line-height:1.3;color:var(--text);min-height:2.6em;max-height:3.9em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.cap p{margin:0;font-family:var(--sans);font-size:var(--fs-4);line-height:1.3;color:var(--text);min-height:2.6em}      /* never cut short: the live reading at its end is the evidence for the caption */
 .cap u{display:block;padding:var(--sp-2) 0;cursor:pointer;text-decoration:none;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
 .cap u i{display:block;height:2px;background:var(--accent);width:0}
 .les-look{outline:2px solid var(--accent);outline-offset:-2px}      /* the section a lesson step names, outlined for a moment */
@@ -694,7 +694,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <div class="sel-info" id="matSel"></div>
             <div class="ctl mt"><label class="label" for="god">Strength ×</label><input type="range" id="god" min="-3" max="3" step="0.1" value="1"><output id="godOut"></output></div>
             <div class="row"><button class="btn" id="godRandom" title="Randomise rules · give every pair a random strength">Randomise rules</button><button class="btn" id="godReset" title="Reset rules · every pair back to its solved strength">Reset rules</button></div>
-            <p class="prose">Each cell is the weak force between two atoms that are not bonded: solved from their electron clouds or, between atoms of closed molecules in a scene run on the bond rules, a published Lennard-Jones value. With Reactions on, a pair that can bond also has a bond, estimated or measured, which the selected cell lists. <span class="tapw">Click</span> a cell, then change its strength to see what different rules would do; a negative value turns attraction into repulsion.</p>
+            <p class="prose">Each cell is the force between two atoms that are not bonded (weak between neutral atoms, strong between ions): solved from their electron clouds or, between atoms of closed molecules in a scene run on the bond rules, a published Lennard-Jones value. With Reactions on, a pair that can bond also has a bond, estimated or measured, which the selected cell lists. <span class="tapw">Click</span> a cell, then change its strength to see what different rules would do; a negative value turns attraction into repulsion.</p>
           </div>
         </div></div>
       </section>
@@ -872,7 +872,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Rotational symmetry number</b>: in how many ways the molecule can be turned so that it looks the same (2 for water, 12 for methane). It enters the entropy.</li>
             <li><b>Sigma</b> (σ): in the Lennard-Jones model, the distance at which two atoms neither attract nor repel; roughly one atomic diameter.</li>
             <li><b>Ewald sum</b>: the standard way of adding up electric forces between ions out to any distance in a repeating box. Not used here; the notes under Forces from say what is used.</li>
-            <li><b>Thermostat</b>: a gentle Langevin thermostat: about 1 ps to bring the atoms to the temperature you set.</li>
+            <li><b>Thermostat</b>: a gentle Langevin thermostat: about 1 ps to bring the atoms to the temperature you set. A crystal, or a molecule run as separate atoms, first settles for one picosecond under a firm thermostat (about 12 fs), which takes away the heat released as the atoms move from the loaded shape onto the force model's own; the Temperature tile reads "settling" meanwhile.</li>
             <li><b>PySCF, GPAW, LAMMPS, SciPy</b>: independent, widely used research programs. "Checked against" one of them means the same model was computed there and the numbers compared; VALIDATION.md in the source lists every comparison.</li>
             <li><b>hartree, bohr</b>: the atomic units of energy and length: 27.2 eV and 0.529 Å. <b>Å</b>: ångström, a ten-billionth of a metre. <b>fs, ps</b>: femtosecond and picosecond, 10⁻¹⁵ and 10⁻¹² s.</li>
           </ul>
@@ -882,7 +882,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <ul class="prose">
             <li><b>The mode row</b> chooses what the left column lists. Click an entry to load a scene, or in Tours to play a simulation. The scene table below it lists the atoms; the Element picker changes the selected one, shows one atom alone in Atom mode, and with the Add pen chooses what the pen drops.</li>
             <li><b>The top bar</b> names the scene and shows four tiles. The tiles change with the kind of scene. Click or tap a tile, or press Enter on it, to open a note under the bar that says in plain words what the number means and where it comes from.</li>
-            <li><b>Run</b> under the view lets the atoms move; Space does the same. Pause holds them exactly where they are, and Run carries on with the clock, the energy trace and the heat kept (a molecule on quantum forces starts again from rest). A library molecule at its library shape is first moved to the resting shape of the method that moves it, and starts with random velocities for the set temperature: a measured shape is not the method's own resting shape, and starting from it would turn the difference in energy into heat. The status line gives both bond lengths. If the method's solution jumps between two states from one step to the next, the run stops and says so. Temperature and the Thermostat sit beside it. The bar is hidden where forces cannot run: a single atom and Life structures.</li>
+            <li><b>Run</b> under the view lets the atoms move; Space does the same. Pause holds them exactly where they are, and Run carries on with the clock, the energy trace and the heat kept (a molecule on quantum forces starts again from rest). A library molecule at its library shape is first moved to the resting shape of the method that moves it, and starts with random velocities for the set temperature: the library shape (measured or computed) is not the method's own resting shape, and starting from it would turn the difference in energy into heat. The status line gives both bond lengths. If the method's solution jumps between two states from one step to the next, the run stops and says so. Temperature and the Thermostat sit beside it. The bar is hidden where forces cannot run: a single atom and Life structures. For CsCl, CaF₂, ZnS and SrTiO₃ Run is greyed and the status line says why.</li>
             <li><b>In the view</b>: drag to rotate, scroll or pinch to zoom, Shift + drag or right-drag to pan, double-click or double-tap to re-centre and straighten. Click or tap an atom to select and name it. From the keyboard, Tab to the view and use the arrow keys, + and −, 0 and 1, 2, 3. Spin, at the top right, turns the slow rotation on or off; it is held while a pen is selected, for a flat sheet, for a row of atoms and while a molecule moves.</li>
             <li><b>Pens</b> on the left edge of the view (a row across its top on a phone) add, erase, collect, push, heat and cool. One click or tap acts once; hold or drag for more. With a pen selected, right-drag or Alt + drag still rotates. Shift + scroll, [ ] or the Pen size slider resizes the pen and Esc puts it down.</li>
             <li><b>Scene, Atom and Nucleus</b> at the top right of the view zoom to each level; pressing the lit one again straightens the view.</li>
@@ -1173,9 +1173,13 @@ const XTAL={
   nacl:{name:"NaCl",label:"Sodium chloride · rock-salt lattice",melt:1074,a:5.640,closed:true,sp:[[11,1],[17,-1]],basis:[FCC,sh(FCC,[.5,0,0]).map(v=>v.map(x=>x%1))]},
   dia:{name:"Diamond",label:"Diamond · carbon, diamond cubic",a:3.567,trim:[2,1.2],sp:[[6,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))]},
   si:{name:"Si",label:"Silicon · diamond cubic",a:5.431,trim:[2,1.2],sp:[[14,0]],basis:[FCC.concat(sh(FCC,[.25,.25,.25]))]},
-  cu:{name:"Cu",label:"Copper · face-centred cubic",a:3.615,sp:[[29,0]],basis:[FCC]},
+  /* Cu opens at 5 cells per side (666 atoms), Au at 6 (1,099): on their EAM forces a 3-cell cube (172 atoms) does not keep its shape at 300 K
+     (corner and edge atoms move, sites with 13 neighbours appear, Moved from lattice 1.1 to 1.4 A after 7 ps, also in LAMMPS with the same
+     potential files). LAMMPS, Langevin 1 ps, 300 K: Cu 5 cells 0.26 to 0.28 A level to 7 ps; Au 5 cells 0.45 A to 9.5 ps, then 0.75 A by
+     14 ps; Au 6 cells 0.34 to 0.38 A to 7 ps. On the page: Cu 0.27 to 0.31 A from 4 to 8.6 ps, Au 0.37 to 0.45 A from 4 to 15 ps (VALIDATION.md, final review) */
+  cu:{name:"Cu",label:"Copper · face-centred cubic",a:3.615,sp:[[29,0]],basis:[FCC],cells:5},
   fe:{name:"Fe",label:"Iron · body-centred cubic",a:2.866,sp:[[26,0]],basis:[[[0,0,0],[.5,.5,.5]]]},
-  au:{name:"Au",label:"Gold · face-centred cubic",a:4.078,sp:[[79,0]],basis:[FCC]},
+  au:{name:"Au",label:"Gold · face-centred cubic",a:4.078,sp:[[79,0]],basis:[FCC],cells:6},
   cscl:{name:"CsCl",label:"Caesium chloride · simple cubic, two ions per cell",polar:true,noRun:"no force model in this page keeps the caesium chloride lattice",a:4.123,sp:[[55,1],[17,-1]],basis:[[[0,0,0]],[[.5,.5,.5]]]},
   gra:{name:"Graphene",label:"Graphene · one sheet, C–C 1.42 Å",sp:[[6,0]],sheet:true,trim:[2,1.6]},
   tube:{name:"Nanotube",label:"Carbon nanotube (6,6) · 8.1 Å across",sp:[[6,0]],tube:true},
@@ -1270,7 +1274,7 @@ function block(Z){ const [r,c]=cellPos(Z); if(r>=9) return 3; if(Z===2||c<=2) re
 const PROP={
   radius:{name:"Outer orbital radius",unit:"Å",model:Z=>modelRp(Z,modeKey(atomMode()))*A0/0.529177,meas:Z=>ELD[Z-1][2]?ELD[Z-1][2]/100:null,measName:"covalent radius (Cordero 2008)",f:v=>fmtNum(v,2)},
   ie:{name:"First ionisation energy",unit:"eV",model:Z=>modelIE(Z,modeKey(atomMode()))*HA/27.2114,meas:Z=>ELD[Z-1][3],measName:"measured",f:v=>fmtEnergy(v)},
-  en:{name:"Electronegativity (Pauling)",unit:"",model:null,meas:Z=>ELD[Z-1][1],measName:"measured",f:v=>fmtNum(v,2)}
+  en:{name:"Electronegativity (Pauling)",unit:"",model:null,meas:Z=>ELD[Z-1][1],measName:"Pauling scale (from bond energies)",f:v=>fmtNum(v,2)}
 };
 const ptEl=$("pt"), ptBtn=[];
 (function(){
@@ -1493,19 +1497,19 @@ const PART={
    from N2 and 3 H2 (chemicals Hfg, S0g), so it falls apart. Water pair: 0.13 eV on the electron-cloud forces, 0.218 eV in the S22 set (ase.data.s22).
    The script that checks every figure against the page: VALIDATION.md, accuracy revision B18. */
 const BOXES={
-  salt:{name:"Salt vapour",title:"Salt vapour · Na⁺ and Cl⁻ ions set apart at 700 K (real salt vapour is already paired into NaCl)",what:"Na⁺ and Cl⁻ ions",species:[[11,1],[17,-1]],T:700,a:7},
+  salt:{name:"Salt vapour",title:"Salt vapour · Na⁺ and Cl⁻ ions set apart at 700 K (real salt vapour is already paired into NaCl). As opposite charges meet, the energy they release heats the gas to about 10,000 K within 0.2 ps; the Thermostat brings it back to about 1,000 K over 5 ps",what:"Na⁺ and Cl⁻ ions",species:[[11,1],[17,-1]],T:700,a:7},
   argon:{name:"Argon",title:"Argon · a dense argon fluid, about 0.6 g/cm³, at 60 K, below its 84 K freezing point",what:"argon atoms",species:[[18,0]],T:60,a:4.5},
   noble:{name:"Noble mix",what:"Ne, Ar, Kr and Xe atoms",species:[[10,0],[18,0],[36,0],[54,0]],T:90,a:4.5},
-  ions:{name:"Ion soup",title:"Ion soup · Li⁺, K⁺, F⁻ and Br⁻ ions set apart at 700 K (real salt vapour is already paired)",what:"Li⁺, K⁺, F⁻ and Br⁻ ions",species:[[3,1],[19,1],[9,-1],[35,-1]],T:700,a:7},
+  ions:{name:"Ion soup",title:"Ion soup · Li⁺, K⁺, F⁻ and Br⁻ ions set apart at 700 K (real salt vapour is already paired). As opposite charges meet, the energy they release heats the gas to about 10,000 K within 0.2 ps; the Thermostat brings it back to about 1,000 K over 6 ps",what:"Li⁺, K⁺, F⁻ and Br⁻ ions",species:[[3,1],[19,1],[9,-1],[35,-1]],T:700,a:7},
   burn:{name:"H₂ + O₂",title:"H₂ + O₂ · two hydrogen molecules per oxygen molecule at 1,500 K, about 830 atmospheres",what:"two hydrogen molecules per oxygen molecule",mols:[["h2",2],["o2",1]],T:1500,a:6},
   methane:{name:"CH₄ + O₂",title:"CH₄ + O₂ · one methane per two oxygen molecules at 1,200 K, about 440 atmospheres",what:"one methane per two oxygen molecules",mols:[["ch4",1],["o2",2]],T:1200,a:7},
-  loose:{name:"Loose atoms",title:"Loose atoms · H, C, N and O atoms at 3,000 K, about 2,700 atmospheres",what:"H, C, N and O atoms",species:[[1,0,5],[6,0,1],[7,0,1],[8,0,2]],T:3000,a:5},
-  copper:{name:"Copper vapour",title:"Copper vapour · copper atoms at 2,500 K, about 2,200 times atmospheric pressure (supersaturated, so it condenses)",what:"copper atoms",species:[[29,0]],T:2500,a:5},
-  carbon:{name:"Carbon vapour",what:"carbon atoms",species:[[6,0]],T:5000,a:4.5},
+  loose:{name:"Loose atoms",title:"Loose atoms · H, C, N and O atoms at 3,000 K, about 2,700 atmospheres. The bonds that form release heat: the gas reaches about 6,000 K within 2 ps and the Thermostat brings it back to about 3,100 K by 8 ps",what:"H, C, N and O atoms",species:[[1,0,5],[6,0,1],[7,0,1],[8,0,2]],T:3000,a:5},
+  copper:{name:"Copper vapour",title:"Copper vapour · copper atoms at 2,500 K, about 2,200 times atmospheric pressure (supersaturated, so it condenses). The heat of condensing lifts it to about 4,600 K within 1.5 ps, above copper's 2,833 K boiling point; the Thermostat brings it back to about 2,600 K by 10 ps",what:"copper atoms",species:[[29,0]],T:2500,a:5},
+  carbon:{name:"Carbon vapour",title:"Carbon vapour · carbon atoms at 5,000 K. The first bonds release so much heat that the gas runs at 9,000 to 10,000 K for the first picoseconds; the Thermostat brings it back to about 5,500 K by 10 ps",what:"carbon atoms",species:[[6,0]],T:5000,a:4.5},
   air:{name:"Air",title:"Air · 78 % nitrogen, 21 % oxygen and 1 % argon, compressed about 105 times, at 300 K",what:"78 % nitrogen, 21 % oxygen and 1 % argon",mols:[["n2",78],["o2",21],["ar",1]],T:300,a:7},      // dry air by moles 0.7812 N2, 0.2095 O2, 0.0093 Ar (IAPWS-04 composition as given in the chemicals package)
   steam:{name:"Steam",title:"Steam · water molecules at 700 K, about 250 atmospheres (above the critical point) · no hydrogen bonds in this model (water pair 0.13 eV, accurate value 0.22 eV)",what:"water molecules",mols:[["h2o",1]],T:700,a:6},
   haber:{name:"N₂ + H₂",title:"N₂ + H₂ · one nitrogen per three hydrogen molecules at 2,000 K, about 1,100 atmospheres; too hot for ammonia to last, as in reality",what:"one nitrogen per three hydrogen molecules",mols:[["n2",1],["h2",3]],T:2000,a:6},
-  rust:{name:"Iron + O₂",title:"Iron + O₂ · iron vapour, two iron atoms per oxygen molecule, at 1,800 K (iron vapour this dense condenses at once)",what:"two iron atoms per oxygen molecule",mols:[["fe",2],["o2",1]],T:1800,a:6},
+  rust:{name:"Iron + O₂",title:"Iron + O₂ · iron vapour, two iron atoms per oxygen molecule, at 1,800 K (iron vapour this dense condenses at once). The heat of condensing and of the first iron–oxygen bonds lifts it to 3,500 to 4,000 K from 2.5 to 5 ps, above iron's 3,134 K boiling point; it is back near 2,500 K at 9 ps and 2,100 K at 15 ps",what:"two iron atoms per oxygen molecule",mols:[["fe",2],["o2",1]],T:1800,a:6},
   argonbig:{name:"Argon × 40,000",title:"Argon × 40,000 · 40,000 argon atoms, run in a background worker: dense argon, about 0.7 g/cm³, at 60 K, below its 84 K freezing point",what:"40,000 argon atoms, run in a background worker,",species:[[18,0]],T:60,a:4.5,big:40000}
 };
 function TPL(id){ if(id==="fe") return [[26,0,[0,0,0]]]; if(id==="ar") return [[18,0,[0,0,0]]]; if(id==="o2") return [[8,0,[0.604,0,0]],[8,0,[-0.604,0,0]]]; const out=[]; MOLS[id].g.forEach(g=>g[2].forEach(p=>out.push([g[0],g[1],p]))); return out; }
@@ -1643,6 +1647,12 @@ function molStartBond(M,st){ const m=(M.label||"").match(/([A-Z][a-z]?)([–=≡
   for(let i=0;i<P.length;i++) for(let j=0;j<P.length;j++){ if(i===j||!((Zs[i]===za&&Zs[j]===zb)||(Zs[i]===zb&&Zs[j]===za))) continue; best=Math.min(best,Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1],P[i][2]-P[j][2])); }
   if(!isFinite(best)) return null; const was=+m[4], prov=M.calc?"computed":"measured";
   return {text:m[1]+m[2]+m[3]+" "+fmtNum(best*A0,2)+" Å ("+prov+" "+fmtNum(was,2)+" Å)",r:best*A0,was}; }
+/* a library molecule run as separate atoms: the mean length now of the bond its label quotes (every pair of those two kinds closer than
+   1.25 times the loaded length), so the status line gives both the loaded and the model's length (UF6 on the estimated rules: 1.996 -> about 2.3 A) */
+function molBondNow(M){ const m=(M.label||"").match(/([A-Z][a-z]?)([–=≡])([A-Z][a-z]?) ([\d.]+)(?: and ([\d.]+))? Å/); if(!m||!SIM.X||SIM.atoms.length>200) return "";
+  const za=SYM.indexOf(m[1])+1, zb=SYM.indexOf(m[3])+1, X=SIM.X, Zs=SIM.atoms.map(a=>a.g.Z), n=Zs.length, cut=1.25*Math.max(+m[4],+(m[5]||0))/A0; let sum=0, k=0;      // every pair of the two kinds within 1.25 times the loaded length
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ if(!((Zs[i]===za&&Zs[j]===zb)||(Zs[i]===zb&&Zs[j]===za))) continue; const r=Math.hypot(X[i*3]-X[j*3],X[i*3+1]-X[j*3+1],X[i*3+2]-X[j*3+2]); if(r<cut){ sum+=r; k++; } }
+  return k?m[1]+m[2]+m[3]+" "+fmtNum(sum/k*A0,2)+" Å now (mean)":""; }
 /* may the Mulliken shares be coloured as positive and negative? Not when they are all tiny, nor when, taken as point charges, they
    would give a dipole pointing against the solved one (a minimal basis does that for LiH, H2S and HCl) */
 function mullikenSense(r){ const q=r.charges||[]; if(!q.some(x=>Math.abs(x)>=0.05)) return "small"; if(r.charge) return "ok";
@@ -1694,7 +1704,9 @@ function atomMass(Z){ const A=Math.max(massNumber(Z),Z); return (Z*PART.p.mass+(
 function simWhy(){
   const bx=bioOf(); if(bx&&bx.noH) return bx.imp?"the imported file lists no hydrogen atoms, so forces on it would be wrong":"X-rays do not see hydrogen atoms, so this measured structure has none and forces on it would be wrong";
   if(impNoH()) return "the imported file lists no hydrogen atoms, so forces on it would be wrong";
-  { const X=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null; if(X&&X.noRun) return "forces not offered: "+X.noRun+" (the structure shown is the measured one)"; }      // accuracy revision B9 to B11: on every force model here these crystals fall apart or shrink, where the real ones are solid
+  { const X=S.recipe.kind==="xtal"&&!recipeEdited()?XTAL[S.recipe.id]:null; if(X&&X.noRun) return "forces not offered: "+X.noRun+" (the structure shown is the measured one)"; }
+  if(S.recipe.kind==="custom"||(S.recipe.kind==="xtal"&&recipeEdited())){ const key=g=>g.Z+"_"+g.q, have=[...new Set(S.groups.filter(g=>g.sites&&g.sites.length).map(key))].sort().join(",");      // the same ions in another arrangement (an edited block, an old setup code): the same forces, the same failure
+    for(const id in XTAL){ const X=XTAL[id]; if(X.noRun&&X.sp.map(a=>a[0]+"_"+a[1]).sort().join(",")===have) return "forces not offered: these are the atoms of "+X.label.split(" · ")[0].toLowerCase()+", and "+X.noRun; } }      // accuracy revision B9 to B11: on every force model here these crystals fall apart or shrink, where the real ones are solid
   if(nAtoms<2) return "forces need two or more atoms";
   if(molActive()){ if(molLive()&&MOL.worker) return ""; if(S.bond){ if(!MOL.worker) return "quantum forces need a background worker, which this browser did not give the page; set Molecule to Separate atoms (World and physics) to run with pair forces";
       const st=molSetup(), quick=st.method==="hf"&&st.basis==="sto-3g";      // say what is slow: the method chosen, or (on the quickest method) the size of the molecule
@@ -1748,8 +1760,9 @@ function simStart(){
     const again=keep&&R0.n===n, C=SIM.carry&&SIM.carry.n===n?SIM.carry:null;
     if(P.eng==="page") engBegin(false); else{ if(SIM.eng==="wk") wkStop(); SIM.eng="wk"; chemTables(n); SIM.stepN=0; SIM.lineN=0; SIM.chem=false; }
     if(again){ simResume(R0); SIM.X0=R0.X0; }
-    else if(C){ SIM.V.set(C.V); SIM.time=C.time; SIM.trace=C.trace; SIM.comp=C.comp; SIM.compKeys=C.compKeys; }      // other forces, the same motion
+    else if(C){ SIM.V.set(C.V); SIM.time=C.time; SIM.trace=C.trace; SIM.trace.e0=undefined; SIM.trace.since=true; SIM.comp=C.comp; SIM.compKeys=C.compKeys; }      // other forces, the same motion
     else mbVel(S.temp*startHeat(n,P));      // a fresh run starts with thermal speeds (Maxwell-Boltzmann), not from rest
+    if(!again&&!C) SIM.firm=S.recipe.kind==="xtal"||S.recipe.kind==="mol"?FIRM_FS/DER.fsPerAu:0;      // settle under a firm Thermostat first (FIRM_G)
     if(P.eng==="wk") engBegin(again);
     if(!P.id&&!SIM.chem&&S.groups.some(g=>g.q===0&&!CLOSED.includes(g.Z))) SIM.warn="Reactions are off";
     if(!again&&S.recipe.kind==="xtal"&&!(P.id?SIM.chem:canBond())&&S.wall!=="wrap") SIM.X0=SIM.X.slice();     // where a crystal's atoms started, to measure how far they move
@@ -2049,6 +2062,12 @@ const gauss1=()=>{ let u=0; for(let i=0;i<12;i++) u+=Math.random(); return u-6; 
 /* Thermostat (Langevin): friction 2.4e-5 per atomic unit of time, a relaxation time of about 1 ps (1/2.4e-5 = 41,700 au x 0.0242 fs).
    Gentle enough that a gas still flies between collisions; the same value is md.js's default. */
 const THERMO_G=2.4e-5;
+/* A crystal or a molecule run as separate atoms starts from its loaded shape (measured, or computed), which is not the force model's own
+   resting shape: the difference in energy turns into heat as the atoms settle (CrMnFeCoNi on the bond rules reached 1,650 K, UF6 about
+   7,000 K, set 300 K). For the first picosecond of such a run the Thermostat holds firmly (0.002 per au, about 12 fs, the friction the
+   page used everywhere before accuracy revision B1) and takes that heat away; then it is gentle. Boxes start without it: their heat is the chemistry. */
+const FIRM_G=0.002, FIRM_FS=1000;
+const firmNow=()=>S.thermo&&SIM.firm>0&&SIM.time<SIM.firm;
 /* light atoms (H, He) above this temperature move on half the usual step (8 instead of 16 au, 0.19 fs): a burning gas at 3,000 to 4,700 K
    otherwise drifts in total energy by about 1e-2 eV per atom in 10 ps with the Thermostat off (VALIDATION.md, accuracy revision B2) */
 const HOT_LIGHT=2500;
@@ -2080,7 +2099,7 @@ function startHeat(n,P){ if(!n) return 1; let h=0;
   return (3*n+h)/(3*n); }
 const gaussN=()=>{ let u=0, v=0; while(u===0) u=Math.random(); v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307179586*v); };
 function pairStep(dt){
-  const n=SIM.atoms.length, X=SIM.X, V=SIM.V, F=SIM.F, M=SIM.M, c=S.thermo?Math.exp(-THERMO_G*dt):1, kT=KB*S.temp, box=SIM.box, flat=SIM.flat, h=box?box.L/2:0;
+  const n=SIM.atoms.length, X=SIM.X, V=SIM.V, F=SIM.F, M=SIM.M, c=S.thermo?Math.exp(-(firmNow()?FIRM_G:THERMO_G)*dt):1, kT=KB*S.temp, box=SIM.box, flat=SIM.flat, h=box?box.L/2:0;
   for(let i=0;i<n;i++){ if(SIM.hold===i){ V[i*3]=V[i*3+1]=V[i*3+2]=0; continue; }
     for(let d=0;d<3;d++){ V[i*3+d]+=0.5*dt*F[i*3+d]/M[i]; let x=X[i*3+d]+dt*V[i*3+d];
       if(wrapOn()){ if(x>h) x-=box.L; else if(x<-h) x+=box.L; } else if(S.wall==="bounce"&&S.border==="box"){ const H=h+WALL_OUT; if(x>H){ x=Math.max(-H,2*H-x); V[i*3+d]=-Math.abs(V[i*3+d]); } else if(x<-H){ x=Math.min(H,-2*H-x); V[i*3+d]=Math.abs(V[i*3+d]); } }      // a last net far behind the soft wall (wallForces); never reached at the temperatures offered
@@ -2104,7 +2123,8 @@ function simAfterMove(){ // nuclei markers, scene radius, trace
   if(MEGA.on) megaMove();
   dirty=true;
 }
-function simTrace(e){ SIM.trace.push([SIM.time*DER.fsPerAu,e]); if(SIM.trace.length>900) SIM.trace.splice(0,SIM.trace.length-900); }
+/* the chart keeps the last 900 samples; the Energy tile counts from the run's first sample (trace.e0), which the window never drops */
+function simTrace(e){ const T=SIM.trace; if(T.e0===undefined) T.e0=e; T.push([SIM.time*DER.fsPerAu,e]); if(T.length>900) T.splice(0,T.length-900); }
 function simTick(now){
   if(!SIM.on) return;
   if(SIM.mode==="pair"&&ffPlan().key!==SIM.plan.key){ const was=SIM.plan, P=ffPlan(); simRestart(); if(was.id&&!P.id) say(P.note||"Forces now come from the electron clouds."); if(!SIM.on) return; }      // the box, the constants or the atoms changed what can run
@@ -2138,7 +2158,7 @@ function toView(){ if(stacked()) try{ $("view").parentNode.scrollIntoView({block
 function loadScene(rec,o){ o=o||{};
   undoPush("loaded "+(o.name||recName(rec))); scnStop(true); say("");
   S.thermo=true; S.penZ=null; S.ff=""; S.chem=true;      // a newly loaded scene starts on its best-founded forces
-  { const big=rec.kind==="xtal"?(XTAL[rec.id]||{}).big:rec.kind==="box"?(BOXES[rec.id]||{}).big:0;      // a large library scene brings its own size and gives the earlier one back afterwards
+  { const big=rec.kind==="xtal"?(XTAL[rec.id]||{}).big||(XTAL[rec.id]||{}).cells:rec.kind==="box"?(BOXES[rec.id]||{}).big:0;      // a large library scene brings its own size and gives the earlier one back afterwards
     if(rec.kind==="xtal"){ if(big){ if(S.cellsWas==null) S.cellsWas=S.cells; S.cells=big; } else if(S.cellsWas!=null){ S.cells=S.cellsWas; S.cellsWas=null; } }
     if(rec.kind==="box"){ if(big){ if(S.boxNWas==null) S.boxNWas=S.boxN; S.boxN=big; } else if(S.boxNWas!=null){ S.boxN=S.boxNWas; S.boxNWas=null; } } }
   if(o.set) Object.assign(S,o.set); S.mode=o.mode||KIND_OF[rec.kind]; if(rec.kind!=="box") S.temp=300;
@@ -2372,7 +2392,7 @@ function simUI(){
   const FP=ffUI(), noSpark=!(SIM.on&&SIM.mode==="pair"&&SIM.chem)||!!SIM.linkOnly; $("simSpark").setAttribute("aria-disabled",noSpark);
   $("simRun").title=why?"Not available: "+why:SIM.on?"Pause · hold the atoms where they are (Space)":SIM.resume?"Run · carry on from where it was paused (Space)":"Run · let the atoms move under the forces between them (Space)";
   $("simKick").title=SIM.on?"Kick · give every atom a random shove":"Kick · works while the atoms are moving: press Run first"; $("simSpark").title=noSpark?"Spark · available while forces run with Reactions on":"Spark · break one bond in ten so loose atoms can start a chain reaction. With the Thermostat off the reaction heat stays in the gas.";
-  $("simReset").title=S.recipe.kind==="custom"&&!S.recipe.from?"Reset · put the atoms back where they were when Run was last pressed":"Reset · rebuild "+recName(S.recipe.from||S.recipe)+" as it was loaded"; $("thermoBtn").title=S.thermo?"Thermostat on · atoms are held near the set temperature":"Thermostat off · energy is conserved: each bond that forms, breaks or swaps passes its energy exactly into the motion of the atoms, so reactions heat the gas";
+  $("simReset").title=S.recipe.kind==="custom"&&!S.recipe.from?"Reset · put the atoms back where they were when Run was last pressed":"Reset · rebuild "+recName(S.recipe.from||S.recipe)+" as it was loaded"; $("thermoBtn").title=S.thermo?"Thermostat on · atoms are held near the set temperature":"Thermostat off · energy is conserved: each bond that forms, breaks or swaps passes its energy into the motion of the atoms, so reactions heat the gas (in a burning gas at 3,000 to 4,700 K the total drifts by 0 to 0.003 eV per atom in 10 ps)";
   const cen=SIM.mode==="pair"&&SIM.chem&&SIM.bN&&SIM.atoms.length===nAtoms?census():null; $("censusRow").hidden=!(cen);
   if(cen&&SIM.on){ const rec={t:SIM.time*DER.fsPerAu,c:{}}; cen.forEach(c=>{ rec.c[c[0]]=c[1]; if(!SIM.compKeys.includes(c[0])) SIM.compKeys.push(c[0]); }); SIM.comp.push(rec); if(SIM.comp.length>400) SIM.comp.splice(0,SIM.comp.length-400); }
   $("thermoBtn").classList.toggle("on",S.thermo); SIM.cenTop=cen?cen.find(c=>!/^[A-Z][a-z]?[¹²³⁴-⁹]*[⁺⁻]?•?$/.test(c[0]))||null:null; layoutUI();
@@ -2868,19 +2888,19 @@ function sceneUI(){
     const ionR=g.q!==0&&!altered()&&!sp.custom?ELX.ion[g.Z+"_"+g.q]:null, cov=meas&&d[2]?d[2]/100:null, noCov=meas&&!d[2]&&NOBLE.some(x=>x[0]===g.Z);   // Shannon (1976) six-coordinate ionic radius; Cordero (2008) covalent radius
     tile(0,`<span data-edit="ne">${fmtCount(sp.Ne)}</span>`,sp.out.id+"<sup>"+sp.out.occ+"</sup> · "+sp.unpaired+" unpaired","Outer subshell and unpaired electrons. Total energy "+(isFinite(et)?fmtEnergy(et*HA/27.2114)+(sp.Ne===1&&!sp.custom?" eV, exact for one electron"+(sp.mode.rel?" (Dirac value)":""):" eV, solved for all electrons ("+how+")"):g.q<0?"not available for negative ions":"not available")+(relOff?". Relativity is set aside while Electromagnetism is changed":""));
     tile(1,ie==null?NA:fmtEnergy(ie*HA/27.2114)+eV,ie==null?"":meas&&d[3]!=null?"measured "+fmtEnergy(d[3])+" eV":"solved",ie==null?(g.q<0&&!sp.custom?"Not available for negative ions: this model's total energy for them is not reliable":"Not available for this filling"):"Energy to remove the outermost electron, solved ("+(sp.Ne===1?"exact for one electron":how+"; an approximate functional, in this treatment on average "+(g.q?IE_ERR[sp.mk].ion+" % from the measured value for ions":IE_ERR[sp.mk].atom+" eV from the measured value over the 103 elements that have one"))+")"+(altered()?" with changed constants":g.q!==0?" for this ion":d[3]==null?"; no measurement exists to compare":"; the line below is the measured value"));
-    tile(2,unitHTML(fmtLen(sp.out.rpeak*A0)),cov?"covalent radius (Cordero 2008) "+fmtLen(cov):noCov?"no covalent radius (forms no bonds)":ionR?"measured ionic radius in crystals "+fmtLen(ionR):"solved","Where the density of the outermost orbital, "+sp.out.id+", peaks (solved: "+how+")"+(cov?"; the line below is the covalent radius, half the length of a bond between two such atoms, from measured bond lengths (Cordero and others, Dalton Trans. 2008, 2832): a different definition of size":noCov?"; a covalent radius is half a bond length, and this atom forms no bonds to measure":ionR?"; the line below is the measured ionic radius of "+symQ(g.Z,g.q)+" in crystals with six neighbours (Shannon, Acta Cryst. A32, 751 (1976); the high-spin value where a low-spin one is also listed), a different definition of size":""));
+    tile(2,unitHTML(fmtLen(sp.out.rpeak*A0)),cov?fmtLen(cov)+" covalent":noCov?"noble gas: none":ionR?fmtLen(ionR)+" ionic":"solved","Where the density of the outermost orbital, "+sp.out.id+", peaks (solved: "+how+")"+(cov?"; the line below is the covalent radius, half the length of a bond between two such atoms, from measured bond lengths (Cordero and others, Dalton Trans. 2008, 2832): a different definition of size":noCov?"; a covalent radius is half a bond length. "+([2,10,18].includes(g.Z)?"This atom forms no stable compound with a bond to measure":"This atom forms only a few compounds (such as xenon's fluorides), and the page shows no covalent radius for the noble gases"):ionR?"; the line below is the measured ionic radius (Shannon) of "+symQ(g.Z,g.q)+" in crystals with six neighbours (Shannon, Acta Cryst. A32, 751 (1976); the high-spin value where a low-spin one is also listed), a different definition of size":""));
     tile(3,unitHTML(fmtNucR(N)),N.meas&&C0.strong===1?"measured":"estimated","Charge radius (rms) of "+SYM[g.Z-1]+"-"+N.A+(C0.strong!==1?", scaled for the changed strong force":N.meas?", measured":", estimated from the fit to measured radii")+". The atom is "+(ratio>=10?fmtCount(+ratio.toPrecision(2)):fmtSig(ratio,2))+"× wider.");
   }
   else if(kind==="molecule"){
     const shown=molShown(), r=MOL.res; let ne=0; S.groups.forEach(x=>ne+=x.sp.Ne*x.sites.length);
     sym=M&&same&&!M.imp?M.name:bx?bx.sym:plain(formula).length<=7?formula:""; if(!(M&&same)&&!bx){ name="Custom molecule"; detail=sym?"":formula; } else if(bx){ name=bx.name; }
     if(S.recipe.opt&&!bx){ const O=S.recipe.opt, J=JOB.opt&&!JOB.on&&!JOB.play&&JOB.opt.key===molKeyNow()?JOB.opt:null, geo=J&&J.changes?J.changes.slice(0,2).map(c=>c.replace(/[\d.]+°? → /,"")).join(", "):""; sym=O.sym||sym; name=(O.name||"Molecule")+", optimised"; detail=(geo?geo+" · ":"")+"computed geometry ("+O.label.replace(/ \/ /,"/")+") · not measured"; detailTip="The atoms were moved downhill on the "+O.label+" energy surface in "+fmtCountOf(O.steps,"step","steps")+": the equilibrium shape for this method and basis set, not the measured one."; }
-    const qRun=SIM.mode==="quantum"&&SIM.trace.length>1, Mm=same&&!qRun?M:null;      // measured values are shown beside the solved ones only at the library shape, not once the atoms have moved
+    const qRun=SIM.mode==="quantum"&&(SIM.on||SIM.trace.length>1), Mm=same&&!qRun?M:null;      // from the first frame of a run (a stretched start too) the atoms are away from the library shape      // measured values are shown beside the solved ones only at the library shape, not once the atoms have moved
     if(qRun&&M&&same&&!S.recipe.opt){ const st=SIM.qStart&&molStartBond(M,SIM.qStart); detail=(st?"started at this method's resting shape, "+st.text:"started at "+(lab.slice(1)[0]||"the library shape"))+(SIM.on?" · moving on quantum forces":" · moved on quantum forces"); }
     if(shown){ const ed=moEdge(r), homo=ed.homo.e*HA, lumo=ed.lumo?ed.lumo.e*HA:null, lab=molLabel(r), un=moUn(r), dft=/^(lda|pbe|b3lyp)$/.test(r.method||""), unp=un?r.nalpha-r.nbeta:0, ion=!!r.charge;
       detail=(detail?detail+" · ":"")+(un?r.nalpha+" ↑ and "+r.nbeta+" ↓ filled orbitals":fmtCountOf(r.nocc,"filled orbital","filled orbitals"))+(r.label?" · "+lab:""); detailTip=(detailTip?detailTip+" ":"")+plain(detail)+" · solved in "+fmtCountOf(r.iters,"cycle","cycles")+(r.label?"":" · "+lab);
       tile(0,`${cnt(nAtoms)}<small> ${nAtoms===1?"atom":"atoms"}</small> ${cnt(r.Ne)}<small> e⁻</small>`,(ion?"charge "+fmtChargeNum(r.charge)+" · ":"")+(unp?unp+" unpaired":"all paired"),"Total energy "+fmtEnergy(r.Etot*HA)+" eV, solved ("+lab+")"+(r.method==="mp2"?": Hartree–Fock "+fmtEnergy(r.Escf*HA)+" eV plus the MP2 correlation estimate "+fmtEnergy(r.Emp2*HA)+" eV":"")+(un?". Unrestricted: the two spins have their own orbitals; ⟨S²⟩ = "+fmtNum(r.S2,3)+" (a pure state with "+unp+" unpaired has "+fmtNum(unp/2*(unp/2+1),3)+")":""));
-      tile(1,fmtEnergy(-homo)+eV,Mm&&Mm.ie&&!altered()&&!ion&&Mm.ie!=null?"measured "+fmtEnergy(Mm.ie)+" eV":dft?"top orbital":"top orbital estimate (Koopmans)","Minus the energy of the highest filled orbital, solved ("+lab+")"+(dft?". With a density functional this lies well below the true ionisation energy; it is shown as the orbital energy it is":". With Hartree–Fock this approximates the energy to remove that electron with the atoms held still, the vertical ionisation energy (Koopmans' theorem)")+(Mm&&Mm.ie!=null&&!altered()&&!ion?". The measured value below is the adiabatic ionisation energy, to the ion at its own resting shape (NIST CCCBDB); the vertical one is equal or a little higher":""));
+      tile(1,fmtEnergy(-homo)+eV,Mm&&Mm.ie&&!altered()&&!ion&&Mm.ie!=null?"measured "+fmtEnergy(Mm.ie)+" eV":dft?"top orbital":"Koopmans est.","Minus the energy of the highest filled orbital, solved ("+lab+")"+(dft?". With a density functional this lies well below the true ionisation energy; it is shown as the orbital energy it is":". With Hartree–Fock this approximates the energy to remove that electron with the atoms held still, the vertical ionisation energy (Koopmans' theorem)")+(Mm&&Mm.ie!=null&&!altered()&&!ion?". The measured value below is the adiabatic ionisation energy, to the ion at its own resting shape (NIST CCCBDB); the vertical one is equal or a little higher":""));
       tile(2,fmtNum(r.dipole*A0/0.529177,2)+" <small>D</small>",ion?"depends on origin":Mm&&!altered()&&Mm.dip!=null?"measured "+(Mm.dip?fmtNum(Mm.dip,2):"0")+" D":"solved","Dipole moment in debye, solved ("+lab+")"+(ion?"; for an ion the value depends on where the origin is put, here the centre of the atoms":Mm&&!altered()&&Mm.dip===0?"; the measured value is zero by symmetry":""));
       tile(3,lumo==null?NA:fmtEnergy(lumo-homo)+eV,lumo==null?"":lumo<homo?"not the lowest state":dft?"orbital energies":"overstated",(lumo!=null&&lumo<homo?"An empty orbital lies below a filled one, so this spin state is not the lowest one for this molecule. ":"")+"Gap between the highest filled orbital (HOMO) and the lowest empty one (LUMO), solved ("+lab+")"+(dft?"; a difference of two orbital energies of the density functional, to be read as a trend and not as an excitation energy":"; Hartree–Fock overstates it, more so in a small basis")); }
     else{ const failed=!!MOL.err&&!MOL.pending;      // a solve that failed is said so: the heading must not go on reading "solving…"
@@ -2904,17 +2924,17 @@ function sceneUI(){
   }
   else{ // crystal or sandbox: the whole scene, never one selected atom
     if(S.recipe.kind==="xtal"){ const X=XTAL[S.recipe.id]; if(X&&isFormula(X.name)) sym=X.name; }
-    else if(M){ if(same&&isFormula(M.name)) sym=M.name; detail=SIM.mode==="pair"&&SIM.trace.length>1&&detail?"started at "+detail+(SIM.on?" · moving on ":" · moved on ")+(SIM.plan&&SIM.plan.id?"published-model forces ("+FF_SHORT[SIM.plan.id]+")":"estimated forces"):(detail?detail+" · ":"")+"separate atoms"; }      // once the atoms move, the library bond length is where they started
+    else if(M){ if(same&&isFormula(M.name)) sym=M.name; detail=SIM.mode==="pair"&&SIM.trace.length>1&&detail?"started at "+detail+((x=>x?" · "+x:"")(molBondNow(M)))+(SIM.on?" · moving on ":" · moved on ")+(SIM.plan&&SIM.plan.id?"published-model forces ("+FF_SHORT[SIM.plan.id]+")":"estimated forces"):(detail?detail+" · ":"")+"separate atoms"; }      // once the atoms move, the library bond length is where they started
     else if(S.recipe.kind==="custom"){ name=name||"Custom scene"; detail=detail||"separate atoms"; }
     if(recipeEdited()){ detail="edited from "+(lab[0]||"a preset"); name="Custom scene"; sym=""; }       // the name tells the truth once the atoms are no longer the preset's
     const parts=S.groups.map(x=>[symQ(x.Z,x.q),x.sites.length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+" "+cnt(x[1])), run=SIM.on, live=SIM.atoms.length===nAtoms&&SIM.trace.length>1;
     tile(0,cnt(nAtoms),fitList(parts,17),plain(parts.join(" · ")));
-    tile(1,unitHTML(fmtTemp(run?SIM.temp:S.temp)),run?(S.thermo?"set "+fmtTemp(S.temp):"thermostat off"):S.temp===0?"set · settle":"set",run?"Temperature of the atoms now":"The temperature the thermostat will hold once forces run");
-    if(live){ const dE=SIM.trace[SIM.trace.length-1][1]-SIM.trace[0][1]; tile(2,fmtEnergyDelta(dE)+eV,run?"since the start":"paused",(SIM.mode==="quantum"?"Total electronic energy":"Interaction energy")+" relative to the start of the run"); }
-    else tile(2,NA,simWhy()?"forces not offered":"press Run",simWhy()||"Interaction energy relative to the start, once forces run");
-    if(moved){ tile(3,unitHTML(fmtLen(latticeMoved(SIM.X,SIM.X0)*A0)),"computed mean","Average distance each atom has moved from where it started, after taking away any drift or turn of the block as a whole (a small free block drifts and turns slowly, as a real one would). In a solid it stays a fraction of an ångström; once the crystal melts it keeps climbing."); }
+    tile(1,unitHTML(fmtTemp(run?SIM.temp:S.temp)),run?(S.thermo?(SIM.mode==="pair"&&firmNow()?"settling, ":"set ")+fmtTemp(S.temp):"thermostat off"):S.temp===0?"set · settle":"set",run?"Temperature of the atoms now"+(SIM.mode==="pair"&&SIM.firm>0&&S.thermo?". For the first picosecond the Thermostat holds firmly (about 12 fs) and takes away the heat released as the atoms settle from the loaded shape onto this force model's own resting shape; after that it is gentle (about 1 ps)":""):"The temperature the thermostat will hold once forces run");
+    if(live){ const T=SIM.trace, dE=T[T.length-1][1]-(T.e0!==undefined?T.e0:T[0][1]), since=T.since?"since the forces changed":"since the start"; tile(2,fmtEnergyDelta(dE)+eV,run?since:"paused",(SIM.mode==="quantum"?"Total electronic energy":"Interaction energy")+" relative to "+(T.since?"the moment the forces were last changed":"the start of the run")); }
+    else tile(2,NA,simWhy()?"no forces":"press Run",simWhy()||"Interaction energy relative to the start, once forces run");
+    if(moved){ tile(3,unitHTML(fmtLen(latticeMoved(SIM.X,SIM.X0)*A0)),"computed mean","Average distance each atom has moved from where it started, after taking away any drift or turn of the block as a whole (a small free block drifts and turns slowly, as a real one would). In a solid it stays a fraction of an ångström; once the crystal melts it keeps climbing. A very small free block (two or three cells per side) can also keep climbing well below melting, as its corner and edge atoms rearrange."); }
     else if(live&&SIM.mode==="pair"&&SIM.chem&&SIM.bN){ let nb=0; for(let i=0;i<SIM.bN.length;i++) nb+=SIM.bN[i]; const top=SIM.cenTop, can=canBond(); tile(3,cnt(nb/2),top?top[0]+" ×"+cnt(top[1]):can?"none formed":S.groups.some(x=>x.q!==0)?"held by charge":"full shells",(SIM.linkOnly?"Pairs of atoms closer than 1.18 times the sum of their covalent radii (Cordero 2008, from measured bond lengths), counted for the eye; the published model has no bond list of its own":can?"Bonds between atoms now, estimated":"Ions and noble gases have full shells, so no bonds form between these atoms")+(top?". Most common bonded group: "+top[0]:"")); }
-    else tile(3,NA,simWhy()?"forces not offered":ffPlan().id&&!FF_COVALENT.includes(ffPlan().id)?"no bond list":!ffPlan().id&&!S.chem?"reactions off":"press Run",ffPlan().id?"A published model has no bond list; for covalent networks near neighbours are counted while forces run":"Bonds are counted while forces run with Reactions on");
+    else tile(3,NA,simWhy()?"no forces":ffPlan().id&&!FF_COVALENT.includes(ffPlan().id)?"no bond list":!ffPlan().id&&!S.chem?"reactions off":"press Run",ffPlan().id?"A published model has no bond list; for covalent networks near neighbours are counted while forces run":"Bonds are counted while forces run with Reactions on");
   }
   sceneTitle=name||plain(sym);
   { const it=impItem(); if(it) detailTip=plain(detailTip||detail)+" · "+it.prov; }      // an imported scene always carries where it came from
@@ -3074,10 +3094,10 @@ function drawComp(){
 }
 function drawEnergy(){
   const B=chartBase(), {W,H,m,pw,ph}=B, T=SIM.trace;
-  $("chartLegend").innerHTML=chartTitle("Energy change, eV",(SIM.mode==="quantum"?"total electronic energy":"interaction energy")+" since the start");
+  $("chartLegend").innerHTML=chartTitle("Energy change, eV",(SIM.mode==="quantum"?"total electronic energy":"interaction energy")+(T.since?" since the forces changed":" since the start")+(T.length>=900?" · last 900 samples drawn":""));
   ctx.textAlign="left"; ctx.textBaseline="top"; ctx.fillStyle=THEME.faint; ctx.fillText("time  ·  falling means the atoms are finding a more stable arrangement",m.l,H-15);
   if(T.length<2){ ctx.fillStyle=THEME.dim; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(simWhy()&&!SIM.on?"Forces are not offered here: "+simWhy()+".":"Press Run under the view to let the atoms move; their energy is traced here.",m.l+pw/2,m.t+ph/2); CH={kind:"energy",B}; return; }
-  const e0=T[0][1], t0=T[0][0], t1=T[T.length-1][0]; let lo=0, hi=0; for(const p of T){ lo=Math.min(lo,p[1]-e0); hi=Math.max(hi,p[1]-e0); }
+  const e0=T.e0!==undefined?T.e0:T[0][1], t0=T[0][0], t1=T[T.length-1][0]; let lo=0, hi=0; for(const p of T){ lo=Math.min(lo,p[1]-e0); hi=Math.max(hi,p[1]-e0); }
   const pad=(hi-lo)*0.1||0.01; lo-=pad; hi+=pad; const X=t=>m.l+(t-t0)/Math.max(t1-t0,1e-9)*pw, Y=v=>m.t+ph-(v-lo)/(hi-lo)*ph, step=niceStep((hi-lo)/4);
   ctx.strokeStyle=THEME.grid; ctx.fillStyle=THEME.dim; ctx.textAlign="right"; ctx.textBaseline="middle";
   for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){ const y=Math.round(Y(v))+.5; ctx.beginPath(); ctx.moveTo(m.l,y); ctx.lineTo(W-m.r,y); ctx.stroke(); ctx.fillText(trim(v),m.l-6,y); }
@@ -3249,7 +3269,7 @@ function feoNow(){ const n=SIM.atoms?SIM.atoms.length:0; let b=0; const oz=new U
 const qDist=(i,j)=>{ const a=SIM.atoms[i]&&SIM.atoms[i].p, b=SIM.atoms[j]&&SIM.atoms[j].p; return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*A0:0; };
 const SCN=[
   {id:"salt",chart:true,name:"Salt vapour condenses",tag:"Sandbox",c:"#338ced",dur:48,ps:0.25,blurb:"A hot gas of sodium and chloride ions cools: opposite charges pair up, then gather into a disordered solid clump.",steps:[
-    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("salt",300,2000); },"300 ions fly around at 2,000 K. Opposite charges attract and start to pair up. (Real salt vapour is already paired into NaCl molecules; here the ions start apart.)",saltNow],
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("salt",300,2000); },"300 ions set apart at 2,000 K. Opposite charges attract, and every pair that meets releases energy: within a fraction of a picosecond the gas flashes to around 10,000 K, and the Thermostat draws that heat away over the next few picoseconds. (Real salt vapour is already paired into NaCl molecules; here the ions start apart.)",saltNow],
     [4,()=>A.ramp("temp",300,16),"Cooling begins. Pairs join into chains and clumps; every new contact releases heat, which the Thermostat carries off over picoseconds.",saltNow],
     [38,null,"Near room temperature the ions are held in disordered clumps, most ions touching several of the other charge. A crystal needs far longer than these picoseconds to order itself: load NaCl under Crystal to see the rock-salt pattern.",saltNow]]},
   {id:"argon",name:"Argon condenses",tag:"Sandbox",c:"#00a888",dur:40,ps:1.5,blurb:"A noble gas has only a faint attraction. Cool it enough and its atoms still clump together.",steps:[
@@ -3260,20 +3280,20 @@ const SCN=[
     [0,()=>{ A.color("elem"); A.tab("energy"); A.xtal("nacl",3); A.run(300); },"172 sodium and 171 chloride ions sit in a perfect rock-salt lattice at 300 K, each jiggling in place.",()=>"(Moved from lattice "+fmtLen(movedNow())+".)"],
     [4,()=>A.ramp("temp",3000,20),"Heating to 3,000 K. The energy trace climbs as the ions are shaken apart. The tick on the slider marks where a large salt crystal melts.",()=>"("+tempNow()+"; moved from lattice "+fmtLen(movedNow())+".)"],
     [30,null,"The lattice has lost its order: ions wander through a molten drop, and more and more leave its surface as vapour, since 3,000 K is far above salt's boiling point of 1,738 K.",()=>"(Moved from lattice "+fmtLen(movedNow())+"; largest clump "+fmtCount(tourNb(3.4,true).big)+" of 343 ions; "+tempLow()+".)",()=>movedNow()>2.8]]},
-  {id:"burn",chart:true,name:"Hydrogen burns",tag:"Sandbox",c:"#eb6263",dur:50,ps:0.12,blurb:"Hydrogen and oxygen sit together harmlessly until a spark breaks some bonds; on this picosecond timescale the first radicals and the first water appear.",steps:[
+  {id:"burn",chart:true,name:"Hydrogen burns",tag:"Sandbox",c:"#eb6263",dur:50,ps:0.12,blurb:"Hydrogen and oxygen at 1,500 K: on this picosecond timescale nothing happens until a spark breaks some bonds; then radicals and the first water appear.",steps:[
     [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("burn",450,1500); },"Hydrogen and oxygen molecules at 1,500 K. On this picosecond timescale nothing happens until a spark: every atom's bonds are full, so collisions only bounce. The tally at the bottom of the view lists what exists."],
     [8,()=>{ RUN.sparked=spark(); S.thermo=false; },"A spark breaks about one bond in ten into loose atoms, and the Thermostat goes off so the reaction heat stays in the gas.",()=>"(The spark broke "+fmtCountOf(RUN.sparked||0,"bond","bonds")+".)"],
     [13,null,"Each loose atom can take a partner from an intact molecule, freeing another atom to do the same: radicals keep the reaction going. The Composition chart tracks every species.",()=>"(Radicals now: "+fmtCount(radicals())+"; "+tempLow()+".)"],
     [30,null,"HO₂ and OH appear, then the odd water molecule. It is slow at this scale: each step needs a hard, well-aimed collision.",()=>"(Water so far: "+fmtCountOf(cen("H₂O"),"molecule","molecules")+"; radicals "+fmtCount(radicals())+".)"],
-    [42,null,"Water keeps forming while loose atoms and radicals remain. The Thermostat went off at the spark, so the reaction heat stays in the gas, and the hotter gas reacts faster.",()=>"(Water so far: "+fmtCountOf(cen("H₂O"),"molecule","molecules")+"; radicals "+fmtCount(radicals())+"; "+tempLow()+".)"]]},
+    [42,null,"Water forms slowly while loose atoms and radicals remain, sometimes none for a picosecond or more. The Thermostat went off at the spark, so the reaction heat stays in the gas, and the hotter gas reacts faster.",()=>"(Water so far: "+fmtCountOf(cen("H₂O"),"molecule","molecules")+"; radicals "+fmtCount(radicals())+"; "+tempLow()+".)"]]},
   {id:"zoo",name:"Atoms find partners",tag:"Sandbox",c:"#eb6263",dur:46,ps:0.22,blurb:"Loose hydrogen, carbon, nitrogen and oxygen atoms cool and assemble into molecules.",steps:[
     [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("loose",600,3000); },"600 loose atoms at 3,000 K. Hydrogen can make one bond, oxygen two, nitrogen three, carbon four.",()=>"("+tempNow()+".)"],
     [4,()=>A.ramp("temp",400,18),"Cooling. Atoms that meet with a bond to spare join, and each new bond releases heat, so the gas runs hotter than the set temperature until the Thermostat carries the heat off.",()=>"("+tempNow()+".)"],
     [36,null,"The tally fills with whatever chance assembled: mostly hydrogen, water and leftover radicals, with a few fragments of carbon and nitrogen, some of them oddities no chemist would bottle.",()=>"(Now: "+tally(6)+".)"]]},
-  {id:"copper",name:"Metal clusters",tag:"Sandbox",c:"#eb6263",dur:40,ps:1,blurb:"Copper vapour cools into clusters where every atom is held by many neighbours.",steps:[
+  {id:"copper",name:"Copper vapour condenses",tag:"Sandbox",c:"#eb6263",dur:40,ps:1,blurb:"Dense copper vapour cools and gathers into a solid cluster where every atom is held by many neighbours.",steps:[
     [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("copper",500,2500); },"Copper atoms set to 2,500 K, far denser than any real copper vapour, so they start to clump at once and the heat that releases warms the gas.",nbNow(3,"cluster")],
     [5,()=>A.ramp("temp",600,20),"Cooling. A metal atom is not limited to a few bonds: it is held by every neighbour it can reach, up to twelve in solid copper.",nbNow(3,"cluster")],
-    [28,null,"Clusters of metal: atoms packed against as many neighbours as they can find, not separate molecules.",nbNow(3,"cluster")]]},
+    [28,null,"The atoms have gathered into large clusters (in some runs one holds nearly all of them), solid at this temperature (copper melts at 1,358 K): each atom packed against as many neighbours as it can find, not into separate molecules.",nbNow(3,"cluster")]]},
   {id:"life",name:"Scale of life",tag:"Life",c:"#3ccf91",dur:62,blurb:"From one amino acid to a protein, DNA and the protein shell of a virus, each a measured structure at its real size.",steps:[
     [0,()=>{ A.color("elem"); A.clip(0,1); A.tab("radial"); A.bio("aa_ala"); },"Alanine as it sits inside a protein chain: the five atoms X-rays can see. Proteins are chains of these, in 20 varieties."],
     [9,()=>A.bio("insulin"),"Insulin: 51 amino acids in two chains, one colour each. Every point is drawn from the electron density around a measured atom position."],
@@ -3282,7 +3302,8 @@ const SCN=[
     [39,()=>A.bio("stmv"),"A whole virus particle as the crystal shows it. Sixty copies of one protein, coloured in turn, lock into a shell 18.3 nanometres across at its widest: 156,120 atoms, including the hydrogen atoms its authors placed by calculation."],
     [50,()=>A.clip(0,0.5),"Sliced open. The pale fragments inside are the ordered pieces of its RNA, the instructions for making more of itself; the rest of the RNA is too disordered for the crystal to show."]]},
   {id:"gallery",name:"Molecule gallery",tag:"Molecule",c:"#9887ef",dur:60,blurb:"A walk through the Molecule list: from methanol and formic acid to ferrocene, a buckyball and a nanotube.",steps:[
-    [0,()=>{ A.color("elem"); A.tab("radial"); A.mol("ch3oh"); },"Methanol, solved as a whole. Each point takes the colour of its nearest atom: oxygen holds more than its share."],
+    [0,()=>{ A.color("elem"); A.tab("radial"); A.mol("ch3oh"); },"Methanol. Solving it as a whole…"],
+    [2,null,"Methanol, solved as a whole. Each point takes the colour of its nearest atom: oxygen holds more than its share.",null,()=>!!molShown()||!!MOL.err],
     [8,()=>A.mol("hcooh"),"Formic acid, the sting of an ant: 24 electrons in 12 orbitals spread over five atoms."],
     [16,()=>{ A.color("sub"); A.mol("c2h2"); },"Acetylene. Its triple bond is one bond along the axis plus two sideways ones."],
     [20,()=>soloMO(6),"The highest filled orbital is one of the sideways pair: two lobes either side of the carbon axis."],
@@ -3296,12 +3317,12 @@ const SCN=[
     [6,()=>A.ramp("temp",1200,22),"Cooling. Pairs form first, then chains, and chains join and close into rings.",()=>"("+tempNow()+"; "+fmtCountOf(bondsNow(),"bond","bonds")+", "+fmtCountOf(ringsNow(),"ring","rings")+".)"],
     [30,null,"Fragments merge into a tangled network of chains and rings. This is how soot, and under the right conditions fullerenes, begin.",()=>"(Now: "+tally(4)+"; "+fmtCountOf(ringsNow(),"ring","rings")+"; "+tempLow()+".)"]]},
   {id:"rustsim",name:"Iron meets oxygen",tag:"Sandbox",c:"#eb6263",dur:44,ps:0.2,blurb:"Oxygen molecules break apart on hot iron atoms and bind to them.",steps:[
-    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("rust",450,1800); },"Iron atoms and oxygen molecules at 1,800 K. Iron atoms cluster with each other as metal, and some oxygen molecules already react with the hot iron.",feoNow],
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("rust",450,1800); },"Iron atoms and oxygen molecules set to 1,800 K. Iron atoms cluster with each other as metal and some oxygen molecules already react with the hot iron; both release heat, so the gas runs well above the set temperature.",()=>feoNow().replace(/\.\)$/,"; "+tempLow()+".)")],
     [9,()=>{ RUN.sparked=spark(); },"A spark frees some oxygen atoms.",()=>"(The spark broke "+fmtCountOf(RUN.sparked||0,"bond","bonds")+".)"],
     [14,null,"Each oxygen atom can bond to two iron atoms, and together those bonds release more energy than the oxygen–oxygen bond held (in this model about 4.6 eV per iron–oxygen bond, an estimate, against 5.2 eV measured for O=O), so loose oxygen sticks to the iron clusters.",feoNow],
     [30,null,"The tally fills with iron–oxygen clusters: iron oxide forming, as when hot iron scales or burns. Rusting at room temperature also needs water.",feoNow]]},
   {id:"tubesim",name:"Nanotube under heat",tag:"Crystal",c:"#338ced",dur:40,ps:0.25,blurb:"A carbon nanotube holds its shape at room temperature, then is heated to 6,000 K, where it writhes and buckles.",steps:[
-    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("energy"); A.xtal("tube",4); A.run(300); },"A carbon nanotube: every atom away from its open ends is joined to three neighbours. At 300 K it only shivers.",()=>"("+fmtCountOf(bondsNow(),"bond","bonds")+".)"],
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("energy"); A.xtal("tube",4); A.run(300); },"A carbon nanotube: every atom away from its open ends is joined to three neighbours. At 300 K it only shivers.",()=>"("+tempNow()+"; "+fmtCountOf(bondsNow(),"bond","bonds")+".)"],
     [8,()=>A.ramp("temp",6000,20),"Heating towards 6,000 K. Carbon-carbon bonds are among the strongest there are.",()=>"("+tempNow()+"; "+fmtCountOf(bondsNow(),"bond","bonds")+".)"],
     [32,null,"The tube writhes and buckles and a few bonds let go, yet in these few picoseconds it stays in one piece.",()=>"("+tempNow()+"; "+fmtCountOf(bondsNow(),"bond","bonds")+".)"]]},
   {id:"h2",chart:true,name:"Two atoms make a bond",tag:"Molecule",c:"#9887ef",dur:34,ps:0.004,lead:5,blurb:"Two hydrogen atoms are released apart and pull each other into a molecule.",steps:[
@@ -3314,7 +3335,8 @@ const SCN=[
     [5,()=>A.run(0),"Let go. The bonds pull back and the molecule rings; the Thermostat, set to 0 K, drains the energy so it settles.",()=>"(O–H "+fmtLen(qDist(0,1))+" and "+fmtLen(qDist(0,2))+".)"],
     [20,()=>A.color("elem"),"Coloured by element: each point takes the colour of its nearest atom. Oxygen pulls the shared electrons towards itself, which is why water is polar."]]},
   {id:"benzene",name:"Benzene's shared ring",tag:"Molecule",c:"#9887ef",dur:36,blurb:"Six carbons share electrons around a ring. Step through the orbitals that do it.",steps:[
-    [0,()=>{ A.color("sub"); A.tab("radial"); A.mol("c6h6"); },"Benzene, solved as a whole: 42 electrons in 21 orbitals; six of them, the pi electrons, are shared around the whole ring."],
+    [0,()=>{ A.color("sub"); A.tab("radial"); A.mol("c6h6"); },"Benzene. Solving it as a whole…"],
+    [2,null,"Benzene, solved as a whole: 42 electrons in 21 orbitals; six of them, the pi electrons, are shared around the whole ring.",null,()=>!!molShown()||!!MOL.err],
     [10,()=>soloMO(20),"The highest filled orbital. Blue and orange are opposite signs; it sits above and below the ring."],
     [19,()=>soloMO(16),"A lower orbital of the same family: an unbroken ring above all six carbons and its mirror image, of opposite sign, below."],
     [28,()=>{ if(MOL.solo!=null) soloMO(MOL.solo); },"All electrons again."]]},
@@ -3352,7 +3374,7 @@ document.querySelector("#cap u").onclick=e=>{ if(lessonShown()){ const r=e.curre
   const x=RUN.scn; if(!x) return; const r=e.currentTarget.getBoundingClientRect(), t=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*x.dur; let k=0; x.steps.forEach((s,i)=>{ if(s[0]<=t) k=i; }); scnSeek(k); };
 /* the caption bar: a tour that is playing or paused shows its step and Back, Pause, Next; a finished one stays, with what to do next */
 function capLive(){ // the caption's text; a step may end with a live reading, refreshed with the rest of the page
-  if(RUN.scn) setText($("capText"),RUN.capBase+(RUN.capFn?" "+RUN.capFn():""));
+  if(RUN.scn) setText($("capText"),RUN.capBase+(RUN.capFn?" "+RUN.capFn():"")+(RUN.skipped&&RUN.scn.ps&&RUN.i>1?" (Skipped ahead with Next: the atoms have had less time than this step assumes, so they may not be there yet.)":""));
   else if(RUN.done) setText($("capText"),"Finished. Keep exploring from here"+(SIM.on?": the atoms are still moving, press Pause to hold them.":".")); }
 function capUI(){
   const x=RUN.scn, d=RUN.done, L=lessonShown(), on=!!(x||d||L), af=document.activeElement, inCap=!!af&&$("cap").contains(af); $("cap").classList.toggle("show",on); $("cap").classList.toggle("lesson",!!L);
@@ -3368,7 +3390,7 @@ function capUI(){
 function scnStart(id){
   const x=SCN.find(q=>q.id===id); if(!x) return; scnStop(false); undoPush("started "+x.name); say(""); S.mode="tours";
   S.thermo=true; S.chem=true; S.wall="bounce"; S.border="box"; S.bsize=1; S.dim=3; S.penZ=null; for(const k in GOD) delete GOD[k];       // a tour starts from a known state; the undo step keeps what was set
-  RUN.scn=x; RUN.done=null; RUN.paused=false; RUN.el=0; RUN.lastNow=performance.now(); RUN.lastSim=null; RUN.simSeen=false; RUN.sparked=0; RUN.log=[]; RUN.i=0; RUN.ramps=[]; RUN.capBase=""; RUN.capFn=null;
+  RUN.scn=x; RUN.done=null; RUN.paused=false; RUN.el=0; RUN.lastNow=performance.now(); RUN.lastSim=null; RUN.simSeen=false; RUN.sparked=0; RUN.log=[]; RUN.i=0; RUN.ramps=[]; RUN.capBase=""; RUN.capFn=null; RUN.skipped=false;
   if(x.chart&&chartHidden()&&!S.wide&&!phone()){ RUN.chartWas={v:S.chartOff}; S.chartOff=false; }      // its captions point at the chart, so the chart is opened for the tour and put back afterwards
   capUI();
   document.querySelectorAll("[data-scn]").forEach(b=>b.classList.toggle("on",b.dataset.scn===id)); scnTick(RUN.lastNow); faceView(); toView();
@@ -3394,7 +3416,8 @@ function rampsEnd(){ let c=false; for(const r of RUN.ramps){ if(r.key==="temp") 
 function scnSeek(k){
   const x=RUN.scn; if(!x) return; if(RUN.paused) tourPause(false); const now=performance.now(), n=x.steps.length, cur=RUN.i-1; k=Math.max(0,k); rampsEnd();
   if(k>=n) RUN.el=x.dur;                                   // past the last step: the tour finishes
-  else{ if(k<=cur) RUN.i=0; for(let j=RUN.i;j<k;j++){ scnDo(x.steps[j]); rampsEnd(); } RUN.i=k; RUN.el=x.steps[k][0]; }
+  else{ if(k<=cur) RUN.i=0; if(x.ps) RUN.skipped=k>0&&(k<=cur||RUN.skipped||RUN.el<x.steps[k][0]);      // a simulated tour moved on by hand (or replayed from its start to a later step): its later captions say so
+    for(let j=RUN.i;j<k;j++){ scnDo(x.steps[j]); rampsEnd(); } RUN.i=k; RUN.el=x.steps[k][0]; }
   RUN.lastNow=now; RUN.lastSim=null;
   scnTick(now); if(RUN.scn){ capUI(); refreshUI(); } dirty=true;
 }
@@ -3428,6 +3451,7 @@ function loadCode(text,done){ // a pasted code, an opened file and a saved slot 
   const v=String(text||"").trim(); let d=null; try{ if(v.startsWith("AT1.")) d=JSON.parse(decodeURIComponent(escape(atob(v.slice(4))))); }catch(e){}
   if(!d){ say("That is not a setup code from this page. Setup codes start with AT1.",{bad:true}); return false; }
   if(!setupValid(d)){ say("That setup code is damaged and could not be read. The scene was left as it is.",{bad:true}); return false; }      // checked in full before anything on screen is touched
+  { const id=gone(d); if(id){ say("This setup names “"+String(id).slice(0,40)+"”, which this version of the page no longer has. The scene was left as it is.",{bad:true}); return false; } }
   if(d.impLost&&!impKnown(d.recipe)){ say("This setup used the imported structure “"+String(d.impLost).slice(0,60)+"”, which was too large to keep inside a setup. Import the file again.",{bad:true}); return false; }
   undoPush("loaded a setup"); scnStop(true); simStop(false); for(const k in GOD) delete GOD[k]; Object.assign(GOD,d.rules||{}); if(!d.consts){ C0.lep="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; applyConstants(); }
   let ok=false; try{ ok=restore(d); }catch(e){} if(!ok){ undoRun(); UNDO.length=Math.min(UNDO.length,8); say("That setup code could not be read.",{bad:true}); return false; }
@@ -3510,7 +3534,7 @@ function openEdit(el){ if(!el||EDIT||el.querySelector("input")) return;
 
 document.querySelectorAll(".tapw").forEach(el=>{ el.textContent=TAP; });
 /* ---------- boot ---------- */
-function snapshot(){ const custom=S.recipe.kind==="custom"; return {recipe:S.recipe,cells:S.cells,active:S.active,label,
+function snapshot(){ const custom=S.recipe.kind==="custom"; return {recipe:S.recipe,cells:S.cells,cellsWas:S.cellsWas==null?null:S.cellsWas,active:S.active,label,
   groups:S.groups.map(g=>({Z:g.Z,q:g.q,occ:g.occ||undefined,solo:g.solo,soloM:g.soloM,sites:custom?g.sites:undefined})), iso:ISO,
   spacing:S.spacing,color:S.color,colorU:S.colorU,penZ:S.penZ,sm:S.sm,shape:S.shape,inten:S.inten,count:S.count,clip:S.clip,spin:S.spin,motion:S.motion,nuc:S.nuc,bond:S.bond,chem:S.chem,thermo:S.thermo,wide:S.wide,chartOff:S.chartOff,started:S.started,mode:S.mode,hideL:S.hideL,hideR:S.hideR,accU:S.accU,temp:S.temp,boxN:S.boxN,boxA:S.boxA,wall:S.wall,dim:S.dim,brush:S.brush,pen:S.pen,border:S.border,bsize:S.bsize,consts:{lep:C0.lep,alpha:C0.alpha,strong:C0.strong,higgs:C0.higgs,mass:C0.mass},tableMode:S.tableMode,tab:S.tab,apol:S.apol,arel:S.arel,mmeth:S.mmeth,mbasis:S.mbasis,mq:S.mq,munp:S.munp,vamp:S.vamp,ff:S.ff}; }
 const SETTING_KEYS=["cells","spacing","color","colorU","penZ","sm","shape","inten","count","clip","spin","motion","nuc","bond","chem","thermo","wide","chartOff","started","mode","hideL","hideR","accU","temp","boxN","boxA","wall","dim","brush","pen","border","bsize","tableMode","tab","apol","arel","mmeth","mbasis","mq","munp","vamp","ff"];
@@ -3518,10 +3542,14 @@ function applySettings(d){ // every setting a snapshot carries; restore() and un
   if(d.iso){ for(const k in ISO) delete ISO[k]; Object.assign(ISO,d.iso); }
   if(d.consts&&PART[d.consts.lep]){ Object.assign(C0,d.consts); C0.sel=C0.lep; applyConstants(); }
   SETTING_KEYS.forEach(k=>{ if(d[k]!==undefined) S[k]=d[k]; });
+  S.cellsWas=Number.isInteger(d.cellsWas)&&d.cellsWas>=1&&d.cellsWas<=20?d.cellsWas:null;      // the size a library crystal with its own size (Cu, Au, the blocks) gives back when the next crystal loads
   if(!["sm","sub","dens","elem","part"].includes(S.color)) S.color="sm";
   if(!S.accU||typeof S.accU!=="object") S.accU={}; if(!(S.penZ>=1&&S.penZ<=118)) S.penZ=null;
 }
 /* is this a setup this page could have written? Every atom kind and every stored position is checked before a setup is applied. */
+/* a setup that names a library scene this page does not have (removed in a revision, or mistyped) fails plainly instead of leaving another scene */
+function gone(d){ const r=d&&d.recipe; if(!r||d.imp||/^imp\d+$/.test(r.id||"")) return null; const T={mol:MOLS,xtal:XTAL,bio:BIO,box:BOXES}[r.kind];
+  if(!T||(r.kind==="box"&&r.id==="own")) return null; return typeof r.id==="string"&&Object.prototype.hasOwnProperty.call(T,r.id)?null:String(r.id||"?"); }
 function setupValid(d){
   if(!d||typeof d!=="object"||!d.recipe||typeof d.recipe!=="object"||!Array.isArray(d.groups)||!d.groups.length||d.groups.length>400) return false;
   if(["row","mol","xtal","box","bio","custom"].indexOf(d.recipe.kind)<0) return false;
@@ -3533,6 +3561,7 @@ function restore(d){
   if(!setupValid(d)) return false;
   if(d.imp){ const id=impUnpack(d.imp); if(!id) return false; d.recipe=Object.assign({},d.recipe,{id}); delete d.imp; }      // an imported structure travels inside the setup
   else if(/^imp\d+$/.test(d.recipe.id||"")&&!impKnown(d.recipe)) return false;
+  if(gone(d)) return false;
   applySettings(d); if(d.mode===undefined) S.mode=KIND_OF[d.recipe.kind]||"tours";
   if(d.ff===undefined) S.ff="gk";      // a setup saved before Forces from existed ran on the page's own forces, and still does
   if(d.recipe.kind==="custom"){ S.recipe=d.recipe.opt?{kind:"custom",opt:d.recipe.opt}:{kind:"custom"}; S.groups=d.groups.filter(g=>g.sites).map(g=>({Z:g.Z,q:g.q,occ:g.occ||null,solo:g.solo||null,soloM:g.soloM==null?null:g.soloM,sites:g.sites})); if(!S.groups.length) return false; }

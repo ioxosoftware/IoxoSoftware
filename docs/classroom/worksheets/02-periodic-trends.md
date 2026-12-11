@@ -36,6 +36,6 @@ and from ____ to ____ because __________________________________________________
 
 ______________________________________________________________________________
 
-**8.** Press **Electronegativity** (measured). Highest: ______ (value ____). Lowest: ______ (value ____).
+**8.** Press **Electronegativity** (Pauling scale, from bond energies). Highest: ______ (value ____). Lowest: ______ (value ____).
 
 **9. How good is the model?** Largest difference between solved and measured ionisation energy in your period 2 table: ______ eV, for ______. Does the model get the trend right? ______ The exact values? ______

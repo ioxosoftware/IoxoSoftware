@@ -118,12 +118,13 @@ function wkOpen(){
 }
 const bondTriples=()=>{ const o=[], n=SIM.atoms.length; if(!SIM.bN) return new Int32Array(0); for(let i=0;i<n;i++) for(let s=0;s<SIM.bN[i];s++){ const j=SIM.bJ[i*NBMAX+s]; if(j>i) o.push(i,j,SIM.bO[i*NBMAX+s]); } return Int32Array.from(o); };
 const wkBox=()=>({L:SIM.box.L,wall:S.wall,shape:S.border,flat:SIM.flat});
-const wkSig=()=>[S.temp,S.thermo,SIM.box.L,S.wall,S.border,SIM.hold==null?-1:SIM.hold].join("|");
+const wkGamma=()=>firmNow()?FIRM_G:THERMO_G;      // per atomic unit of time
+const wkSig=()=>[S.temp,S.thermo,wkGamma(),SIM.box.L,S.wall,S.border,SIM.hold==null?-1:SIM.hold].join("|");
 /* start, or start again, from the arrays the page holds. carry: bonds, valences and reaction count come from the page too
    (after a pen changed the atom list, a pause, a spark); otherwise the worker makes the first bond assignment itself */
 function wkInit(carry){
   const P=SIM.plan, n=SIM.atoms.length, ns=SIM.ns; wkOpen(); SIM.wkId=++WK.id; SIM.limited=0; WK.heard=Date.now(); if(!carry) WK.said=false; WK.pend=null; WK.owed=0; WK.redo=0; WK.tool=false;
-  const cfg={n,x:SIM.X,v:SIM.V,type:SIM.si,mass:SIM.M,box:wkBox(),dmax:P.id?0.4/A0:0,dt:P.dt,T:S.temp,thermo:S.thermo,seed:(Math.random()*2147483647)|0,time:SIM.time||0,debt:SIM.debt||0}; let links=null;
+  const cfg={n,x:SIM.X,v:SIM.V,type:SIM.si,mass:SIM.M,box:wkBox(),dmax:P.id?0.4/A0:0,dt:P.dt,T:S.temp,thermo:S.thermo,gamma:wkGamma(),seed:(Math.random()*2147483647)|0,time:SIM.time||0,debt:SIM.debt||0}; let links=null;
   if(P.id){ cfg.pot={ff:P.id,opts:{species:SIM.sps.map(s=>SYM[s.Z-1])}};
     if(SIM.chem){ const pot=ffPot(P.id,sceneSyms()), reach=pot?pot.rc/A0:0; links=new Float64Array(ns*ns);      // joined for the eye: closer than 1.18 times the sum of the covalent radii, and within the model's reach
       for(let k=0;k<ns*ns;k++){ const pc=SIM.pc[k], i=(k/ns)|0, j=k%ns; links[k]=pc&&!(SIM.metal[i]&&SIM.metal[j])?Math.min(pc.r0[0]*1.18,reach):0; } } }
@@ -146,7 +147,7 @@ function wkBonds(tri,val){ const n=SIM.atoms.length; SIM.bN.fill(0); SIM.used.fi
 /* once per drawn frame: pass on what changed on the page, take the newest frame */
 function wkTick(now){
   if(WK.redo&&now-WK.redo>120){ wkInit(true); return 0; }      // a rule was edited: the worker starts again from the mirrors with the new strengths
-  const sig=wkSig(); if(sig!==WK.sig){ WK.sig=sig; WK.w.postMessage({type:"set",T:S.temp,thermo:S.thermo,box:wkBox(),hold:SIM.hold==null?null:SIM.hold}); }
+  const sig=wkSig(); if(sig!==WK.sig){ WK.sig=sig; WK.w.postMessage({type:"set",T:S.temp,thermo:S.thermo,gamma:wkGamma(),box:wkBox(),hold:SIM.hold==null?null:SIM.hold}); }
   const T=SIM.tool; if(T&&T.sign){ WK.tool=true; WK.w.postMessage({type:"set",tool:{o:T.o,d:T.d,rad:T.rad,k:T.sign*PEN_K*S.pen,g:PEN_G}}); } else if(WK.tool){ WK.tool=false; WK.w.postMessage({type:"set",tool:null}); }
   const m=WK.pend; while(WK.owed>0){ WK.owed--; WK.w.postMessage({type:"ack"}); }
   if(!m){ if(Date.now()-WK.heard>15000){      // the worker has gone silent (a browser may end one without telling the page): start a fresh one once, then give up in plain words

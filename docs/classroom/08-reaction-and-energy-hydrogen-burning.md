@@ -34,7 +34,7 @@ So: the kinds of event are right (molecules, radicals, the steps from one to the
 
 **Step 1 · Nothing happens (6 min).** The tally at the bottom of the view reads "H₂ ×200 O₂ ×100" and the **Bonds** tile 300. Molecules collide constantly at 1,500 K and bounce apart. Ask why. Every atom already has all the bonds it can make (hydrogen one, oxygen two), and no collision here is hard enough to break one.
 
-**Step 2 · Spark (6 min).** Press **Spark** (under the view). The message reads, for example, "Spark broke 31 bonds into loose atoms": about one in ten, 30 to 40 bonds in the authors' runs. The tally now lists **H•** and **O•**: single atoms with an unused bond, called radicals. The **Energy** tile jumps upwards: breaking bonds costs energy, which the spark supplies (it also leaves the gas hotter, about 3,400 to 3,700 K).
+**Step 2 · Spark (6 min).** Press **Spark** (under the view). The message reads, for example, "Spark broke 31 bonds into loose atoms": about one in ten (27 to 39 bonds in the runs recorded for this guide). The tally now lists **H•** and **O•**: single atoms with an unused bond, called radicals. The **Energy** tile jumps upwards: breaking bonds costs energy, which the spark supplies (it also leaves the gas hotter, about 3,400 to 3,700 K).
 
 **Step 3 · Keep the heat (4 min).** The thermostat has been holding 1,500 K by removing heat. Switch **Thermostat** off (the lit button beside the Temperature slider), so that the heat the reaction releases stays in the gas. Watch the **Temperature** tile from now on.
 
@@ -71,7 +71,7 @@ Recorded tallies from one run by the authors, with the Thermostat switched off j
 | 8 ps | H₂ ×136, OH• ×48, O₂ ×45, H₂O ×23, H• ×18, HO₂• ×11, O• ×10, H₂O₂ ×2 |
 | 10 ps | H₂ ×130, OH• ×43, O₂ ×43, H₂O ×27, H• ×17, O• ×10, H₂O₂ ×9, HO₂• ×8 |
 
-A second run (31 bonds broken) gave 27 water molecules at 10 ps as well. In both runs the Energy tile went from about +10 to +15 eV before the spark to +170 to +200 eV just after it and down to +115 to +150 eV at 10 ps; the temperature, about 3,400 to 3,700 K just after the spark, rose to 4,100 to 4,700 K. With the Thermostat left on instead, water forms far more slowly: one molecule 3 ps after the spark in the authors' run.
+A second run (31 bonds broken) gave 27 water molecules at 10 ps as well, the temperature rising from about 3,400 to 3,700 K just after the spark to 4,100 to 4,700 K. A third run, recorded after the Energy tile was corrected to count from the start of the run however long it lasts (29 bonds broken), gave 18 water molecules at 10 ps and 3,100 to 3,950 K; its Energy tile read +18 eV before the spark, +162 eV just after it, +176 eV 1 ps later, then fell to +154 (4 ps), +129 (7 ps) and +109 eV (10 ps). How fast the reaction runs differs from run to run; the pattern, a jump at the spark and a slow fall as bonds form, does not. With the Thermostat left on instead, water forms far more slowly: one molecule 3 ps after the spark in the authors' run.
 
 1. All bonds are full and the bonds are strong. A collision at 1,500 K seldom has enough energy to break one: the reaction has an activation energy.
 2. It breaks some bonds, supplying the activation energy for those molecules. A radical is an atom or group with an unpaired electron, able to make another bond (written with a dot).

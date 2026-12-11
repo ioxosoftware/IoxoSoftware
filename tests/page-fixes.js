@@ -13,6 +13,9 @@
 //      labelled with their method, C60 from its two measured bond lengths, the opening basis set and the Mulliken colours
 //  11. accuracy revision, Life and tours: the virus's symmetry copies, the Size tile as the largest atom-atom distance, haemoglobin
 //      without its lone phosphates, NADH, haem from 4HHB, and a tour that runs on simulated time
+//  12. final review: the Energy tile counts from the run's first sample however long the run; a crystal settles at the set temperature;
+//      Cu opens at 5 cells; separate-atom molecules show their bond length now; setup codes that name a scene the page does not have
+//      fail plainly; the display-only crystals stay refused when they come back as a custom scene; no tile sub-line is cut off
 // Needs Playwright with Chromium. Run with: node tests/page-fixes.js (after python3 build.py)
 const { chromium } = require('playwright'), path=require('path');
 const IO=require(path.join(__dirname,'..','io.js'))();
@@ -130,7 +133,7 @@ const IO=require(path.join(__dirname,'..','io.js'))();
     const ce=await A(()=>window.__AT.ionization(window.__AT.species(58,3))); chk('Ce3+ to Ce4+ costs 38.3 eV in the default treatment (measured 36.91 eV)',Math.abs(ce-38.3)<1,ce);
     await h.ck('[data-modetab="atom"]'); await h.ck('#oneAtom'); const el=async sym=>{ await A(s=>[...document.querySelectorAll('#pt button')].find(b=>b.textContent.trim()===s).click(),sym); await h.pg.waitForTimeout(350); };
     await el('Cu'); chk('copper shows its most abundant isotope, Cu-63, and its measured charge radius',/^Cu-63 /.test(await T('nucHint'))&&/3\.882 fm · measured/.test(await T('nucHint')),await T('nucHint'));
-    await el('Ne'); chk('neon: measured charge radius 3.006 fm, and no covalent radius (it forms no bonds)',(await T('tN'))==='3.006 fm'&&/no covalent radius/.test(await T('tR2')),(await T('tN'))+' | '+(await T('tR2')));
+    await el('Ne'); chk('neon: measured charge radius 3.006 fm, and no covalent radius (it forms no bonds)',(await T('tN'))==='3.006 fm'&&/noble gas: none/.test(await T('tR2')),(await T('tN'))+' | '+(await T('tR2')));
     await el('Tc'); chk('technetium has no natural isotope: its header gives the longest-lived mass number in brackets',/\[97\]/.test(await T('qZ')),await T('qZ'));
     await el('Ds'); chk('darmstadtium: configuration and category are labelled predicted',/\(predicted\)/.test(await T('qCfg')),await T('qCfg'));
     await el('Lr'); chk('lawrencium shows its measured first ionisation energy',/measured 4\.96 eV/.test(await T('tI2')),await T('tI2'));
@@ -139,7 +142,7 @@ const IO=require(path.join(__dirname,'..','io.js'))();
     await el('N'); await h.ck('#sceneRows [data-dq="-1"]'); await h.pg.waitForTimeout(300); chk('N- is refused: its measured electron affinity is negative',/measured electron affinity is negative/.test((await h.st()).msg),(await h.st()).msg);
     const an=await A(()=>{ const X=window.__AT, S=X.S, o=[]; for(const [p,r] of [[1,1],[1,0],[0,1],[0,0]]){ S.apol=!!p; S.arel=!!r; for(const Z of [2,7,10,12,18,30,36,54,80,86]) if(X.species(Z,-1)) o.push(Z+':'+p+r); } S.apol=true; S.arel=true; return o; });
     chk('unbound anions (He, N, Ne, Mg, Ar, Zn, Kr, Xe, Hg, Rn) are refused in all four treatments',!an.length,an.join(' '));
-    await h.ck('[data-row="hal"]'); await h.pg.waitForTimeout(1200); chk('F- shows its measured ionic radius in crystals, 1.33 A',/measured ionic radius in crystals 1\.33 Å/.test(await T('tR2')),await T('tR2'));
+    await h.ck('[data-row="hal"]'); await h.pg.waitForTimeout(1200); chk('F- shows its measured ionic radius in crystals (Shannon), 1.33 A',/^1\.33 Å ionic$/.test(await T('tR2')),await T('tR2'));
     await h.ck('[data-row="alk"]'); await h.pg.waitForTimeout(1200); const rg=await A(()=>[...document.querySelectorAll('#tags .ring')].map(e=>parseFloat(e.style.width)));
     chk('alkali metals: one ring per atom, growing down the group',rg.length===5&&rg.every((v,i)=>!i||v>rg[i-1]),rg.map(v=>v.toFixed(1)).join(' '));
     await h.ck('[data-modetab="molecule"]'); const d=async id=>{ await h.ck('[data-mol="'+id+'"]'); await h.pg.waitForTimeout(300); return A(()=>{ const P=[]; window.__AT.groups().forEach(g=>g.pos.forEach(p=>P.push(p))); const r=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*0.529177; const o=[]; for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++) o.push(r(P[i],P[j])); return o; }); };
@@ -171,6 +174,49 @@ const IO=require(path.join(__dirname,'..','io.js'))();
     await h.ck('#capPause'); const e1=await A(()=>window.__AT.tour().el); await h.pg.waitForTimeout(1500); const e2=await A(()=>window.__AT.tour().el);
     chk('pausing a tour holds its clock',e1===e2,e1+' '+e2); await h.ck('#capStop');
     chk('no page error in the Life and tour checks',h.errs.length===0,h.errs.join(' | ')); await h.ctx.close(); }
+
+  /* 12 */
+  { const h=await open(); const A=(f,a)=>h.pg.evaluate(f,a), T=id=>h.pg.evaluate(i=>document.getElementById(i).textContent,id);
+    const until=async(f,ms)=>{ const t0=Date.now(); while(Date.now()-t0<(ms||120000)){ if(await A(f)) return true; await h.pg.waitForTimeout(400); } return false; };
+    await h.ck('[data-modetab="crystal"]'); await h.ck('[data-xtal="hea"]'); await h.pg.waitForTimeout(400); await h.ck('#simRun');
+    await until(()=>window.__AT.SIM.time*0.0241888>=300);
+    const t1=await A(()=>({T:window.__AT.SIM.temp,sub:document.getElementById('tI2').textContent}));
+    chk('CrMnFeCoNi at 300 K settles under the firm Thermostat: below 450 K from 0.3 ps (it reached 1,650 K before)',t1.T<450,JSON.stringify(t1));
+    await until(()=>window.__AT.SIM.time*0.0241888>=1600);
+    const t2=await A(()=>({T:window.__AT.SIM.temp,sub:document.getElementById('tI2').textContent}));
+    chk('after the first picosecond the Temperature tile reads "set", not "settling"',/^set /.test(t2.sub)&&t2.T<450,JSON.stringify(t2));
+    // the Energy tile against a run longer than the 900-sample chart window
+    const e=await A(()=>{ const S=window.__AT.SIM, T=S.trace; return {n:T.length,e0:T.e0,first:T[0][1],last:T[T.length-1][1],tile:document.getElementById('tR').textContent}; });
+    await until(()=>window.__AT.SIM.trace.length>=900&&window.__AT.SIM.trace[0][0]>200,240000);
+    const e2=await A(()=>{ const S=window.__AT.SIM, T=S.trace, v=T[T.length-1][1]-T.e0; return {n:T.length,t0:T[0][0],e0:T.e0,dE:v,tile:document.getElementById('tR').textContent}; });
+    const shown=parseFloat(e2.tile.replace('−','-').replace(/[^\d.+-]/g,''));
+    chk('Energy tile: the change since the run\'s first sample, after the chart window has slid on',e.e0===e.first&&e2.t0>200&&Math.abs(shown-e2.dE)<=Math.max(0.06,Math.abs(e2.dE)*0.02),JSON.stringify(e2));
+    await h.ck('#simRun');
+    await h.ck('[data-xtal="cu"]'); await h.pg.waitForTimeout(500);
+    chk('copper opens at 5 cells per side, 666 atoms (a 172-atom cube does not keep its shape on EAM at 300 K)',(await T('tE'))==='666',await T('tE'));
+    await h.ck('[data-xtal="nacl"]'); await h.pg.waitForTimeout(400); chk('the next crystal goes back to 3 cells',(await T('tE'))==='343',await T('tE'));
+    await h.ck('[data-modetab="molecule"]'); await h.ck('[data-mol="uf6"]'); await h.settle(); await h.ck('#simRun');
+    await until(()=>window.__AT.SIM.time*0.0241888>=200);
+    const u=await T('qCfg'); chk('UF6 as separate atoms: the status line gives the loaded and the present U–F length',/started at U–F 1\.996 Å/.test(u)&&/U–F 2\.\d\d Å now/.test(u),u); await h.ck('#simRun');
+    // setup codes
+    const enc=d=>'AT1.'+Buffer.from(unescape(encodeURIComponent(JSON.stringify(d))),'binary').toString('base64');
+    const load=async c=>{ await A(c=>{ document.getElementById('codeIn').value=c; document.getElementById('codeLoad').click(); },c); await h.pg.waitForTimeout(500); return {msg:await T('msg'),name:(await T('qName')).trim(),run:await A(()=>document.getElementById('simRun').disabled),note:await T('simNote')}; };
+    const before=(await T('qName')).trim();
+    for(const r of [{kind:'mol',id:'urea'},{kind:'xtal',id:'nope'},{kind:'bio',id:'ecoli'},{kind:'box',id:'ecoli'}]){ const o=await load(enc({recipe:r,groups:[{Z:8,q:0}]}));
+      chk('a setup code naming '+r.kind+' "'+r.id+'" fails plainly and leaves the scene',/no longer has/.test(o.msg)&&o.name===before,JSON.stringify(o)); }
+    const a=4.123/0.529177, sites=[]; for(let i=0;i<2;i++) for(let j=0;j<2;j++) for(let k=0;k<2;k++) sites.push([i*a,j*a,k*a]);
+    const c=await load(enc({recipe:{kind:'custom'},label:'Caesium chloride',groups:[{Z:55,q:1,sites},{Z:17,q:-1,sites:sites.map(s=>[s[0]+a/2,s[1]+a/2,s[2]+a/2])}]}));
+    chk('caesium chloride coming back as a custom scene is still refused Run, with the reason',c.run&&/no force model in this page keeps the caesium chloride lattice/.test(c.note),JSON.stringify(c));
+    // no sub-line under a tile is cut off: every element, every Atom preset, every molecule and crystal
+    const cut=()=>A(()=>['tE2','tI2','tR2','tN2'].map(i=>document.getElementById(i)).filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+2).map(e=>e.id+': '+e.textContent));
+    const bad=[];
+    await h.ck('[data-modetab="atom"]'); await h.pg.waitForTimeout(300);
+    for(let Z=1;Z<=118;Z++){ await A(Z=>document.querySelectorAll('#pt button')[Z-1].click(),Z); await h.pg.waitForTimeout(60); const x=await cut(); if(x.length) bad.push('Z'+Z+' '+x.join(',')); }
+    for(const [m,k] of [['atom','row'],['molecule','mol'],['crystal','xtal']]){ const ids=await A(k=>[...document.querySelectorAll(`[data-${k}]`)].map(e=>e.dataset[k]),k);
+      for(const id of ids){ await A(([m,k,id])=>{ document.querySelector(`[data-modetab="${m}"]`).click(); document.querySelector(`[data-${k}="${id}"]`).click(); },[m,k,id]); await h.pg.waitForTimeout(k==='mol'?700:150);
+        const x=(await cut()).filter(t=>!/^tE2:/.test(t)||k!=='xtal'); if(x.length) bad.push(id+' '+x.join(',')); } }
+    chk('no Radius, Ionisation-energy, Energy or Bonds sub-line is cut off (elements 1 to 118, every Atom preset, molecule and crystal)',!bad.length,bad.slice(0,8).join(' | '));
+    chk('no page error in the final-review checks',h.errs.length===0,h.errs.join(' | ')); await h.ctx.close(); }
 
   console.log('\n'+pass+' of '+(pass+fail)+' checks pass'); console.log('errors: '+JSON.stringify(fail?['see FAIL rows above']:[])); await b.close(); process.exit(fail?1:0);
 })();

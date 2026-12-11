@@ -23,7 +23,7 @@ Electron configurations to argon (lesson 1); the layout of the periodic table; i
 |---|---|
 | The line on the Periodic trend chart; the large number in the Ionisation energy and Radius tiles; the table colours under **Radius** and **Ionisation** | solved here for every element (the legend names the treatment: spin-polarised, scalar-relativistic) |
 | The dots on the chart; "measured …" under the tiles | measured |
-| **Electronegativity** | measured (Pauling scale); the page does not compute it |
+| **Electronegativity** | Pauling scale, worked out from measured bond energies (the table shipped in pymatgen); none for americium to lawrencium; the page does not compute it |
 
 The two radius numbers are different quantities: the solved one is where the outermost orbital's density peaks; the other is the covalent radius (Cordero 2008), half a measured bond length. Compare trends, not values.
 
@@ -94,7 +94,7 @@ Recorded values, group 1 and period 3 (Radius tile, Å: solved outer-orbital pea
 - **"Atoms get bigger across a period because they have more electrons."** They get smaller: the added electrons go into the same shell while the nucleus pulls harder.
 - **"Solved means right" or "solved means made up".** Neither. It is the answer of a stated model, to be checked against measurement, which is what the chart does for every element at once.
 - **"Ionisation energy always rises across a period."** The dips at B and O (and Al and S in period 3) are real and measured; the measured dots show them too.
-- **"The data-book and solved radius should be equal."** They measure different things. For fluorine the covalent radius is half as large again as the orbital peak (0.57 against 0.37 Å). The noble gases form no bonds, so they have no covalent radius at all.
+- **"The data-book and solved radius should be equal."** They measure different things. For fluorine the covalent radius is half as large again as the orbital peak (0.57 against 0.37 Å). The page shows no covalent radius for the noble gases: helium, neon and argon form no stable compounds with a bond to measure, and krypton, xenon and radon only a few.
 - **"Noble gases have zero electronegativity."** The Pauling scale simply has no value for most of them.
 
 ## Extension tasks

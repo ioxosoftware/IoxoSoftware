@@ -59,9 +59,9 @@ Recorded values:
 | | Configuration | Radius tile, Å | ⟨r⟩ outermost, Å | Ionisation energy, eV |
 |---|---|---|---|---|
 | Na | [Ne] 3s¹ | 1.80 (covalent radius 1.66) | 2.23 (3s) | 5.38 (measured 5.14) |
-| Na⁺ | [He] 2s² 2p⁶ | 0.28 (measured ionic radius in crystals 1.02) | 0.43 (2p) | 47.8 |
+| Na⁺ | [He] 2s² 2p⁶ | 0.28 (1.02 ionic: Shannon, measured in crystals) | 0.43 (2p) | 47.8 |
 | Cl | [Ne] 3s² 3p⁵ | 0.75 (covalent radius 1.02) | 1.01 (3p) | 13.2 (measured 13.0) |
-| Cl⁻ | [Ne] 3s² 3p⁶ | 0.76 (measured ionic radius in crystals 1.81) | 1.15 (3p) | not shown |
+| Cl⁻ | [Ne] 3s² 3p⁶ | 0.76 (1.81 ionic: Shannon, measured in crystals) | 1.15 (3p) | not shown |
 
 1. As in the table. Na⁺ has neon's configuration, Cl⁻ argon's: full outer shells.
 2. By the outer-orbital peak shown here sodium changes far more (1.80 to 0.28 Å): it loses its entire outer shell, while chlorine keeps the same shell and only spreads a little (⟨r⟩ 1.01 to 1.15 Å). Data-book radii, defined from distances in crystals, give Na 1.57 to Na⁺ 1.02 Å and Cl 1.02 to Cl⁻ 1.81 Å: the cation shrinks and the anion swells by similar amounts. (Na 1.57 Å is the metallic radius, Cl 1.02 Å the covalent radius, the ions' values Shannon's for six neighbours, all as tabulated in the mendeleev package; the page shows the ionic ones under the Radius tile of an ion.)

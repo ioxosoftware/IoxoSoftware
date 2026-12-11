@@ -52,7 +52,7 @@ Protons, neutrons and electrons; atomic number; that electrons occupy shells. No
 5. From H to He to Li to Na, what happens to the energy of the 1s electrons, and why?
 6. Lithium's ionisation energy is far lower than helium's. Use the configurations to explain.
 7. If the hydrogen nucleus were a 1 mm grain of sand, how wide would the atom be?
-8. The Radius tile for hydrogen says 0.53 Å and "covalent radius (Cordero 2008) 0.31 Å". Is the page wrong?
+8. The Radius tile for hydrogen says 0.53 Å and, under it, "0.31 Å covalent" (the covalent radius, Cordero 2008). Is the page wrong?
 
 ## Answer key
 

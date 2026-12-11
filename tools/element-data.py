@@ -7,13 +7,17 @@
 
 Sources (mendeleev 1.4.0, nucleardatapy 1.0.2):
   ELD column 2   covalent radius in pm, Cordero et al., Dalton Trans. 2008, 2832 (mendeleev covalent_radius_cordero),
-                 Z 1 to 96; left empty for He, Ne, Ar, Kr, Xe and Rn, which form no bonds from which a covalent radius
-                 could be measured (Cordero's values for them are estimates), and for Z > 96 (none in the set)
+                 Z 1 to 96; left empty for He, Ne, Ar, Kr, Xe and Rn (the page shows no covalent radius for the noble gases:
+                 He, Ne and Ar form no stable compounds; Kr, Xe and Rn form a few, and whether Cordero's values for them rest
+                 on measured bonds cannot be checked here), and for Z > 96 (none in the set)
   ELD column 3   measured first ionisation energy in eV (mendeleev ionenergies[1]), Z 1 to 103, three decimals;
                  empty from Z 104 on, where the package's values are predictions
   ELD column 0   standard atomic weight of Ge, Se, Mo and Yb (mendeleev atomic_weight; the other 114 already agree
                  with it within 0.006 u)
-  ELD column 1   Pauling electronegativity of Xe (mendeleev en_pauling)
+  ELD column 1   Pauling electronegativity of Xe (mendeleev en_pauling); left empty for Am to Lr (Z 95 to 103), where mendeleev
+                 has none and the table the column came from (periodic-table npm 0.0.8) gave the same 1.3 for all nine, a
+                 placeholder; Tb 1.1 as in pymatgen periodic_table.json, with which the column agrees everywhere else but Kr, Tl
+                 and Rn (final review, December 2026)
   ELD column 6   melting points of Er and Bk in K (mendeleev melting_point, rounded to whole kelvin)
   ELX.A          mass number shown for each element: its most abundant natural isotope (mendeleev isotope abundances),
                  or, for an element with no natural isotope, its longest-lived isotope (mendeleev half-lives)
@@ -63,6 +67,8 @@ for Z in range(1,119):
     row[3]=round(e.ionenergies[1],3) if Z<=103 and e.ionenergies.get(1) is not None else None
     if e.symbol in ('Ge','Se','Mo','Yb'): row[0]=e.atomic_weight
     if e.symbol=='Xe': row[1]=e.en_pauling
+    if 95<=Z<=103: row[1]=None
+    if e.symbol=='Tb': row[1]=1.1
     if e.symbol in ('Er','Bk'): row[6]=round(e.melting_point)
 js=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
 def num(v):   # numbers as JavaScript prints them, so the ELD line round-trips through tools/atom-modes-table.js unchanged

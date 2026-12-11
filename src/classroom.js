@@ -30,7 +30,7 @@ const LESSONS=[
     "Across that row the ionisation energy drops twice instead of rising. Find both places and use the configuration under each element's name to explain them.",
     "Above the periodic table press Radius. The table and the chart now show the radius of the outermost orbital. Record it for Li, Na, K, Rb and Cs, then for Na across to Ar.",
     "The Radius tile carries two numbers with different meanings: where the outermost orbital peaks (solved) and the covalent radius (Cordero 2008), half a measured bond length. Click the tile to read the difference. Do the two show the same trends?",
-    "Press Electronegativity: these are measured values on the Pauling scale. Which corner of the table holds the highest, and which the lowest?",
+    "Press Electronegativity: these are values on the Pauling scale, worked out from measured bond energies, not measured directly. Which corner of the table holds the highest, and which the lowest?",
     "Under Atoms side by side press Alkali metals, then Noble gases, to see each family drawn at one scale."]},
   {id:"ions",file:"03-ions-and-ionic-bonding",name:"Ions and the salt crystal",ages:"14 to 19",mins:45,blurb:"What losing or gaining an electron does to an atom, and how sodium and chloride ions hold together as rock salt.",
     start(){ loadScene({kind:"row",id:"na"}); S.tab="radial"; },steps:[
@@ -75,7 +75,7 @@ const LESSONS=[
   {id:"burn",file:"08-reaction-and-energy-hydrogen-burning",name:"Hydrogen burns",ages:"14 to 19",mins:45,blurb:"Hydrogen and oxygen need a spark: bonds break, radicals keep the reaction going, the first water forms and energy is released.",
     start(){ clsBox("burn"); clsChart("comp"); },steps:[
     "Two hydrogen molecules for every oxygen molecule, at 1,500 K. The tally at the bottom of the view lists every species and the Bonds tile counts bonds. Nothing is reacting yet. Why not?",
-    "Press Spark under the view. It breaks about one bond in ten (30 to 40 bonds here), leaving loose atoms (marked •). Watch the tally and the Composition chart: which new species appear first?",
+    "Press Spark under the view. It breaks about one bond in ten (here about 25 to 40 bonds, different in every run), leaving loose atoms (marked •). Watch the tally and the Composition chart: which new species appear first?",
     "Switch the Thermostat off (the lit button beside the Temperature slider), so the heat the reaction releases stays in the gas. Watch the Temperature tile.",
     "Let it run and write down the tally every 2 ps on the status line, up to 10 ps. When does the first H₂O appear? Which species come and go again?",
     "Open the Energy trace chart. The spark lifts the interaction energy; where it then falls, the bonds being made are stronger than the bonds being broken, and with the Thermostat off the energy released stays in the gas as heat.",
