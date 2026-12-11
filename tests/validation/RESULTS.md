@@ -1,6 +1,6 @@
 # Atom Terminal validation suite: full tables
 
-Written by `node tests/validation/run.js --md` on 2026-12-10 with Node v22.23.5. Columns: case, quantity, value from this app, reference, difference, tolerance, result. "info" rows are reported for the reader and have no limit.
+Written by `node tests/validation/run.js --md` on 2026-12-11 with Node v22.23.5. Columns: case, quantity, value from this app, reference, difference, tolerance, result. "info" rows are reported for the reader and have no limit.
 
 | area | pass | FAIL | known failures (FAIL*) | reported |
 |---|---|---|---|---|
@@ -2283,7 +2283,7 @@ Reference: tools/io-check-writers.py: ase 3.30.0, gemmi 0.7.5, biopython 1.88, r
 | extended XYZ (triclinic cell, charges) | cell worst 3.1e-09 A, charges kept, periodic | as expected | ASE | none | exact | pass |
 | PDB (peptide: names, residues, chains, HETATM, charges, cell) | 140 atoms, every field equal | as expected | gemmi | none | exact | pass |
 | PDB (peptide) | 140 atoms, elements equal | as expected | Biopython | none | exact | pass |
-| PDB (built-in haemoglobin, 4,558 atoms without names) | 4558, 4558 and 4558 atoms read | as expected | Biopython, ASE, gemmi | none | exact | pass |
+| PDB (built-in haemoglobin, 4,556 atoms without names) | 4556, 4556 and 4556 atoms read | as expected | Biopython, ASE, gemmi | none | exact | pass |
 | PDB (copper block, 6,912 atoms without names) | 6912, 6912 and 6912 atoms read | as expected | Biopython, ASE, gemmi | none | exact | pass |
 | PDB (aspirin with CONECT) | 21 atoms, 21 bonds | as expected | RDKit | none | exact | pass |
 | MOL V2000 (zwitterion: charges, bond orders) | 10 atoms, 9 bonds, charges [-1, 0, 1] | as expected | RDKit | none | exact | pass |
@@ -2305,7 +2305,7 @@ Reference: tools/io-check-writers.py: ase 3.30.0, gemmi 0.7.5, biopython 1.88, r
 | Molden (water, the app's own RHF/STO-3G orbitals) | orbitals orthonormal to 2e-11; energy rebuilt from the file -74.96292796 vs -74.96292796 Ha (diff 3e-11) | as expected | PySCF molden.load | none | exact | pass |
 | for information: the app's energy for this water vs PySCF RHF/STO-3G | app -74.9629280, PySCF -74.9629284 Ha (diff 3.9e-07) | as expected | PySCF | none | exact | pass |
 | Molden (water 6-31G*, Cartesian d, odd normalisation in) | orbitals orthonormal to 8e-11; energy rebuilt from the file -76.01053094 vs -76.01053094 Ha (diff 2e-10) | as expected | PySCF molden.load | none | exact | pass |
-| Molden (N2 cc-pVTZ, Cartesian d and f, odd normalisation in) | orbitals orthonormal to 8e-10; energy rebuilt from the file -108.98364765 vs -108.98364765 Ha (diff 5e-12) | as expected | PySCF molden.load | none | exact | pass |
+| Molden (N2 cc-pVTZ, Cartesian d and f, odd normalisation in) | orbitals orthonormal to 8e-10; energy rebuilt from the file -108.98364765 vs -108.98364765 Ha (diff 4e-11) | as expected | PySCF molden.load | none | exact | pass |
 | CSV (commas, quotes and line breaks inside cells) | 4 rows read back exactly | as expected | Python csv | none | exact | pass |
 | CSV with provenance comment lines | 2 comment lines, then the same table | as expected | Python csv | none | exact | pass |
 | scene record | valid JSON, provenance block present, 140 atoms | as expected | Python json | none | exact | pass |
@@ -2321,12 +2321,12 @@ Reference: the exit code and closing line of each script
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 39 s) | exit 0 | none | exact | pass |
-| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 47 s) | exit 0 | none | exact | pass |
-| node tests/io-test.js | io.js against reference readers | 126 of 126 checks pass   (reference versions:  (exit 0, 4 s) | exit 0 | none | exact | pass |
-| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 73 s) | exit 0 | none | exact | pass |
-| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 38 s) | exit 0 | none | exact | pass |
-| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 151 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 57 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 69 s) | exit 0 | none | exact | pass |
+| node tests/io-test.js | io.js against reference readers | 126 of 126 checks pass   (reference versions:  (exit 0, 5 s) | exit 0 | none | exact | pass |
+| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 104 s) | exit 0 | none | exact | pass |
+| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 58 s) | exit 0 | none | exact | pass |
+| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 187 s) | exit 0 | none | exact | pass |
 
 
 ## Page level: the built page in a browser (rendering, controls, downloads)
@@ -2347,16 +2347,16 @@ Reference: closed formulas for hydrogen orbitals; for iron, the mean radius of t
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| H 1s | <r> | 1.500 | 1.500 | 0 | <= 1e-2 | pass |
-|  | <r^2> | 3.001 | 3.000 | 1.0e-3 | <= 4e-2 | pass |
-|  | share of points inside 1 bohr (%), exact 1 - 5/e^2 | 32.35 | 32.33 | 1.8e-2 | <= 3e-1 | pass |
-| H 2p m=0 | <r> | 5.004 | 5.000 | 4.0e-3 | <= 2e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.6004 | 0.6000 | 4.0e-4 | <= 3e-3 | pass |
-| H 2p m=1 | <r> | 4.999 | 5.000 | 1.0e-3 | <= 2e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.2007 | 0.2000 | 7.0e-4 | <= 3e-3 | pass |
-| H 3d m=2 | <r> | 10.501 | 10.500 | 1.0e-3 | <= 4e-2 | pass |
+| H 1s | <r> | 1.501 | 1.500 | 1.0e-3 | <= 1e-2 | pass |
+|  | <r^2> | 3.006 | 3.000 | 6.0e-3 | <= 4e-2 | pass |
+|  | share of points inside 1 bohr (%), exact 1 - 5/e^2 | 32.32 | 32.33 | 1.2e-2 | <= 3e-1 | pass |
+| H 2p m=0 | <r> | 5.005 | 5.000 | 5.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.6000 | 0.6000 | 0 | <= 3e-3 | pass |
+| H 2p m=1 | <r> | 5.001 | 5.000 | 1.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.2004 | 0.2000 | 4.0e-4 | <= 3e-3 | pass |
+| H 3d m=2 | <r> | 10.502 | 10.500 | 2.0e-3 | <= 4e-2 | pass |
 |  | <cos^2 of the polar angle> | 0.1427 | 0.1429 | 1.6e-4 | <= 3e-3 | pass |
-| Fe, all 26 electrons | <r> | 0.8492 | 0.8492 | 0 | <= 4e-3 | pass |
+| Fe, all 26 electrons | <r> | 0.8503 | 0.8492 | 1.1e-3 | <= 4e-3 | pass |
 
 Note: Tolerances are three to five standard errors of a 300,000-point sample.
 
@@ -2366,8 +2366,8 @@ Reference: the thermostat target; conservation of energy
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 302 | 300 | 2.0e+0 | <= 4.5e1 | pass |
-| thermostat off | change of the total energy over 20899 fs (eV); kinetic energy 23.9 eV | 13.946 | 13.945 | 1.0e-3 | <= 2.39e-1 | pass |
+| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 303 | 300 | 3.0e+0 | <= 4.5e1 | pass |
+| thermostat off | change of the total energy over 20832 fs (eV); kinetic energy 23.9 eV | 14.462 | 14.465 | 3.0e-3 | <= 2.39e-1 | pass |
 
 Note: 40 atoms: single temperature readings scatter by about 13%, so the mean of 12 is held to 15%. Energy change is held to 1% of the kinetic energy.
 
@@ -2377,29 +2377,29 @@ Reference: positions projected by the page's own camera, compared with the centr
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| running argon box, nuclei, reading 1 | median error (100 atoms, 99 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+| running argon box, nuclei, reading 1 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
+| running argon box, nuclei, reading 2 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
 |  | 90th percentile | 0.75 | 0.00 | 7.5e-1 | <= 1.5e0 | pass |
-| running argon box, nuclei, reading 2 | median error (100 atoms, 99 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.76 | 0.00 | 7.6e-1 | <= 1.5e0 | pass |
-| running argon box, nuclei, reading 3 | median error (100 atoms, 99 separate dots) | 0.70 | 0.00 | 7.0e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
-| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.67 | 0.00 | 6.7e-1 | <= 2e0 | pass |
-| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.63 | 0.00 | 6.3e-1 | <= 2e0 | pass |
+| running argon box, nuclei, reading 3 | median error (100 atoms, 99 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.75 | 0.00 | 7.5e-1 | <= 1.5e0 | pass |
+| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.63 | 0.00 | 6.3e-1 | <= 2e0 | pass |
+| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.66 | 0.00 | 6.6e-1 | <= 2e0 | pass |
 | running copper crystal | nuclei, median error | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
-| water, still | nuclei, worst error | 0.69 | 0.00 | 6.9e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 3.25 | 0.00 | 3.3e+0 | <= 6e0 | pass |
-|  | brightness not clipped | 706 of 765 | below 765 | none | exact | pass |
-| water, running, reading 1 | nuclei, worst error | 0.75 | 0.00 | 7.5e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 0.93 | 0.00 | 9.3e-1 | <= 6e0 | pass |
+|  | 90th percentile | 0.73 | 0.00 | 7.3e-1 | <= 1.5e0 | pass |
+| water, still | nuclei, worst error | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.40 | 0.00 | 3.4e+0 | <= 6e0 | pass |
 |  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running, reading 2 | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 0.92 | 0.00 | 9.2e-1 | <= 6e0 | pass |
-|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running, reading 3 | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 0.95 | 0.00 | 9.5e-1 | <= 6e0 | pass |
-|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.1 | 0.0 | 1.1e+0 | <= 4e0 | pass |
+| water, running, reading 1 | nuclei, worst error | 0.74 | 0.00 | 7.4e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.63 | 0.00 | 3.6e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 699 of 765 | below 765 | none | exact | pass |
+| water, running, reading 2 | nuclei, worst error | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.99 | 0.00 | 4.0e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 674 of 765 | below 765 | none | exact | pass |
+| water, running, reading 3 | nuclei, worst error | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.53 | 0.00 | 3.5e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 682 of 765 | below 765 | none | exact | pass |
+| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.2 | 0.0 | 1.2e+0 | <= 4e0 | pass |
 | console | errors and WebGL warnings during the script | none | none | none | exact | pass |
 
 Note: A dot drawn at a pixel centre for a position anywhere inside that pixel gives up to 0.71 px by itself. Cloud centres are brightness-weighted centroids of what was drawn, compared with the plain mean of the sampled points. Brightness is not proportional to density where points pile up, so the two differ by a few pixels for a cloud tens of pixels across; they are held to 6 px.
@@ -2413,13 +2413,13 @@ Reference: each script compares the page with the engines in Node and with the r
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
 | node tests/page-io.js | Import and Export through the page's controls; downloaded files read back | 60 of 60 checks pass (exit 0, 86 s) | exit 0 | none | exact | pass |
-| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 68 s) | exit 0 | none | exact | pass |
+| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 69 s) | exit 0 | none | exact | pass |
 | node tests/page-sandbox.js | Forces from: published force fields, the worker engine, large scenes | 70 of 70 checks pass (exit 0, 74 s) | exit 0 | none | exact | pass |
-| node tests/forcefield-browser.js | md.js in the page: same numbers as Node and as the page's own loop; worker stays responsive | all passed (exit 0, 26 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-browser.js | md.js in the page: same numbers as Node and as the page's own loop; worker stays responsive | all passed (exit 0, 27 s) | exit 0 | none | exact | pass |
 | node tests/molchem-browser.js | the general molecule engine in a Web Worker as the page builds it | ALL PASSED (exit 0, 3 s) | exit 0 | none | exact | pass |
 | node tests/molopt-browser.js | optimisation and vibration jobs in a Web Worker | ALL PASSED (exit 0, 4 s) | exit 0 | none | exact | pass |
-| node tests/page-classroom.js | Classroom: every lesson loads its scene and steps through its instructions | checks passed: 124 failed: 0 (exit 0, 25 s) | exit 0 | none | exact | pass |
-| node tests/page-fixes.js | defects found in the final review: nothing loaded from the network, interrupted calculations, damaged files, lessons and their documents, neutral salt blocks, PDB atom names, the laptop layout | 65 of 65 checks pass (exit 0, 114 s) | exit 0 | none | exact | pass |
+| node tests/page-classroom.js | Classroom: every lesson loads its scene and steps through its instructions | checks passed: 127 failed: 0 (exit 0, 40 s) | exit 0 | none | exact | pass |
+| node tests/page-fixes.js | defects found in the final review: nothing loaded from the network, interrupted calculations, damaged files, lessons and their documents, neutral salt blocks, PDB atom names, the laptop layout | 76 of 76 checks pass (exit 0, 145 s) | exit 0 | none | exact | pass |
 
 Note: These scripts run the browser on a software renderer here, and a check that waits for a frame can miss it. A script that fails is therefore run a second time; a row that passed only on the second attempt says so and shows the line that failed first. In this run no script needed it.
 

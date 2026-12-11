@@ -63,30 +63,30 @@ Recorded values, period 2 (ionisation energy in eV):
 |---|---|---|---|---|---|---|---|---|
 | Configuration | [He] 2s¹ | [He] 2s² | 2s² 2p¹ | 2s² 2p² | 2s² 2p³ | 2s² 2p⁴ | 2s² 2p⁵ | 2s² 2p⁶ |
 | Solved | 5.47 | 9.03 | 8.58 | 11.8 | 15.0 | 13.9 | 18.1 | 22.2 |
-| Measured | 5.39 | 9.33 | 8.30 | 11.3 | 14.5 | 13.6 | 17.4 | 21.6 |
+| Measured | 5.39 | 9.32 | 8.30 | 11.3 | 14.5 | 13.6 | 17.4 | 21.6 |
 
 Recorded values, group 1 and period 3 (Radius tile, Å: solved outer-orbital peak, then covalent radius (Cordero 2008)):
 
 | | Li | Na | K | Rb | Cs |
 |---|---|---|---|---|---|
 | Solved | 1.66 | 1.80 | 2.30 | 2.45 | 2.69 |
-| Measured | 1.34 | 1.54 | 1.96 | 2.11 | 2.25 |
-| Ionisation energy, solved (measured), eV | 5.47 (5.39) | 5.38 (5.14) | 4.55 (4.34) | 4.41 (4.18) | 4.11 (3.90) |
+| Covalent radius (Cordero 2008) | 1.28 | 1.66 | 2.03 | 2.20 | 2.44 |
+| Ionisation energy, solved (measured), eV | 5.47 (5.39) | 5.38 (5.14) | 4.55 (4.34) | 4.41 (4.18) | 4.11 (3.89) |
 
 | | Na | Mg | Al | Si | P | S | Cl | Ar |
 |---|---|---|---|---|---|---|---|---|
 | Solved | 1.80 | 1.38 | 1.46 | 1.14 | 0.97 | 0.85 | 0.75 | 0.68 |
-| Measured | 1.54 | 1.30 | 1.18 | 1.11 | 1.06 | 1.02 | 0.99 | 0.97 |
-| Ionisation energy, solved (measured), eV | 5.38 (5.14) | 7.73 (7.65) | 5.99 (5.99) | 8.27 (8.16) | 10.5 (10.5) | 10.5 (10.4) | 13.2 (13.0) | 15.9 (15.8) |
+| Covalent radius (Cordero 2008) | 1.66 | 1.41 | 1.21 | 1.11 | 1.07 | 1.05 | 1.02 | none (forms no bonds) |
+| Ionisation energy, solved (measured), eV | 5.38 (5.14) | 7.73 (7.65) | 5.99 (5.99) | 8.27 (8.15) | 10.5 (10.5) | 10.5 (10.4) | 13.2 (13.0) | 15.9 (15.8) |
 
 1. It rises from 5.47 to 22.2 eV (solved; 5.39 to 21.6 measured). Across the period the nuclear charge grows by one each time while the electrons go into the same shell, so screening hardly changes and the outer electrons are held more tightly.
 2. Be is 2s²; B's extra electron goes into 2p, which lies higher in energy than 2s and is screened by the 2s pair, so it is easier to remove (9.03 to 8.58 eV solved).
 3. N is 2p³ with one electron in each p orbital. In O the fourth p electron must pair up in an orbital that is already occupied, and the repulsion between the pair makes it easier to remove (15.0 to 13.9 eV solved). The tile under Electrons shows "3 unpaired" for N and "2 unpaired" for O.
 4. Ne's outer electrons are in the n = 2 shell close to a +10 nucleus. Na's outer electron starts the n = 3 shell, further out and screened by ten inner electrons.
 5. It grows (1.66 to 2.69 Å solved). Each element down the group starts a new shell further from the nucleus; the extra nuclear charge is screened by the extra inner electrons.
-6. It falls (1.80 to 0.68 Å solved; 1.54 to 0.97 Å measured). Same shell, rising nuclear charge, electrons pulled in.
+6. It falls (1.80 to 0.68 Å solved; covalent radius 1.66 Å for Na to 1.02 Å for Cl, and argon, which forms no bonds, has none). Same shell, rising nuclear charge, electrons pulled in.
 7. Al's outermost electron is the first 3p electron. A 3p orbital reaches a little further out than 3s and is screened by the 3s pair. (The covalent radius does not show this rise: it is a different definition of size.)
-8. Largest difference in period 2 is 0.7 eV, at fluorine (18.1 against 17.4); typical differences are a few tenths of an eV. The model reproduces every rise and both dips; the values are close but not exact. The page's own statement: an approximate functional, typically within about half an electronvolt.
+8. Largest difference in period 2 is 0.7 eV, at fluorine (18.1 against 17.4); typical differences are a few tenths of an eV. The model reproduces every rise and both dips; the values are close but not exact. The page's own statement, in the note on the Ionisation energy tile: an approximate functional, in this treatment on average 0.31 eV from the measured value over the 103 elements that have one.
 9. Fluorine (3.98). It is small and has a high ionisation energy: its nucleus holds outer electrons strongly, its own and shared ones.
 
 ## Common misconceptions
@@ -94,7 +94,7 @@ Recorded values, group 1 and period 3 (Radius tile, Å: solved outer-orbital pea
 - **"Atoms get bigger across a period because they have more electrons."** They get smaller: the added electrons go into the same shell while the nucleus pulls harder.
 - **"Solved means right" or "solved means made up".** Neither. It is the answer of a stated model, to be checked against measurement, which is what the chart does for every element at once.
 - **"Ionisation energy always rises across a period."** The dips at B and O (and Al and S in period 3) are real and measured; the measured dots show them too.
-- **"The measured and solved radius should be equal."** They measure different things. For the noble gases the measured radius listed is much larger than the orbital peak (neon: 0.69 against 0.33 Å).
+- **"The data-book and solved radius should be equal."** They measure different things. For fluorine the covalent radius is half as large again as the orbital peak (0.57 against 0.37 Å). The noble gases form no bonds, so they have no covalent radius at all.
 - **"Noble gases have zero electronegativity."** The Pauling scale simply has no value for most of them.
 
 ## Extension tasks

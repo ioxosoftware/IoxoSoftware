@@ -2,7 +2,7 @@
 
 Name: ______________________  Date: ____________  Working with: ______________________
 
-**Open** Tours › Classroom › **9 · Molecules of life**. Every atom position here was *measured* by X-ray crystallography. X-rays do not see hydrogen, so most structures show none.
+**Open** Tours › Classroom › **9 · Molecules of life**. Every atom position here was *measured* by X-ray crystallography. X-rays do not see hydrogen, so most structures show none; the virus file lists hydrogen atoms its authors calculated.
 
 **1.** Load each structure and read the tiles. (1 nm = 10 Å)
 

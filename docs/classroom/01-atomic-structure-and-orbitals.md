@@ -65,14 +65,14 @@ Protons, neutrons and electrons; atomic number; that electrons occupy shells. No
 7. About 63 m (63,000 × 1 mm). Nearly all of an atom is empty space.
 8. No. They are different quantities: the peak of the outermost orbital (solved here) and the covalent radius (Cordero 2008), which for hydrogen comes from the size of H in molecules. The tile's note says so.
 
-Recorded values for step 5 (solved, with measured in brackets):
+Recorded values for step 5 (solved, with the data-book value in brackets: the measured ionisation energy, and the covalent radius (Cordero 2008), half a measured bond length; helium forms no bonds, so it has none):
 
 | Atom | Configuration | Ionisation energy, eV | Radius, Å | 1s energy, eV |
 |---|---|---|---|---|
-| H | 1s¹ | 13.6 (13.6) | 0.53 (0.37) | −13.6 |
-| He | 1s² | 24.3 (24.6) | 0.32 (0.32) | −20.7 |
-| Li | [He] 2s¹ | 5.47 (5.39) | 1.66 (1.34) | −51.4 ↑, −51.2 ↓ |
-| Na | [Ne] 3s¹ | 5.38 (5.14) | 1.80 (1.54) | −1,028.7 ↑, −1,028.6 ↓ |
+| H | 1s¹ | 13.6 (13.6) | 0.53 (0.31) | −13.6 |
+| He | 1s² | 24.3 (24.6) | 0.32 (none) | −20.7 |
+| Li | [He] 2s¹ | 5.47 (5.39) | 1.66 (1.28) | −51.4 ↑, −51.2 ↓ |
+| Na | [Ne] 3s¹ | 5.38 (5.14) | 1.80 (1.66) | −1,028.7 ↑, −1,028.6 ↓ |
 
 ## Common misconceptions
 
@@ -85,7 +85,7 @@ Recorded values for step 5 (solved, with measured in brackets):
 ## Extension tasks
 
 - **Spin.** For lithium, Orbital book shows two energies per row, marked ↑ and ↓, and "1↑ 0↓" for 2s. Open **Method** at the top of the right column (in Atom mode it is one line until clicked) and press **Spins paired**: see the split vanish and the ionisation energy change. Which treatment is closer to the measured value? (The Method line reports both.)
-- **A heavy atom.** Load gold (Au). Open **Method** and switch between **Scalar-relativistic** and **Non-relativistic**. The page reports the ionisation energy both ways (9.92 eV with both switches on, 7.61 eV with both off, measured 9.22 eV), and after each press a line says what that switch changed. Inner electrons in heavy atoms move at a good fraction of the speed of light.
+- **A heavy atom.** Load gold (Au). Open **Method** and switch between **Scalar-relativistic** and **Non-relativistic**. The page reports the ionisation energy both ways (9.92 eV with both switches on, 7.61 eV with both off, measured 9.23 eV), and after each press a line says what that switch changed. Inner electrons in heavy atoms move at a good fraction of the speed of light.
 - **Make an ion by hand.** Pick sodium. In **In the scene** press **+** beside Charge ("Remove an electron"): the configuration becomes [He] 2s² 2p⁶, the same as neon, the Radius tile falls from 1.80 Å to 0.28 Å and the ionisation energy jumps to 47.8 eV. Press **−** to give the electron back. (The charge stays when you pick another element, so set it to 0 before moving on.)
 - **Tour.** Play **Hydrogen orbital tour** and **Fall into the nucleus** under Tours.
 

@@ -2,7 +2,7 @@
 
 **Ages** 14 to 19 · **Time** 45 minutes · **Modes** Sandbox, then Crystal · **In the page** Tours › Classroom › 7 · States of matter · **Worksheet** [print/07-states-of-matter-and-temperature.html](print/07-states-of-matter-and-temperature.html)
 
-Starting scene: 600 argon atoms in a box at 60 K, already running, with the Energy trace chart under the view.
+Starting scene: 600 argon atoms as a gas in a box at 300 K, already running, with the Energy trace chart under the view. The lesson sets this gas up itself (atoms 12 Å apart on average, 0.032 g/cm³, about 20 times the density of argon in a room); the Argon box in the Sandbox list is a much denser fluid.
 
 ## Learning objectives
 
@@ -25,24 +25,24 @@ The particle model; kelvin; that attractive forces act between particles.
 | Forces between copper atoms | published model: embedded atom (Foiles, Baskes and Daw 1986) |
 | Temperature tile | computed from the atoms' speeds at that moment; "set …" under it is the thermostat's target |
 | Energy tile | computed: change in interaction energy since the run began |
-| Moved from lattice | computed: mean distance of the atoms from where they started |
+| Moved from lattice | computed: mean distance of the atoms from where they started, after taking away any drift or turn of the block as a whole |
 | "bulk crystal melts 1,358 K" tick on the slider; copper's lattice constant | measured |
 
 A published model is a formula with fitted parameters. It is not a measurement and it is not solved from the electrons; the page says so under Forces from.
 
 ## Activity
 
-**Step 1 · A gas (5 min).** Argon atoms fly in straight lines between collisions and bounce off the walls of the box (outlined). The status line under the view reads, for example, "4.00 ps · 57 K · published model: Lennard-Jones (OPLS-AA)". 1 ps is 10⁻¹² s. The **Temperature** tile jitters around the set value because it is worked out from only 600 atoms.
+**Step 1 · A gas (5 min).** Argon atoms fly in straight lines between collisions and bounce off the walls of the box (outlined). At this density an atom flies on average about 40 Å, a dozen atom widths, between collisions (mean free path 1/(√2 n π σ²) with the model's atom size σ = 3.4 Å). The status line under the view reads, for example, "4.00 ps · 297 K · published model: Lennard-Jones (OPLS-AA)". 1 ps is 10⁻¹² s. The **Temperature** tile jitters around the set value because it is worked out from only 600 atoms.
 
-**Step 2 · Hotter (6 min).** Drag the **Temperature** slider to 300 K (it moves in steps of 50 K). The **Thermostat** (lit button beside the slider) speeds the atoms up until the Temperature tile reads about 300 K. The Energy trace rises slightly.
+**Step 2 · Hotter (6 min).** Drag the **Temperature** slider to 600 K (it moves in steps of 50 K). The **Thermostat** (lit button beside the slider) speeds the atoms up until the Temperature tile reads about 600 K, which takes about a picosecond. In a gas this thin the Energy tile, which counts only the attraction between atoms, hardly moves. Then set 300 K again.
 
-**Step 3 · Colder (8 min).** Set 50 K and wait 30 seconds; then 0 K. The **Energy** tile falls: each time two slow atoms end up side by side, energy is released, and the thermostat removes it. At 0 K the atoms stop where they are. Students record the Energy tile at each setting. Zoom in (scroll) to find pairs and small clumps.
+**Step 3 · Colder (8 min).** Set 100 K, then 50 K, letting about 20 ps pass on the status line at each; then 0 K for another 20 ps. The **Energy** tile falls: each time two slow atoms end up side by side, energy is released, and the thermostat removes it. Argon boils at 87 K and freezes at 84 K, so below those temperatures the gas condenses, but in a gas this thin the atoms meet seldom, and in a few tens of picoseconds only pairs and small clumps form. At 0 K the atoms come to rest where they are. Students record the Energy tile at each setting. Zoom in (scroll) to find pairs and small clumps.
 
-**Step 4 · A solid (8 min).** Press **Crystal**, then **Cu**. 172 copper atoms sit on a face-centred cubic lattice (a = 3.62 Å). Press **Run**. At 300 K each atom shivers about its own site. When the status line reaches about 20 ps, record the **Moved from lattice** tile and press **Pause**.
+**Step 4 · A solid (8 min).** Press **Crystal**, then **Cu**. 172 copper atoms sit on a face-centred cubic lattice (a = 3.62 Å). Press **Run**. Record the **Moved from lattice** tile when the status line reaches about 10 ps and again at 20 ps, then press **Pause**. In the first few picoseconds the tile rises to about 1 Å: the block starts as a cube cut from the crystal, and its 172 atoms, most of them at or near a surface, settle into a rounder shape of lower energy (the Energy tile falls by several eV as they do). After that it stays level: each atom shivers about its new place.
 
-**Step 5 · Heat the solid (12 min).** Press **Reset**. Set **Temperature** to 1,000 K, press **Run**, wait for the same simulated time, record **Moved from lattice**. Repeat at 2,000 K and 3,000 K. A tick on the slider marks "melts 1,358 K · measured". At 300 K the atoms can be seen in rows and planes; at 2,000 K and above the rows are gone and the block is a disordered, churning droplet.
+**Step 5 · Heat the solid (12 min).** Press **Reset**. Set **Temperature** to 1,000 K, press **Run** and record **Moved from lattice** at the same two times. Repeat at 2,000 K and 3,000 K. A tick on the slider marks "bulk crystal melts 1,358 K · measured". At 300 K the atoms can be seen in rows and planes; at 1,000 K and above the rows are gone, the block is a disordered, churning droplet and the tile keeps climbing.
 
-**Step 6 · Summarise (6 min).** Students describe gas, liquid and solid in terms of what they saw. If time allows, play the tours **Melt a crystal** and **Argon rain** (Tours). The lesson's instructions return when the tour's caption is closed.
+**Step 6 · Summarise (6 min).** Students describe gas, liquid and solid in terms of what they saw. If time allows, play the tours **Melt a crystal** and **Argon condenses** (Tours). The lesson's instructions return when the tour's caption is closed.
 
 ## Questions
 
@@ -51,7 +51,7 @@ A published model is a formula with fitted parameters. It is not a measurement a
 3. Why does the energy fall when cold argon atoms come together?
 4. At 300 K the argon atoms do not stick together even when they collide. Why not?
 5. In the copper crystal at 300 K, are the atoms still? How do you know?
-6. Plot Moved from lattice against temperature. What happens between 1,000 K and 2,000 K?
+6. Compare the readings at 10 ps and 20 ps for each temperature. At which temperatures does the tile keep climbing, and what does that tell you?
 7. Copper's measured melting point is 1,358 K. Give two reasons why this simulation cannot be used to find it accurately.
 8. Describe a solid, a liquid and a gas by the arrangement and movement of particles.
 
@@ -59,26 +59,32 @@ A published model is a formula with fitted parameters. It is not a measurement a
 
 Recorded values. These come from running simulations and will differ from run to run and with the time waited; the pattern is what matters.
 
-Argon, 600 atoms (Energy tile, change since the start):
+Argon, 600 atoms, the lesson's gas (Energy tile, change since the start), in the order of steps 2 and 3:
 
-| Temperature set | 300 K | 100 K | 50 K | 0 K |
-|---|---|---|---|---|
-| Energy, eV (after 20 to 40 s at each) | about +0.7 to +1.0 | about −1.5 to −2.8 | about −2.5 to −3.8 | about −4.4 to −5.0 |
+| Temperature set | 300 K | 600 K | 100 K | 50 K | 0 K |
+|---|---|---|---|---|---|
+| Energy, eV (after 10 to 20 ps at each) | about −0.5 | about 0 to −0.4 | about −0.8 to −1.0 | about −1.5 to −1.6 | about −4.2 to −5.1 |
+| Neighbours within 4.5 Å per atom | 0.1 | 0.1 | 0.3 | 0.6 | 1.6 to 1.9 |
 
-Copper, 172 atoms, about 20 ps after Run at each temperature (Moved from lattice):
+At 0 K the largest clump held 14 atoms after 20 ps. The Energy tile counts only the attraction between atoms, not their motion.
+
+Copper, 172 atoms, a fresh block for each temperature (Reset, set the temperature, Run):
 
 | Temperature set | 300 K | 1,000 K | 2,000 K | 3,000 K |
 |---|---|---|---|---|
-| Moved from lattice, Å | 0.55 | 1.33 | 2.85 | 3.63 |
-| Energy tile, eV | +1.5 | +19.6 | +36.9 | +62.8 |
+| Moved from lattice at 10 ps, Å | 1.2 to 1.3 | 2.4 | 6.0 | 7.2 |
+| Moved from lattice at 20 ps, Å | 1.2 to 1.4 | 3.6 | 7.1 | 8.0 |
+| Energy tile at 20 ps, eV | −7 to −9 | −1.7 | +4.4 | +20 |
+
+At 300 K nearly all of the movement comes in the first 2 to 3 ps, while the cut cube settles into a rounder shape (in one run atoms in the inner quarter of the block moved 0.7 Å and those in the outer quarter 1.9 Å); between 10 and 20 ps it hardly changes.
 
 1. They move faster on average; the pattern of motion (straight flights and collisions in the gas) is the same.
 2. Temperature is an average over the atoms. With only 600 atoms the average fluctuates by a few kelvin; a real sample has about 10²³ atoms and its fluctuations are far too small to notice.
 3. Argon atoms attract each other weakly at short range. Two atoms side by side have lower energy than two apart; the difference is released as they settle (and carried away by the thermostat).
 4. Their kinetic energy is much larger than the depth of the attraction, so they bounce apart again.
-5. No: Moved from lattice is not zero (about half an ångström in the authors' run, compared with 2.56 Å between neighbouring atoms), and the Temperature tile reads about 300 K. Atoms in a solid vibrate about fixed places.
-6. It jumps: at 300 K and 1,000 K the atoms stay within about one atomic spacing of their sites; at 2,000 K and 3,000 K they have wandered further than the distance between neighbours and keep going. The block has melted.
-7. Any two of: the block has only 172 atoms and most are at or near a surface, where they are held less strongly, so it disorders below the bulk melting point (already at 1,000 K the surface atoms move); the run lasts picoseconds, far too short to wait for melting close to the melting point; the forces are a published model with its own melting point; the thermostat and box are artificial.
+5. No: the Temperature tile reads about 300 K, so the atoms move. Moved from lattice is about 1 Å, but almost all of that came in the first few picoseconds, as the 172 atoms of this tiny cube, most of them at or near a surface, settled into a rounder shape (the Energy tile fell as they did). Between 10 and 20 ps it stays level: the atoms vibrate about fixed places, as atoms in a solid do.
+6. At 300 K the tile stays level between 10 and 20 ps: a solid. At 1,000 K, 2,000 K and 3,000 K it keeps climbing and the atoms wander further than the distance between neighbours: the block has melted. That it melts already at 1,000 K, below copper's measured 1,358 K, is question 7.
+7. Any two of: the block has only 172 atoms and most are at or near a surface, where they are held less strongly, so it melts below the bulk melting point (this block is already liquid at 1,000 K, as real nanoclusters melt below the bulk value); the run lasts picoseconds, far too short to wait for melting close to the melting point; the forces are a published model with its own melting point; the thermostat and box are artificial.
 8. Solid: particles in a regular arrangement, vibrating about fixed places. Liquid: particles close together but disordered, sliding past one another. Gas: particles far apart, moving freely and fast, colliding.
 
 Note for question 5: the nearest-neighbour distance in copper is a/√2 = 3.62/1.414 = 2.56 Å, from the measured lattice constant shown on the page.

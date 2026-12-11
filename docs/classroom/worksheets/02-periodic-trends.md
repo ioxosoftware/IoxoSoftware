@@ -18,21 +18,21 @@ Name: ______________________  Date: ____________  Working with: ________________
 
 and from ____ to ____ because _________________________________________________________
 
-**4. Size.** Press **Radius** above the table. Read the **Radius** tile (solved / measured), in Å.
+**4. Size.** Press **Radius** above the table. Read the **Radius** tile (solved / covalent radius, the line under it), in Å.
 
 | Group 1 | Li | Na | K | Rb | Cs |
 |---|---|---|---|---|---|
-| Solved / measured | | | | | |
+| Solved / covalent | | | | | |
 
 | Period 3 | Na | Mg | Al | Si | P | S | Cl | Ar |
 |---|---|---|---|---|---|---|---|---|
-| Solved / measured | | | | | | | | |
+| Solved / covalent | | | | | | | | |
 
 **5.** Down group 1 the radius ____________ because ______________________________________
 
 **6.** Across period 3 the radius ____________ because ____________________________________
 
-**7.** Click the **Radius** tile. Why are the solved and measured numbers not expected to be equal?
+**7.** Click the **Radius** tile. Why are the solved number and the covalent radius not expected to be equal?
 
 ______________________________________________________________________________
 

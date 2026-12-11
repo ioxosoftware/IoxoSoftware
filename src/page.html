@@ -497,12 +497,12 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
         <section class="panel grp" data-grp="life">
           <header class="ph"><span class="label">Life</span><span class="help ph-meta">measured structures</span></header>
           <div class="body">
-            <div class="row"><span class="label wide">A complete virus</span><span id="bioOrg" class="row"></span></div>
-            <div class="row"><span class="label wide">Molecular machines</span><span id="bioMacro" class="row"></span></div>
+            <div class="row"><span class="label wide">A virus particle</span><span id="bioOrg" class="row"></span></div>
+            <div class="row"><span class="label wide">Proteins and nucleic acids</span><span id="bioMacro" class="row"></span></div>
             <div class="row"><span class="label wide">Small molecules of the cell</span><span id="bioSmall" class="row"></span></div>
             <div class="row"><span class="label wide">The four letters of DNA, and RNA's uracil, as nucleotides</span><span id="bioBase" class="row"></span></div>
-            <div class="row"><span class="label wide">The 20 amino acids</span><span id="bioAA" class="row"></span></div>
-            <p class="prose">Every atom position here was measured by X-ray crystallography and comes from the Protein Data Bank. Amino acids and nucleotides are cut from a protein, DNA and transfer RNA; small molecules are as measured bound in a crystal. X-rays do not see hydrogen atoms, so only the virus file lists any, and forces are not offered.</p>
+            <div class="row"><span class="label wide">The 20 amino acids, as residues in a protein</span><span id="bioAA" class="row"></span></div>
+            <p class="prose">Every structure here was solved by X-ray crystallography and comes from the Protein Data Bank; the entry is named under the scene name, and pointing at it gives the resolution. Amino acids and nucleotides are cut from a protein, DNA and transfer RNA as links of their chains; small molecules are as measured bound in a crystal. X-rays do not see hydrogen atoms; the virus file alone lists them, at positions its authors calculated from the other atoms. Forces are not offered.</p>
           </div>
         </section>
         <section class="panel grp" data-grp="sandbox">
@@ -787,7 +787,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Molecule</b> solves small molecules as a whole, with a choice of method and basis set, and can optimise their shape and find their vibrations.</li>
             <li><b>Crystal</b> builds measured lattices.</li>
             <li><b>Sandbox</b> fills a box with atoms that move and react: a few hundred to begin with, and tens of thousands in a background worker when you ask for them.</li>
-            <li><b>Life</b> draws measured structures from biology, up to a complete virus.</li>
+            <li><b>Life</b> draws measured structures from biology, up to the protein shell of a virus.</li>
           </ul>
           <p class="prose">Four labels say where a number comes from: solved, measured, published model or estimated. They appear under the top tiles, in tooltips and beside the controls, and are explained below. A structure you bring in yourself carries a fifth label: imported, not verified.</p>
           <h4>Solved</h4>
@@ -803,7 +803,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
           <ul class="prose">
             <li><b>Element data</b>: the measured first ionisation energy (to lawrencium), the covalent radius (Cordero and others 2008, from measured bond lengths; none for the noble gases), the ionic radius of ions in crystals (Shannon 1976) and the Pauling electronegativity, shown beside the solved values; the mass number of the most abundant isotope (the longest-lived where none occurs in nature) and its measured nuclear charge radius where one exists. Configurations, categories and states from rutherfordium on are predictions and say so.</li>
             <li><b>Molecules and crystals</b>: measured bond lengths, angles and lattice constants set where the atoms start, wherever a measured geometry is embedded; buckminsterfullerene is built from its two measured bond lengths. The rest start from computed shapes and say so with the method: the second-row molecules and radicals (MP2/6-31G(d) geometries of the G2/97 test set, Curtiss and others 1997; O₂, Cl₂, NaCl and NO from CCSD(T), SO₂ from PBE0, computed for this page), hydrogen peroxide (CCSD(T)/cc-pVTZ) and naphthalene (B3LYP/def2-SVP). Ionisation energies and dipole moments shown as measured are measured (NIST CCCBDB); a measured ionisation energy is the adiabatic one.</li>
-            <li><b>Life structures</b>: atom positions measured by X-ray crystallography, from the Protein Data Bank. Each atom is drawn with its own solved cloud. The structure is not solved as a whole and forces are not offered.</li>
+            <li><b>Life structures</b>: atom positions measured by X-ray crystallography, from the Protein Data Bank (the hydrogen atoms in the virus file were placed by its authors' calculation; X-rays do not see them). Each atom is drawn with its own solved cloud. The structure is not solved as a whole and forces are not offered.</li>
             <li><b>The nucleus</b>: a model of its charge density, sized by the measured charge radius where one exists (Angeli and Marinova 2013 for the default isotope of most elements; CODATA 2018 for the proton) and by a fit to measured radii, labelled estimated, for the rest. An exponential for the proton, a Gaussian for the lightest nuclei, and for the rest a Fermi model, a flat core with a soft skin of a typical measured thickness.</li>
           </ul>
           <h4>Published models</h4>
@@ -887,7 +887,7 @@ button[aria-disabled=true]:hover{border-color:var(--line-2);color:inherit;backgr
             <li><b>Pens</b> on the left edge of the view (a row across its top on a phone) add, erase, collect, push, heat and cool. One click or tap acts once; hold or drag for more. With a pen selected, right-drag or Alt + drag still rotates. Shift + scroll, [ ] or the Pen size slider resizes the pen and Esc puts it down.</li>
             <li><b>Scene, Atom and Nucleus</b> at the top right of the view zoom to each level; pressing the lit one again straightens the view.</li>
             <li><b>Classroom</b>, under Tours, lists ten lessons. A lesson loads its starting scene and shows its instructions under the view, one step at a time, with Back and Next; nothing plays by itself and every control stays free. End lesson puts the instructions away. Every lesson is recorded with the methods the page opens with, so starting one sets Method back to them. The lesson bar has two more buttons: Worksheet opens the lesson's one-page student worksheet and Teacher notes opens the full lesson with its answer key, each in a new tab ready to print. Teacher guide, under the lesson list, opens the guide for teachers the same way. All of it is carried inside this page; the same files are in the docs/classroom folder of the source.</li>
-            <li><b>Tours</b> can be paused with Pause or Space, which holds the atoms and the captions together, and stepped through with Back and Next or the ← and → keys. End tour, or Esc, leaves the scene loaded and running.</li>
+            <li><b>Tours</b> can be paused with Pause or Space, which holds the atoms and the captions together, and stepped through with Back and Next or the ← and → keys. End tour, or Esc, leaves the scene loaded and running. A tour whose atoms move runs on simulated time: its captions appear at the same point of the simulation however fast the computer is, so on a slow one it takes longer, and its card gives the simulated time it covers.</li>
             <li><b>Focus view</b>, or the F key, hides both columns and the chart and enlarges the text in the view for a projector. From there, Library or Settings brings back that one column.</li>
             <li><b>Settings</b> on the right open the sections that suit the scene. Click a header to open or close any section.</li>
             <li><b>Any underlined number can be typed over</b>: slider readouts, atom counts, charges, electron counts, orbital fillings, neutrons, particle masses. Click or tap it, or Tab to it and press Enter; Enter again keeps the new value and Esc leaves the old one.</li>
@@ -1132,9 +1132,35 @@ const GEO=geomLib(); Object.assign(MOLS,GEO.MOLS,GEO.BIG,GEO.QM);      // GEO.QM
 const IO=ioLib();
 /*__BIO__*/
 const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norm3=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; };
+/* mean distance of the atoms from where they started, after the best rigid fit of the start onto now (Horn 1987: the rotation is the
+   eigenvector of the largest eigenvalue of a 4 x 4 matrix, found here by Jacobi sweeps), so that a block drifting or turning as a whole does not count */
+function latticeMoved(X,X0){ const n=X.length/3; if(!n) return 0; const c=[0,0,0], c0=[0,0,0];
+  for(let i=0;i<n;i++) for(let k=0;k<3;k++){ c[k]+=X[i*3+k]/n; c0[k]+=X0[i*3+k]/n; }
+  const M=[[0,0,0],[0,0,0],[0,0,0]]; for(let i=0;i<n;i++) for(let a=0;a<3;a++) for(let b=0;b<3;b++) M[a][b]+=(X0[i*3+a]-c0[a])*(X[i*3+b]-c[b]);
+  const [[xx,xy,xz],[yx,yy,yz],[zx,zy,zz]]=M, N=[[xx+yy+zz,yz-zy,zx-xz,xy-yx],[yz-zy,xx-yy-zz,xy+yx,zx+xz],[zx-xz,xy+yx,-xx+yy-zz,yz+zy],[xy-yx,zx+xz,yz+zy,-xx-yy+zz]];
+  const V=[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+  for(let sw=0;sw<50;sw++){ let off=0; for(let p=0;p<4;p++) for(let q=p+1;q<4;q++) off+=N[p][q]*N[p][q]; if(off<1e-22) break;
+    for(let p=0;p<4;p++) for(let q=p+1;q<4;q++){ if(Math.abs(N[p][q])<1e-30) continue; const th=(N[q][q]-N[p][p])/(2*N[p][q]), t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)), cs=1/Math.sqrt(t*t+1), sn=t*cs;
+      for(let k=0;k<4;k++){ const a=N[k][p], b=N[k][q]; N[k][p]=cs*a-sn*b; N[k][q]=sn*a+cs*b; }
+      for(let k=0;k<4;k++){ const a=N[p][k], b=N[q][k]; N[p][k]=cs*a-sn*b; N[q][k]=sn*a+cs*b; }
+      for(let k=0;k<4;k++){ const a=V[k][p], b=V[k][q]; V[k][p]=cs*a-sn*b; V[k][q]=sn*a+cs*b; } } }
+  let m=0; for(let k=1;k<4;k++) if(N[k][k]>N[m][m]) m=k; const w=V[0][m], x=V[1][m], y=V[2][m], z=V[3][m];
+  const R=[[w*w+x*x-y*y-z*z,2*(x*y-w*z),2*(x*z+w*y)],[2*(x*y+w*z),w*w-x*x+y*y-z*z,2*(y*z-w*x)],[2*(x*z-w*y),2*(y*z+w*x),w*w-x*x-y*y+z*z]];
+  let s=0; for(let i=0;i<n;i++){ const p=[X0[i*3]-c0[0],X0[i*3+1]-c0[1],X0[i*3+2]-c0[2]]; let d2=0;
+    for(let a=0;a<3;a++){ const r=R[a][0]*p[0]+R[a][1]*p[1]+R[a][2]*p[2]; d2+=(X[i*3+a]-c[a]-r)**2; } s+=Math.sqrt(d2); }
+  return s/n; }
 const bioOf=()=>S.recipe.kind==="bio"?BIO[S.recipe.id]:null;
+function widest(groups){ // the largest distance between two atoms, exact: atoms are taken farthest from the centre first, and a pair is skipped once the two distances from the centre cannot add up to more than the best so far
+  const P=[]; groups.forEach(g=>g.pos.forEach(p=>P.push(p[0],p[1],p[2]))); const n=P.length/3; if(n<2) return 0; let cx=0,cy=0,cz=0;
+  for(let i=0;i<n;i++){ cx+=P[3*i]; cy+=P[3*i+1]; cz+=P[3*i+2]; } cx/=n; cy/=n; cz/=n;
+  const r=new Float64Array(n), ord=Array.from({length:n},(_,i)=>i); for(let i=0;i<n;i++) r[i]=Math.hypot(P[3*i]-cx,P[3*i+1]-cy,P[3*i+2]-cz); ord.sort((a,b)=>r[b]-r[a]);
+  const d2=(i,j)=>(P[3*i]-P[3*j])**2+(P[3*i+1]-P[3*j+1])**2+(P[3*i+2]-P[3*j+2])**2, far=a=>{ let b=a,m=-1; for(let i=0;i<n;i++){ const d=d2(a,i); if(d>m){ m=d; b=i; } } return b; };
+  const b1=far(ord[0]), b2=far(b1); let D2=Math.max(d2(ord[0],b1),d2(b1,b2)), D=Math.sqrt(D2);      // a good start: the farthest atom from the farthest atom
+  for(let a=0;a<n;a++){ const i=ord[a]; if(2*r[i]<=D) break;
+    for(let c=a+1;c<n;c++){ const j=ord[c]; if(r[i]+r[j]<=D) break; const d=d2(i,j); if(d>D2){ D2=d; D=Math.sqrt(d); } } }
+  return D; }
 function bioEdited(bx){ // has a Life scene's element, charge or atom count been changed since it was loaded?
-  if(!bx.__n){ const n={}, copies=bx.m?bx.m.length/12:1; for(let i=0;i<bx.z.length;i++) n[bx.z[i]]=(n[bx.z[i]]||0)+copies; bx.__n=n; }
+  if(!bx.__n){ const n={}, copies=bx.m?bx.m.length/12:1; for(let i=0;i<bx.z.length;i++) n[bx.z[i]]=(n[bx.z[i]]||0)+(bx.mk&&bx.mk[i]?bx.ms[bx.mk[i]-1].length:copies); bx.__n=n; }
   const n=bx.__n; return S.groups.length!==Object.keys(n).length||S.groups.some(g=>g.q!==0||g.occ||n[g.Z]!==g.sites.length); }
 function recipeEdited(){ // does a crystal or a sandbox still hold the kinds of atom it was loaded with?
   const r=S.recipe, k=a=>a[0]+"_"+a[1];
@@ -1218,7 +1244,8 @@ function loadRecipe(rec,keepView){
     lab=(rec.name||"Sandbox")+" · box "+fmtLen(m*S.boxA*S.bsize); }
   else if(rec.kind==="bio"){ const Bx=BIO[rec.id]; if(!Bx) return; lab=Bx.label;
     { const by={}, ord=[], n=Bx.z.length, M=Bx.m||[1,0,0,0,0,1,0,0,0,0,1,0];
-      const pt={}, virus=!!Bx.m; for(let k=0;k<M.length;k+=12) for(let i=0;i<n;i++){ const x=Bx.p[i*3]/100, y=Bx.p[i*3+1]/100, z=Bx.p[i*3+2]/100, Z=Bx.z[i]; if(!by[Z]){ by[Z]=[]; pt[Z]=[]; ord.push(Z); }
+      const pt={}, virus=!!Bx.m, mk=Bx.mk, ms=Bx.ms&&Bx.ms.map(l=>new Set(l));      // mk/ms: a part that lies on a symmetry axis is placed once per site, by the operators listed for it (tools/make-bio-data.py)
+      for(let k=0;k<M.length;k+=12) for(let i=0;i<n;i++){ if(mk&&mk[i]&&!ms[mk[i]-1].has(k/12)) continue; const x=Bx.p[i*3]/100, y=Bx.p[i*3+1]/100, z=Bx.p[i*3+2]/100, Z=Bx.z[i]; if(!by[Z]){ by[Z]=[]; pt[Z]=[]; ord.push(Z); }
         if(Bx.c) pt[Z].push(virus?(Bx.c[i]===0?1+(k/12)%7:255):Bx.c[i]);
         by[Z].push([(M[k]*x+M[k+1]*y+M[k+2]*z+M[k+3])*ANG,(M[k+4]*x+M[k+5]*y+M[k+6]*z+M[k+7])*ANG,(M[k+8]*x+M[k+9]*y+M[k+10]*z+M[k+11])*ANG]); }
       groups=ord.map(Z=>({Z,q:0,occ:null,solo:null,soloM:null,sites:by[Z],part:Bx.c?pt[Z]:null}));
@@ -1706,12 +1733,12 @@ function simResume(R){ // called by simStart once its own set-up is done
 }
 function simStart(){
   if(simWhy()) return; vibStop(); jobCancel(true); const R0=SIM.resume, keep=!!R0&&R0.key===simKey()&&R0.chem===S.chem; SIM.resume=null; SIM.pausedQ=false; SIM.X0=null;
-  layoutScene(); freezeLayout(); SIM.atoms=[];
+  const libSpacing=Math.abs(S.spacing-1)<1e-6; layoutScene(); freezeLayout(); SIM.atoms=[];      // read before freezeLayout sets Spacing back to x1: a stretched molecule is not at its library shape
   if(S.recipe.kind==="custom"&&!S.recipe.from&&!(keep&&S.recipe.start)) setStart(S.recipe,{groups:S.groups.map(g=>({Z:g.Z,q:g.q,occ:g.occ,sites:g.pos.map(p=>[p[0],p[1],p[2]])}))}); S.groups.forEach((g,gi)=>g.pos.forEach(p=>SIM.atoms.push({g,gi,p})));
   const n=SIM.atoms.length; SIM.qNext=null; SIM.on=true; SIM.time=0; SIM.trace=[]; SIM.comp=[]; SIM.compKeys=[]; SIM.hold=null; SIM.id=++MOL.id; SIM.warn="";
   let nb=0; S.groups.forEach(g=>nb+=(g.Z>2?5:1)*g.sites.length);
   if(molActive()&&molLive()&&MOL.worker){ SIM.mode="quantum"; clearTimeout(MOL.timer); MOL.pending=false; const gen=molSetup().gen; if(gen) nb=Math.max(nb,molSetup().nbf);
-    const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null, lib=!!M&&Math.abs(S.spacing-1)<1e-6&&M.g.every((x,i)=>S.groups[i]&&S.groups[i].Z===x[0]&&S.groups[i].sites.length===x[2].length)&&S.groups.length===M.g.length;
+    const M=S.recipe.kind==="mol"?MOLS[S.recipe.id]:null, lib=!!M&&libSpacing&&M.g.every((x,i)=>S.groups[i]&&S.groups[i].Z===x[0]&&S.groups[i].sites.length===x[2].length)&&S.groups.length===M.g.length;
     SIM.qStart=null; SIM.qRelax=lib;      // a library molecule starts from its method's own resting shape (relaxed in the worker), with velocities for the set temperature
     MOL.worker.postMessage(Object.assign({type:"md",id:SIM.id,relax:lib,atoms:SIM.atoms.map(a=>({Z:a.g.Z,x:a.p[0],y:a.p[1],z:a.p[2],m:atomMass(a.g.Z)})),dt:nb<=2?12:16,T:S.temp,gamma:S.thermo?0.003:0,K:Math.min(S.count*1000,nb<=2?140000:nb<=7?70000:gen?30000:45000)},gen||{})); MOL.prev=null; MOL.tFrame=0; MOL.run=false; }
   else{ SIM.mode="pair"; const P=SIM.plan=ffPlan(); SIM.rate=0; SIM.rateT=0; SIM.si=new Int32Array(n); SIM.X=new Float64Array(n*3); SIM.V=new Float64Array(n*3); SIM.F=new Float64Array(n*3); SIM.M=new Float64Array(n);
@@ -2115,7 +2142,7 @@ function loadScene(rec,o){ o=o||{};
     if(rec.kind==="xtal"){ if(big){ if(S.cellsWas==null) S.cellsWas=S.cells; S.cells=big; } else if(S.cellsWas!=null){ S.cells=S.cellsWas; S.cellsWas=null; } }
     if(rec.kind==="box"){ if(big){ if(S.boxNWas==null) S.boxNWas=S.boxN; S.boxN=big; } else if(S.boxNWas!=null){ S.boxN=S.boxNWas; S.boxNWas=null; } } }
   if(o.set) Object.assign(S,o.set); S.mode=o.mode||KIND_OF[rec.kind]; if(rec.kind!=="box") S.temp=300;
-  loadRecipe(rec); if(o.groups){ S.groups=o.groups; label=""; } if(rec.kind==="box"&&rec.T!==undefined) S.temp=rec.T;
+  vibStop(true); loadRecipe(rec); if(o.groups){ S.groups=o.groups; label=""; } if(rec.kind==="box"&&rec.T!==undefined) S.temp=rec.T;      // a swinging vibration is put back to rest on the old atoms before they are replaced
   { const M=rec.kind==="mol"?MOLS[rec.id]:null, was=S.mbasisBy;      // a molecule that opens with its own basis set; the basis set it replaced comes back with the next scene, unless it was changed meanwhile
     if(was&&S.mbasis===was.b) S.mbasis=was.was; S.mbasisBy=null;
     if(M&&M.basis&&S.mbasis==="sto-3g"&&!(o.set&&o.set.mbasis)){ S.mbasisBy={b:M.basis,was:S.mbasis}; S.mbasis=M.basis; o.basisNote=M.name+" opens with the "+QBAS[M.basis].name+" basis set: in the minimal STO-3G basis its partial charges come out with the wrong sign"+(rec.id==="so2"?" and the molecule bends to about 106°":"")+". STO-3G stays under Method."; } }
@@ -2804,7 +2831,7 @@ const TILE_HELP={"Electrons":"the negatively charged particles that make up the 
   "Nucleus":"the small, heavy core of protons and neutrons at the centre of the atom; this is its size.","Atoms and electrons":"how many atoms the molecule has, and how many electrons they hold between them.",
   "Dipole":"how lopsided the molecule's charge is.","HOMO–LUMO gap":"the energy needed to lift an electron from the highest filled orbital (HOMO) to the lowest empty one (LUMO).",
   "Atoms":"how many atoms are in the scene, by kind.","Temperature":"how fast the atoms move on average, in kelvin (K).","Energy":"how far the energy of the scene has moved since the run began; it falls as atoms settle together or bond.",
-  "Bonds":"how many pairs of atoms are joined by shared electrons right now.","Moved from lattice":"how far, on average, an atom has drifted from its place in the crystal.","Size":"how wide the structure is from edge to edge.","Mass":"how heavy the structure is: the masses of its atoms added together."};
+  "Bonds":"how many pairs of atoms are joined by shared electrons right now.","Moved from lattice":"how far, on average, an atom has drifted from its place in the crystal.","Size":"how wide the structure is: the largest distance between the centres of two of its atoms.","Mass":"how heavy the structure is: the masses of its atoms added together."};
 const TILE_KEY="Solved means calculated here; measured is a laboratory value; estimated and overstated are flagged approximations.", tileEls=[...document.querySelectorAll(".tile")];
 let tileOpen=-1;
 function tileNoteText(){ const lab=$("tL"+(tileOpen+1)).textContent, tip=(tileEls[tileOpen].title||"").trim();
@@ -2867,12 +2894,12 @@ function sceneUI(){
     detail=edited?"no longer "+hw:what.split(/[,:;] /)[0]+(bx.src?" · "+bx.src.split(",")[0]:"");   // the short form; the tooltip carries the rest
     detailTip=edited?"The scene was edited, so it is no longer "+hw+" ("+(bx.imp?bx.imp.file:bx.src)+")":what+(bx.noH?" · hydrogen atoms are not in "+(bx.imp?"the file":"the measured structure"):"")+(bx.src?" · "+bx.src:"");
     const key=S.spacing+"|"+S.groups.map(x=>x.Z+"_"+x.q+"_"+x.sites.length).join(","); let c=S.groups.__sum;
-    if(!c||c.key!==key){ c=S.groups.__sum={key,ne:0,mass:0,ext:0}; S.groups.forEach(x=>{ c.ne+=x.sp.Ne*x.sites.length; c.mass+=ELD[x.Z-1][0]*x.sites.length; x.pos.forEach(p=>{ const r=Math.hypot(p[0],p[1],p[2]); if(r>c.ext) c.ext=r; }); }); }
-    const size=2*c.ext*0.529177, by={}; S.groups.forEach(x=>{ by[x.Z]=(by[x.Z]||0)+x.sites.length; });
+    if(!c||c.key!==key){ c=S.groups.__sum={key,ne:0,mass:0,ext:widest(S.groups)}; S.groups.forEach(x=>{ c.ne+=x.sp.Ne*x.sites.length; c.mass+=ELD[x.Z-1][0]*x.sites.length; }); }
+    const size=c.ext*0.529177, by={}; S.groups.forEach(x=>{ by[x.Z]=(by[x.Z]||0)+x.sites.length; });
     const parts=Object.keys(by).map(Z=>[SYM[Z-1],by[Z]]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+" "+cnt(x[1]));
     tile(0,cnt(nAtoms),fitList(parts,17),parts.join(" · "));
     tile(1,cnt(c.ne),"across "+fmtCountOf(parts.length,"element","elements"),"All the electrons of all the atoms");
-    tile(2,unitHTML(fmtLen(size)),bx.imp&&!edited?"from the file":bx.src&&!edited?"measured":"estimated","Widest extent of the atom positions"+(edited?"; the scene was edited, so it is no longer "+hw:bx.imp?"; the positions are as the imported file gives them, not verified":bx.src?"; the positions are from the measured structure":""));
+    tile(2,unitHTML(fmtLen(size)),bx.imp&&!edited?"from the file":bx.src&&!edited?"measured":"estimated","The largest distance between the centres of two of its atoms"+(edited?"; the scene was edited, so it is no longer "+hw:bx.imp?"; the positions are as the imported file gives them, not verified":bx.src?"; the positions are from the measured structure":""));
     tile(3,unitHTML(fmtMass(c.mass)),bx.noH&&!edited?"without hydrogen":"sum of atoms",bx.noH&&!edited?"Sum of the masses of the atoms shown; hydrogen atoms are not in "+(bx.imp?"the file":"the measured structure")+", so the real mass is higher":"Sum of the masses of the atoms shown");
   }
   else{ // crystal or sandbox: the whole scene, never one selected atom
@@ -2885,8 +2912,7 @@ function sceneUI(){
     tile(1,unitHTML(fmtTemp(run?SIM.temp:S.temp)),run?(S.thermo?"set "+fmtTemp(S.temp):"thermostat off"):S.temp===0?"set · settle":"set",run?"Temperature of the atoms now":"The temperature the thermostat will hold once forces run");
     if(live){ const dE=SIM.trace[SIM.trace.length-1][1]-SIM.trace[0][1]; tile(2,fmtEnergyDelta(dE)+eV,run?"since the start":"paused",(SIM.mode==="quantum"?"Total electronic energy":"Interaction energy")+" relative to the start of the run"); }
     else tile(2,NA,simWhy()?"forces not offered":"press Run",simWhy()||"Interaction energy relative to the start, once forces run");
-    if(moved){ const X=SIM.X, X0=SIM.X0, n=X.length/3; let s=0; for(let i=0;i<n;i++) s+=Math.hypot(X[i*3]-X0[i*3],X[i*3+1]-X0[i*3+1],X[i*3+2]-X0[i*3+2]);
-      tile(3,unitHTML(fmtLen(s/n*A0)),"computed mean","Average distance each atom has moved from where it started. In a solid it stays a fraction of an ångström; once the crystal melts it keeps climbing."); }
+    if(moved){ tile(3,unitHTML(fmtLen(latticeMoved(SIM.X,SIM.X0)*A0)),"computed mean","Average distance each atom has moved from where it started, after taking away any drift or turn of the block as a whole (a small free block drifts and turns slowly, as a real one would). In a solid it stays a fraction of an ångström; once the crystal melts it keeps climbing."); }
     else if(live&&SIM.mode==="pair"&&SIM.chem&&SIM.bN){ let nb=0; for(let i=0;i<SIM.bN.length;i++) nb+=SIM.bN[i]; const top=SIM.cenTop, can=canBond(); tile(3,cnt(nb/2),top?top[0]+" ×"+cnt(top[1]):can?"none formed":S.groups.some(x=>x.q!==0)?"held by charge":"full shells",(SIM.linkOnly?"Pairs of atoms closer than 1.18 times the sum of their covalent radii (Cordero 2008, from measured bond lengths), counted for the eye; the published model has no bond list of its own":can?"Bonds between atoms now, estimated":"Ions and noble gases have full shells, so no bonds form between these atoms")+(top?". Most common bonded group: "+top[0]:"")); }
     else tile(3,NA,simWhy()?"forces not offered":ffPlan().id&&!FF_COVALENT.includes(ffPlan().id)?"no bond list":!ffPlan().id&&!S.chem?"reactions off":"press Run",ffPlan().id?"A published model has no bond list; for covalent networks near neighbours are counted while forces run":"Bonds are counted while forces run with Reactions on");
   }
@@ -3176,7 +3202,18 @@ chartEl.addEventListener("pointerleave",()=>{ hoverX=null; hoverY=null; tip.styl
 chartEl.addEventListener("click",()=>{ if(CH&&CH.kind==="trend"&&CH.hz) setElement(CH.hz); else if(CH&&CH.kind==="levels"&&CH.hit) soloMO(CH.hit.i,CH.hit.b); else if(CH&&CH.kind==="ir"&&CH.hit!=null) vibPlay(CH.hit); });
 
 /* ---------- premade simulations: a timeline of the same actions the controls perform ---------- */
-const RUN={scn:null,done:null,t0:0,i:0,ramps:[],lastRamp:0,paused:false,pauseAt:0,simWas:false,capBase:"",capFn:null,chartWas:null};
+/* A tour runs on its own clock, RUN.el, in tour seconds. While its atoms move, a tour that has x.ps (picoseconds of simulated time per tour
+   second) advances only with simulated time, so its temperature ramps and its captions land at the same point of the simulation on a fast or a
+   slow computer; otherwise, and before its atoms first move, the clock follows the wall clock. */
+const RUN={scn:null,done:null,log:[],el:0,lastNow:0,lastSim:null,simSeen:false,i:0,ramps:[],lastRamp:0,paused:false,simWas:false,capBase:"",capFn:null,chartWas:null};
+/* live readings for tour captions, measured from the atoms on screen */
+function tourNb(cut,opp){ // contacts closer than cut (Å), between ions of opposite charge only when opp: the mean number per atom and the largest group they join
+  const n=SIM.atoms?SIM.atoms.length:0, X=SIM.X; if(!n||!X) return {mean:0,big:0,n:0}; const c2=(cut*ANG)**2, cnt=new Uint16Array(n), par=new Int32Array(n), q=SIM.atoms.map(a=>a.g.q);
+  for(let i=0;i<n;i++) par[i]=i; const root=i=>{ while(par[i]!==i){ par[i]=par[par[i]]; i=par[i]; } return i; };
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ if(opp&&q[i]*q[j]>=0) continue; const dx=X[i*3]-X[j*3], dy=X[i*3+1]-X[j*3+1], dz=X[i*3+2]-X[j*3+2]; if(dx*dx+dy*dy+dz*dz<c2){ cnt[i]++; cnt[j]++; par[root(i)]=root(j); } }
+  const size={}; let big=0, tot=0; for(let i=0;i<n;i++){ tot+=cnt[i]; const r=root(i); size[r]=(size[r]||0)+1; if(size[r]>big) big=size[r]; }
+  return {mean:tot/n,big,n}; }
+const tempNow=()=>"Now "+fmtTemp(Math.round(SIM.temp||0)), tempLow=()=>"now "+fmtTemp(Math.round(SIM.temp||0));
 function waterNow(){ const c=(SIM.cen||[]).find(c=>c[0]==="H₂O"); return "Water so far: "+(c?c[1]:0)+" molecules"; }   // read from the same tally the view shows
 function setTemp(T){ S.temp=Math.round(T); if(SIM.on&&SIM.mode==="quantum"&&MOL.worker) MOL.worker.postMessage({type:"mdSet",T:S.temp}); }
 const A={
@@ -3190,80 +3227,96 @@ const A={
   whole(){ const g=S.groups[0]; g.solo=null; g.soloM=null; structural(true); },
   color(c){ S.color=c; bakeMol(); if(MEGA.on) buildMega(); }, sm(m){ S.sm=m; }, tab(t){ S.tab=t; }, shape(x){ S.shape=x; structural(false); },
   level(lv){ goLevel(lv); },
-  ramp(key,to,over){ const from=key==="temp"?S.temp:C0[key]; RUN.ramps.push({key,from,to,t0:performance.now(),dur:over*1000}); },
+  ramp(key,to,over){ const from=key==="temp"?S.temp:C0[key]; RUN.ramps.push({key,from,to,t0:RUN.el,dur:over}); },      // over: tour seconds, on the tour's own clock
   consts(o){ Object.assign(C0,o); if(o.lep) C0.sel=o.lep; constantsChanged(); },
   physics(){ C0.lep="e"; C0.sel="e"; C0.alpha=C0.strong=C0.higgs=1; C0.mass={}; constantsChanged(); },
   rules(kind){ if(!SIM.sps||!SIM.tabs) return; for(let i=0;i<SIM.ns;i++) for(let j=i;j<SIM.ns;j++) setGod(i,j,kind==="real"?1:kind==="flip"?-1:Math.round((Math.random()*5-2)*10)/10); }
 };
+/* Tours. A step is [time, action, caption, live reading, wait]: time in tour seconds; the live reading is measured from the atoms on screen
+   and refreshed with the page; wait, where given, holds the tour's clock at that step until it is true (a solve that must finish first, a
+   crystal that must have melted). A tour with ps runs on simulated time once its atoms move (RUN above), so what a caption says happens has
+   happened in the simulation when it is shown, on any computer. */
+const cen=n=>{ const c=(SIM.cen||[]).find(c=>c[0]===n); return c?c[1]:0; }, radicals=()=>(SIM.cen||[]).reduce((t,c)=>t+(/•/.test(c[0])?c[1]:0),0);
+const tally=k=>(SIM.cen||[]).slice(0,k).map(c=>c[0]+" ×"+fmtCount(c[1])).join(", ");
+const saltNow=()=>{ const s=tourNb(3.4,true); return "("+tempNow()+"; each ion touches "+fmtNum(s.mean,1)+" of the other charge on average; largest clump "+fmtCount(s.big)+" of "+fmtCount(s.n)+" ions.)"; };
+const nbNow=(cut,what)=>()=>{ const s=tourNb(cut,false); return "("+tempNow()+"; "+fmtNum(s.mean,1)+" neighbours within "+cut+" Å per atom on average; largest "+what+" "+fmtCount(s.big)+" of "+fmtCount(s.n)+" atoms.)"; };
+const movedNow=()=>SIM.X0&&SIM.X&&SIM.X0.length===SIM.X.length?latticeMoved(SIM.X,SIM.X0)*A0:0;
+const bondsNow=()=>{ let nb=0; if(SIM.bN) for(let i=0;i<SIM.bN.length;i++) nb+=SIM.bN[i]; return nb/2; };
+const ringsNow=()=>Math.max(0,bondsNow()-(SIM.atoms?SIM.atoms.length:0)+(SIM.cen||[]).reduce((t,c)=>t+c[1],0));      // independent rings: bonds minus atoms plus separate pieces
+function feoNow(){ const n=SIM.atoms?SIM.atoms.length:0; let b=0; const oz=new Uint8Array(n); if(SIM.bN) for(let i=0;i<n;i++) for(let s=0;s<SIM.bN[i];s++){ const j=SIM.bJ[i*NBMAX+s], zi=SIM.atoms[i].g.Z, zj=SIM.atoms[j].g.Z;
+    if(j>i&&((zi===26&&zj===8)||(zi===8&&zj===26))){ b++; oz[zi===8?i:j]=1; } }
+  let no=0, on=0; for(let i=0;i<n;i++) if(SIM.atoms[i].g.Z===8){ no++; on+=oz[i]; } return "(Iron–oxygen bonds now: "+fmtCount(b)+"; oxygen atoms bonded to iron: "+fmtCount(on)+" of "+fmtCount(no)+".)"; }
+const qDist=(i,j)=>{ const a=SIM.atoms[i]&&SIM.atoms[i].p, b=SIM.atoms[j]&&SIM.atoms[j].p; return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])*A0:0; };
 const SCN=[
-  {id:"salt",chart:true,name:"Salt crystallises",tag:"Sandbox",c:"#338ced",dur:45,blurb:"A hot vapour of sodium and chloride ions cools and locks into crystal grains.",steps:[
-    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("salt",700,2000); },"700 ions fly around as a 2,000 K vapour. Opposite charges already pair up."],
-    [6,()=>A.ramp("temp",300,24),"Cooling begins. Watch pairs join into chains and clumps as the energy falls."],
-    [30,null,"At room temperature the clumps settle into the alternating pattern of rock salt."]]},
-  {id:"argon",name:"Argon rain",tag:"Sandbox",c:"#00a888",dur:40,blurb:"A noble gas has only a faint attraction. Cool it enough and its atoms still clump together.",steps:[
-    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("argon",900,160,{a:5.5}); },"Argon atoms at 160 K bounce off each other and never stick."],
-    [6,()=>A.ramp("temp",25,20),"Cooling towards 25 K. Their pull is nearly 500 times weaker than the pull between two of salt's ions, so it only matters when they slow down."],
-    [28,null,"Cold enough: neighbours pair up and gather into small clumps held by that faint attraction."]]},
-  {id:"melt",chart:true,name:"Melt a crystal",tag:"Crystal",c:"#e76624",dur:42,blurb:"A salt crystal is heated from room temperature until it shakes apart.",steps:[
-    [0,()=>{ A.color("elem"); A.tab("energy"); A.xtal("nacl",3); A.run(300); },"343 ions sit in a perfect rock-salt lattice at 300 K, each jiggling in place."],
-    [6,()=>A.ramp("temp",3000,22),"Heating to 3,000 K. The energy trace climbs as the ions are shaken apart."],
-    [30,null,"The lattice has lost its order: ions wander and the surface boils away."]]},
-  {id:"burn",chart:true,name:"Hydrogen burns",tag:"Sandbox",c:"#eb6263",dur:50,blurb:"Hydrogen and oxygen sit together harmlessly until a spark starts a chain reaction.",steps:[
-    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("burn",450,1500); },"Hydrogen and oxygen molecules at 1,500 K. Every atom's bonds are full, so collisions do nothing. The tally at the bottom of the view lists what exists."],
-    [9,()=>spark(),"A spark breaks one molecule in ten into loose atoms."],
-    [13,null,"Each loose atom can take a partner from an intact molecule, freeing another atom to do the same. The Composition chart tracks every species."],
-    [30,null,"OH and HO₂ appear first, then water. It is slow at this scale: each step needs a hard, well-aimed collision.",waterNow],
-    [42,null,"Water keeps accumulating for as long as you let it run. Switch the Thermostat off and the reaction heat stays in the gas.",waterNow]]},
-  {id:"zoo",name:"Atoms find partners",tag:"Sandbox",c:"#eb6263",dur:44,blurb:"Loose hydrogen, carbon, nitrogen and oxygen atoms cool and assemble into molecules.",steps:[
-    [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("loose",600,3000); },"600 loose atoms at 3,000 K. Hydrogen can make one bond, oxygen two, nitrogen three, carbon four."],
-    [6,()=>A.ramp("temp",400,22),"Cooling. Atoms that meet with a bond to spare join; the tally fills with whatever chance assembles."],
-    [30,null,"Expect water, methane-like fragments, carbon chains and oddities no chemist would bottle."]]},
-  {id:"copper",name:"A metal droplet",tag:"Sandbox",c:"#eb6263",dur:40,blurb:"Copper vapour cools into clusters where every atom is held by many neighbours.",steps:[
-    [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("copper",500,2500); },"Copper atoms as a 2,500 K vapour."],
-    [5,()=>A.ramp("temp",600,20),"Cooling. A metal atom is not limited to a few bonds: it is held by every neighbour it can reach, up to twelve in solid copper."],
-    [27,null,"Clusters of metal: atoms packed against as many neighbours as they can find, not separate molecules."]]},
-  {id:"life",name:"Scale of life",tag:"Life",c:"#3ccf91",dur:62,blurb:"From one amino acid to a protein, DNA and a complete virus, each a measured structure at its real size.",steps:[
-    [0,()=>{ A.color("elem"); A.clip(0,1); A.tab("radial"); A.bio("aa_ala"); },"Alanine as it sits inside a protein: the five atoms X-rays can see. Proteins are chains of these, in 20 varieties."],
+  {id:"salt",chart:true,name:"Salt vapour condenses",tag:"Sandbox",c:"#338ced",dur:48,ps:0.25,blurb:"A hot gas of sodium and chloride ions cools: opposite charges pair up, then gather into a disordered solid clump.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("salt",300,2000); },"300 ions fly around at 2,000 K. Opposite charges attract and start to pair up. (Real salt vapour is already paired into NaCl molecules; here the ions start apart.)",saltNow],
+    [4,()=>A.ramp("temp",300,16),"Cooling begins. Pairs join into chains and clumps; every new contact releases heat, which the Thermostat carries off over picoseconds.",saltNow],
+    [38,null,"Near room temperature the ions are held in disordered clumps, most ions touching several of the other charge. A crystal needs far longer than these picoseconds to order itself: load NaCl under Crystal to see the rock-salt pattern.",saltNow]]},
+  {id:"argon",name:"Argon condenses",tag:"Sandbox",c:"#00a888",dur:40,ps:1.5,blurb:"A noble gas has only a faint attraction. Cool it enough and its atoms still clump together.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.box("argon",900,160,{a:5.5}); },"900 argon atoms at 160 K, about 0.36 g/cm³: a dense fluid above argon's critical temperature of 151 K, where gas and liquid are no longer distinct. The atoms meet and part without sticking for long.",nbNow(4.5,"group")],
+    [6,()=>A.ramp("temp",25,20),"Cooling towards 25 K. Their pull is nearly 500 times weaker than the pull between two of salt's ions, so it only matters when they slow down.",nbNow(4.5,"group")],
+    [30,null,"Cold enough: the atoms gather into a large, loose clump held by that faint attraction. At 25 K, far below argon's 84 K freezing point, it is solid, but in these few picoseconds it has had no time to pack into a neat crystal.",nbNow(4.5,"clump")]]},
+  {id:"melt",chart:true,name:"Melt a crystal",tag:"Crystal",c:"#e76624",dur:44,ps:0.25,blurb:"A salt crystal is heated from room temperature until it shakes apart.",steps:[
+    [0,()=>{ A.color("elem"); A.tab("energy"); A.xtal("nacl",3); A.run(300); },"172 sodium and 171 chloride ions sit in a perfect rock-salt lattice at 300 K, each jiggling in place.",()=>"(Moved from lattice "+fmtLen(movedNow())+".)"],
+    [4,()=>A.ramp("temp",3000,20),"Heating to 3,000 K. The energy trace climbs as the ions are shaken apart. The tick on the slider marks where a large salt crystal melts.",()=>"("+tempNow()+"; moved from lattice "+fmtLen(movedNow())+".)"],
+    [30,null,"The lattice has lost its order: ions wander through a molten drop, and more and more leave its surface as vapour, since 3,000 K is far above salt's boiling point of 1,738 K.",()=>"(Moved from lattice "+fmtLen(movedNow())+"; largest clump "+fmtCount(tourNb(3.4,true).big)+" of 343 ions; "+tempLow()+".)",()=>movedNow()>2.8]]},
+  {id:"burn",chart:true,name:"Hydrogen burns",tag:"Sandbox",c:"#eb6263",dur:50,ps:0.12,blurb:"Hydrogen and oxygen sit together harmlessly until a spark breaks some bonds; on this picosecond timescale the first radicals and the first water appear.",steps:[
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("burn",450,1500); },"Hydrogen and oxygen molecules at 1,500 K. On this picosecond timescale nothing happens until a spark: every atom's bonds are full, so collisions only bounce. The tally at the bottom of the view lists what exists."],
+    [8,()=>{ RUN.sparked=spark(); S.thermo=false; },"A spark breaks about one bond in ten into loose atoms, and the Thermostat goes off so the reaction heat stays in the gas.",()=>"(The spark broke "+fmtCountOf(RUN.sparked||0,"bond","bonds")+".)"],
+    [13,null,"Each loose atom can take a partner from an intact molecule, freeing another atom to do the same: radicals keep the reaction going. The Composition chart tracks every species.",()=>"(Radicals now: "+fmtCount(radicals())+"; "+tempLow()+".)"],
+    [30,null,"HO₂ and OH appear, then the odd water molecule. It is slow at this scale: each step needs a hard, well-aimed collision.",()=>"(Water so far: "+fmtCountOf(cen("H₂O"),"molecule","molecules")+"; radicals "+fmtCount(radicals())+".)"],
+    [42,null,"Water keeps forming while loose atoms and radicals remain. The Thermostat went off at the spark, so the reaction heat stays in the gas, and the hotter gas reacts faster.",()=>"(Water so far: "+fmtCountOf(cen("H₂O"),"molecule","molecules")+"; radicals "+fmtCount(radicals())+"; "+tempLow()+".)"]]},
+  {id:"zoo",name:"Atoms find partners",tag:"Sandbox",c:"#eb6263",dur:46,ps:0.22,blurb:"Loose hydrogen, carbon, nitrogen and oxygen atoms cool and assemble into molecules.",steps:[
+    [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("loose",600,3000); },"600 loose atoms at 3,000 K. Hydrogen can make one bond, oxygen two, nitrogen three, carbon four.",()=>"("+tempNow()+".)"],
+    [4,()=>A.ramp("temp",400,18),"Cooling. Atoms that meet with a bond to spare join, and each new bond releases heat, so the gas runs hotter than the set temperature until the Thermostat carries the heat off.",()=>"("+tempNow()+".)"],
+    [36,null,"The tally fills with whatever chance assembled: mostly hydrogen, water and leftover radicals, with a few fragments of carbon and nitrogen, some of them oddities no chemist would bottle.",()=>"(Now: "+tally(6)+".)"]]},
+  {id:"copper",name:"Metal clusters",tag:"Sandbox",c:"#eb6263",dur:40,ps:1,blurb:"Copper vapour cools into clusters where every atom is held by many neighbours.",steps:[
+    [0,()=>{ S.chem=true; A.color("elem"); A.tab("energy"); A.box("copper",500,2500); },"Copper atoms set to 2,500 K, far denser than any real copper vapour, so they start to clump at once and the heat that releases warms the gas.",nbNow(3,"cluster")],
+    [5,()=>A.ramp("temp",600,20),"Cooling. A metal atom is not limited to a few bonds: it is held by every neighbour it can reach, up to twelve in solid copper.",nbNow(3,"cluster")],
+    [28,null,"Clusters of metal: atoms packed against as many neighbours as they can find, not separate molecules.",nbNow(3,"cluster")]]},
+  {id:"life",name:"Scale of life",tag:"Life",c:"#3ccf91",dur:62,blurb:"From one amino acid to a protein, DNA and the protein shell of a virus, each a measured structure at its real size.",steps:[
+    [0,()=>{ A.color("elem"); A.clip(0,1); A.tab("radial"); A.bio("aa_ala"); },"Alanine as it sits inside a protein chain: the five atoms X-rays can see. Proteins are chains of these, in 20 varieties."],
     [9,()=>A.bio("insulin"),"Insulin: 51 amino acids in two chains, one colour each. Every point is drawn from the electron density around a measured atom position."],
     [19,()=>A.bio("dna"),"DNA: twelve base pairs of the double helix, one colour per strand."],
-    [29,()=>A.bio("hemoglobin"),"Haemoglobin: 4,558 atoms in four chains. Each chain cradles a haem group whose iron atom carries oxygen through your blood."],
-    [39,()=>A.bio("stmv"),"A complete virus. Sixty copies of one protein, coloured in turn, lock into a shell 18.3 nanometres across at its widest: 175,440 atoms."],
-    [50,()=>A.clip(0,0.5),"Sliced open. The pale fragments inside are its RNA, the instructions for making more of itself."]]},
+    [29,()=>A.bio("hemoglobin"),"Haemoglobin: 4,556 atoms in four chains. Each chain cradles a haem group whose iron atom carries oxygen through your blood."],
+    [39,()=>A.bio("stmv"),"A whole virus particle as the crystal shows it. Sixty copies of one protein, coloured in turn, lock into a shell 18.3 nanometres across at its widest: 156,120 atoms, including the hydrogen atoms its authors placed by calculation."],
+    [50,()=>A.clip(0,0.5),"Sliced open. The pale fragments inside are the ordered pieces of its RNA, the instructions for making more of itself; the rest of the RNA is too disordered for the crystal to show."]]},
   {id:"gallery",name:"Molecule gallery",tag:"Molecule",c:"#9887ef",dur:60,blurb:"A walk through the Molecule list: from methanol and formic acid to ferrocene, a buckyball and a nanotube.",steps:[
     [0,()=>{ A.color("elem"); A.tab("radial"); A.mol("ch3oh"); },"Methanol, solved as a whole. Each point takes the colour of its nearest atom: oxygen holds more than its share."],
     [8,()=>A.mol("hcooh"),"Formic acid, the sting of an ant: 24 electrons in 12 orbitals spread over five atoms."],
     [16,()=>{ A.color("sub"); A.mol("c2h2"); },"Acetylene. Its triple bond is one bond along the axis plus two sideways ones."],
     [20,()=>soloMO(6),"The highest filled orbital is one of the sideways pair: two lobes either side of the carbon axis."],
     [27,()=>{ A.color("elem"); A.mol("ferro",0,true); },"Ferrocene: an iron atom sandwiched between two five-carbon rings. Solving its 96 electrons as a whole takes many seconds, so here each atom keeps its own cloud."],
-    [35,()=>A.mol("cubane"),"Cubane: eight carbons forced into the corners of a cube, solved as a whole."],
-    [42,()=>A.mol("c60"),"Buckminsterfullerene: sixty carbons in a closed cage."],
-    [50,()=>A.xtal("tube",3),"And the same carbon network rolled into a nanotube, 8.1 Å across."]]},
-  {id:"soot",name:"Carbon builds itself",tag:"Sandbox",c:"#eb6263",dur:46,blurb:"Hot carbon vapour cools and the atoms link into chains, rings and tangled networks.",steps:[
-    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("carbon",400,5000); },"400 loose carbon atoms at 5,000 K. Each can make four bonds."],
-    [6,()=>A.ramp("temp",1200,22),"Cooling. Pairs form first, then chains, and chains close into rings."],
-    [30,null,"The tally shows clusters growing as fragments merge. This is how soot, and under the right conditions fullerenes, begin."]]},
-  {id:"rustsim",name:"Iron meets oxygen",tag:"Sandbox",c:"#eb6263",dur:44,blurb:"Oxygen molecules break apart on hot iron atoms and bind to them.",steps:[
-    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("rust",450,1800); },"Iron atoms and oxygen molecules at 1,800 K. Iron atoms cluster with each other as metal."],
-    [9,()=>spark(),"A spark frees some oxygen atoms."],
-    [14,null,"An iron-oxygen bond is far stronger than an oxygen-oxygen one, so loose oxygen sticks to the iron clusters."],
-    [30,null,"The tally fills with iron-oxygen clusters: the first step of rusting."]]},
-  {id:"tubesim",name:"Nanotube under heat",tag:"Crystal",c:"#338ced",dur:40,blurb:"A carbon nanotube holds its shape at room temperature, then is heated to 6,000 K, where it writhes and buckles.",steps:[
-    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("energy"); A.xtal("tube",4); A.run(300); },"A carbon nanotube: every atom away from its open ends is joined to three neighbours. At 300 K it only shivers."],
-    [10,()=>A.ramp("temp",6000,20),"Heating towards 6,000 K. Carbon-carbon bonds are among the strongest there are."],
-    [32,null,"The tube writhes and buckles and a few bonds let go, yet in these few picoseconds it stays in one piece."]]},
-  {id:"h2",chart:true,name:"Two atoms make a bond",tag:"Molecule",c:"#9887ef",dur:34,blurb:"Two hydrogen atoms are released apart and pull each other into a molecule.",steps:[
+    [35,()=>A.mol("cubane"),"Cubane: eight carbons forced into the corners of a cube. Solving it as a whole…"],
+    [38,null,"Cubane, solved as a whole: its eight carbons sit at the corners of a cube, their bonds bent far from the usual angle.",null,()=>!!molShown()||!!MOL.err],
+    [44,()=>A.mol("c60"),"Buckminsterfullerene: sixty carbons in a closed cage, built from its two measured bond lengths, 1.40 and 1.45 Å."],
+    [51,()=>A.xtal("tube",3),"And a sheet of three-bonded carbon rolled into a nanotube, 8.1 Å across."]]},
+  {id:"soot",name:"Carbon builds itself",tag:"Sandbox",c:"#eb6263",dur:46,ps:0.25,blurb:"Hot carbon vapour cools and the atoms link into chains, rings and tangled networks.",steps:[
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("carbon",400,5000); },"400 loose carbon atoms set to 5,000 K. Each can make four bonds, and the first bonds release so much heat that the gas runs far hotter at first.",()=>"("+tempNow()+".)"],
+    [6,()=>A.ramp("temp",1200,22),"Cooling. Pairs form first, then chains, and chains join and close into rings.",()=>"("+tempNow()+"; "+fmtCountOf(bondsNow(),"bond","bonds")+", "+fmtCountOf(ringsNow(),"ring","rings")+".)"],
+    [30,null,"Fragments merge into a tangled network of chains and rings. This is how soot, and under the right conditions fullerenes, begin.",()=>"(Now: "+tally(4)+"; "+fmtCountOf(ringsNow(),"ring","rings")+"; "+tempLow()+".)"]]},
+  {id:"rustsim",name:"Iron meets oxygen",tag:"Sandbox",c:"#eb6263",dur:44,ps:0.2,blurb:"Oxygen molecules break apart on hot iron atoms and bind to them.",steps:[
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("comp"); A.box("rust",450,1800); },"Iron atoms and oxygen molecules at 1,800 K. Iron atoms cluster with each other as metal, and some oxygen molecules already react with the hot iron.",feoNow],
+    [9,()=>{ RUN.sparked=spark(); },"A spark frees some oxygen atoms.",()=>"(The spark broke "+fmtCountOf(RUN.sparked||0,"bond","bonds")+".)"],
+    [14,null,"Each oxygen atom can bond to two iron atoms, and together those bonds release more energy than the oxygen–oxygen bond held (in this model about 4.6 eV per iron–oxygen bond, an estimate, against 5.2 eV measured for O=O), so loose oxygen sticks to the iron clusters.",feoNow],
+    [30,null,"The tally fills with iron–oxygen clusters: iron oxide forming, as when hot iron scales or burns. Rusting at room temperature also needs water.",feoNow]]},
+  {id:"tubesim",name:"Nanotube under heat",tag:"Crystal",c:"#338ced",dur:40,ps:0.25,blurb:"A carbon nanotube holds its shape at room temperature, then is heated to 6,000 K, where it writhes and buckles.",steps:[
+    [0,()=>{ S.chem=true; S.thermo=true; A.color("elem"); A.tab("energy"); A.xtal("tube",4); A.run(300); },"A carbon nanotube: every atom away from its open ends is joined to three neighbours. At 300 K it only shivers.",()=>"("+fmtCountOf(bondsNow(),"bond","bonds")+".)"],
+    [8,()=>A.ramp("temp",6000,20),"Heating towards 6,000 K. Carbon-carbon bonds are among the strongest there are.",()=>"("+tempNow()+"; "+fmtCountOf(bondsNow(),"bond","bonds")+".)"],
+    [32,null,"The tube writhes and buckles and a few bonds let go, yet in these few picoseconds it stays in one piece.",()=>"("+tempNow()+"; "+fmtCountOf(bondsNow(),"bond","bonds")+".)"]]},
+  {id:"h2",chart:true,name:"Two atoms make a bond",tag:"Molecule",c:"#9887ef",dur:34,ps:0.004,lead:5,blurb:"Two hydrogen atoms are released apart and pull each other into a molecule.",steps:[
     [0,()=>{ A.color("sub"); A.tab("energy"); A.mol("h2",2.4); },"Two hydrogen atoms, 1.8 Å apart. Their electron clouds barely overlap."],
-    [5,()=>A.run(0),"Released. The shared electrons pull both nuclei inwards; forces come from solving the molecule at every step."],
-    [16,null,"They overshoot, bounce and settle near 0.71 Å (measured 0.74 Å) with the cloud piled up between them: a covalent bond."],
+    [5,()=>A.run(0),"Released. The shared electrons pull both nuclei inwards; forces come from solving the molecule at every step.",()=>"(H–H "+fmtLen(qDist(0,1))+".)"],
+    [16,null,"They fall together and are held near 0.71 Å (measured 0.74 Å) with the cloud piled up between them: a covalent bond. The Thermostat, set to 0 K, takes away the energy the bond released; two lone atoms in empty space would need a third body to carry it off.",()=>"(H–H "+fmtLen(qDist(0,1))+".)"],
     [26,()=>A.tab("radial"),"The energy levels show both electrons in one bonding orbital."]]},
-  {id:"water",chart:true,name:"Water rings like a bell",tag:"Molecule",c:"#9887ef",dur:32,blurb:"A stretched water molecule snaps back and vibrates under quantum forces.",steps:[
+  {id:"water",chart:true,name:"Water rings like a bell",tag:"Molecule",c:"#9887ef",dur:32,ps:0.004,lead:5,blurb:"A stretched water molecule snaps back and vibrates under quantum forces.",steps:[
     [0,()=>{ A.color("sub"); A.tab("energy"); A.mol("h2o",1.3); },"Water with both O–H bonds stretched by 30 percent."],
-    [5,()=>A.run(0),"Let go. The bonds pull back and the molecule rings, losing energy as it settles."],
-    [20,()=>A.color("elem"),"Coloured by element: each point takes the colour of its nearest atom. Oxygen holds most of the electrons, which is why water is polar."]]},
+    [5,()=>A.run(0),"Let go. The bonds pull back and the molecule rings; the Thermostat, set to 0 K, drains the energy so it settles.",()=>"(O–H "+fmtLen(qDist(0,1))+" and "+fmtLen(qDist(0,2))+".)"],
+    [20,()=>A.color("elem"),"Coloured by element: each point takes the colour of its nearest atom. Oxygen pulls the shared electrons towards itself, which is why water is polar."]]},
   {id:"benzene",name:"Benzene's shared ring",tag:"Molecule",c:"#9887ef",dur:36,blurb:"Six carbons share electrons around a ring. Step through the orbitals that do it.",steps:[
-    [0,()=>{ A.color("sub"); A.tab("radial"); A.mol("c6h6"); },"Benzene, solved as a whole: 42 electrons in 21 orbitals, travelling around the whole ring."],
+    [0,()=>{ A.color("sub"); A.tab("radial"); A.mol("c6h6"); },"Benzene, solved as a whole: 42 electrons in 21 orbitals; six of them, the pi electrons, are shared around the whole ring."],
     [10,()=>soloMO(20),"The highest filled orbital. Blue and orange are opposite signs; it sits above and below the ring."],
-    [19,()=>soloMO(16),"A lower orbital of the same family: one unbroken doughnut over all six carbons."],
+    [19,()=>soloMO(16),"A lower orbital of the same family: an unbroken ring above all six carbons and its mirror image, of opposite sign, below."],
     [28,()=>{ if(MOL.solo!=null) soloMO(MOL.solo); },"All electrons again."]]},
   {id:"tour",name:"Hydrogen orbital tour",tag:"Atom",c:"#d28e05",dur:44,blurb:"Step through the quantum numbers n, l and m for one electron.",steps:[
     [0,()=>{ A.color("dens"); A.tab("radial"); A.atom(1); },"Hydrogen's single electron in its ground state, 1s: a plain ball."],
@@ -3285,7 +3338,9 @@ const SCN=[
     [15,()=>A.level("nucleus"),"Zooming to the proton. In muonic hydrogen the cloud is only a few hundred times wider than the nucleus."],
     [26,()=>{ A.physics(); A.level("atom"); },"Back to an electron, and the atom is its normal size again."]]}
 ];
-$("sims").innerHTML=SCN.map(x=>`<button data-scn="${x.id}" style="--c:${x.c}" title="${x.name} · ${x.blurb}"><b>${x.name}</b><em>${x.tag} · <span class="nc">${x.dur} s</span></em><i></i></button>`).join("");
+/* a tour on simulated time is labelled with the simulated time it covers once its atoms move; how long that takes on screen depends on the computer */
+const simSpan=x=>{ const v=x.ps*(x.dur-(x.lead||0)); return v>=1?fmtNum(v,v<10?1:0)+" ps":Math.round(v*1000)+" fs"; }, scnSpan=x=>x.ps?simSpan(x)+" simulated":x.dur+" s";
+$("sims").innerHTML=SCN.map(x=>`<button data-scn="${x.id}" style="--c:${x.c}" title="${x.name} · ${x.blurb}${x.ps?" · covers "+simSpan(x)+" of simulated time; how long that takes on screen depends on the computer":""}"><b>${x.name}</b><em>${x.tag} · <span class="nc">${scnSpan(x)}</span></em><i></i></button>`).join("");
 const simDesc=id=>{ const x=SCN.find(q=>q.id===id)||RUN.scn; $("simDesc").textContent=x?x.blurb:(COARSE?"Tap a simulation to play it. Its description appears here.":"Point at a simulation to read what it shows; click to play it. Everything stays adjustable while it runs."); };
 $("sims").addEventListener("mouseover",e=>{ const b=e.target.closest("[data-scn]"); if(b) simDesc(b.dataset.scn); }); $("sims").addEventListener("mouseleave",()=>simDesc()); simDesc();
 $("sims").addEventListener("focusin",e=>{ const b=e.target.closest("[data-scn]"); if(b) simDesc(b.dataset.scn); }); $("sims").addEventListener("focusout",()=>simDesc());
@@ -3313,10 +3368,10 @@ function capUI(){
 function scnStart(id){
   const x=SCN.find(q=>q.id===id); if(!x) return; scnStop(false); undoPush("started "+x.name); say(""); S.mode="tours";
   S.thermo=true; S.chem=true; S.wall="bounce"; S.border="box"; S.bsize=1; S.dim=3; S.penZ=null; for(const k in GOD) delete GOD[k];       // a tour starts from a known state; the undo step keeps what was set
-  RUN.scn=x; RUN.done=null; RUN.paused=false; RUN.t0=performance.now(); RUN.i=0; RUN.ramps=[]; RUN.capBase=""; RUN.capFn=null;
+  RUN.scn=x; RUN.done=null; RUN.paused=false; RUN.el=0; RUN.lastNow=performance.now(); RUN.lastSim=null; RUN.simSeen=false; RUN.sparked=0; RUN.log=[]; RUN.i=0; RUN.ramps=[]; RUN.capBase=""; RUN.capFn=null;
   if(x.chart&&chartHidden()&&!S.wide&&!phone()){ RUN.chartWas={v:S.chartOff}; S.chartOff=false; }      // its captions point at the chart, so the chart is opened for the tour and put back afterwards
   capUI();
-  document.querySelectorAll("[data-scn]").forEach(b=>b.classList.toggle("on",b.dataset.scn===id)); scnTick(RUN.t0); faceView(); toView();
+  document.querySelectorAll("[data-scn]").forEach(b=>b.classList.toggle("on",b.dataset.scn===id)); scnTick(RUN.lastNow); faceView(); toView();
 }
 function scnStop(byUser){ // ends a tour; the scene stays as it is and keeps running. byUser also puts a finished tour's caption away
   const x=RUN.scn; if(!x){ if(byUser&&RUN.done){ RUN.done=null; capUI(); } return; }
@@ -3326,11 +3381,11 @@ function scnStop(byUser){ // ends a tour; the scene stays as it is and keeps run
   document.querySelectorAll("[data-scn]").forEach(b=>{ b.classList.remove("on"); b.querySelector("i").style.width="0"; });
   capUI(); refreshUI();
 }
-/* pause holds the atoms, the captions and any temperature ramp together; resume shifts the tour's clock by the time spent paused */
+/* pause holds the atoms, the captions and any temperature ramp together: the tour's clock does not move while paused */
 function tourPause(on){
-  if(!RUN.scn||RUN.paused===!!on) return; const now=performance.now();
-  if(on){ RUN.paused=true; RUN.pauseAt=now; RUN.simWas=SIM.on; if(SIM.on) simPause(); }
-  else{ const d=now-RUN.pauseAt; RUN.t0+=d; RUN.ramps.forEach(r=>{ r.t0+=d; }); RUN.paused=false; if(RUN.simWas&&!SIM.on&&!simWhy()) simStart(); }
+  if(!RUN.scn||RUN.paused===!!on) return;
+  if(on){ RUN.paused=true; RUN.simWas=SIM.on; if(SIM.on) simPause(); }
+  else{ RUN.paused=false; RUN.lastNow=performance.now(); RUN.lastSim=null; if(RUN.simWas&&!SIM.on&&!simWhy()) simStart(); }
   capUI(); refreshUI(); dirty=true;
 }
 function scnDo(st){ try{ if(st[1]) st[1](); }catch(e){} if(st[2]){ RUN.capBase=st[2]; RUN.capFn=st[3]||null; } }
@@ -3338,14 +3393,21 @@ function rampsEnd(){ let c=false; for(const r of RUN.ramps){ if(r.key==="temp") 
 /* go to step k: forwards skips ahead, backwards replays the tour's actions from its first step so the scene is the one that step expects. The tour's length on the clock is unchanged. */
 function scnSeek(k){
   const x=RUN.scn; if(!x) return; if(RUN.paused) tourPause(false); const now=performance.now(), n=x.steps.length, cur=RUN.i-1; k=Math.max(0,k); rampsEnd();
-  if(k>=n) RUN.t0=now-x.dur*1000;                                   // past the last step: the tour finishes
-  else{ if(k<=cur) RUN.i=0; for(let j=RUN.i;j<k;j++){ scnDo(x.steps[j]); rampsEnd(); } RUN.i=k; RUN.t0=now-x.steps[k][0]*1000; }
+  if(k>=n) RUN.el=x.dur;                                   // past the last step: the tour finishes
+  else{ if(k<=cur) RUN.i=0; for(let j=RUN.i;j<k;j++){ scnDo(x.steps[j]); rampsEnd(); } RUN.i=k; RUN.el=x.steps[k][0]; }
+  RUN.lastNow=now; RUN.lastSim=null;
   scnTick(now); if(RUN.scn){ capUI(); refreshUI(); } dirty=true;
 }
+function scnClock(now){ // moves the tour's clock: by simulated time while the atoms of a simulated tour move, otherwise by the wall clock
+  const x=RUN.scn, wall=Math.max(0,Math.min(0.25,(now-RUN.lastNow)/1000)); RUN.lastNow=now;      // a frame that took longer (a hidden tab) counts as a quarter second
+  if(x.ps&&SIM.on){ RUN.simSeen=true; const t=SIM.time*DER.fsPerAu/1000, d=RUN.lastSim==null||t<RUN.lastSim?0:t-RUN.lastSim; RUN.lastSim=t; RUN.el+=d/x.ps; }
+  else{ RUN.lastSim=null; if(!(x.ps&&RUN.simSeen&&SIM.on===false&&SIM.resume)) RUN.el+=wall; } }      // atoms paused by hand hold a simulated tour too
 function scnTick(now){
-  const x=RUN.scn; if(!x||RUN.paused) return; const el=(now-RUN.t0)/1000; let acted=false;
-  while(RUN.i<x.steps.length&&x.steps[RUN.i][0]<=el){ scnDo(x.steps[RUN.i++]); acted=true; }
-  for(const r of RUN.ramps){ const u=Math.min(1,(now-r.t0)/r.dur), v=r.from+(r.to-r.from)*u; if(r.key==="temp"){ if(now-RUN.lastRamp>250||u===1) setTemp(v); } else { C0[r.key]=u===1?r.to:v; } r.done=u===1; }
+  const x=RUN.scn; if(!x||RUN.paused) return; scnClock(now); let acted=false;
+  while(RUN.i<x.steps.length&&x.steps[RUN.i][0]<=RUN.el){ const st=x.steps[RUN.i]; if(st[4]&&!st[4]()){ RUN.el=st[0]; break; }      // a step that waits holds the clock until its condition is met
+    scnDo(st); RUN.log.push([RUN.i,+(SIM.time*DER.fsPerAu/1000).toFixed(4),+RUN.el.toFixed(3)]); RUN.i++; acted=true; }      // the log: which step was shown at what simulated time (for the tests)
+  const el=RUN.el;
+  for(const r of RUN.ramps){ const u=Math.min(1,(el-r.t0)/r.dur), v=r.from+(r.to-r.from)*u; if(r.key==="temp"){ if(now-RUN.lastRamp>250||u===1) setTemp(v); } else { C0[r.key]=u===1?r.to:v; } r.done=u===1; }
   if(RUN.ramps.length&&(now-RUN.lastRamp>250||RUN.ramps.some(r=>r.done))){ RUN.lastRamp=now; if(RUN.ramps.some(r=>r.key!=="temp")) constantsChanged(); else simUI(); }
   RUN.ramps=RUN.ramps.filter(r=>!r.done);
   if(acted){ capUI(); refreshUI(); dirty=true; }
@@ -3396,7 +3458,7 @@ slotsUI();
 
 
 /*__QMUI__*/
-window.__AT={FF,WK,ffPlan,MEGA,JOB,VIB,molSetup,SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,massNumber,configFor,ionization,ensureNucleus,MOLS,data:()=>({ELD,ELM,ELX,ION1}),prov:()=>provNow(),sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
+window.__AT={tour:()=>({el:RUN.el,i:RUN.i,id:RUN.scn?RUN.scn.id:null,log:(RUN.log||[]).slice()}),FF,WK,ffPlan,MEGA,JOB,VIB,molSetup,SIM,S,DBG,MOL,cam,project,draw,gl:()=>gl,species,massNumber,configFor,ionization,ensureNucleus,MOLS,data:()=>({ELD,ELM,ELX,ION1}),prov:()=>provNow(),sampleCloud,mkGroup,PAIR,groups:()=>S.groups,view:()=>({vw,vh,dpr,sceneR}),energy(){ let ek=0; for(let i=0;i<SIM.atoms.length;i++) ek+=keOf(i); return {ek:ek*27.2114,ep:SIM.epot*27.2114,debt:(SIM.debt||0)*27.2114,react:SIM.react,T:SIM.temp}; }};
 /*__IOUI__*/
 /*__CLSDOCS__*/
 /*__CLASSROOM__*/

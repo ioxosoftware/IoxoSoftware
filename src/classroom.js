@@ -13,7 +13,7 @@
 var LES={on:null,i:0};
 const clsChart=tab=>{ S.tab=tab; if(chartHidden()&&!phone()) S.chartOff=false; };      // a lesson that reads the chart opens it, as a tour does
 const clsAtom=Z=>loadScene({kind:"row",id:"one"},{mode:"atom",groups:[mkGroup(Z,0)],name:"one "+NAME[Z-1].toLowerCase()+" atom"});
-const clsBox=id=>{ const B=BOXES[id]; loadScene({kind:"box",id,name:B.name,mols:B.mols,species:B.species||[],T:B.T},{set:{boxA:B.a}}); };
+const clsBox=(id,o)=>{ const B=BOXES[id]; o=o||{}; loadScene({kind:"box",id,name:B.name,mols:B.mols,species:B.species||[],T:o.T!=null?o.T:B.T},{set:Object.assign({boxA:o.a||B.a},o.n?{boxN:o.n}:{})}); };      // o: a lesson's own temperature, spacing and atom count
 const LESSONS=[
   {id:"atoms",file:"01-atomic-structure-and-orbitals",name:"Atoms and orbitals",ages:"14 to 19",mins:40,blurb:"One hydrogen atom: the electron cloud, subshells, the quantum numbers n, l and m, and how other atoms fill up.",
     start(){ clsAtom(1); clsChart("radial"); },steps:[
@@ -64,30 +64,30 @@ const LESSONS=[
     "The Infrared spectrum chart under the view draws the computed lines; click one to see its vibration. These are harmonic values for the method named in the legend, not measurements: measured bands usually lie lower.",
     "Load N₂ and press Vibrations: one mode and no absorption. Then load H₂O: three modes, all active. State the rule that decides whether a vibration absorbs infrared light.",
     "For water choose Method B3LYP and Basis set 6-31G*, press Vibrations again and compare the three wavenumbers with the first set. Which numbers moved most?"]},
-  {id:"states",file:"07-states-of-matter-and-temperature",name:"States of matter",ages:"14 to 19",mins:45,blurb:"Temperature as motion: argon atoms as a gas, and a copper crystal heated past its melting point.",
-    start(){ clsBox("argon"); clsChart("energy"); },steps:[
-    "600 argon atoms in a box at 60 K. The status line under the view names the force model in use and the time that has passed. The Temperature tile is worked out from how fast the atoms move.",
-    "Set the Temperature slider to 300 K. The Thermostat steers the atoms to the temperature you set. Compare the speed of the atoms and read the Temperature tile and the Energy trace chart.",
-    "Now set 50 K, wait, then 0 K. The Energy tile falls as slow atoms settle next to neighbours. Record it at each temperature. Why does a gas condense when it is cooled?",
-    "Go to Crystal, press Cu and press Run. At 300 K each atom only shivers about its place. After about 20 ps on the status line, record the Moved from lattice tile and press Pause.",
-    "Press Reset, set 1,000 K, Run for the same time and record Moved from lattice. Repeat at 2,000 K and 3,000 K. The tick on the slider is copper's measured melting point.",
-    "Describe a solid, a liquid and a gas by what their atoms do. Then, under Tours, play Melt a crystal and Argon rain."]},
-  {id:"burn",file:"08-reaction-and-energy-hydrogen-burning",name:"Hydrogen burns",ages:"14 to 19",mins:45,blurb:"Hydrogen and oxygen need a spark: bonds break, radicals carry a chain reaction, water forms and energy is released.",
+  {id:"states",file:"07-states-of-matter-and-temperature",name:"States of matter",ages:"14 to 19",mins:45,blurb:"Temperature as motion: argon atoms as a gas that condenses when cooled, and a copper crystal heated past its melting point.",
+    start(){ clsBox("argon",{T:300,a:12,n:600}); clsChart("energy"); },steps:[
+    "600 argon atoms as a gas at 300 K, about 20 times denser than argon in a room: each atom flies about 40 Å, a dozen atom widths, between collisions. The status line under the view names the force model in use and the time that has passed. The Temperature tile is worked out from how fast the atoms move.",
+    "Set the Temperature slider to 600 K. The Thermostat steers the atoms to the temperature you set, over about a picosecond. Compare the speed of the atoms and read the Temperature tile and the Energy trace chart. Then set 300 K again.",
+    "Now set 50 K and let about 20 ps pass on the status line, then 0 K for another 20 ps. The Energy tile falls as slow atoms settle next to neighbours. Record it at each temperature. Why does a gas condense when it is cooled?",
+    "Go to Crystal, press Cu and press Run. Record the Moved from lattice tile when the status line reaches about 10 ps and again at 20 ps, then press Pause. Does it keep climbing, or stay level?",
+    "Press Reset, set 1,000 K, press Run and record Moved from lattice at the same two times. Repeat at 2,000 K and 3,000 K. The tick on the slider is copper's measured melting point. In which runs does the tile keep climbing?",
+    "Describe a solid, a liquid and a gas by what their atoms do. Then, under Tours, play Melt a crystal and Argon condenses."]},
+  {id:"burn",file:"08-reaction-and-energy-hydrogen-burning",name:"Hydrogen burns",ages:"14 to 19",mins:45,blurb:"Hydrogen and oxygen need a spark: bonds break, radicals keep the reaction going, the first water forms and energy is released.",
     start(){ clsBox("burn"); clsChart("comp"); },steps:[
     "Two hydrogen molecules for every oxygen molecule, at 1,500 K. The tally at the bottom of the view lists every species and the Bonds tile counts bonds. Nothing is reacting yet. Why not?",
-    "Press Spark under the view. It breaks about one bond in ten, leaving loose atoms (marked •). Watch the tally and the Composition chart: which new species appear first?",
-    "Let it run for a minute or two and write down the tally every 30 seconds. When does the first H₂O appear? Which species come and go again?",
-    "The Thermostat has been removing the heat of reaction. Switch Thermostat off, press Spark again and watch the Temperature tile.",
-    "Open the Energy trace chart. The spark lifts the energy; where it then falls, the bonds being made are stronger than the bonds being broken.",
+    "Press Spark under the view. It breaks about one bond in ten (30 to 40 bonds here), leaving loose atoms (marked •). Watch the tally and the Composition chart: which new species appear first?",
+    "Switch the Thermostat off (the lit button beside the Temperature slider), so the heat the reaction releases stays in the gas. Watch the Temperature tile.",
+    "Let it run and write down the tally every 2 ps on the status line, up to 10 ps. When does the first H₂O appear? Which species come and go again?",
+    "Open the Energy trace chart. The spark lifts the interaction energy; where it then falls, the bonds being made are stronger than the bonds being broken, and with the Thermostat off the energy released stays in the gas as heat.",
     "Under World and physics, Forces from says how these forces are made: electron-cloud forces solved here plus bond rules that are estimated, not a published reaction model. What can this simulation show reliably, and what can it not?"]},
-  {id:"life",file:"09-structure-of-biological-molecules",name:"Molecules of life",ages:"14 to 19",mins:40,blurb:"From one amino acid to a protein, DNA and a complete virus: measured structures from the Protein Data Bank at their real sizes.",
+  {id:"life",file:"09-structure-of-biological-molecules",name:"Molecules of life",ages:"14 to 19",mins:40,blurb:"From one amino acid to a protein, DNA and the protein shell of a virus: measured structures from the Protein Data Bank at their real sizes.",
     start(){ loadScene({kind:"bio",id:"aa_ala"}); S.tab="radial"; },steps:[
-    "Alanine, an amino acid, with every atom where X-ray crystallography measured it inside a protein. X-rays do not see hydrogen atoms, so none is drawn. Count the atoms of each element from the Atoms tile.",
-    "Under The 20 amino acids load Gly, Cys and Trp. Which atoms do all four share, and what differs? Record the Size tile for each.",
-    "Under Molecular machines load Insulin. In Look on the right, Colour by Chain shows its two chains; Colour by Element shows where its six sulfur atoms sit.",
+    "Alanine as a residue in a protein chain, with every atom where X-ray crystallography measured it. X-rays do not see hydrogen atoms, so none is drawn, and the free amino acid has one more oxygen, lost as water when the chain formed. Count the atoms of each element from the Atoms tile.",
+    "Under The 20 amino acids, as residues in a protein load Gly, Cys and Trp. Which atoms do all four share, and what differs? Record the Size tile for each.",
+    "Under Proteins and nucleic acids load Insulin. In Look on the right, Colour by Chain shows its two chains; Colour by Element shows where its six sulfur atoms sit.",
     "Load DNA double helix. Colour by Chain shows the two strands; with Colour by Element find the phosphorus atoms. Then load Adenine nucleotide to see one letter of the code alone.",
     "Load Haemoglobin and move Clip x in Look to slice it open. With Colour by Element, find the four iron atoms that carry oxygen.",
-    "Load Satellite tobacco mosaic virus and compare its Atoms and Size tiles with alanine's. Then play the tour Scale of life."]},
+    "Load Satellite tobacco mosaic virus: its whole protein shell and the ordered pieces of its RNA, what the crystal shows of the particle. Compare its Atoms and Size tiles with alanine's. Then play the tour Scale of life."]},
   {id:"constants",file:"10-what-if-the-constants-were-different",name:"What if the constants were different?",ages:"16 to 19 and first-year university",mins:45,blurb:"Change the electron's mass or the strength of a force and see what happens to the size and energy of atoms.",
     start(){ clsAtom(1); S.tab="radial"; S.accU.sm=true; S.hideR=false; },steps:[
     "Hydrogen in our universe. In Standard Model on the right, the list under the sliders gives the atomic length unit (0.53 Å) and energy unit (13.6 eV). Compare them with the Radius and Ionisation energy tiles.",

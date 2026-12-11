@@ -42,7 +42,7 @@ Nothing here is a prediction about another universe. It is a calculation of what
 
 **Step 5 · The nucleus (6 min).** Press **Reset constants**. Set **Strong force ×** to 2. The atom's tiles do not change (0.53 Å, 13.6 eV): chemistry does not feel the strong force directly. But the list shows the proton mass rising to 1.824 GeV and the neutron − proton difference shrinking to +0.07 MeV, and the verdicts turn to "✕ hydrogen decays: the proton captures its electron" and "✕ free neutrons are stable". These are labelled estimated. Press **Reset constants**.
 
-**Step 6 · A molecule (8 min).** Set **Electromagnetism ×** to 2 again, then press **Molecule** and load **H₂O**. Its Ionisation energy tile reads 42.4 eV (10.6 eV in our universe) and the scale bar shows the molecule is half as wide. The whole of chemistry has been rescaled. Finish by pressing **Reset constants** in Standard Model: the tile returns to 10.6 eV.
+**Step 6 · A molecule (8 min).** Set **Electromagnetism ×** to 2 again, then press **Molecule** and load **H₂O**. Its Ionisation energy tile reads 42.4 eV (10.6 eV solved for our universe; measured 12.6 eV) and the scale bar shows the molecule is half as wide. The whole of chemistry has been rescaled. Finish by pressing **Reset constants** in Standard Model: the tile returns to 10.6 eV, with the measured 12.6 eV under it.
 
 ## Questions
 
@@ -51,7 +51,7 @@ Nothing here is a prediction about another universe. It is a calculation of what
 3. Use your rules to predict the radius and ionisation energy of muonic hydrogen if the muon is 207 times heavier than the electron (105.7 MeV against 511 keV in the grid). Compare with the page (0.256 pm, 2,813.3 eV). The page holds the proton still. In a real atom the proton moves a little too; why does that matter more for a muon than for an electron?
 4. Why did doubling the strong force leave the Radius and Ionisation energy tiles unchanged?
 5. With electromagnetism doubled, the verdict says hydrogen decays. Which labels does the page attach to that verdict, and how much weight should it carry?
-6. With electromagnetism doubled, water's ionisation energy became 42.4 eV instead of 10.6 eV. Is that consistent with your rule?
+6. With electromagnetism doubled, water's solved ionisation energy became 42.4 eV instead of 10.6 eV (measured in our universe: 12.6 eV). Is that consistent with your rule?
 7. Visible light photons carry about 2 to 3 eV. If all atomic energies were four times larger, what would that mean for which light atoms and molecules absorb?
 8. "The constants of nature are fine-tuned for chemistry." Give one piece of evidence from this lesson for and one caution against this statement.
 
@@ -76,7 +76,7 @@ Recorded values for hydrogen:
 3. Rule: 0.53 Å / 207 = 0.0026 Å = 0.26 pm; 13.6 eV × 207 = 2,815 eV. The page, which keeps more digits, gives 0.256 pm and 2,813.3 eV: its model follows the rule exactly, with the nucleus held still. In a real atom the lepton and the proton both circle their common centre of mass, so the mass that counts is the reduced mass, m × M / (m + M). For an electron the correction is about one part in 1,800. A muon is a ninth as heavy as the proton (105.7 against 938.3 MeV), so the reduced mass is 105.7 × 938.3 / 1,044.0 = 95.0 MeV, which is 186 electron masses: real muonic hydrogen is about 186 times smaller than hydrogen, not 207. The tour **Swap in a muon** states both numbers.
 4. The electron does not feel the strong force. The atom's size and energy depend on the electron's mass and on electromagnetism; the strong force acts inside the nucleus.
 5. The verdict lines and the proton and neutron masses under changed constants are labelled estimated. The direction of the effect is a reasonable inference (the proton–neutron mass difference depends on electromagnetism); the exact threshold is not established by this page.
-6. Yes: 10.6 eV × 4 = 42.4 eV. Energies scale as α² whatever the atom or molecule, in this model.
+6. Yes: 10.6 eV × 4 = 42.4 eV (10.6 eV is the value solved here for our universe; measured 12.6 eV). Energies scale as α² whatever the atom or molecule, in this model.
 7. Transitions that now need visible light would need ultraviolet; many substances that are coloured would be colourless, and sunlight of today's colour could not drive the same photochemistry.
 8. For: modest changes rescale every bond energy and size, and the estimated verdicts show hydrogen or the neutron changing stability within a factor of two. Caution: the rescaled atoms and molecules still exist and still bond (step 6), the stability verdicts are estimates, and one constant was changed at a time.
 

@@ -52,5 +52,12 @@ const { chromium } = require('playwright');
   if(done){ await ck('[data-modetab="tours"]'); await ck('[data-scn="muon"]'); await p.waitForTimeout(400); await ck('#capFwd'); await p.waitForTimeout(900);
     const t=await txt('capText'), r=await txt('tR'), bohr=await p.evaluate(()=>window.__AT.species(1,0)?document.getElementById('smOut').innerText:'' );
     ok(/207-fold/.test(t)&&/0\.256 pm/.test(r),'muon tour: caption says 207-fold and the Radius tile reads '+r); await ck('#capStop'); await p.waitForTimeout(600); }
+  // lesson 6: loading another molecule while a vibration swings must load it at once, with no page error (three times over)
+  for(let t=0;t<3;t++){ const e0=errs.size; await ck('[data-modetab="molecule"]'); await ck('[data-mol="co2"]'); await p.waitForTimeout(2000); await ck('#jobVib');
+    let v=false; for(let i=0;i<60&&!v;i++){ await p.waitForTimeout(500); v=await p.evaluate(()=>!document.getElementById('vibBox').hidden&&document.getElementById('jobBusy').hidden&&document.querySelectorAll('#vibRows tr').length>0); }
+    await p.evaluate(()=>document.querySelectorAll('#vibRows tr')[2].click()); await p.waitForTimeout(600); const swing=await p.evaluate(()=>window.__AT.VIB.on);
+    await ck('[data-mol="n2"]'); await p.waitForTimeout(1500);
+    const r=await p.evaluate(()=>({id:window.__AT.S.recipe.id,name:document.getElementById('qName').innerText.trim(),vib:window.__AT.VIB.on}));
+    ok(v&&swing&&r.id==='n2'&&r.name!=='Carbon dioxide'&&!r.vib&&errs.size===e0,'lesson 6: N2 loads while a CO2 vibration swings, run '+(t+1)+' ('+JSON.stringify(r)+')'); }
   console.log('checks passed:', pass, 'failed:', fail); console.log('errors:', [...errs]); await b.close(); process.exit(fail||errs.size?1:0);
 })();

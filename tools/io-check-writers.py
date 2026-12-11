@@ -81,7 +81,7 @@ row("PDB (peptide: names, residues, chains, HETATM, charges, cell)", "gemmi", sa
 b = list(PDBParser(QUIET=True).get_structure("x", P("peptide.pdb")).get_atoms())
 row("PDB (peptide)", "Biopython", len(b) == len(g0) and sorted(x.element.capitalize() for x in b) == sorted(gemmi.Element(x[0]).name for x in g0), "%d atoms, elements equal" % len(b))
 # large structures without atom names: a reader that tells the atoms of a residue apart by name must still see every one of them
-for f, n, nm in (("hemoglobin_builtin.pdb", 4558, "PDB (built-in haemoglobin, 4,558 atoms without names)"), ("cu_block.pdb", 6912, "PDB (copper block, 6,912 atoms without names)")):
+for f, n, nm in (("hemoglobin_builtin.pdb", 4556, "PDB (built-in haemoglobin, 4,556 atoms without names)"), ("cu_block.pdb", 6912, "PDB (copper block, 6,912 atoms without names)")):
     bb = list(PDBParser(QUIET=True).get_structure("x", P(f)).get_atoms()); aa = ase.io.read(P(f)); gg = gem(P(f))[1]
     row(nm, "Biopython, ASE, gemmi", len(bb) == n and len(aa) == n and len(gg) == n, "%d, %d and %d atoms read" % (len(bb), len(aa), len(gg)))
 m = rd(P("aspirin.pdb"), pdb=True); i = rdinfo(m, orders=False)

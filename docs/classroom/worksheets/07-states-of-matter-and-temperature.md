@@ -8,29 +8,29 @@ Name: ______________________  Date: ____________  Working with: ________________
 
 Describe how the atoms move: ______________________________________________________
 
-**2.** Set each temperature, wait about 30 seconds, and read the tiles.
+**2.** Set each temperature, let about 20 ps pass on the status line, and read the tiles.
 
-| Temperature set, K | 300 | 50 | 0 |
-|---|---|---|---|
-| Temperature tile, K | | | |
-| Energy tile, eV | | | |
-| What the atoms do | | | |
+| Temperature set, K | 600 | 100 | 50 | 0 |
+|---|---|---|---|---|
+| Temperature tile, K | | | | |
+| Energy tile, eV | | | | |
+| What the atoms do | | | | |
 
 **3.** Why does the energy fall when cold atoms come together? ______________________________
 
 **4.** Why does the Temperature tile jitter around the set value? ______________________________
 
-**5. Copper crystal.** Crystal › **Cu** › **Run**. For each temperature: **Reset**, set the temperature, **Run**, and wait until the status line shows about 20 ps.
+**5. Copper crystal.** Crystal › **Cu** › **Run**. For each temperature: **Reset**, set the temperature, **Run**, and read the tile when the status line shows about 10 ps and about 20 ps.
 
 | Temperature set, K | 300 | 1,000 | 2,000 | 3,000 |
 |---|---|---|---|---|
-| Time on status line, ps | | | | |
-| Moved from lattice, Å | | | | |
-| Ordered rows visible? | | | | |
+| Moved from lattice at 10 ps, Å | | | | |
+| Moved from lattice at 20 ps, Å | | | | |
+| Still climbing? Rows visible? | | | | |
 
 The tick on the slider: copper melts at ______ K (measured).
 
-**6.** Plot Moved from lattice against temperature on the back. Between which two settings did the crystal lose its order? ______________
+**6.** At which temperatures does Moved from lattice keep climbing between 10 and 20 ps? ______________ What does that tell you? ______________
 
 **7.** Give two reasons why this simulation cannot find copper's melting point accurately.
 

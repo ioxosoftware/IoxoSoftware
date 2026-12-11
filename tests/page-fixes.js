@@ -11,6 +11,8 @@
 //  10. accuracy revision, atoms and molecules: ion configurations, the lowest +1 ion, default isotopes and their measured charge
 //      radii, the neutron-count range, unbound anions refused, data-book radii beside the solved ones, computed geometries
 //      labelled with their method, C60 from its two measured bond lengths, the opening basis set and the Mulliken colours
+//  11. accuracy revision, Life and tours: the virus's symmetry copies, the Size tile as the largest atom-atom distance, haemoglobin
+//      without its lone phosphates, NADH, haem from 4HHB, and a tour that runs on simulated time
 // Needs Playwright with Chromium. Run with: node tests/page-fixes.js (after python3 build.py)
 const { chromium } = require('playwright'), path=require('path');
 const IO=require(path.join(__dirname,'..','io.js'))();
@@ -97,7 +99,7 @@ const IO=require(path.join(__dirname,'..','io.js'))();
   { const h=await open(); const grab=async()=>{ const [d]=await Promise.all([h.pg.waitForEvent('download',{timeout:30000}),h.ck('[data-expfmt="pdb"]')]); const fs=require('fs'); return fs.readFileSync(await d.path(),'utf8'); };
     const uniq=t=>{ const seen=new Set(); let n=0, dup=0; for(const l of t.split('\n')) if(/^(ATOM  |HETATM)/.test(l)){ n++; const k=l.substring(12,27); if(seen.has(k)) dup++; seen.add(k); } return {n,dup}; };
     await h.ck('[data-modetab="life"]'); await h.ck('[data-bio="hemoglobin"]'); await h.pg.waitForTimeout(2500); const a=uniq(await grab());
-    chk('haemoglobin as PDB: every atom has a name of its own within its residue',a.n===4558&&a.dup===0,JSON.stringify(a));
+    chk('haemoglobin as PDB: every atom has a name of its own within its residue',a.n===4556&&a.dup===0,JSON.stringify(a));
     await h.ck('[data-modetab="crystal"]'); await h.ck('[data-xtal="cubig"]'); await h.pg.waitForTimeout(4000); const t=await grab(), c=uniq(t), back=IO.parse(t,{name:'cu.pdb'});
     chk('copper block as PDB: unique names, and io.js reads every atom back',c.n>15000&&c.dup===0&&back.atoms.length===c.n,JSON.stringify(c)); await h.ctx.close(); }
 
@@ -148,6 +150,27 @@ const IO=require(path.join(__dirname,'..','io.js'))();
     await h.ck('[data-mbasis="sto-3g"]'); await h.settle(120000); const q2=await A(()=>[...document.querySelectorAll('#sceneRows .q')].map(e=>e.className));
     chk('LiH in STO-3G: the shares are not coloured, since they would point the dipole the wrong way',q2.every(c=>!/pos|neg/.test(c)),q2.join(' '));
     chk('no page error in the accuracy checks',h.errs.length===0,h.errs.join(' | ')); await h.ctx.close(); }
+
+  /* 11 */
+  { const h=await open(); const A=(f,a)=>h.pg.evaluate(f,a), T=id=>h.pg.evaluate(i=>document.getElementById(i).textContent,id);
+    await h.ck('[data-modetab="life"]'); await h.ck('[data-bio="stmv"]'); await h.pg.waitForTimeout(4000);
+    chk('the virus: 156,120 atoms (RNA on its twofold axis placed once per site, sulfate once per fivefold site), 18.3 nm, 1.18 MDa',(await T('tE'))==='156,120'&&(await T('tR'))==='18.3 nm'&&(await T('tN'))==='1.18 MDa',(await T('tE'))+' '+(await T('tR'))+' '+(await T('tN')));
+    const far=await A(()=>{ const P=[]; window.__AT.groups().forEach(g=>g.pos.forEach(p=>P.push(p))); let m=0; for(let i=0;i<P.length;i+=37) for(let j=0;j<P.length;j++){ const d=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1],P[i][2]-P[j][2]); if(d>m) m=d; } return m*0.529177; });
+    chk('the virus Size tile is not below a sampled atom-atom distance',far<=183.0,far.toFixed(2));
+    for(const [id,want] of [['aa_ala',3.52],['trna',84.24],['hemoglobin',70.25]]){ await h.ck(`[data-bio="${id}"]`); await h.pg.waitForTimeout(400);
+      const r=await A(()=>{ const P=[]; window.__AT.groups().forEach(g=>g.pos.forEach(p=>P.push(p))); let m=0; for(let i=0;i<P.length;i++) for(let j=i+1;j<P.length;j++){ const d=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1],P[i][2]-P[j][2]); if(d>m) m=d; } return {brute:m*0.529177,tile:document.getElementById('tR').textContent,n:document.getElementById('tE').textContent}; });
+      chk(id+': Size tile is the largest atom-atom distance ('+want+' Å)',Math.abs(r.brute-want)<0.01&&parseFloat(r.tile)===+(r.brute<10?r.brute.toFixed(2):r.brute.toFixed(1)),JSON.stringify(r)); }
+    chk('haemoglobin has 4,556 atoms: the two lone phosphorus atoms of its PO4 records are left out',(await T('tE'))==='4,556',await T('tE'));
+    await h.ck('[data-bio="nad"]'); await h.pg.waitForTimeout(400); chk('the 1C1D cofactor is named NADH, its reduced form',(await T('qName')).trim()==='NADH',await T('qName'));
+    await h.ck('[data-bio="heme"]'); await h.pg.waitForTimeout(400); chk('haem is cut from haemoglobin 4HHB',/4HHB/.test(await T('qCfg'))&&(await T('tE'))==='43',await T('qCfg'));
+    // a tour whose atoms move runs on simulated time: its clock follows the simulation, and its card says so
+    const card=await A(()=>document.querySelector('[data-scn="argon"] em').textContent);
+    await h.ck('[data-modetab="tours"]'); await h.ck('[data-scn="argon"]'); await h.pg.waitForTimeout(6000);
+    const k=await A(()=>({el:window.__AT.tour().el,ps:window.__AT.SIM.time*0.0241888/1000}));
+    chk('Argon condenses runs on simulated time: tour clock = simulated ps / 1.5, and the card gives the simulated span',/60 ps simulated/.test(card)&&k.ps>0.5&&Math.abs(k.el-k.ps/1.5)<0.2,card+' '+JSON.stringify(k));
+    await h.ck('#capPause'); const e1=await A(()=>window.__AT.tour().el); await h.pg.waitForTimeout(1500); const e2=await A(()=>window.__AT.tour().el);
+    chk('pausing a tour holds its clock',e1===e2,e1+' '+e2); await h.ck('#capStop');
+    chk('no page error in the Life and tour checks',h.errs.length===0,h.errs.join(' | ')); await h.ctx.close(); }
 
   console.log('\n'+pass+' of '+(pass+fail)+' checks pass'); console.log('errors: '+JSON.stringify(fail?['see FAIL rows above']:[])); await b.close(); process.exit(fail?1:0);
 })();

@@ -82,7 +82,7 @@ Recorded values:
 8. f = 2.998 × 10¹⁰ cm/s × 2,535 cm⁻¹ = 7.60 × 10¹³ Hz; period = 1/f = 1.32 × 10⁻¹⁴ s = 13.2 fs.
 9. Neither is "the" answer. Quote the measured band if you want the molecule's property; quote a computed value together with its method and the word harmonic. The better method is closer to experiment, and both lie above it, as the page warns.
 
-More recorded values for class use (Hartree–Fock / STO-3G): HCl 3,374 (27.9); HF 4,477 (38.2); CO 2,462 (40.9); H₂ 5,479 (0.0); NH₃ six modes: 1,412 (80.9), 2,076 twice (1.7), 3,832 (8.0), 4,107 twice (5.0); CH₄ nine modes: 1,676 three times (6.6), 1,904 twice (0.0), 3,523 (0.0), 3,784 three times (0.5).
+More recorded values for class use (Hartree–Fock / STO-3G): HCl 3,374 (27.9) (HCl opens with the 6-31G* basis set, as the message on loading it says, so choose STO-3G under Method first for this value); HF 4,477 (38.2); CO 2,462 (40.9); H₂ 5,479 (0.0); NH₃ six modes: 1,412 (80.9), 2,076 twice (1.7), 3,832 (8.0), 4,107 twice (5.0); CH₄ nine modes: 1,676 three times (6.6), 1,904 twice (0.0), 3,523 (0.0), 3,784 three times (0.5).
 
 ## Common misconceptions
 

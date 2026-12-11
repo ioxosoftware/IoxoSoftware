@@ -20,18 +20,18 @@ Every row of the current run is in [tests/validation/RESULTS.md](tests/validatio
 ## Current result
 
 <!-- generated:summary -->
-Run of 2026-12-10 with Node v22.23.5.
+Run of 2026-12-11 with Node v22.23.5.
 
 | area | checks passed | failed | known failures (FAIL*) | reported only | time (s) |
 |---|---|---|---|---|---|
-| Atoms: radial Kohn-Sham solver in every treatment | 434 | 0 | 0 | 41 | 294 |
-| Molecules: energies, orbital energies and dipoles for every method and basis set | 474 | 0 | 0 | 5 | 90 |
-| Optimised geometries, vibrational frequencies, infrared intensities, thermochemistry | 321 | 0 | 0 | 0 | 154 |
-| Published force fields: energies, forces, crystals and dynamics | 318 | 0 | 0 | 13 | 39 |
-| Gordon-Kim pair forces: independent re-evaluation, internal consistency, energy conservation | 109 | 0 | 0 | 14 | 3 |
+| Atoms: radial Kohn-Sham solver in every treatment | 434 | 0 | 0 | 41 | 343 |
+| Molecules: energies, orbital energies and dipoles for every method and basis set | 474 | 0 | 0 | 5 | 130 |
+| Optimised geometries, vibrational frequencies, infrared intensities, thermochemistry | 321 | 0 | 0 | 0 | 205 |
+| Published force fields: energies, forces, crystals and dynamics | 318 | 0 | 0 | 13 | 53 |
+| Gordon-Kim pair forces: independent re-evaluation, internal consistency, energy conservation | 109 | 0 | 0 | 14 | 5 |
 | Files: parsers and writers against reference readers, round trips | 157 | 0 | 0 | 0 | 2 |
-| Engine scripts from development, run whole (behaviour checks; second writing of the comparisons) | 6 | 0 | 0 | 0 | 151 |
-| Page level: the built page in a browser (rendering, controls, downloads) | 47 | 0 | 0 | 0 | 440 |
+| Engine scripts from development, run whole (behaviour checks; second writing of the comparisons) | 6 | 0 | 0 | 0 | 187 |
+| Page level: the built page in a browser (rendering, controls, downloads) | 47 | 0 | 0 | 0 | 489 |
 | **all** | **1866** | **0** | **0** | **73** | |
 <!-- /generated -->
 
@@ -127,9 +127,9 @@ The same result, table by table, with the row that came closest to its limit:
 | table | passed | failed | FAIL* | reported | row closest to its limit |
 |---|---|---|---|---|---|
 | 0. Prerequisites | 3 | 0 | 0 | 0 | - |
-| 1. Sampled atom clouds against exact values (the page's own sampler, 300,000 points; bohr) | 10 | 0 | 0 | 0 | 23% of its limit: H 2p m=1, <cos^2 of the polar angle> (7.0e-4 against <= 3e-3) |
-| 2. Pair dynamics in the page (argon box) | 2 | 0 | 0 | 0 | 4.4% of its limit: 40 argon atoms, thermostat at 300 K, mean temperature over 12 readings (K) (2.0e+0 against <= 4.5e1) |
-| 3. Is what is drawn where the simulation says it is? (screen pixels) | 24 | 0 | 0 | 0 | 75% of its limit: water, running, reading 1, nuclei, worst error (7.5e-1 against <= 1e0) |
+| 1. Sampled atom clouds against exact values (the page's own sampler, 300,000 points; bohr) | 10 | 0 | 0 | 0 | 28% of its limit: Fe, all 26 electrons, <r> (1.1e-3 against <= 4e-3) |
+| 2. Pair dynamics in the page (argon box) | 2 | 0 | 0 | 0 | 6.7% of its limit: 40 argon atoms, thermostat at 300 K, mean temperature over 12 readings (K) (3.0e+0 against <= 4.5e1) |
+| 3. Is what is drawn where the simulation says it is? (screen pixels) | 24 | 0 | 0 | 0 | 74% of its limit: water, running, reading 1, nuclei, worst error (7.4e-1 against <= 1e0) |
 | 4. Feature scripts: every control drives its engine and shows its numbers | 8 | 0 | 0 | 0 | - |
 <!-- /generated -->
 
@@ -992,6 +992,45 @@ Probe scripts for this stage were run on the built page in Chromium (Playwright,
 
 Not done as planned in this stage: B3's N₂-N₂ well (1.67 times Poling's value; no other published per-atom nitrogen value is reachable here), and B5's product list and carbon fraction (above). Both are stated here; the page labels the bond rules "estimated" and the matrix names the published values it uses.
 
+### Stage C: tours, Life and classroom
+
+Probe scripts for this stage are kept outside the project; they drive the built page in Chromium (Playwright, software rendering), some on a copy with an evaluation hook. Tour recordings sample the caption, the simulated time and the live reading once a second. Times are simulated picoseconds unless marked as wall time.
+
+| ID | Example | What was done | Source | Result on the page |
+|---|---|---|---|---|
+| C1 | Every tour whose atoms move | The tour clock (`RUN.el`, tour seconds) follows simulated time once the atoms move (`x.ps` picoseconds per tour second; `scnClock`), and the wall clock only before that; temperature ramps, captions, the progress bar and Pause all use it. A step may wait for a condition (`st[4]`), holding the clock. Outcome captions carry a live reading measured from the atoms (`tourNb`, `movedNow`, `ringsNow`, `feoNow`, the tally). Cards give the simulated span ("12 ps simulated"). `__AT.tour()` exposes the clock and a log of the simulated time at which each step was shown | — | simulated time at which each caption was shown, normal CPU against 4× throttling (Chrome DevTools `Emulation.setCPUThrottlingRate`): Argon condenses 9.02 / 9.04 and 45.01 / 45.03 ps; Metal clusters 5.022 / 5.026 and 28.022 / 28.026 ps; Two atoms make a bond 0.0441 / 0.0441 and 0.0845 / 0.0842 ps (all within 0.5 %); wall time for Argon condenses 42 s against 107 s |
+| C2 | Salt tour | Renamed "Salt vapour condenses"; 300 ions (was 700, which ran at 0.035 ps per wall second here); hold at 2,000 K for 1 ps, ramp to 300 K over 4 ps, outcome at 9.5 ps; captions say real salt vapour is already paired, and the outcome is disordered clumps, not crystal; live temperature, mean opposite-charge contacts within 3.4 Å, largest clump | — | at the outcome caption (9.6 ps) 374 K; at 12 ps 356 K, 4.1 contacts of the other charge per ion, largest clump 159 of 300 ions (a 700-ion run on the fast path: 4.3 and 569 of 700 at 16 ps) |
+| C3 | Hydrogen burns | Spark step switches the Thermostat off; captions: nothing happens on this timescale until a spark; radicals keep the reaction going (the radical count does not rise after the spark, so "chain" is not used); live spark count, radicals, water, temperature | — | spark broke 31 to 39 bonds; radicals 62 to 70 from 1.7 to 5.6 ps; water 0 → 1 → 6 → 11 (6.0 ps); 3,600 to 4,600 K. Fast-path runs to 10 ps after the spark: 27 water molecules in both |
+| C4 | Melt a crystal | Caption 1 "172 sodium and 171 chloride ions…"; heating ramp over 5 ps; the outcome waits until Moved from lattice exceeds 2.8 Å and says ions leave the drop as vapour, since 3,000 K is above salt's boiling point; live moved, largest clump | `chemicals`: NaCl boils at 1,738 K | outcome shown at 7.5 ps with 7.5 Å moved; at 11 ps 11.5 Å, largest clump 205 of 343 (fast path) |
+| C4a | Moved from lattice tile (crystals; melt tour; lessons 3 and 7) | The mean is taken after the best rigid fit of the start onto now (Horn's quaternion method, `latticeMoved`), so a small free block that drifts or turns as a whole does not count; the tile's note says so. Without it a 172-atom copper block read 2.9 Å at 300 K after 20 ps | — | a rotated and shifted copy reads 2e-14; NaCl 343 ions after 1.5 ps: 0.3 Å at 300 K, 0.7 at 1,000 K, 3.2 at 2,000 K, 5.8 at 3,000 K |
+| C5 | Iron meets oxygen | Captions as planned, with the page's own bond values (Fe–O 4.6 eV, estimated; O=O 5.2 eV, measured) and two bonds per oxygen; caption 1 adds that some oxygen already reacts before the spark; live Fe–O bond count | page `pairChem` | O₂ 112 → 76 at 1.3 ps before the spark; at 8.8 ps O₂ ×17 and iron–oxygen clusters of 25 to 250+ atoms |
+| C6 | Argon tour | Renamed "Argon condenses" (lesson 7, its docs, worksheet and print too); caption 1 gives the density (0.36 g/cm³, a dense fluid above argon's critical temperature of 151 K); the outcome is one large loose solid clump, not small grains; live neighbours within 4.5 Å and largest group | `chemicals`: Tc 150.687 K; mendeleev: melts 83.8 K | 160 K: 1.9 neighbours, largest group 82 of 900; 25 K at 46 to 54 ps: 7.3 to 7.9 neighbours, largest clump 748 to 876 |
+| C7 | Copper tour | Renamed "Metal clusters" (one main cluster plus smaller ones forms, not one droplet); caption 1 says the vapour is far denser than any real one and heats itself as it clumps; live neighbours within 3 Å, largest cluster | — | 4,026 K at 2.5 ps; at 28 to 41 ps 9.2 to 9.3 neighbours, largest cluster 357 of 500 |
+| C8 | Benzene's shared ring | Captions 1 and 3 as planned | — | — |
+| C9 | Molecule gallery | Cubane is announced while it solves; the "solved as a whole" caption waits for the solve; C₆₀ cites 1.40 and 1.45 Å; the nanotube caption "a sheet of three-bonded carbon rolled into a nanotube, 8.1 Å across" | tube diameter measured on the page: 2 × 4.068 Å | the "solved as a whole" caption held its step until the solve was shown (in one normal run until 39.8 s of wall time, against 38 s scheduled; with 4× CPU throttling the step log shows it held to 38.25 tour seconds); the tube reads "8.1 Å across" |
+| C10, C11 | Water rings like a bell; Two atoms make a bond | Captions as planned with a live bond length. Both tours had stopped showing what they say: since stage A a stretched molecule was first relaxed to the method's resting shape (Spacing was reset by `freezeLayout()` before the library-shape test), and the fall of two hydrogen atoms from 1.8 Å tripped the new jump detector (0.07 eV trapezoid error on a 1 eV step). Fixed in `simStart` (Spacing read first) and `mol.js` (allowance grows to 25% of the step's energy change; a flagged step counts as a jump only if a fresh self-consistent field lands on a different energy) | — | H₂: 1.78 → 0.96 → 0.74 → 0.72 Å, held at 0.71 Å by 48 fs; water rings between 0.91 and 1.24 Å and settles at 0.99 Å by 60 fs; NO still stops at 5 fs with the jump message; F₂ runs |
+| C12 | Scale of life | Alanine as it sits in a chain; haemoglobin 4,556; the virus "a whole virus particle as the crystal shows it … 156,120 atoms, including the hydrogen atoms its authors placed by calculation"; the slice caption says the rest of the RNA is too disordered to see | — | — |
+| C13 | STMV symmetry copies | `tools/make-bio-data.py`: protein and U5P take all 60 BIOMT operators; the RNA duplex (chains B and C) is placed once per twofold site (30 operators) and SO4 3001 once per fivefold site (12), the operators chosen by dropping any that put the group's centroid within 2 Å of a kept one; `src/bio.js` carries `mk`/`ms`, which the loader and `bioEdited` honour | PDB 1A34 (re-read from files.rcsb.org) | 156,120 atoms (H 74,400, P 660), 1.18 MDa, 18.3 nm; no heavy-atom pair closer than 1.0 Å between different copies (18,870 before) |
+| C14 | STMV wording | Label "the whole protein shell, 60 copies of one protein, with the ordered pieces of its RNA: what the crystal shows of the particle"; heading "A virus particle"; prose says the virus file's hydrogen atoms are calculated; lesson 9 and the guide drop "complete" and say that each copy lacks its first 12 of 159 residues and that the RNA is thirty ten-pair stretches modelled as A·U | PDB 1A34 REMARK 465, SEQRES, COMPND | no "complete virus" in src/ or docs/. "About half the RNA" is not written: the genome length is not in any file opened here |
+| C15 | Life Size tile | The largest distance between two atom centres, exact (`widest()`: atoms taken farthest from the centre first, pairs pruned when their two centre distances cannot beat the best); note and glossary reworded | brute force and a convex hull (SciPy) offline | 40 of 40 structures within 0.01 Å of the brute-force maximum, the virus included (182.82 Å; 61 ms in Node). Gly 2.60, Ala 3.52, Cys 4.70, Trp 7.53, adenine nucleotide 10.2, insulin 33.3, DNA 43.7, haemoglobin 70.2 Å |
+| C16 | NAD⁺ → NADH | Name, symbol and label NADH; the id stays "nad" | 1C1D residue NAI (1,4-dihydronicotinamide adenine dinucleotide) | header "NADH" |
+| C17 | Amino acids, nucleotides, glucose, tRNA, group heading | Labels as planned; headings "The 20 amino acids, as residues in a protein" and "Proteins and nucleic acids"; lesson 9 step 1 | PDB 1AKI, 1BNA, 1EHZ, 1GU3 | — |
+| C18 | Haem; resolutions | Haem cut from 4HHB (HEM A 142, 43 atoms); every source line gives the entry's resolution from REMARK 2 (ATP 1B0U 1.50 Å, caffeine 1GFZ 2.30 Å, …) | PDB 4HHB, all entries | haem 43 atoms, 14.9 Å, source "PDB 4HHB, crystal structure, 1.74 Å, residue HEM A 142" |
+| C19 | Haemoglobin | The two PO4 records (phosphorus only) left out; io-writers reference regenerated (`tools/io-check-writers.py`, same package versions) | PDB 4HHB | 4,556 atoms, 59.9 kDa; Biopython, ASE and gemmi read 4,556 back |
+| C20 | Lesson 6 crash | `vibStop` skips groups without positions; `loadScene` puts a swinging vibration to rest before replacing the atoms; new check in `tests/page-classroom.js` | — | N₂ loads while a CO₂ vibration swings, 3 of 3, no page error |
+| C21 | Lesson 7 | Starts its own gas (`clsBox("argon",{T:300,a:12,n:600})`): 0.032 g/cm³, mean free path 41 Å; steps 1 to 5, the answer table and answers 5 and 6 re-recorded; copper is read at 10 and 20 ps | room argon 1.62 kg/m³ (ideal gas at 300 K, 1 atm); σ = 3.401 Å from the page's OPLS-AA argon | argon energies −0.5 (300 K), 0 to −0.4 (600 K), −0.8 to −1.0 (100 K), −1.5 to −1.6 (50 K), −4.2 to −5.1 eV (0 K); copper moved 1.2 to 1.4 Å at 300 K, level from 10 to 20 ps (settling of the cut cube in the first 2 to 3 ps), and climbing at 1,000 K (2.4 → 3.6), 2,000 K (6.0 → 7.1) and 3,000 K (7.2 → 8.0) |
+| C22 | Lesson 3 · Na⁺ size | Answer 2 and the misconceptions as planned; the table gives the covalent and ionic radii the tiles now show; answer 8 re-recorded with the new Moved tile | mendeleev: Na metallic 1.57 Å, Cl covalent (Cordero) 1.02 Å, Shannon VI Na⁺ 1.02 Å, Cl⁻ 1.81 Å | — |
+| C23 | Lessons 1 to 3 · radius column | Every radius now the page's covalent radius (Cordero 2008), helium and argon "none"; lesson 2's misconception uses fluorine (0.57 against 0.37 Å) | page tiles | each value equals the tile (H 0.31, Li 1.28, Na 1.66, K 2.03, Rb 2.20, Cs 2.44, Mg 1.41, Al 1.21, Si 1.11, P 1.07, S 1.05, Cl 1.02 Å); measured ionisation energies that moved with A3 updated (Be 9.32, Si 8.15, Cs 3.89, Au 9.23 eV) |
+| C24 | Lesson 9 and teacher guide | "Pointing at a greyed tool at the left of the view says: …"; guide row for Life | — | — |
+| C25 | Lesson 10 | "42.4 eV (10.6 eV solved for our universe; measured 12.6 eV)" in the lesson, worksheet and print | page tiles | 42.4 / 10.6 / 12.6 eV on the page |
+| C26 | Lesson 8 | Step 2 "30 to 40 bonds"; a new step switches the Thermostat off after the spark; tallies every 2 ps to 10 ps re-recorded; "chain" wording replaced; extensions re-recorded | — | two runs: 39 and 31 bonds broken; 27 water molecules at 10 ps in both; 4,100 to 4,700 K; no spark at 3,000 K for 5 ps: unchanged |
+| C27 | Lesson 9 numbers | Via C13, C15, C19: 156,120 atoms, 1.18 MDa, 183 / 3.52 = 52, about 31,000 times the atoms | — | — |
+| C28 | Printed worksheets | Regenerated with `tools/classroom-print.py`; the page carries them | — | `tests/page-classroom.js` 127 checks pass |
+| C29 | Tour re-check after the thermostat change | Every moving tour recorded to its end on the new clock; captions rewritten where the live reading contradicted them | — | 11 tours end with their captions true; logs kept with the probe scripts |
+| C40 | README, VALIDATION | README lines 7, 15, 20, 43, 45, 88, 184, 367; this section | — | — |
+
+Other pages corrected on the way: lesson 6 says that HCl opens with 6-31G* (stage A20), and the teacher guide names the five molecules that do.
+
 ## Files
 
 Engine: `io.js`. Readers for XYZ and extended XYZ, PDB, mmCIF, CIF, MOL and SDF (V2000 and V3000), LAMMPS data, Gaussian cube and the scene record; writers for the same formats plus Molden and CSV.
@@ -1069,7 +1108,7 @@ What is checked:
 | extended XYZ (triclinic cell, charges) | cell worst 3.1e-09 A, charges kept, periodic | as expected | ASE | none | exact | pass |
 | PDB (peptide: names, residues, chains, HETATM, charges, cell) | 140 atoms, every field equal | as expected | gemmi | none | exact | pass |
 | PDB (peptide) | 140 atoms, elements equal | as expected | Biopython | none | exact | pass |
-| PDB (built-in haemoglobin, 4,558 atoms without names) | 4558, 4558 and 4558 atoms read | as expected | Biopython, ASE, gemmi | none | exact | pass |
+| PDB (built-in haemoglobin, 4,556 atoms without names) | 4556, 4556 and 4556 atoms read | as expected | Biopython, ASE, gemmi | none | exact | pass |
 | PDB (copper block, 6,912 atoms without names) | 6912, 6912 and 6912 atoms read | as expected | Biopython, ASE, gemmi | none | exact | pass |
 | PDB (aspirin with CONECT) | 21 atoms, 21 bonds | as expected | RDKit | none | exact | pass |
 | MOL V2000 (zwitterion: charges, bond orders) | 10 atoms, 9 bonds, charges [-1, 0, 1] | as expected | RDKit | none | exact | pass |
@@ -1091,7 +1130,7 @@ What is checked:
 | Molden (water, the app's own RHF/STO-3G orbitals) | orbitals orthonormal to 2e-11; energy rebuilt from the file -74.96292796 vs -74.96292796 Ha (diff 3e-11) | as expected | PySCF molden.load | none | exact | pass |
 | for information: the app's energy for this water vs PySCF RHF/STO-3G | app -74.9629280, PySCF -74.9629284 Ha (diff 3.9e-07) | as expected | PySCF | none | exact | pass |
 | Molden (water 6-31G*, Cartesian d, odd normalisation in) | orbitals orthonormal to 8e-11; energy rebuilt from the file -76.01053094 vs -76.01053094 Ha (diff 2e-10) | as expected | PySCF molden.load | none | exact | pass |
-| Molden (N2 cc-pVTZ, Cartesian d and f, odd normalisation in) | orbitals orthonormal to 8e-10; energy rebuilt from the file -108.98364765 vs -108.98364765 Ha (diff 5e-12) | as expected | PySCF molden.load | none | exact | pass |
+| Molden (N2 cc-pVTZ, Cartesian d and f, odd normalisation in) | orbitals orthonormal to 8e-10; energy rebuilt from the file -108.98364765 vs -108.98364765 Ha (diff 4e-11) | as expected | PySCF molden.load | none | exact | pass |
 | CSV (commas, quotes and line breaks inside cells) | 4 rows read back exactly | as expected | Python csv | none | exact | pass |
 | CSV with provenance comment lines | 2 comment lines, then the same table | as expected | Python csv | none | exact | pass |
 | scene record | valid JSON, provenance block present, 140 atoms | as expected | Python json | none | exact | pass |
@@ -1111,12 +1150,12 @@ The engineers' own test scripts are run whole as a second writing of the compari
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 39 s) | exit 0 | none | exact | pass |
-| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 47 s) | exit 0 | none | exact | pass |
-| node tests/io-test.js | io.js against reference readers | 126 of 126 checks pass   (reference versions:  (exit 0, 4 s) | exit 0 | none | exact | pass |
-| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 73 s) | exit 0 | none | exact | pass |
-| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 38 s) | exit 0 | none | exact | pass |
-| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 151 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-md.js | md.js: energy conservation, thermostat, walls, flat mode, held atom, pens, speed cap, worker protocol | all passed (70 checks) (exit 0, 57 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-accuracy.js | ff.js against LAMMPS | all passed (209 checks) (exit 0, 69 s) | exit 0 | none | exact | pass |
+| node tests/io-test.js | io.js against reference readers | 126 of 126 checks pass   (reference versions:  (exit 0, 5 s) | exit 0 | none | exact | pass |
+| node tests/molchem-accuracy.js --quick | mol.js energies against PySCF (cases up to 40 basis functions) | ALL PASSED (exit 0, 104 s) | exit 0 | none | exact | pass |
+| node tests/atomphys-accuracy.js --quick | solver.js treatments against PySCF, GPAW, SciPy (without the sweep over all elements) | all 22 checks passed (exit 0, 58 s) | exit 0 | none | exact | pass |
+| node tests/molopt-accuracy.js | mol.js optimisation and vibrations against PySCF | ALL PASSED (exit 0, 187 s) | exit 0 | none | exact | pass |
 <!-- /generated -->
 
 ## Page level
@@ -1136,51 +1175,51 @@ The built page in headless Chromium. Three questions: is the sampled cloud the r
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| H 1s | <r> | 1.500 | 1.500 | 0 | <= 1e-2 | pass |
-|  | <r^2> | 3.001 | 3.000 | 1.0e-3 | <= 4e-2 | pass |
-|  | share of points inside 1 bohr (%), exact 1 - 5/e^2 | 32.35 | 32.33 | 1.8e-2 | <= 3e-1 | pass |
-| H 2p m=0 | <r> | 5.004 | 5.000 | 4.0e-3 | <= 2e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.6004 | 0.6000 | 4.0e-4 | <= 3e-3 | pass |
-| H 2p m=1 | <r> | 4.999 | 5.000 | 1.0e-3 | <= 2e-2 | pass |
-|  | <cos^2 of the polar angle> | 0.2007 | 0.2000 | 7.0e-4 | <= 3e-3 | pass |
-| H 3d m=2 | <r> | 10.501 | 10.500 | 1.0e-3 | <= 4e-2 | pass |
+| H 1s | <r> | 1.501 | 1.500 | 1.0e-3 | <= 1e-2 | pass |
+|  | <r^2> | 3.006 | 3.000 | 6.0e-3 | <= 4e-2 | pass |
+|  | share of points inside 1 bohr (%), exact 1 - 5/e^2 | 32.32 | 32.33 | 1.2e-2 | <= 3e-1 | pass |
+| H 2p m=0 | <r> | 5.005 | 5.000 | 5.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.6000 | 0.6000 | 0 | <= 3e-3 | pass |
+| H 2p m=1 | <r> | 5.001 | 5.000 | 1.0e-3 | <= 2e-2 | pass |
+|  | <cos^2 of the polar angle> | 0.2004 | 0.2000 | 4.0e-4 | <= 3e-3 | pass |
+| H 3d m=2 | <r> | 10.502 | 10.500 | 2.0e-3 | <= 4e-2 | pass |
 |  | <cos^2 of the polar angle> | 0.1427 | 0.1429 | 1.6e-4 | <= 3e-3 | pass |
-| Fe, all 26 electrons | <r> | 0.8492 | 0.8492 | 0 | <= 4e-3 | pass |
+| Fe, all 26 electrons | <r> | 0.8503 | 0.8492 | 1.1e-3 | <= 4e-3 | pass |
 
 *2. Pair dynamics in the page (argon box)* Reference: the thermostat target; conservation of energy.
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 302 | 300 | 2.0e+0 | <= 4.5e1 | pass |
-| thermostat off | change of the total energy over 20899 fs (eV); kinetic energy 23.9 eV | 13.946 | 13.945 | 1.0e-3 | <= 2.39e-1 | pass |
+| 40 argon atoms, thermostat at 300 K | mean temperature over 12 readings (K) | 303 | 300 | 3.0e+0 | <= 4.5e1 | pass |
+| thermostat off | change of the total energy over 20832 fs (eV); kinetic energy 23.9 eV | 14.462 | 14.465 | 3.0e-3 | <= 2.39e-1 | pass |
 
 *3. Is what is drawn where the simulation says it is? (screen pixels)* Reference: positions projected by the page's own camera, compared with the centroids of what WebGL actually drew (framebuffer read back).
 
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
-| running argon box, nuclei, reading 1 | median error (100 atoms, 99 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+| running argon box, nuclei, reading 1 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
+| running argon box, nuclei, reading 2 | median error (100 atoms, 100 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
 |  | 90th percentile | 0.75 | 0.00 | 7.5e-1 | <= 1.5e0 | pass |
-| running argon box, nuclei, reading 2 | median error (100 atoms, 99 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.76 | 0.00 | 7.6e-1 | <= 1.5e0 | pass |
-| running argon box, nuclei, reading 3 | median error (100 atoms, 99 separate dots) | 0.70 | 0.00 | 7.0e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
-| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.67 | 0.00 | 6.7e-1 | <= 2e0 | pass |
-| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.63 | 0.00 | 6.3e-1 | <= 2e0 | pass |
+| running argon box, nuclei, reading 3 | median error (100 atoms, 99 separate dots) | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
+|  | 90th percentile | 0.75 | 0.00 | 7.5e-1 | <= 1.5e0 | pass |
+| running argon box, cloud centres, reading 1 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.63 | 0.00 | 6.3e-1 | <= 2e0 | pass |
+| running argon box, cloud centres, reading 2 | median distance from cloud centre to its nucleus (cloud radius about 22 px) | 0.66 | 0.00 | 6.6e-1 | <= 2e0 | pass |
 | running copper crystal | nuclei, median error | 0.71 | 0.00 | 7.1e-1 | <= 1e0 | pass |
-|  | 90th percentile | 0.74 | 0.00 | 7.4e-1 | <= 1.5e0 | pass |
-| water, still | nuclei, worst error | 0.69 | 0.00 | 6.9e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 3.25 | 0.00 | 3.3e+0 | <= 6e0 | pass |
-|  | brightness not clipped | 706 of 765 | below 765 | none | exact | pass |
-| water, running, reading 1 | nuclei, worst error | 0.75 | 0.00 | 7.5e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 0.93 | 0.00 | 9.3e-1 | <= 6e0 | pass |
+|  | 90th percentile | 0.73 | 0.00 | 7.3e-1 | <= 1.5e0 | pass |
+| water, still | nuclei, worst error | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.40 | 0.00 | 3.4e+0 | <= 6e0 | pass |
 |  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running, reading 2 | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 0.92 | 0.00 | 9.2e-1 | <= 6e0 | pass |
-|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running, reading 3 | nuclei, worst error | 0.73 | 0.00 | 7.3e-1 | <= 1e0 | pass |
-|  | drawn cloud centre against the mean of its points | 0.95 | 0.00 | 9.5e-1 | <= 6e0 | pass |
-|  | brightness not clipped | 730 of 765 | below 765 | none | exact | pass |
-| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.1 | 0.0 | 1.1e+0 | <= 4e0 | pass |
+| water, running, reading 1 | nuclei, worst error | 0.74 | 0.00 | 7.4e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.63 | 0.00 | 3.6e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 699 of 765 | below 765 | none | exact | pass |
+| water, running, reading 2 | nuclei, worst error | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.99 | 0.00 | 4.0e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 674 of 765 | below 765 | none | exact | pass |
+| water, running, reading 3 | nuclei, worst error | 0.72 | 0.00 | 7.2e-1 | <= 1e0 | pass |
+|  | drawn cloud centre against the mean of its points | 3.53 | 0.00 | 3.5e+0 | <= 6e0 | pass |
+|  | brightness not clipped | 682 of 765 | below 765 | none | exact | pass |
+| water, running | oxygen nucleus to the brightest part of its cloud, worst of 6 readings | 1.2 | 0.0 | 1.2e+0 | <= 4e0 | pass |
 | console | errors and WebGL warnings during the script | none | none | none | exact | pass |
 
 *4. Feature scripts: every control drives its engine and shows its numbers* Reference: each script compares the page with the engines in Node and with the reference files; exit code and closing lines.
@@ -1188,13 +1227,13 @@ The built page in headless Chromium. Three questions: is the sampled cloud the r
 | case | quantity | value | reference | difference | tolerance | result |
 |---|---|---|---|---|---|---|
 | node tests/page-io.js | Import and Export through the page's controls; downloaded files read back | 60 of 60 checks pass (exit 0, 86 s) | exit 0 | none | exact | pass |
-| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 68 s) | exit 0 | none | exact | pass |
+| node tests/page-quantum.js | Method controls: atom treatments, molecule methods and basis sets, optimisation, vibrations | 56 of 56 checks pass (exit 0, 69 s) | exit 0 | none | exact | pass |
 | node tests/page-sandbox.js | Forces from: published force fields, the worker engine, large scenes | 70 of 70 checks pass (exit 0, 74 s) | exit 0 | none | exact | pass |
-| node tests/forcefield-browser.js | md.js in the page: same numbers as Node and as the page's own loop; worker stays responsive | all passed (exit 0, 26 s) | exit 0 | none | exact | pass |
+| node tests/forcefield-browser.js | md.js in the page: same numbers as Node and as the page's own loop; worker stays responsive | all passed (exit 0, 27 s) | exit 0 | none | exact | pass |
 | node tests/molchem-browser.js | the general molecule engine in a Web Worker as the page builds it | ALL PASSED (exit 0, 3 s) | exit 0 | none | exact | pass |
 | node tests/molopt-browser.js | optimisation and vibration jobs in a Web Worker | ALL PASSED (exit 0, 4 s) | exit 0 | none | exact | pass |
-| node tests/page-classroom.js | Classroom: every lesson loads its scene and steps through its instructions | checks passed: 124 failed: 0 (exit 0, 25 s) | exit 0 | none | exact | pass |
-| node tests/page-fixes.js | defects found in the final review: nothing loaded from the network, interrupted calculations, damaged files, lessons and their documents, neutral salt blocks, PDB atom names, the laptop layout | 65 of 65 checks pass (exit 0, 114 s) | exit 0 | none | exact | pass |
+| node tests/page-classroom.js | Classroom: every lesson loads its scene and steps through its instructions | checks passed: 127 failed: 0 (exit 0, 40 s) | exit 0 | none | exact | pass |
+| node tests/page-fixes.js | defects found in the final review: nothing loaded from the network, interrupted calculations, damaged files, lessons and their documents, neutral salt blocks, PDB atom names, the laptop layout | 76 of 76 checks pass (exit 0, 145 s) | exit 0 | none | exact | pass |
 <!-- /generated -->
 
 Limits of this area:

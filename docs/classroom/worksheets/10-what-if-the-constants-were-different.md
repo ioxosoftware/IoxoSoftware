@@ -33,7 +33,7 @@ ______________________________________________________________________________
 
 How are these verdicts labelled (solved, measured or estimated)? ____________
 
-**6.** Set Electromagnetism × 2, then load **Molecule › H₂O**. Its ionisation energy is ______ eV (our universe: 10.6 eV). Does this fit your rule? ______ Press **Reset constants**.
+**6.** Set Electromagnetism × 2, then load **Molecule › H₂O**. Its ionisation energy is ______ eV (our universe: 10.6 eV solved, 12.6 eV measured). Does this fit your rule? ______ Press **Reset constants**.
 
 **7.** Visible light carries 2 to 3 eV per photon. If every atomic energy were four times larger, what would change about colour and about sunlight's effect on molecules?
 

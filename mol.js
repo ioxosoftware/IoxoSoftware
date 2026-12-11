@@ -278,8 +278,10 @@ function molEngine(){
      field jumped to another solution between two steps, and the motion would no longer follow one energy surface */
   function mdJump(st,E){ const n=st.atoms.length, x=new Float64Array(n*3), F=st.F; st.atoms.forEach((a,i)=>{ x[i*3]=a.x; x[i*3+1]=a.y; x[i*3+2]=a.z; });
     let bad=0; if(st.jx&&F&&st.jF&&isFinite(E)&&isFinite(st.jE)){ let w=0; for(let i=0;i<n*3;i++) w+=0.5*(F[i]+st.jF[i])*(x[i]-st.jx[i]); bad=Math.abs((E-st.jE)+w); }
-    st.jx=x; st.jF=F?Float64Array.from(F):null; st.jE=E; return bad>0.05/27.2114?bad*27.2114:0; }
-  function mdTick(){ if(!md) return null; mdStep(md); const f=mdFrame(md), j=mdJump(md,f.Etot);
+    const dE=isFinite(E)&&isFinite(st.jE)?Math.abs(E-st.jE):0;      // the trapezoid rule itself misses a few percent of the work when the atoms fall fast (two hydrogen atoms released 1.8 A apart lose about 1 eV a step), so the allowance grows with the step's energy change
+    st.jx=x; st.jF=F?Float64Array.from(F):null; st.jE=E; return bad>Math.max(0.05/27.2114,0.25*dE)?bad*27.2114:0; }
+  function mdTick(){ if(!md) return null; mdStep(md); const f=mdFrame(md); let j=mdJump(md,f.Etot);
+    if(j&&!md.gen){ const R=scf(md.atoms,null,{}); if(R.conv&&Math.abs(R.Etot-f.Etot)*27.2114<1e-3) j=0; }      // a fresh start finds the same solution: no jump, only the trapezoid rule's error on a fast step
     if(j) f.error="the self-consistent field jumped to another solution between two steps (the energy changed "+j.toFixed(2)+" eV more than the forces account for). This method has competing solutions for this molecule here, so its motion cannot be followed on one energy surface";
     return f; }
   function mdSet(msg){ if(!md) return; if(msg.T!==undefined) md.T=msg.T; if(msg.gamma!==undefined) md.gamma=msg.gamma; if(msg.K!==undefined) md.K=msg.K;

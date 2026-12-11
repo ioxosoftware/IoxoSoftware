@@ -152,7 +152,7 @@
     "node": "v22.23.5"
    },
    "bytes": 6581,
-   "sha256": "02173bb80b042b4ec90715687efebadff101aaf2ca87c28575ebee8ac8406c6b"
+   "sha256": "84fd6d839d99196a2c1af7c3b936519365c294617ab6ebba92ec6c70f13399e1"
   },
   {
    "file": "tests/validation/ref/gordon-kim.json",

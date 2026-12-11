@@ -2,7 +2,7 @@
 
 ## What Atom Terminal is
 
-Atom Terminal is one web page that draws matter from a single nucleus up to a complete virus and lets students change it. It is a file, `index.html`. It needs no installation, no network connection, no account and no payment, and it sends nothing anywhere.
+Atom Terminal is one web page that draws matter from a single nucleus up to the protein shell of a virus and lets students change it. It is a file, `index.html`. It needs no installation, no network connection, no account and no payment, and it sends nothing anywhere.
 
 The mode row at the top left has six modes:
 
@@ -24,7 +24,7 @@ Every number on the page carries one of these labels, under the tiles and in too
 | Label | Meaning | Examples on the page |
 |---|---|---|
 | **Solved** (or "solved here") | Calculated by the page itself, on the student's device, from a stated physical model. The model is approximate and the page says how. | An atom's orbitals, ionisation energy and outer-orbital radius; a molecule's orbitals, dipole, optimised shape and vibrations; the force between two ions (from the published electron-gas model of Gordon and Kim, with the limits listed below) |
-| **Measured** | A laboratory value from the literature, shown beside the solved one so they can be compared | Measured ionisation energies, atomic radii and electronegativities; bond lengths and angles under a molecule's name; lattice constants; melting points on the Temperature slider; atom positions in **Life** |
+| **Measured** | A laboratory value from the literature, shown beside the solved one so they can be compared | Measured ionisation energies, covalent radii (Cordero 2008) and electronegativities; bond lengths and angles under a molecule's name, where its label says measured (others name the method that computed them); lattice constants; melting points on the Temperature slider; atom positions in **Life** |
 | **Published model** | A formula with parameters that other scientists fitted and published. Not measured, and not solved from the electrons here. Each one is named with its citation under **Forces from** | The Lennard-Jones forces for argon, the embedded-atom forces for copper, the thermochemistry model under Vibrations |
 | **Estimated** | The page's own rule of thumb, flagged as such | The bond rules that let atoms react in the Sandbox; nuclear radii with no direct measurement; the stability verdicts under changed constants |
 | **Overstated** | A solved number known to be too large for a stated reason | The HOMO–LUMO gap from Hartree–Fock |
@@ -40,7 +40,7 @@ Why it matters in class:
 ## Devices, browsers and projectors
 
 - **Any modern browser** on a laptop, desktop, Chromebook or tablet. The 3D view needs WebGL, which every current browser has; if it cannot start, the page says so and the tables and charts still work.
-- **Speed varies with the device.** Atoms and molecules are solved in well under a second on a laptop. Simulations with moving atoms run faster on a newer machine, so "run for 30 seconds" gives different amounts of simulated time on different machines. The lessons therefore ask students to read the simulated time from the status line under the view (in fs or ps) where it matters.
+- **Speed varies with the device.** Atoms and molecules are solved in well under a second on a laptop. Simulations with moving atoms run faster on a newer machine, so "run for 30 seconds" gives different amounts of simulated time on different machines. The lessons therefore ask students to read the simulated time from the status line under the view (in fs or ps) where it matters. Tours whose atoms move run on simulated time instead of the clock on the wall: on a slower machine they take longer, but each caption appears at the same point of the simulation, and their cards under Tours give the simulated time they cover.
 - **Lighten the load on slow machines**: in **Look**, lower **Points** (for example to 40). The physics is unchanged; only the drawing gets lighter. The **Spin** button at the top right of the view stops the slow rotation.
 - **Projector**: press **Focus view** (or the F key). It hides both columns and the chart and enlarges the text in the view. **Library** or **Settings** brings one column back. In a bright room, **Export › Light background** with **Save picture** gives a printable image; the live view itself is always dark.
 - **Phones** work (the layout stacks: scene list, view, picker, settings) but the lessons assume a screen at least as large as a tablet.
@@ -74,7 +74,7 @@ These are stated in the page under **How the model works › Known gaps**; the o
 7. **Orbital energies of atoms include a tail correction.** Far from the atom the page replaces the potential by −(q+1)/r (Latter 1955). This lowers every orbital energy in the Orbital book by about 1 to 5 eV compared with the plain functional. The **Ionisation energy** tile is worked out differently, from total energies without the correction, so it is not simply minus the top orbital energy. Method › "What this includes" says so.
 8. **Reactions use the page's own bond rules**: the bonds of H₂, O₂, N₂, H₂O, CH₄, NH₃, CO, CO₂, NO and HCN have measured energies and lengths, the rest are estimated. They are slow at this scale and happen at 1,500 K and above. Energy is kept exactly through every bond change, so with the Thermostat off the reaction heat stays in the gas. Treat composition counts as illustrations.
 9. **Temperature moves in steps of 50 K**, including when a number is typed. Argon's interesting range (0 to 100 K) therefore has three settings.
-10. **Life structures have no hydrogen atoms** (X-rays do not see them), so masses are "without hydrogen" and forces are not offered there.
+10. **Life structures have no hydrogen atoms** (X-rays do not see them), so masses are "without hydrogen" and forces are not offered there. The virus is the exception: its file lists hydrogen atoms, placed by its authors' calculation from the other atoms.
 11. **Changed constants** rescale atoms exactly for the non-relativistic model; nuclear masses and the stability verdicts are labelled estimated.
 
 Two more things students notice:
@@ -88,14 +88,14 @@ Two more things students notice:
 |---|---|
 | The view is black or says WebGL could not start | Update the browser or try another one; on managed machines hardware acceleration may be switched off. Tables and charts still work. |
 | Everything is slow or the fan is loud | Lower **Look › Points**, switch **Spin** off, close other tabs. For Sandbox scenes lower **Atoms** under Sandboxes. |
-| The numbers differ from the worksheet | Press the lesson again under Tours › Classroom: starting a lesson sets **Method** back to what the answer keys were recorded with (Atom: Spin-polarised and Scalar-relativistic; Molecule: Hartree–Fock and STO-3G) and says so. In Atom mode the Method section is one line until it is clicked open; its header names the treatment in use. Check also that **Standard Model** says "our universe". **Save and share › Reset every setting** restores all starting values. |
+| The numbers differ from the worksheet | Press the lesson again under Tours › Classroom: starting a lesson sets **Method** back to what the answer keys were recorded with (Atom: Spin-polarised and Scalar-relativistic; Molecule: Hartree–Fock and STO-3G) and says so. Five molecules (LiH, HCl, H₂S, PH₃ and SO₂) open with the 6-31G* basis set even then, because their partial charges come out with the wrong sign in STO-3G; the message on loading them says so, and STO-3G stays under Method. In Atom mode the Method section is one line until it is clicked open; its header names the treatment in use. Check also that **Standard Model** says "our universe". **Save and share › Reset every setting** restores all starting values. |
 | A long calculation did not start | For a job estimated at more than 20 seconds the page asks first, under the **Optimise geometry** and **Vibrations** buttons: "Not started yet", with **Start** and **Not now**. The question stays there until it is answered. |
 | **Run** is greyed for a small molecule | The method chosen under **Method** is too slow to solve the molecule again at every step. The line under Run says so and the button **Use Hartree–Fock / STO-3G** beside it switches to the quickest method. |
 | A student changed something and cannot get back | **Undo** (Ctrl + Z) takes back the last eight changes. The name **Atom Terminal** at the top left returns to the start. |
 | The lesson's instructions vanished | A tour is playing or its caption is still open: press **End tour** or **Close**. If **End lesson** was pressed, press the lesson again under Tours › Classroom (it reloads the starting scene). |
 | A column is missing | Press **Library** or **Settings** in the top bar, or leave **Focus view**. |
 | The chart is missing | Press **Show** at the right of the chart tabs. On a short window the chart starts hidden. |
-| **Run** is missing or greyed | Some scenes cannot run (one atom; Life structures). The status line under the view says why. |
+| **Run** is missing or greyed | Some scenes cannot run (one atom; Life structures). Where the bar shows, the status line under the view says why; for Life structures the bar is hidden and the greyed tools at the left of the view say why when pointed at. |
 | "Not offered here" after pressing Vibrations | The molecule is too large for the chosen method, or a calculation is still running: the message says which. |
 | Kick or Spark does nothing | They need a running scene; Spark also needs **Reactions** on. Pressing them says what is missing. |
 | Downloads are blocked (some school viewers) | Use **Copy** or **Show the text** under Export. |

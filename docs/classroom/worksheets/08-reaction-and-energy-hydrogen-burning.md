@@ -10,25 +10,25 @@ Molecules are colliding. Why is nothing reacting? ______________________________
 
 **2.** Press **Spark**. The message says it broke ______ bonds. New in the tally: ______ and ______ . These are called ____________ . The Energy tile went (up / down) because ____________________________
 
-**3.** Copy the tally every 30 seconds.
+**3.** Switch **Thermostat** off. Temperature now: ______ K. Then copy the tally every 2 ps (time on the status line under the view).
 
-| Time after Spark | H₂ | O₂ | H• | O• | HO | HO₂ | H₂O₂ | H₂O |
+| Time after Spark | H₂ | O₂ | H• | O• | OH | HO₂ | H₂O₂ | H₂O |
 |---|---|---|---|---|---|---|---|---|
-| 0 s | | | | | | | | |
-| 30 s | | | | | | | | |
-| 60 s | | | | | | | | |
-| 90 s | | | | | | | | |
-| 120 s | | | | | | | | |
+| 0 ps | | | | | | | | |
+| 2 ps | | | | | | | | |
+| 4 ps | | | | | | | | |
+| 6 ps | | | | | | | | |
+| 10 ps | | | | | | | | |
 
 **4.** Write one step in which a radical meets a molecule and makes a new radical:
 
-__________ + __________ → __________ + __________ Why is this called a chain reaction?
+__________ + __________ → __________ + __________ How can a few radicals convert many molecules?
 
 ______________________________________________________________________________
 
 **5.** Overall equation: ______________________ If every molecule reacted, ______ H₂O would form. In your run ______ formed. Suggest why so few: ____________________________________________
 
-**6.** Switch **Thermostat** off and press **Spark** again. Temperature before: ______ K, one minute later: ______ K. The reaction is (exothermic / endothermic).
+**6.** Temperature just after you switched the Thermostat off: ______ K; at 10 ps: ______ K. The reaction is (exothermic / endothermic).
 
 **7.** Bonds broken in 2H₂ + O₂: ______________ Bonds made in 2H₂O: ______________ Use your data book's bond enthalpies to show which total is larger: ____________________________________
 

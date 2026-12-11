@@ -294,7 +294,7 @@ function vibTick(now){
   S.groups.forEach(g=>g.pos.forEach(p=>{ const b=VIB.base[i]; if(b){ p[0]=b[0]+VIB.disp[i*3]*s; p[1]=b[1]+VIB.disp[i*3+1]*s; p[2]=b[2]+VIB.disp[i*3+2]*s; } i++; })); simAfterMove();
 }
 function vibStop(quiet,keep){ // back to rest; quiet: the caller redraws everything itself; keep: another mode starts at once
-  if(!VIB.on) return; VIB.on=false; let i=0; S.groups.forEach(g=>g.pos.forEach(p=>{ const b=VIB.base[i++]; if(b){ p[0]=b[0]; p[1]=b[1]; p[2]=b[2]; } }));
+  if(!VIB.on) return; VIB.on=false; let i=0; S.groups.forEach(g=>{ if(g.pos) g.pos.forEach(p=>{ const b=VIB.base[i++]; if(b){ p[0]=b[0]; p[1]=b[1]; p[2]=b[2]; } }); });      // groups just replaced by a loader have no positions yet
   MOL.run=false; VIB.k=-1; if(keep) return; if(MOL.res&&MOL.res.pos) bakeMol(); if(!quiet){ simAfterMove(); dirty=true; } }
 $("vibRows").addEventListener("click",e=>{ const tr=e.target.closest("[data-vib]"); if(tr) vibPlay(+tr.dataset.vib); });
 $("vibStopBtn").onclick=()=>{ if(!VIB.on){ say("No vibration is being shown. Pick a row above.",{bad:true}); return; } vibStop(); refreshUI(); };
