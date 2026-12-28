@@ -129,7 +129,7 @@ describe('growth', () => {
   it('gives a footprint larger than one tile only a whole free plot', () => {
     const block: ContentPack = {
       id: 'test', version: 1,
-      zones: [{ id: 'tower', name: 'Tower', color: 0 }],
+      zones: [{ id: 'tower', name: 'Tower', color: 0, demand: 'residential' }],
       buildings: [{
         id: 'block', name: 'Block', category: 'zoned', zone: 'tower', size: [2, 2], cost: 0, upkeep: 0,
         produces: {}, consumes: { power: 2 }, residents: 20, jobs: 0, model: { color: 0, height: 3 },

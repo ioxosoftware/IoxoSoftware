@@ -1,3 +1,9 @@
+import { commuteSystem } from '../sim/commute';
+import { demandSystem } from '../sim/demand';
+import { economySystem } from '../sim/economy';
+import { growthSystem } from '../sim/growth';
+import { happinessSystem } from '../sim/happiness';
+import { utilitiesSystem } from '../sim/utilities';
 import type { BuildingDef, ContentPack } from './types';
 
 /** A building that grows by itself on zoned land, so it has no price or upkeep. */
@@ -15,14 +21,16 @@ function zoned(
 export const basePack: ContentPack = {
   id: 'base',
   version: 1,
+  // The order they run in each day; a later pack's systems run after these.
+  systems: [utilitiesSystem, growthSystem, commuteSystem, happinessSystem, demandSystem, economySystem],
   resources: [
     { id: 'power', name: 'Power' },
     { id: 'water', name: 'Water' },
   ],
   zones: [
-    { id: 'res', name: 'Residential', color: 0x5cb85c },
-    { id: 'com', name: 'Commercial', color: 0x3b8fd9 },
-    { id: 'ind', name: 'Industrial', color: 0xe0b030 },
+    { id: 'res', name: 'Residential', color: 0x5cb85c, demand: 'residential' },
+    { id: 'com', name: 'Commercial', color: 0x3b8fd9, demand: 'commercial' },
+    { id: 'ind', name: 'Industrial', color: 0xe0b030, demand: 'industrial' },
   ],
   roads: [
     { id: 'street', name: 'Street', cost: 10, upkeep: 0.1, capacity: 40 },

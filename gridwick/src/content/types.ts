@@ -7,10 +7,14 @@ export interface ResourceDef {
   name: string;
 }
 
+/** What makes people want more of a zone: somewhere to live, to shop, or to work. */
+export type DemandKind = 'residential' | 'commercial' | 'industrial';
+
 export interface ZoneDef {
   id: string;
   name: string;
   color: number;
+  demand: DemandKind;
 }
 
 export interface RoadDef {

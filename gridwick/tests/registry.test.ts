@@ -56,7 +56,7 @@ describe('expansion packs', () => {
 
   it.each<[string, Partial<ContentPack>]>([
     ['power', { resources: [{ id: 'power', name: 'x' }] }],
-    ['res', { zones: [{ id: 'res', name: 'x', color: 0 }] }],
+    ['res', { zones: [{ id: 'res', name: 'x', color: 0, demand: 'residential' }] }],
     ['street', { roads: [{ id: 'street', name: 'x', cost: 1, upkeep: 0, capacity: 1 }] }],
     ['house', { buildings: [{ ...hut, id: 'house' }] }],
     ['twice', { systems: [{ id: 'twice', run: () => {} }, { id: 'twice', run: () => {} }] }],

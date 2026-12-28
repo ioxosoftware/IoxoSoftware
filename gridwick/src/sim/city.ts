@@ -7,7 +7,12 @@ export interface Building {
   x: number;
   y: number;
   residents: number;
+  /** Jobs filled at this building. */
   workers: number;
+  /** Residents of this building who have a job. */
+  employed: number;
+  /** How far over capacity the roads to work are, on average: 0 for clear, 1 for double. */
+  congestion: number;
   supplied: boolean;
   happiness: number;
 }
@@ -58,7 +63,7 @@ export function inBounds(city: City, x: number, y: number): boolean {
 export function addBuilding(city: City, def: BuildingDef, x: number, y: number): Building {
   const building: Building = {
     id: city.nextId++, def: def.id, x, y,
-    residents: 0, workers: 0, supplied: false, happiness: 0.6,
+    residents: 0, workers: 0, employed: 0, congestion: 0, supplied: false, happiness: 0.6,
   };
   city.buildings.set(building.id, building);
   for (let dy = 0; dy < def.size[1]; dy++) {

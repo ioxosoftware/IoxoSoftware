@@ -1,5 +1,16 @@
 import type { City } from './city';
 
+/** The road tiles that share an edge with tile i. */
+export function adjacentRoads({ size, roads }: City, i: number): number[] {
+  const x = i % size;
+  const next: number[] = [];
+  if (x > 0 && roads[i - 1] !== null) next.push(i - 1);
+  if (x < size - 1 && roads[i + 1] !== null) next.push(i + 1);
+  if (i >= size && roads[i - size] !== null) next.push(i - size);
+  if (i < size * (size - 1) && roads[i + size] !== null) next.push(i + size);
+  return next;
+}
+
 /** A component id for each road tile, numbered from 0, and -1 off road. */
 export function roadComponents(city: City): Int32Array {
   const { size, roads } = city;
@@ -9,19 +20,13 @@ export function roadComponents(city: City): Int32Array {
     if (roads[start] === null || component[start] !== -1) continue;
     const open = [start];
     component[start] = next;
-    const visit = (i: number) => {
-      if (roads[i] !== null && component[i] === -1) {
-        component[i] = next;
-        open.push(i);
-      }
-    };
     while (open.length > 0) {
-      const i = open.pop()!;
-      const x = i % size;
-      if (x > 0) visit(i - 1);
-      if (x < size - 1) visit(i + 1);
-      if (i >= size) visit(i - size);
-      if (i < size * (size - 1)) visit(i + size);
+      for (const i of adjacentRoads(city, open.pop()!)) {
+        if (component[i] === -1) {
+          component[i] = next;
+          open.push(i);
+        }
+      }
     }
     next++;
   }

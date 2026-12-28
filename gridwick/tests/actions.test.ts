@@ -180,7 +180,7 @@ describe('placeBuilding', () => {
     expect(placeBuilding(city, reg, 'coal-plant', 2, 2)).toEqual({ ok: true, cost: 4000 });
     expect(city.money).toBe(16000);
     expect(city.buildings.get(1)).toEqual({
-      id: 1, def: 'coal-plant', x: 2, y: 2, residents: 0, workers: 0, supplied: false, happiness: 0.6,
+      id: 1, def: 'coal-plant', x: 2, y: 2, residents: 0, workers: 0, employed: 0, congestion: 0, supplied: false, happiness: 0.6,
     });
     expect(city.nextId).toBe(2);
     expect(city.buildingAt.filter((id) => id === 1)).toHaveLength(9);
