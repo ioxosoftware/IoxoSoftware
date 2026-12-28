@@ -3,6 +3,7 @@ import type { Speed } from '../loop';
 import type { Result } from '../sim/actions';
 import type { City } from '../sim/city';
 import type { Stats } from '../sim/tick';
+import type { PlacementProblem, ResourceUse } from '../sim/utilities';
 
 const MAX_TAX = 0.29;
 const MESSAGE_MS = 3500;
@@ -14,17 +15,39 @@ export const REFUSALS: Record<Extract<Result, { ok: false }>['reason'], string> 
   bounds: 'That reaches off the map.',
 };
 
+/** Why a building just placed does not work, in the content's own names. */
+export function problemText(reg: Registry, defId: string, problem: PlacementProblem): string {
+  const { name } = reg.buildings.get(defId)!;
+  if (!problem.road) return `${name} has no road beside it, so it does nothing yet.`;
+  const lacks = problem.lacks.map((id) => reg.resources.get(id)!.name).join(' and ');
+  return `${name} is not getting enough ${lacks}. Add more supply on the same road.`;
+}
+
+const SUPPLY_MARKS: Record<ResourceUse['state'], string> = { ok: '', 'none-spare': 'none spare', short: 'short' };
+
+const STEPS = [
+  'Draw a street.',
+  'Place a wind turbine and a water pump beside it. Power and water travel along roads.',
+  'Zone homes and industry beside the street, and shops as people arrive. Zones only grow next to a road.',
+  'Press 3× and watch. The supply panel shows when you need more.',
+];
+const CAMERA = 'Camera: W A S D to move, drag with the right button to turn and tilt, wheel to zoom.';
+
 export interface HudActions {
   speed(speed: Speed): void;
   tax(rate: number): void;
   save(): void;
   load(): void;
   newCity(): void;
+  /** The getting-started card was opened or closed. */
+  guide(open: boolean): void;
 }
 
 export interface Hud {
   update(city: City, stats: Stats): void;
   setSpeed(speed: Speed): void;
+  /** Shows or hides the getting-started card. */
+  showGuide(open: boolean): void;
   /** A short notice that fades by itself. */
   say(text: string): void;
 }
@@ -63,7 +86,9 @@ export function mountHud(parent: HTMLElement, reg: Registry, actions: HudActions
   const day = figure('Day');
   const mood = figure('Happiness');
 
-  const gauges = el(parent, 'section', 'panel gauges');
+  // The right-hand cards share one column, so that none can push another off the screen.
+  const column = el(parent, 'aside', 'column');
+  const gauges = el(column, 'section', 'panel gauges');
   el(gauges, 'h2', '', 'Demand');
   const bars = [...reg.zones.values()].map((zone) => {
     const row = el(gauges, 'div', 'gauge');
@@ -73,6 +98,27 @@ export function mountHud(parent: HTMLElement, reg: Registry, actions: HudActions
     fill.style.background = `#${zone.color.toString(16).padStart(6, '0')}`;
     return { id: zone.id, fill };
   });
+
+  const supply = el(column, 'section', 'panel supply');
+  el(supply, 'h2', '', 'Supply (used / made)');
+  const meters = [...reg.resources.values()].map((resource) => {
+    const row = el(supply, 'div', 'meter');
+    row.dataset.resource = resource.id;
+    el(row, 'span', '', resource.name);
+    return { id: resource.id, row, amount: el(row, 'b', '', '-'), mark: el(row, 'small') };
+  });
+
+  const guide = el(column, 'section', 'panel guide');
+  el(guide, 'h2', '', 'Getting started');
+  const steps = el(guide, 'ol');
+  for (const step of STEPS) el(steps, 'li', '', step);
+  el(guide, 'p', '', CAMERA);
+  const showGuide = (open: boolean) => { guide.hidden = !open; };
+  const setGuide = (open: boolean) => {
+    showGuide(open);
+    actions.guide(open);
+  };
+  button(guide, 'Got it', () => setGuide(false));
 
   const desk = el(parent, 'footer', 'panel desk');
   const time = el(desk, 'div', 'cluster');
@@ -97,6 +143,7 @@ export function mountHud(parent: HTMLElement, reg: Registry, actions: HudActions
   button(files, 'Save', actions.save);
   button(files, 'Load', actions.load);
   button(files, 'New city', actions.newCity);
+  button(files, 'Help', () => setGuide(guide.hidden !== false));
 
   const notice = el(parent, 'div', 'notice');
   notice.setAttribute('role', 'status');
@@ -114,6 +161,12 @@ export function mountHud(parent: HTMLElement, reg: Registry, actions: HudActions
       residents.textContent = stats.population.toLocaleString('en-US');
       day.textContent = String(city.day);
       mood.textContent = `${Math.round(stats.happiness * 100)}%`;
+      for (const { id, row, amount, mark } of meters) {
+        const use = stats.resources.find((r) => r.id === id)!;
+        amount.textContent = `${use.used} / ${use.made}`;
+        mark.textContent = SUPPLY_MARKS[use.state];
+        row.dataset.state = use.state;
+      }
       slider.value = String(city.taxRate);
       showRate(city.taxRate);
       for (const { id, fill } of bars) {
@@ -126,6 +179,7 @@ export function mountHud(parent: HTMLElement, reg: Registry, actions: HudActions
     setSpeed(current) {
       for (const { speed, node } of speeds) node.setAttribute('aria-pressed', String(speed === current));
     },
+    showGuide,
     say(text) {
       notice.textContent = text;
       notice.classList.add('shown');

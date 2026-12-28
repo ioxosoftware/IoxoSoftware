@@ -81,7 +81,7 @@ describe('tick', () => {
     expect(city.money).toBeGreaterThan(money);
   });
 
-  it('can afford one of each service while still small', () => {
+  it('can comfortably afford one of each service with one small town', () => {
     const city = town();
     buildRoad(city, reg, 'street', row(15, 0, 20));
     buildRoad(city, reg, 'street', linePath({ x: 20, y: 11 }, { x: 20, y: 14 }));
@@ -93,7 +93,7 @@ describe('tick', () => {
     placeBuilding(city, reg, 'water-pump', 3, 9);
     run(city, 60);
     const now = stats(city, reg);
-    expect(now.income).toBeGreaterThan(now.expenses);
+    expect(now.income).toBeGreaterThan(now.expenses * 1.3);
   });
 
   it('is identical for two runs with one seed', () => {
@@ -162,6 +162,32 @@ describe('residents', () => {
     expect(home.happiness).toBeLessThan(0.3);
     day(city);
     expect(home.residents).toBe(4);
+  });
+});
+
+describe('leaving', () => {
+  /** Six residents in a supplied home with work and no services, after they settle at a tax rate. */
+  function stayingAt(taxRate: number): number {
+    const city = street();
+    const home = add(city, 'house', 5, 11, 6);
+    add(city, 'workshop', 2, 11);
+    city.taxRate = taxRate;
+    for (let i = 0; i < 10; i++) day(city);
+    return home.residents;
+  }
+
+  it('empties homes by degrees as tax rises, with no cliff', () => {
+    const rates = Array.from({ length: 21 }, (_, i) => (9 + i) / 100);
+    const staying = rates.map(stayingAt);
+    expect(staying[0]).toBe(6);
+    expect(staying.at(-1)).toBe(0);
+    for (let i = 1; i < staying.length; i++) {
+      expect(staying[i - 1] - staying[i]).toBeGreaterThanOrEqual(0);
+      expect(staying[i - 1] - staying[i]).toBeLessThanOrEqual(2);
+    }
+    expect(stayingAt(0.19)).toBeGreaterThan(0);
+    expect(stayingAt(0.19)).toBeLessThan(6);
+    expect(stayingAt(0.2)).toBeGreaterThan(0);
   });
 });
 

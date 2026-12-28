@@ -1,7 +1,7 @@
 import type { Registry } from '../content/types';
 import type { CityView } from '../render/scene';
 import { buildRoad, bulldoze, linePath, placeBuilding, zoneTiles, type Result, type Tile } from '../sim/actions';
-import type { City } from '../sim/city';
+import type { Building, City } from '../sim/city';
 
 /** Splits `kind:id`; the id may itself hold a colon. */
 function parse(toolId: string): [kind: string, id: string] {
@@ -53,8 +53,8 @@ export interface InputHost {
   reg: Registry;
   city(): City;
   tool(): string;
-  /** Called after a tool has been used, whether or not it was refused. */
-  done(result: Result): void;
+  /** Called after a tool has been used, whether or not it was refused, with any building it placed. */
+  done(result: Result, placed?: Building): void;
 }
 
 export interface ToolInput {
@@ -95,7 +95,10 @@ export function attachInput(canvas: HTMLCanvasElement, host: InputHost): ToolInp
     if (!start || !end) return;
     const from = start;
     start = null;
-    host.done(applyTool(host.city(), host.reg, host.tool(), from, end));
+    const city = host.city();
+    const next = city.nextId;
+    const result = applyTool(city, host.reg, host.tool(), from, end);
+    host.done(result, city.buildings.get(next));
     refresh(true);
   };
 

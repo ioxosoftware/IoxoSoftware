@@ -36,8 +36,29 @@ button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); 
 .figure b { font-size: 17px; }
 .debt { color: var(--mark); }
 
-.gauges { top: 12px; right: 12px; width: 230px; padding: 8px 12px; }
-.gauges h2 { font-size: 14px; margin-bottom: 4px; }
+.column {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 72px;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+/* Each card scrolls within itself, so that packs can add any number of zones and resources. */
+.column .panel { position: static; min-height: 0; overflow-y: auto; padding: 8px 12px; pointer-events: auto; }
+.column h2 { font-size: 14px; margin-bottom: 4px; }
+.gauges { max-height: 35vh; flex-shrink: 0; }
+.supply { max-height: 22vh; flex-shrink: 0; }
+.meter { display: grid; grid-template-columns: 70px 1fr auto; gap: 6px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.meter[data-state='short'] { color: var(--mark); }
+.meter[data-state] small { opacity: 1; }
+.guide { margin-top: auto; font-size: 13px; }
+.guide[hidden] { display: none; }
+.guide ol { margin: 0; padding-left: 18px; }
+.guide p { margin: 6px 0; }
 .gauge { display: grid; grid-template-columns: 90px 1fr; align-items: center; margin-top: 4px; }
 .track { position: relative; height: 9px; border: 1px solid var(--rule); }
 .track::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1px solid var(--ink); }

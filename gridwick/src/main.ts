@@ -4,13 +4,15 @@ import { advance, type Speed } from './loop';
 import { CityView } from './render/scene';
 import { loadFromStorage, saveToStorage } from './save/storage';
 import { createCity, type City } from './sim/city';
+import { placementProblem } from './sim/utilities';
 import { stats, tick } from './sim/tick';
-import { mountHud, REFUSALS } from './ui/hud';
+import { mountHud, problemText, REFUSALS } from './ui/hud';
 import { attachInput } from './ui/input';
 import { mountToolbar } from './ui/toolbar';
 
 const MAP_SIZE = 96;
 const AUTOSAVE_DAYS = 30;
+const GUIDE_KEY = 'gridwick.guide-closed';
 
 const LOAD_FAILURES = {
   corrupt: 'The saved city is damaged and could not be loaded.',
@@ -52,13 +54,22 @@ function start(): void {
   let city: City = loaded?.ok ? loaded.city : freshCity();
   // A save that could not be read is not overwritten until the player asks for it.
   let autosave = !loaded || loaded.ok;
+  /** Whether there is anything to save that the save slot does not have. */
+  let changed = false;
   let speed: Speed = 1;
   let acc = 0;
   let toolId = '';
   /** When the last frame ran: time since then has not been played yet. */
   let last = performance.now();
 
-  const save = (): boolean => storage !== null && saveToStorage(storage, city, reg);
+  const save = (): boolean => {
+    if (storage === null || !saveToStorage(storage, city, reg)) return false;
+    changed = false;
+    return true;
+  };
+  const autosaveNow = () => {
+    if (autosave && storage && !save()) hud.say('Autosave failed: browser storage is full or blocked.');
+  };
 
   /** Shows the city as it now is. */
   const redraw = () => {
@@ -70,6 +81,7 @@ function start(): void {
   const replaceCity = (next: City) => {
     input.cancel();
     city = next;
+    changed = false;
     acc = 0;
     redraw();
   };
@@ -81,6 +93,7 @@ function start(): void {
     },
     tax(rate) {
       city.taxRate = rate;
+      changed = true;
       hud.update(city, stats(city, reg));
     },
     save() {
@@ -98,6 +111,10 @@ function start(): void {
         autosave = false;
         return hud.say(`${LOAD_FAILURES[result.reason]} ${AUTOSAVE_OFF}`);
       }
+      const confirmed = window.confirm('Load the saved city? Anything unsaved in this one is lost.');
+      // The game stood still while the question was open, so that time is not played.
+      last = performance.now();
+      if (!confirmed) return;
       autosave = true;
       replaceCity(result.city);
       hud.say('City loaded.');
@@ -109,6 +126,14 @@ function start(): void {
       last = performance.now();
       if (confirmed) replaceCity(freshCity());
     },
+    guide(open) {
+      try {
+        if (open) storage?.removeItem(GUIDE_KEY);
+        else storage?.setItem(GUIDE_KEY, 'yes');
+      } catch {
+        // Full storage only means the card comes back next time.
+      }
+    },
   });
 
   const input = attachInput(canvas, {
@@ -116,9 +141,12 @@ function start(): void {
     reg,
     city: () => city,
     tool: () => toolId,
-    done(result) {
+    done(result, placed) {
       if (!result.ok) return hud.say(REFUSALS[result.reason]);
+      changed = true;
       redraw();
+      const problem = placed && placementProblem(city, reg, placed);
+      if (problem) hud.say(problemText(reg, placed.def, problem));
     },
   });
   mountToolbar(document.body, reg, (id) => {
@@ -127,6 +155,7 @@ function start(): void {
   });
 
   hud.setSpeed(speed);
+  hud.showGuide(storage?.getItem(GUIDE_KEY) !== 'yes');
   redraw();
   if (!storage) hud.say(BLOCKED);
   else if (loaded && !loaded.ok) {
@@ -143,9 +172,9 @@ function start(): void {
     for (let i = 0; i < due.days; i++) {
       tick(city, reg);
       view.sync(city);
-      if (autosave && storage && city.day % AUTOSAVE_DAYS === 0 && !save()) {
-        hud.say('Autosave failed: browser storage is full or blocked.');
-      }
+      // Days passing over untouched land are nothing to keep.
+      changed ||= city.buildings.size > 0 || city.roads.some((road) => road !== null);
+      if (city.day % AUTOSAVE_DAYS === 0) autosaveNow();
     }
     if (due.days > 0) hud.update(city, stats(city, reg));
     input.refresh(due.days > 0);
@@ -153,6 +182,15 @@ function start(): void {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+
+  // A tab being closed, reloaded or put away may not come back, so keep what has changed.
+  const keep = () => {
+    if (changed) autosaveNow();
+  };
+  window.addEventListener('pagehide', keep);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') keep();
+  });
 }
 
 start();

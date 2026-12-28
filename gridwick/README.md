@@ -28,10 +28,17 @@ npm run dev       # play at the address it prints
 | Zoom | Mouse wheel |
 
 Pick tools from the box at the top left. The bar at the bottom has Pause, 1× (a day each
-second), 3×, the tax rate, Save, Load and New city. Green or red marks show whether the
+second), 3×, the tax rate, Save, Load, New city and Help. Green or red marks show whether the
 tool can be used where you point.
 
-The game also saves by itself every 30 days. There is one save slot. If the saved city
+On the right are the demand bars, the supply panel (how much of each resource is used and
+made, marked when short or when none is spare) and, until you close it, a getting-started
+card. Help brings the card back. A notice tells you when something you place has no road
+beside it or cannot get enough supply.
+
+The game also saves by itself every 30 days, and when you close, reload or switch away from
+the tab after changing something. There is one save slot, so these replace a city you saved
+by hand. Load and New city ask before dropping the city on screen. If the saved city
 cannot be read, autosave stays off until you press Save, so the old save is not overwritten.
 
 ## Getting a town going
@@ -46,8 +53,8 @@ One turbine and one pump carry about 18 buildings. Add more as you grow.
 
 The demand bars show what is wanted (right of the middle) and what there is too much of
 (left). People move in when their home is happy enough: give them jobs and services, avoid
-heavy traffic (avenues carry more than streets), and go easy on tax. Services cost money
-every day, so add them as income allows. Upkeep is paid even into debt, and while in debt
+heavy traffic (avenues carry more than streets), and go easy on tax: the less happy a home
+is, the fewer people stay in it. Services cost money every day, so add them as income allows. Upkeep is paid even into debt, and while in debt
 you cannot buy anything.
 
 ## Not in this version

@@ -65,8 +65,32 @@ try {
 
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForSelector('[data-figure="funds"]');
+  // Opening and leaving keeps nothing, even once some days have passed.
+  await waitForDay(2);
+  await page.reload();
+  await page.waitForSelector('[data-figure="funds"]');
+  assert.equal(await stored(), null, 'an untouched city was saved');
   await press('Pause');
   const startFunds = await number('funds');
+  assert.ok(await page.isVisible('.guide'), 'the getting-started card is shown');
+  await press('Got it');
+  assert.ok(!await page.isVisible('.guide'));
+
+  // Placing something away from any road says so.
+  await use('Utilities', 'building:wind-turbine', [42, 44]);
+  assert.match(await notice(), /Wind Turbine has no road/);
+  page.once('dialog', (dialog) => dialog.accept());
+  await press('New city');
+  await use('Roads', 'road:street', [42, 48], [44, 48]);
+  // A road built while paused survives a reload.
+  await page.reload();
+  await page.waitForSelector('[data-figure="funds"]');
+  await press('Pause');
+  // A day may pass before the pause, taking a little upkeep.
+  assert.ok(Math.abs(await number('funds') - (startFunds - 30)) <= 1, 'the paused road survived the reload');
+  assert.ok(!await page.isVisible('.guide'), 'the card stays closed');
+  page.once('dialog', (dialog) => dialog.accept());
+  await press('New city');
 
   // The middle 16 by 16 tiles of the map (40 to 55) are always land.
   await use('Roads', 'road:street', [42, 48], [53, 48]);
@@ -96,10 +120,12 @@ try {
   await page.waitForSelector('[data-figure="funds"]');
   await waitForDay(saved.day + 2);
   await press('Pause');
+  page.once('dialog', (dialog) => dialog.accept());
   await press('Load');
   assert.match(await notice(), /City loaded/);
   assert.deepEqual({ day: await number('day'), funds: await figure('funds') }, saved);
   assert.ok(await number('residents') > 0, 'residents came back with the save');
+  assert.match(await page.textContent('[data-resource="power"]'), /Power\d+ \/ 40/);
 
   /** Presses New city, leaves the question open for a while, then says no. */
   async function declineNewCity(waitMs = 0) {

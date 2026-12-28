@@ -7,16 +7,20 @@ import { adjacentRoads } from './network';
 /** How many of a home's residents look for work: half of them. */
 const workforceOf = (b: Building) => Math.floor(b.residents / 2);
 
-/** People move into a supplied home this happy, and out of one below MOVE_OUT. */
+/** People move into a supplied home this happy. */
 const MOVE_IN = 0.5;
-const MOVE_OUT = 0.3;
+/** A home this happy keeps everyone. Below it fewer will stay, and at EMPTY nobody will. */
+const CONTENT = 0.4;
+const EMPTY = 0.1;
 const MOVES_PER_DAY = 2;
 
 /** Fills and empties homes according to how happy they were last found to be. */
 function moveResidents(city: City, reg: Registry): void {
   for (const b of city.buildings.values()) {
     const room = reg.buildings.get(b.def)!.residents;
-    if (b.happiness < MOVE_OUT) b.residents = Math.max(0, b.residents - MOVES_PER_DAY);
+    const share = Math.max(0, Math.min(1, (b.happiness - EMPTY) / (CONTENT - EMPTY)));
+    const willStay = Math.round(room * share);
+    if (b.residents > willStay) b.residents = Math.max(willStay, b.residents - MOVES_PER_DAY);
     else if (b.supplied && b.happiness >= MOVE_IN) b.residents = Math.min(room, b.residents + MOVES_PER_DAY);
   }
 }

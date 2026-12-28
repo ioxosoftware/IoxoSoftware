@@ -59,6 +59,68 @@ export function surveySupply(city: City, reg: Registry): Supply {
   return { beside, spare, supplied };
 }
 
+export interface ResourceUse {
+  id: string;
+  /** What every building wants, whether it gets it or not. */
+  used: number;
+  /** What producers beside a road make. */
+  made: number;
+  /** `short`: a building goes without. `none-spare`: nothing more can grow on it. */
+  state: 'ok' | 'none-spare' | 'short';
+}
+
+/** How each resource the content defines stands across the city. */
+export function supplyReport(city: City, reg: Registry): ResourceUse[] {
+  const { beside, spare, supplied } = surveySupply(city, reg);
+  const buildings = [...city.buildings.values()];
+  const zoned = [...reg.buildings.values()].filter((def) => def.category === 'zoned');
+  const waiting = city.zones.some((zone) => zone !== null);
+  return [...reg.resources.keys()].map((id) => {
+    let used = 0;
+    let made = 0;
+    let wentWithout = false;
+    for (const b of buildings) {
+      const def = reg.buildings.get(b.def)!;
+      const need = def.consumes[id] ?? 0;
+      const touching = beside(b);
+      used += need;
+      if (touching.length > 0) made += def.produces[id] ?? 0;
+      // Away from a road is a matter of where it stands, not of too little being made.
+      if (need > 0 && !supplied.has(b.id) && touching.length > 0) {
+        wentWithout ||= touching.every((c) => (spare[c][id] ?? 0) < need);
+      }
+    }
+    const smallest = Math.min(...zoned.map((def) => def.consumes[id] || Infinity));
+    const full = smallest !== Infinity && (made > 0 || waiting)
+      && spare.every((left) => (left[id] ?? 0) < smallest);
+    const state = wentWithout || used > made ? 'short' : full ? 'none-spare' : 'ok';
+    return { id, used, made, state };
+  });
+}
+
+export interface PlacementProblem {
+  /** Whether any road runs beside the building. */
+  road: boolean;
+  /** Resources its roads cannot give it. */
+  lacks: string[];
+}
+
+/** What stops a building from working where it stands, or null if nothing does. */
+export function placementProblem(city: City, reg: Registry, b: Building): PlacementProblem | null {
+  const def = reg.buildings.get(b.def)!;
+  const needs = Object.entries(def.consumes);
+  if (roadNeighbours(city, b, reg).length === 0) {
+    const idle = needs.length === 0 && Object.keys(def.produces).length === 0 && !def.coverage;
+    return idle ? null : { road: false, lacks: [] };
+  }
+  const { beside, spare, supplied } = surveySupply(city, reg);
+  if (supplied.has(b.id)) return null;
+  const touching = beside(b);
+  const lacks = needs.filter(([id, amount]) => touching.every((c) => (spare[c][id] ?? 0) < amount));
+  // If each is to be had, but never all from one road, all of them are named.
+  return { road: true, lacks: (lacks.length > 0 ? lacks : needs).map(([id]) => id) };
+}
+
 export const utilitiesSystem: System = {
   id: 'utilities',
   run(city, reg) {
