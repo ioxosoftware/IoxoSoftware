@@ -42,6 +42,7 @@ export class InstancePool {
       mesh.setColorAt(i, item.color);
     });
     mesh.count = items.length;
+    mesh.visible = items.length > 0;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }

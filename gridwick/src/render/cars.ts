@@ -63,6 +63,8 @@ export class Cars {
   update(dtMs: number): void {
     const city = this.city;
     if (!city) return;
+    // A road can go between syncs; a car must not be left driving on it.
+    if (this.cars.some((car) => city.roads[car.from] === null || city.roads[car.to] === null)) this.sync(city);
     for (let k = 0; k < this.cars.length; k++) {
       const car = this.cars[k];
       // Nowhere to go from here: start again somewhere else.

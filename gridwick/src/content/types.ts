@@ -25,6 +25,9 @@ export interface RoadDef {
   capacity: number;
 }
 
+/** The kinds of building the view knows how to draw. */
+export type ModelShape = 'pitched' | 'storefront' | 'works' | 'turbine' | 'garden' | 'plant' | 'civic';
+
 export interface BuildingDef {
   id: string;
   name: string;
@@ -38,7 +41,8 @@ export interface BuildingDef {
   residents: number;
   jobs: number;
   coverage?: { radius: number; bonus: number };
-  model: { color: number; height: number };
+  /** Without a shape, one is guessed from the rest of the definition. */
+  model: { color: number; height: number; shape?: ModelShape };
 }
 
 export interface System {
