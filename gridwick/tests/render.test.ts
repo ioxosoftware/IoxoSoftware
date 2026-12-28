@@ -1,5 +1,5 @@
 import { BoxGeometry, Color, InstancedMesh, MeshLambertMaterial, Object3D } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { basePack } from '../src/content/base';
 import { createRegistry } from '../src/content/registry';
 import type { BuildingDef } from '../src/content/types';
@@ -28,6 +28,28 @@ describe('Cars', () => {
     bulldoze(city, tiles.slice(0, 6));
     expect(() => cars.update(16)).not.toThrow();
     expect(cars.count).toBeGreaterThan(0);
+  });
+
+  it('never respawns a car on a bulldozed road that no car was on', () => {
+    const city = createCity(32, 1);
+    const lone = linePath({ x: 10, y: 14 }, { x: 10, y: 14 });
+    const other = linePath({ x: 10, y: 18 }, { x: 11, y: 18 });
+    for (const [tiles, load] of [[lone, 4], [other, 2]] as const) {
+      buildRoad(city, reg, 'street', tiles);
+      for (const { x, y } of tiles) city.load[y * city.size + x] = load;
+    }
+    const cars = new Cars(new Object3D(), reg);
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    try {
+      cars.sync(city); // One car, on the lone tile.
+      bulldoze(city, other);
+      // The end of the load totals, where the bulldozed tiles were.
+      random.mockReturnValue(0.99);
+      expect(() => cars.update(16)).not.toThrow();
+      expect(cars.count).toBe(1);
+    } finally {
+      random.mockRestore();
+    }
   });
 
   it('has no cars left once every road is gone', () => {
