@@ -65,6 +65,25 @@ describe('serialize and deserialize', () => {
     expect(loaded.city).toEqual(city);
   });
 
+  it('keeps the state packs hold in ext', () => {
+    expect(createCity(32, 1).ext).toEqual({});
+    const city = town();
+    city.ext.base = { ships: [1, 2], open: true, name: 'dock', none: null };
+    const loaded = deserialize(serialize(city, reg), reg);
+    if (!loaded.ok) throw new Error(loaded.reason);
+    expect(loaded.city.ext).toEqual(city.ext);
+  });
+
+  it('gives a save without ext an empty one', () => {
+    const loaded = deserialize(damaged((d) => { delete d.city.ext; }), reg);
+    if (!loaded.ok) throw new Error(loaded.reason);
+    expect(loaded.city.ext).toEqual({});
+  });
+
+  it.each([[null], [7], ['x'], [[]]])('calls an ext of %j corrupt', (ext) => {
+    expect(deserialize(damaged((d) => { d.city.ext = ext; }), reg)).toEqual(refused('corrupt'));
+  });
+
   it('loads with an extra pack present', () => {
     const extra: ContentPack = {
       id: 'extra', version: 1, zones: [{ id: 'office', name: 'Office', color: 0, demand: 'industrial' }],

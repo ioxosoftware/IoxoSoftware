@@ -88,6 +88,8 @@ function readCity(data: unknown, reg: Registry): City {
       Object.entries(record(saved.demand)).map(([id, v]) => [known(id, reg.zones), number(v)]),
     ),
     load: list(saved.load, number, tiles),
+    // What a pack keeps here is for the pack to make sense of.
+    ext: saved.ext === undefined ? {} : record(saved.ext),
   };
 
   const nextId = count(saved.nextId);

@@ -33,6 +33,8 @@ export interface City {
   day: number;
   demand: Record<string, number>;
   load: number[];
+  /** Each pack's own saved state, by pack id. Holds only what JSON can. */
+  ext: Record<string, unknown>;
 }
 
 export function createCity(size: number, seed: number): City {
@@ -52,6 +54,7 @@ export function createCity(size: number, seed: number): City {
     day: 0,
     demand: {},
     load: new Array<number>(tiles).fill(0),
+    ext: {},
   };
 }
 
