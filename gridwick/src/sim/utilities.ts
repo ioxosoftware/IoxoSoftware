@@ -27,7 +27,7 @@ export function drawSupply(spare: Amounts[], components: number[], consumes: Amo
   if (needs.length === 0) return true;
   const from = findSupply(spare, components, consumes);
   if (from === -1) return false;
-  for (const [id, amount] of needs) spare[from][id] -= amount;
+  for (const [id, amount] of needs) spare[from][id] = (spare[from][id] ?? 0) - amount;
   return true;
 }
 

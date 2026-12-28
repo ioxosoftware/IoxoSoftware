@@ -6,7 +6,7 @@ import { buildRoad, linePath, placeBuilding, zoneTiles } from '../src/sim/action
 import { addBuilding, createCity, type City } from '../src/sim/city';
 import { growthSystem } from '../src/sim/growth';
 import { roadComponents } from '../src/sim/network';
-import { utilitiesSystem } from '../src/sim/utilities';
+import { drawSupply, utilitiesSystem } from '../src/sim/utilities';
 
 const reg = createRegistry([basePack]);
 
@@ -188,11 +188,22 @@ describe('utilities', () => {
   });
 
   it('supplies a building between two networks from the one that has enough', () => {
-    const city = town();
+    const city = dryCity();
     road(city, 8, 0, 9);
+    road(city, 10, 0, 9);
+    // Below the y=10 road, so that the producers do not touch the y=8 one.
+    placeBuilding(city, reg, 'wind-turbine', 0, 11);
+    placeBuilding(city, reg, 'water-pump', 1, 11);
+    // Its first road neighbour is on the empty y=8 network.
     const between = house(city, 5, 9);
     utilitiesSystem.run(city, reg);
     expect(between.supplied).toBe(true);
+  });
+
+  it('keeps spare a number when nothing is needed of an absent resource', () => {
+    const spare = [{ power: 4 }];
+    expect(drawSupply(spare, [0], { power: 2, water: 0 })).toBe(true);
+    expect(spare).toEqual([{ power: 2, water: 0 }]);
   });
 
   it('feeds the larger network from a producer between two', () => {
