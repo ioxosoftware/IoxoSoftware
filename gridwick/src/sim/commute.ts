@@ -1,6 +1,7 @@
 import type { Registry, System } from '../content/types';
 import { roadNeighbours } from './actions';
 import type { Building, City } from './city';
+import { NearestJobs, UNREACHABLE } from './nearestJobs';
 import { adjacentRoads } from './network';
 
 /** How many of a home's residents look for work: half of them. */
@@ -48,20 +49,43 @@ export function census(city: City, reg: Registry): Census {
 /** The workers from one home who all take the same way to work. */
 interface Route {
   home: Building;
-  tiles: number[];
+  /** Where the way lies in the shared list of tiles walked. */
+  start: number;
+  end: number;
   count: number;
+}
+
+interface Commutes {
+  routes: Route[];
+  walked: number[];
+}
+
+/** Four road tiles beside each road tile, -1 where there is none. */
+function roadGraph(city: City): Int32Array {
+  const graph = new Int32Array(city.size * city.size * 4).fill(-1);
+  for (let i = 0; i < city.roads.length; i++) {
+    if (city.roads[i] === null) continue;
+    let k = i * 4;
+    for (const next of adjacentRoads(city, i)) graph[k++] = next;
+  }
+  return graph;
 }
 
 /**
  * Homes take turns in id order, each filling the nearest open jobs by road. Sets workers,
- * employed and the road load, and returns the routes taken.
+ * employed and the road load, and returns the ways taken.
  */
-function assignJobs(city: City, reg: Registry): Route[] {
+function assignJobs(city: City, reg: Registry): Commutes {
   city.load.fill(0);
   const buildings = [...city.buildings.values()].sort((a, b) => a.id - b.id);
 
-  // Which employers can be reached from each road tile.
-  const employers = new Map<number, Building[]>();
+  /** An employer's unfilled jobs and the road tiles it can be reached from. */
+  interface Employer {
+    building: Building;
+    open: number;
+    doors: number[];
+  }
+  const atTile = new Map<number, Employer[]>();
   let openJobs = 0;
   for (const b of buildings) {
     b.workers = 0;
@@ -72,63 +96,69 @@ function assignJobs(city: City, reg: Registry): Route[] {
     const doors = roadNeighbours(city, b, reg);
     if (doors.length === 0) continue;
     openJobs += jobs;
+    const employer: Employer = { building: b, open: jobs, doors };
     for (const tile of doors) {
-      const here = employers.get(tile);
-      if (here) here.push(b);
-      else employers.set(tile, [b]);
+      const here = atTile.get(tile);
+      if (here) here.push(employer);
+      else atTile.set(tile, [employer]);
     }
   }
 
+  const nearest = new NearestJobs(roadGraph(city), atTile.keys());
   const routes: Route[] = [];
-  /** The tile each road tile was reached from: -1 where a search starts, -2 if unreached. */
-  const from = new Int32Array(city.size * city.size);
+  const walked: number[] = [];
+  const hasRoom = (e: Employer) => e.open > 0;
   for (const home of buildings) {
     let seeking = workforceOf(home);
     if (seeking === 0 || openJobs === 0) continue;
-    from.fill(-2);
-    const queue = roadNeighbours(city, home, reg);
-    for (const tile of queue) from[tile] = -1;
-    // The queue grows as it is read, so tiles come out nearest first.
-    for (let head = 0; head < queue.length && seeking > 0 && openJobs > 0; head++) {
-      const tile = queue[head];
-      for (const employer of employers.get(tile) ?? []) {
-        const count = Math.min(seeking, reg.buildings.get(employer.def)!.jobs - employer.workers);
-        if (count <= 0) continue;
-        employer.workers += count;
-        home.employed += count;
-        seeking -= count;
-        openJobs -= count;
-        const tiles: number[] = [];
-        for (let i = tile; i !== -1; i = from[i]) {
-          tiles.push(i);
-          city.load[i] += count;
-        }
-        routes.push({ home, tiles, count });
+    const doors = roadNeighbours(city, home, reg);
+    while (seeking > 0 && openJobs > 0) {
+      let tile = -1;
+      for (const door of doors) {
+        const d = nearest.distance[door];
+        if (d !== UNREACHABLE && (tile === -1 || d < nearest.distance[tile])) tile = door;
       }
-      for (const next of adjacentRoads(city, tile)) {
-        if (from[next] === -2) {
-          from[next] = tile;
-          queue.push(next);
-        }
+      if (tile === -1) break;
+
+      const start = walked.length;
+      walked.push(tile);
+      for (let next = nearest.step(tile); next !== -1; next = nearest.step(next)) {
+        walked.push(next);
+        tile = next;
+      }
+      const employer = atTile.get(tile)!.find(hasRoom)!;
+      const count = Math.min(seeking, employer.open);
+      employer.open -= count;
+      employer.building.workers += count;
+      home.employed += count;
+      seeking -= count;
+      openJobs -= count;
+      for (let i = start; i < walked.length; i++) city.load[walked[i]] += count;
+      routes.push({ home, start, end: walked.length, count });
+
+      if (employer.open === 0) {
+        const spent = employer.doors.filter((door) => !atTile.get(door)!.some(hasRoom));
+        if (spent.length > 0 && openJobs > 0) nearest.remove(spent);
       }
     }
   }
-  return routes;
+  return { routes, walked };
 }
 
-/** Needs every route already loaded, so it follows the job assignment. */
-function measureCongestion(city: City, reg: Registry, routes: Route[]): void {
+/** Needs every way already loaded, so it follows the job assignment. */
+function measureCongestion(city: City, reg: Registry, { routes, walked }: Commutes): void {
+  const over = new Float64Array(city.load.length);
+  for (let i = 0; i < over.length; i++) {
+    if (city.load[i] > 0) over[i] = Math.max(0, city.load[i] / reg.roads.get(city.roads[i]!)!.capacity - 1);
+  }
   const travelled = new Map<Building, { over: number; tiles: number }>();
-  for (const { home, tiles, count } of routes) {
+  for (const { home, start, end, count } of routes) {
     const sum = travelled.get(home) ?? { over: 0, tiles: 0 };
-    for (const i of tiles) {
-      const { capacity } = reg.roads.get(city.roads[i]!)!;
-      sum.over += count * Math.max(0, city.load[i] / capacity - 1);
-    }
-    sum.tiles += count * tiles.length;
+    for (let i = start; i < end; i++) sum.over += count * over[walked[i]];
+    sum.tiles += count * (end - start);
     travelled.set(home, sum);
   }
-  for (const [home, { over, tiles }] of travelled) home.congestion = over / tiles;
+  for (const [home, sum] of travelled) home.congestion = sum.over / sum.tiles;
 }
 
 /** People move in or out, then those with jobs to reach travel to them. */
