@@ -81,6 +81,21 @@ describe('tick', () => {
     expect(city.money).toBeGreaterThan(money);
   });
 
+  it('can afford one of each service while still small', () => {
+    const city = town();
+    buildRoad(city, reg, 'street', row(15, 0, 20));
+    buildRoad(city, reg, 'street', linePath({ x: 20, y: 11 }, { x: 20, y: 14 }));
+    for (const [i, id] of ['clinic', 'school', 'police', 'fire'].entries()) {
+      placeBuilding(city, reg, id, i * 3, 13);
+    }
+    // Enough power and water for the services as well as the town.
+    placeBuilding(city, reg, 'wind-turbine', 2, 9);
+    placeBuilding(city, reg, 'water-pump', 3, 9);
+    run(city, 60);
+    const now = stats(city, reg);
+    expect(now.income).toBeGreaterThan(now.expenses);
+  });
+
   it('is identical for two runs with one seed', () => {
     const a = town(5);
     const b = town(5);

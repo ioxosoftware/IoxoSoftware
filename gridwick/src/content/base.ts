@@ -62,22 +62,22 @@ export const basePack: ContentPack = {
     },
     {
       id: 'clinic', name: 'Clinic', category: 'service', size: [2, 2],
-      cost: 1500, upkeep: 25, produces: {}, consumes: { power: 6, water: 6 }, residents: 0, jobs: 8,
+      cost: 1500, upkeep: 12, produces: {}, consumes: { power: 6, water: 6 }, residents: 0, jobs: 8,
       coverage: { radius: 10, bonus: 10 }, model: { color: 0xf4f4f4, height: 1.4, shape: 'civic' },
     },
     {
       id: 'school', name: 'School', category: 'service', size: [2, 2],
-      cost: 1800, upkeep: 30, produces: {}, consumes: { power: 6, water: 6 }, residents: 0, jobs: 10,
+      cost: 1800, upkeep: 14, produces: {}, consumes: { power: 6, water: 6 }, residents: 0, jobs: 10,
       coverage: { radius: 10, bonus: 10 }, model: { color: 0xc8624a, height: 1.3, shape: 'civic' },
     },
     {
       id: 'police', name: 'Police Station', category: 'service', size: [2, 2],
-      cost: 1400, upkeep: 22, produces: {}, consumes: { power: 5, water: 3 }, residents: 0, jobs: 8,
+      cost: 1400, upkeep: 10, produces: {}, consumes: { power: 5, water: 3 }, residents: 0, jobs: 8,
       coverage: { radius: 12, bonus: 8 }, model: { color: 0x33508c, height: 1.3, shape: 'civic' },
     },
     {
       id: 'fire', name: 'Fire Station', category: 'service', size: [2, 2],
-      cost: 1400, upkeep: 22, produces: {}, consumes: { power: 5, water: 6 }, residents: 0, jobs: 8,
+      cost: 1400, upkeep: 10, produces: {}, consumes: { power: 5, water: 6 }, residents: 0, jobs: 8,
       coverage: { radius: 12, bonus: 8 }, model: { color: 0xb8332c, height: 1.3, shape: 'civic' },
     },
   ],

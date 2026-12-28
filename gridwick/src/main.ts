@@ -17,6 +17,7 @@ const LOAD_FAILURES = {
   'newer-version': 'The saved city is from a newer version of Gridwick.',
   'missing-pack': 'The saved city needs an expansion pack that is not installed.',
 };
+const AUTOSAVE_OFF = 'Autosave is off until you press Save.';
 const BLOCKED = 'This browser is blocking storage, so cities cannot be saved or loaded here.';
 
 /** The browser's storage, or null if it refuses even to be read. */
@@ -54,6 +55,8 @@ function start(): void {
   let speed: Speed = 1;
   let acc = 0;
   let toolId = '';
+  /** When the last frame ran: time since then has not been played yet. */
+  let last = performance.now();
 
   const save = (): boolean => storage !== null && saveToStorage(storage, city, reg);
 
@@ -90,15 +93,21 @@ function start(): void {
       if (!storage) return hud.say(BLOCKED);
       const result = loadFromStorage(storage, reg);
       if (!result) return hud.say('There is no saved city yet.');
-      if (!result.ok) return hud.say(LOAD_FAILURES[result.reason]);
+      if (!result.ok) {
+        // As at startup: what could not be read is left as it is.
+        autosave = false;
+        return hud.say(`${LOAD_FAILURES[result.reason]} ${AUTOSAVE_OFF}`);
+      }
       autosave = true;
       replaceCity(result.city);
       hud.say('City loaded.');
     },
     newCity() {
-      if (window.confirm('Start a new city? Anything unsaved is lost, and autosave will replace the old save.')) {
-        replaceCity(freshCity());
-      }
+      const after = autosave && storage ? ', and autosave will replace the old save' : '';
+      const confirmed = window.confirm(`Start a new city? Anything unsaved is lost${after}.`);
+      // The game stood still while the question was open, so that time is not played.
+      last = performance.now();
+      if (confirmed) replaceCity(freshCity());
     },
   });
 
@@ -121,14 +130,14 @@ function start(): void {
   redraw();
   if (!storage) hud.say(BLOCKED);
   else if (loaded && !loaded.ok) {
-    hud.say(`${LOAD_FAILURES[loaded.reason]} A new city was started; autosave is off until you press Save.`);
+    hud.say(`${LOAD_FAILURES[loaded.reason]} A new city was started. ${AUTOSAVE_OFF}`);
   }
 
-  let last = performance.now();
   const frame = (now: number) => {
-    // The first frame's time can be a little before `last`.
+    // A frame's time can be before `last`: at the start, and after a question that was
+    // asked as the frame began. The clock must not go back, or that time is counted later.
     const dt = Math.max(0, now - last);
-    last = now;
+    last = Math.max(last, now);
     const due = advance(acc, dt, speed);
     acc = due.acc;
     for (let i = 0; i < due.days; i++) {
