@@ -133,7 +133,7 @@ export function bulldoze(city: City, tiles: Tile[]): void {
 }
 
 /** Indices of the road tiles that share an edge with the building's footprint. */
-export function roadNeighbours(city: City, b: Building, reg: Registry): number[] {
+export function roadNeighbours(city: City, b: Pick<Building, 'def' | 'x' | 'y'>, reg: Registry): number[] {
   const [width, height] = lookup(reg.buildings, b.def, 'building').size;
   const found: number[] = [];
   const check = (x: number, y: number) => {
