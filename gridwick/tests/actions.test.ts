@@ -91,6 +91,15 @@ describe('buildRoad', () => {
     expect(city.roads[at(city, 0, 5)]).toBe('avenue');
   });
 
+  it('never downgrades a road with more capacity', () => {
+    const city = dryCity();
+    buildRoad(city, reg, 'avenue', [{ x: 4, y: 5 }]);
+    zoneTiles(city, reg, 'res', [{ x: 5, y: 5 }]);
+    expect(buildRoad(city, reg, 'street', row)).toEqual({ ok: true, cost: 90 });
+    expect(city.roads[at(city, 4, 5)]).toBe('avenue');
+    expect(city.roads[at(city, 5, 5)]).toBe('street');
+  });
+
   it('removes zoning under the road', () => {
     const city = dryCity();
     zoneTiles(city, reg, 'res', row);
@@ -142,6 +151,21 @@ describe('zoneTiles', () => {
     expect(city.money).toBe(-50);
     expect(city.zones.slice(0, 5)).toEqual(['res', null, null, null, 'res']);
     expect(city.zones.filter((z) => z !== null)).toHaveLength(2);
+  });
+
+  it.each<[string, { x: number; y: number }[]]>([
+    ['bounds', [{ x: -1, y: 0 }, { x: 1, y: 0 }]],
+    ['water', [{ x: 1, y: 0 }, { x: 2, y: 0 }]],
+    ['occupied', [{ x: 2, y: 0 }, { x: 1, y: 0 }]],
+    ['occupied', [{ x: 3, y: 0 }]],
+  ])('refuses with the first reason, %s, when no tile can be zoned', (reason, tiles) => {
+    const city = dryCity();
+    city.water[at(city, 1, 0)] = 1;
+    city.roads[at(city, 2, 0)] = 'street';
+    placeBuilding(city, reg, 'park', 3, 0);
+    const before = snapshot(city);
+    expect(zoneTiles(city, reg, 'res', tiles)).toEqual({ ok: false, reason });
+    expect(city).toEqual(before);
   });
 
   it('throws on an unknown zone id', () => {

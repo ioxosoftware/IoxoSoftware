@@ -47,8 +47,8 @@ function pay(city: City, cost: number): Result {
 }
 
 /**
- * Lays one road type along the tiles, or nothing at all. Tiles that already have it cost
- * nothing; tiles with another road type are replaced at full price.
+ * Lays one road type along the tiles, or nothing at all. Tiles that already have it, or a
+ * road with more capacity, are left alone and cost nothing. Other roads are replaced at full price.
  */
 export function buildRoad(city: City, reg: Registry, roadId: string, tiles: Tile[]): Result {
   const road = lookup(reg.roads, roadId, 'road');
@@ -57,7 +57,10 @@ export function buildRoad(city: City, reg: Registry, roadId: string, tiles: Tile
     const reason = obstacle(city, tile);
     if (reason) return { ok: false, reason };
     const i = tile.y * city.size + tile.x;
-    if (city.roads[i] !== roadId) changed.add(i);
+    const old = city.roads[i];
+    if (old === null || (old !== roadId && lookup(reg.roads, old, 'road').capacity <= road.capacity)) {
+      changed.add(i);
+    }
   }
   const result = pay(city, changed.size * road.cost);
   if (result.ok) {
@@ -69,14 +72,25 @@ export function buildRoad(city: City, reg: Registry, roadId: string, tiles: Tile
   return result;
 }
 
-/** Zoning is free. Water, roads, buildings and tiles off the map are passed over. */
+/**
+ * Zoning is free. Water, roads, buildings and tiles off the map are passed over; if that
+ * leaves nothing, the first tile's reason is returned.
+ */
 export function zoneTiles(city: City, reg: Registry, zoneId: string, tiles: Tile[]): Result {
   lookup(reg.zones, zoneId, 'zone');
+  let zoned = false;
+  let refusal: Result | null = null;
   for (const tile of tiles) {
     const i = tile.y * city.size + tile.x;
-    if (!obstacle(city, tile) && city.roads[i] === null) city.zones[i] = zoneId;
+    const reason = obstacle(city, tile) ?? (city.roads[i] !== null ? 'occupied' : null);
+    if (reason) {
+      refusal ??= { ok: false, reason };
+    } else {
+      city.zones[i] = zoneId;
+      zoned = true;
+    }
   }
-  return { ok: true, cost: 0 };
+  return !zoned && refusal ? refusal : { ok: true, cost: 0 };
 }
 
 /** Places a building with its top-left tile at x,y. */
